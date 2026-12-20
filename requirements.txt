@@ -1,0 +1,11 @@
+pydantic>=2.7.0
+requests>=2.31.0
+pillow>=10.3.0
+playwright>=1.45.0
+rembg>=2.0.57
+onnxruntime>=1.18.0
+edge-tts>=6.1.12
+yt-dlp>=2024.8.6
+opencv-python-headless>=4.10.0
+librosa>=0.10.2
+numpy>=1.26.4

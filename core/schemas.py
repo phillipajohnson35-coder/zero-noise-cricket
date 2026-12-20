@@ -1,0 +1,295 @@
+"""
+Zero Noise Cricket v2.0 — Strict Typed Schemas (Pydantic v2)
+Every department exchanges validated data contracts. Missing required facts
+abort cleanly instead of inventing placeholder defaults like "100" or "CRICKET UPDATE".
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Dict, List, Literal, Optional
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+
+BANNED_PLACEHOLDERS = {
+    "cricket update",
+    "breaking news",
+    "breaking",
+    "latest news",
+    "update",
+    "news update",
+    "match update",
+    "record knock",
+}
+
+DISMISSAL_RE = re.compile(
+    r"\b(out for|dismissed|golden duck|first[- ]ball|duck|bowled for|lbw for|caught for|injured|ruled out)\b",
+    re.IGNORECASE,
+)
+
+
+class StoryCategory(str, Enum):
+    BREAKING_NEWS = "breaking_news"
+    BATTING_MILESTONE = "batting_milestone"
+    BOWLING_MILESTONE = "bowling_milestone"
+    MATCH_RESULT = "match_result"
+    INNINGS_BREAK = "innings_break"
+    REPORT_RUMOUR = "report_rumour"
+    QUOTE_PRESSER = "quote_presser"
+    STAT_RECORD = "stat_record"
+    BIRTHDAY_TRIBUTE = "birthday_tribute"
+
+
+class ActionPhotoType(str, Enum):
+    BATTING_CELEBRATION = "batting_celebration"
+    BOWLING_CELEBRATION = "bowling_celebration"
+    MATCH_ACTION = "match_action"
+    PRESS_CONFERENCE = "press_conference"
+    PORTRAIT = "portrait"
+
+
+class RawFeedItem(BaseModel):
+    title: str
+    summary: str = ""
+    source_url: str
+    source_domain: str
+    source_tier: Literal[1, 2] = 1
+    published_at: datetime
+    is_live_scorecard: bool = False
+
+    def age_hours(self, now: Optional[datetime] = None) -> float:
+        ref = now or datetime.now(timezone.utc)
+        pub = self.published_at
+        if pub.tzinfo is None:
+            pub = pub.replace(tzinfo=timezone.utc)
+        return max(0.0, (ref - pub).total_seconds() / 3600.0)
+
+
+class ClassifiedStory(BaseModel):
+    category: StoryCategory
+    badge_label: str = Field(..., min_length=2, max_length=24)
+    context_eyebrow: str = Field(..., min_length=2, max_length=48)
+    raw_headline: str = Field(..., min_length=12, max_length=160)
+    summary_fact: str = Field(..., min_length=16, max_length=240)
+    source_domain: str = Field(..., min_length=3, max_length=60)
+    source_url: str = ""
+    source_tier: Literal[1, 2] = 1
+
+    # Structured cricket entities
+    player_name: str = ""
+    team_a: str = ""
+    team_b: str = ""
+    tournament_or_format: str = ""
+    venue: str = ""
+
+    # Category-specific mandatory fields
+    stat_value: str = ""          # e.g. "172*" for batting, "5/24" or "5W" for bowling
+    stat_label: str = ""          # e.g. "UNBEATEN ODI TON" or "5-WICKET HAUL"
+    match_margin: str = ""        # e.g. "by 6 wickets" or "by 42 runs"
+    innings_score: str = ""       # e.g. "IND 284/5 (50 ov)"
+    top_performer_line: str = ""  # e.g. "Gill 94*, Hasaranga 3/48"
+    speaker: str = ""
+    exact_quote: str = ""
+
+    # Strict visual direction
+    action_photo_type: ActionPhotoType = ActionPhotoType.MATCH_ACTION
+    jersey_context: str = ""      # e.g. "India ODI blue jersey", "Perth Scorchers BBL orange jersey"
+
+    @field_validator("raw_headline", "summary_fact", "badge_label", "context_eyebrow")
+    @classmethod
+    def reject_placeholders(cls, v: str) -> str:
+        clean = re.sub(r"\s+", " ", v).strip()
+        if clean.lower() in BANNED_PLACEHOLDERS:
+            raise ValueError(f"Placeholder text rejected: {clean!r}")
+        return clean
+
+    @model_validator(mode="after")
+    def enforce_category_contracts(self) -> "ClassifiedStory":
+        if self.category == StoryCategory.BATTING_MILESTONE:
+            if not self.player_name or not self.stat_value:
+                raise ValueError("batting_milestone requires player_name and stat_value")
+            if DISMISSAL_RE.search(f"{self.raw_headline} {self.summary_fact}"):
+                raise ValueError("Dismissal/duck/injury story cannot be classified as batting_milestone")
+            if re.search(r"\b(wicket|5w|fifer|hat[- ]?trick)\b", f"{self.stat_value} {self.stat_label}", re.I):
+                raise ValueError("Bowling stat detected inside batting_milestone")
+            self.action_photo_type = ActionPhotoType.BATTING_CELEBRATION
+            self.badge_label = "MILESTONE"
+
+        elif self.category == StoryCategory.BOWLING_MILESTONE:
+            if not self.player_name or not self.stat_value:
+                raise ValueError("bowling_milestone requires player_name and stat_value")
+            if "knock" in self.stat_label.lower() or self.stat_value.strip() == "100":
+                raise ValueError("Invalid batting default ('100'/'knock') inside bowling_milestone")
+            self.action_photo_type = ActionPhotoType.BOWLING_CELEBRATION
+            self.badge_label = "MILESTONE"
+
+        elif self.category == StoryCategory.MATCH_RESULT:
+            if not self.team_a or not self.team_b or not self.match_margin:
+                raise ValueError("match_result requires team_a, team_b, and match_margin")
+
+        elif self.category == StoryCategory.INNINGS_BREAK:
+            if not self.innings_score or not self.team_a:
+                raise ValueError("innings_break requires team_a and innings_score")
+            self.badge_label = "INNINGS BREAK"
+
+        elif self.category == StoryCategory.REPORT_RUMOUR:
+            if self.badge_label.upper() not in {"REPORT", "RUMOUR", "BUZZ"}:
+                self.badge_label = "REPORT" if self.source_tier == 1 else "RUMOUR"
+
+        elif self.category == StoryCategory.QUOTE_PRESSER:
+            if not self.speaker or not self.exact_quote:
+                raise ValueError("quote_presser requires speaker and exact_quote")
+            self.action_photo_type = ActionPhotoType.PRESS_CONFERENCE
+
+        return self
+
+
+class TrendItem(BaseModel):
+    trend_name: str
+    category: Literal["cricket", "meme", "pop_culture", "audio_hook"] = "meme"
+    format_hint: str
+    cricket_angle: str
+    comment_joke_hook: str
+
+
+class TrendBrief(BaseModel):
+    updated_at: str
+    trends: List[TrendItem] = Field(default_factory=list)
+
+
+class HeadlineCandidate(BaseModel):
+    headline: str = Field(..., min_length=10, max_length=110)
+    highlight_phrase: str = ""
+    subline: str = Field(..., min_length=12, max_length=180)
+    angle: str = ""
+
+
+class HeadlineAuditResult(BaseModel):
+    winner_index: int = Field(..., ge=0, le=2)
+    scores: List[float] = Field(..., min_length=1, max_length=3)
+    rationale: str = ""
+
+
+class CopyPackage(BaseModel):
+    headline: str = Field(..., min_length=10, max_length=110)
+    highlight_phrase: str = ""
+    subline: str = Field(..., min_length=12, max_length=180)
+    cta_pill: str = "DROP YOUR TAKE BELOW!"
+    caption: str = Field(..., min_length=40, max_length=1800)
+    hashtags: List[str] = Field(default_factory=list)
+    headline_score: float = Field(default=8.0, ge=0.0, le=10.0)
+    trend_used: str = ""
+
+
+class QADimensionScore(BaseModel):
+    worker_name: str
+    score: float = Field(..., ge=0.0, le=10.0)
+    critical_fail: bool = False
+    issues: List[str] = Field(default_factory=list)
+    fix_instruction: str = ""
+
+
+class VisualQAVerdict(BaseModel):
+    passed: bool
+    overall_score: float = Field(..., ge=0.0, le=10.0)
+    dimensions: List[QADimensionScore] = Field(default_factory=list)
+    regeneration_feedback: str = ""
+
+
+class CarouselSlide(BaseModel):
+    slide_number: int = Field(..., ge=1, le=8)
+    role: Literal["cover", "stat_card", "breakdown", "comparison", "cta"] = "breakdown"
+    eyebrow: str = Field(..., min_length=2, max_length=42)
+    headline: str = Field(..., min_length=6, max_length=95)
+    highlight_phrase: str = ""
+    stat_callout: str = ""
+    stat_caption: str = ""
+    body_points: List[str] = Field(default_factory=list, max_length=3)
+    player_query: str = ""
+    jersey_context: str = ""
+
+
+class CarouselDeck(BaseModel):
+    topic: str = Field(..., min_length=8, max_length=140)
+    theme_accent: str = "#F5B800"
+    slides: List[CarouselSlide] = Field(..., min_length=5, max_length=7)
+    caption: str = Field(..., min_length=40, max_length=1800)
+    hashtags: List[str] = Field(default_factory=list)
+    deck_score: float = Field(default=8.0, ge=0.0, le=10.0)
+    trend_used: str = ""
+
+
+class SniperCommentDraft(BaseModel):
+    target_title: str
+    niche: Literal["cricket", "out_of_niche_meme", "brand_or_athlete"] = "cricket"
+    target_url: str = ""
+    best_comment: str = Field(..., min_length=6, max_length=220)
+    humor_score: float = Field(default=8.0, ge=0.0, le=10.0)
+    trend_reference: str = ""
+
+
+class ReelScene(BaseModel):
+    scene_number: int = Field(..., ge=1, le=10)
+    narration: str = Field(..., min_length=8, max_length=260)
+    on_screen_text: str = Field(..., min_length=3, max_length=65)
+    animation_style: Literal[
+        "zoom_punch", "ken_burns_pan", "stat_counter_pop", "scoreboard_slide",
+        "cutout_reveal", "split_compare", "kinetic_quote", "timeline_flash"
+    ] = "zoom_punch"
+    stat_badge: str = ""
+    player_query: str = ""
+    jersey_context: str = ""
+    duration_sec: float = Field(default=4.5, ge=2.0, le=12.0)
+
+
+class ReelScriptPackage(BaseModel):
+    mode: Literal["live_explainer", "evergreen_history"] = "live_explainer"
+    topic: str = Field(..., min_length=8, max_length=140)
+    cover_headline: str = Field(..., min_length=6, max_length=64)
+    cover_highlight: str = ""
+    cover_eyebrow: str = "ZERO NOISE REEL"
+    theme_accent: str = "#F5B800"
+    scenes: List[ReelScene] = Field(..., min_length=4, max_length=8)
+    caption: str = Field(..., min_length=40, max_length=1800)
+    hashtags: List[str] = Field(default_factory=list)
+    script_score: float = Field(default=8.0, ge=0.0, le=10.0)
+    trend_used: str = ""
+
+
+class HypeEditPackage(BaseModel):
+    mode: Literal["hype_velocity", "podcast_interview"] = "hype_velocity"
+    player_name: str = Field(..., min_length=3, max_length=60)
+    mood: Literal["cold_attitude", "triumph_roar", "clutch_ice", "emotional_legacy", "podcast_real_talk"] = "cold_attitude"
+    cover_headline: str = Field(..., min_length=4, max_length=56)
+    cover_subline: str = ""
+    clip_queries: List[str] = Field(..., min_length=1, max_length=5)
+    caption: str = Field(..., min_length=40, max_length=1800)
+    hashtags: List[str] = Field(default_factory=list)
+
+
+class AnalystReport(BaseModel):
+    generated_at: str
+    report_type: Literal["midweek_pulse", "weekly_audit"] = "weekly_audit"
+    followers_count: int = 0
+    avg_reach_per_post: float = 0.0
+    engagement_rate_pct: float = 0.0
+    target_summary: str = ""
+    pace_status: Literal["ahead", "on_track", "behind"] = "on_track"
+    top_format: str = ""
+    bottleneck: str = ""
+    ceo_action_items: List[str] = Field(default_factory=list)
+    founder_digest: str = ""
+
+
+class CEODirectives(BaseModel):
+    updated_at: str
+    active_target: str = ""
+    carousels_per_week: int = Field(default=5, ge=3, le=7)
+    evergreen_reels_per_week: int = Field(default=2, ge=1, le=5)
+    hype_edits_per_week: int = Field(default=3, ge=1, le=5)
+    priority_hooks: List[str] = Field(default_factory=list)
+    qa_min_score: float = Field(default=8.0, ge=7.5, le=9.5)
+    monetization_stage: Literal["audience_building", "micro_affiliates", "brand_outreach_active"] = "audience_building"
+    board_memo: str = ""

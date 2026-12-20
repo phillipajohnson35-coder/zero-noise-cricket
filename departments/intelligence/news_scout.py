@@ -1,0 +1,120 @@
+"""
+Zero Noise Cricket v2.0 — Dept 1A: Live News & Scorecard Scout
+Polls Tier-1 RSS feeds + live match scorecards and enforces a hard 4-hour freshness gate.
+Day-late stories are dropped immediately before any AI tokens are spent.
+"""
+
+from __future__ import annotations
+
+import email.utils
+import re
+import urllib.parse
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from typing import List, Optional, Tuple
+import requests
+
+from core.schemas import RawFeedItem
+from core.state_store import is_story_duplicate
+
+
+# (feed_url, tier) — Tier 1 = official/authoritative; Tier 2 = reports/rumours/aggregators
+CRICKET_FEEDS: List[Tuple[str, int]] = [
+    ("https://www.espncricinfo.com/rss/content/story/feeds/0.xml", 1),
+    ("https://static.cricinfo.com/rss/livescores.xml", 1),
+    ("https://feeds.bbci.co.uk/sport/cricket/rss.xml", 1),
+    ("https://timesofindia.indiatimes.com/rssfeeds/54829575.cms", 1),
+    ("https://news.google.com/rss/search?q=(cricket+OR+IPL+OR+BCCI+OR+ICC)+when:4h&hl=en-IN&gl=IN&ceid=IN:en", 1),
+    ("https://news.google.com/rss/search?q=(Cricbuzz+OR+CricTracker+OR+Sportskeeda)+cricket+when:4h&hl=en-IN&gl=IN&ceid=IN:en", 2),
+    ("https://news.google.com/rss/search?q=cricket+(report+OR+rumour+OR+auction+OR+injury+OR+press+conference)+when:4h&hl=en-IN&gl=IN&ceid=IN:en", 2),
+]
+
+USER_AGENT = "ZeroNoiseCricketV2/2.0 (+https://github.com)"
+
+
+def _parse_rfc_or_iso_date(raw: str) -> Optional[datetime]:
+    if not raw:
+        return None
+    raw = raw.strip()
+    try:
+        dt = email.utils.parsedate_to_datetime(raw)
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except Exception:
+        pass
+    try:
+        dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+    except Exception:
+        return None
+
+
+def _extract_domain(url: str, fallback: str = "Zero Noise Desk") -> str:
+    try:
+        host = urllib.parse.urlparse(url).netloc.lower()
+        host = re.sub(r"^www\.", "", host)
+        if not host or "news.google.com" in host:
+            return fallback
+        return host
+    except Exception:
+        return fallback
+
+
+def _strip_html(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
+
+
+def fetch_fresh_cricket_items(max_age_hours: float = 4.0, limit: int = 12) -> List[RawFeedItem]:
+    """
+    Fetches fresh, non-duplicate cricket stories and live scorecards.
+    Strictly drops items older than max_age_hours (stops day-late posts).
+    """
+    now = datetime.now(timezone.utc)
+    items: List[RawFeedItem] = []
+    seen_titles = set()
+
+    for feed_url, tier in CRICKET_FEEDS:
+        is_live = "livescores.xml" in feed_url
+        try:
+            resp = requests.get(feed_url, headers={"User-Agent": USER_AGENT}, timeout=10)
+            if resp.status_code != 200:
+                continue
+            root = ET.fromstring(resp.content)
+            for elem in root.findall(".//item")[:15]:
+                title = _strip_html(elem.findtext("title") or "")
+                link = (elem.findtext("link") or "").strip()
+                desc = _strip_html(elem.findtext("description") or "")
+                pub_raw = elem.findtext("pubDate") or elem.findtext("{http://purl.org/dc/elements/1.1/}date") or ""
+                pub_dt = _parse_rfc_or_iso_date(pub_raw)
+
+                # Live scorecards often omit pubDate; treat as live now
+                if pub_dt is None:
+                    if not is_live:
+                        continue
+                    pub_dt = now
+
+                item = RawFeedItem(
+                    title=title,
+                    summary=desc[:320],
+                    source_url=link,
+                    source_domain=_extract_domain(link, fallback="espncricinfo.com" if is_live else "Zero Noise Desk"),
+                    source_tier=tier,  # type: ignore[arg-type]
+                    published_at=pub_dt,
+                    is_live_scorecard=is_live,
+                )
+
+                # Hard freshness gate
+                if not is_live and item.age_hours(now) > max_age_hours:
+                    continue
+                if len(title) < 14 or title.lower() in seen_titles:
+                    continue
+                if is_story_duplicate(title, source_url=link):
+                    continue
+
+                seen_titles.add(title.lower())
+                items.append(item)
+        except Exception:
+            continue
+
+    # Prioritize newest Tier-1 stories and live scorecards
+    items.sort(key=lambda x: (0 if x.source_tier == 1 else 1, x.age_hours(now)))
+    return items[:limit]

@@ -1,0 +1,137 @@
+name: Zero Noise Cricket v2.0 — Complete Company Runner
+
+on:
+  repository_dispatch:
+    types:
+      - breaking_news
+      - daily_carousel
+      - daily_reel
+      - evergreen_reel
+      - hype_edit
+      - community_replies
+      - external_sniper
+      - trend_radar
+      - midweek_pulse
+      - weekly_board
+      - manual_learn
+      - brand_desk
+      - set_target
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Department job to execute"
+        required: true
+        default: "breaking_news"
+        type: choice
+        options:
+          - breaking_news
+          - daily_carousel
+          - daily_reel
+          - evergreen_reel
+          - hype_edit
+          - community_replies
+          - external_sniper
+          - trend_radar
+          - midweek_pulse
+          - weekly_board
+          - manual_learn
+          - brand_desk
+          - set_target
+      payload:
+        description: "Optional payload (e.g. CEO target or JSON)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run (skip IG/FB publish)"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: znc-v2-${{ github.event.action || github.event.inputs.job }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  execute-department:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      JOB_NAME: ${{ github.event.action || github.event.inputs.job }}
+      GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+      GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
+      OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
+      CEREBRAS_API_KEYS: ${{ secrets.CEREBRAS_API_KEYS }}
+      CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+      CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - name: Checkout v2.0 repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install FFmpeg (for Reels, Hype & Video /learn)
+        if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit' || env.JOB_NAME == 'manual_learn'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Setup Node.js 20 & Remotion Studio (Reels only)
+        if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Remotion packages
+        if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel'
+        working-directory: departments/reels_studio/remotion_project
+        run: npm install --no-audit --no-fund
+
+      - name: Cache Playwright Chromium
+        if: env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit'
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('requirements.txt') }}
+
+      - name: Install Chromium binary if cache miss
+        if: (env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit') && steps.pw-cache.outputs.cache-hit != 'true'
+        run: playwright install chromium --with-deps
+
+      - name: Ensure Chromium OS deps
+        if: (env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit') && steps.pw-cache.outputs.cache-hit == 'true'
+        run: playwright install-deps chromium
+
+      - name: Run v2.0 Department Job
+        run: |
+          PAYLOAD="${{ github.event.client_payload.payload || github.event.inputs.payload }}"
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+          python3 run_company.py --job "$JOB_NAME" --payload "$PAYLOAD" $DRY_FLAG
+
+      - name: Persist company state & live Media Kit (GitHub Pages)
+        run: |
+          git config user.name "ZeroNoise-v2-Bot"
+          git config user.email "bot@zeronoisecricket.local"
+          git add state/ docs/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(v2.0): update state & live media kit [skip ci]"
+            git pull --rebase origin main || true
+            git push origin HEAD:main || true
+          fi

@@ -1,0 +1,223 @@
+"""
+Zero Noise Cricket v2.0 — Auto-Publisher & Telegram Reporter
+Uploads QA-approved graphics to Cloudinary, auto-publishes to Instagram & Facebook Page,
+and sends concise live/failure notifications to Telegram.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import time
+from pathlib import Path
+from typing import Dict, Optional
+import requests
+
+
+def upload_to_cloudinary(image_path: Path) -> str:
+    cloud = os.environ["CLOUDINARY_CLOUD_NAME"]
+    api_key = os.environ["CLOUDINARY_API_KEY"]
+    api_secret = os.environ["CLOUDINARY_API_SECRET"]
+    ts = str(int(time.time()))
+    sig = hashlib.sha1(f"timestamp={ts}{api_secret}".encode("utf-8")).hexdigest()
+    with image_path.open("rb") as f:
+        resp = requests.post(
+            f"https://api.cloudinary.com/v1_1/{cloud}/image/upload",
+            data={"api_key": api_key, "timestamp": ts, "signature": sig},
+            files={"file": f},
+            timeout=30,
+        )
+    resp.raise_for_status()
+    return resp.json()["secure_url"]
+
+
+def publish_to_instagram_and_facebook(image_url: str, caption: str) -> Dict[str, str]:
+    token = os.environ.get("META_ACCESS_TOKEN", "")
+    ig_id = os.environ.get("IG_BUSINESS_ID", "")
+    fb_page_id = os.environ.get("FB_PAGE_ID", "")
+    result = {"ig_id": "", "fb_id": ""}
+
+    if token and ig_id:
+        c = requests.post(
+            f"https://graph.facebook.com/v21.0/{ig_id}/media",
+            data={"image_url": image_url, "caption": caption, "access_token": token},
+            timeout=30,
+        )
+        c.raise_for_status()
+        creation_id = c.json()["id"]
+        time.sleep(3)
+        p = requests.post(
+            f"https://graph.facebook.com/v21.0/{ig_id}/media_publish",
+            data={"creation_id": creation_id, "access_token": token},
+            timeout=30,
+        )
+        p.raise_for_status()
+        result["ig_id"] = p.json().get("id", "")
+
+    if token and fb_page_id:
+        fb = requests.post(
+            f"https://graph.facebook.com/v21.0/{fb_page_id}/photos",
+            data={"url": image_url, "caption": caption, "access_token": token},
+            timeout=30,
+        )
+        if fb.status_code == 200:
+            result["fb_id"] = fb.json().get("post_id", fb.json().get("id", ""))
+
+    return result
+
+
+def notify_telegram(text: str, photo_path: Optional[Path] = None) -> None:
+    bot = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
+    if not bot or not chat_id:
+        return
+    try:
+        if photo_path and photo_path.exists():
+            with photo_path.open("rb") as f:
+                requests.post(
+                    f"https://api.telegram.org/bot{bot}/sendPhoto",
+                    data={"chat_id": chat_id, "caption": text[:1000]},
+                    files={"photo": f},
+                    timeout=20,
+                )
+        else:
+            requests.post(
+                f"https://api.telegram.org/bot{bot}/sendMessage",
+                json={"chat_id": chat_id, "text": text[:4000]},
+                timeout=15,
+            )
+    except Exception:
+        pass
+
+
+def publish_carousel_to_instagram_and_facebook(image_urls: list[str], caption: str) -> Dict[str, str]:
+    """Publishes a 5-7 slide carousel to Instagram and multi-photo album to Facebook Page."""
+    token = os.environ.get("META_ACCESS_TOKEN", "")
+    ig_id = os.environ.get("IG_BUSINESS_ID", "")
+    fb_page_id = os.environ.get("FB_PAGE_ID", "")
+    result = {"ig_id": "", "fb_id": ""}
+
+    if token and ig_id and len(image_urls) >= 2:
+        child_ids = []
+        for u in image_urls[:10]:
+            r = requests.post(
+                f"https://graph.facebook.com/v21.0/{ig_id}/media",
+                data={"image_url": u, "is_carousel_item": "true", "access_token": token},
+                timeout=30,
+            )
+            r.raise_for_status()
+            child_ids.append(r.json()["id"])
+            time.sleep(1)
+
+        parent = requests.post(
+            f"https://graph.facebook.com/v21.0/{ig_id}/media",
+            data={
+                "media_type": "CAROUSEL",
+                "children": ",".join(child_ids),
+                "caption": caption,
+                "access_token": token,
+            },
+            timeout=30,
+        )
+        parent.raise_for_status()
+        creation_id = parent.json()["id"]
+        time.sleep(4)
+        pub = requests.post(
+            f"https://graph.facebook.com/v21.0/{ig_id}/media_publish",
+            data={"creation_id": creation_id, "access_token": token},
+            timeout=30,
+        )
+        pub.raise_for_status()
+        result["ig_id"] = pub.json().get("id", "")
+
+    if token and fb_page_id and image_urls:
+        attached = []
+        for u in image_urls[:10]:
+            r = requests.post(
+                f"https://graph.facebook.com/v21.0/{fb_page_id}/photos",
+                data={"url": u, "published": "false", "access_token": token},
+                timeout=30,
+            )
+            if r.status_code == 200 and r.json().get("id"):
+                attached.append({"media_fbid": r.json()["id"]})
+        if attached:
+            post_data = {"message": caption, "access_token": token}
+            for idx, item in enumerate(attached):
+                post_data[f"attached_media[{idx}]"] = f'{{"media_fbid":"{item["media_fbid"]}"}}'
+            fb = requests.post(f"https://graph.facebook.com/v21.0/{fb_page_id}/feed", data=post_data, timeout=30)
+            if fb.status_code == 200:
+                result["fb_id"] = fb.json().get("id", "")
+
+    return result
+
+
+def upload_video_to_cloudinary(video_path: Path) -> str:
+    cloud = os.environ["CLOUDINARY_CLOUD_NAME"]
+    api_key = os.environ["CLOUDINARY_API_KEY"]
+    api_secret = os.environ["CLOUDINARY_API_SECRET"]
+    ts = str(int(time.time()))
+    sig = hashlib.sha1(f"timestamp={ts}{api_secret}".encode("utf-8")).hexdigest()
+    with video_path.open("rb") as f:
+        resp = requests.post(
+            f"https://api.cloudinary.com/v1_1/{cloud}/video/upload",
+            data={"api_key": api_key, "timestamp": ts, "signature": sig},
+            files={"file": f},
+            timeout=180,
+        )
+    resp.raise_for_status()
+    return resp.json()["secure_url"]
+
+
+def publish_reel_to_instagram_and_facebook(video_url: str, cover_url: str, caption: str) -> Dict[str, str]:
+    """Publishes a 9:16 Reel with custom cover thumbnail to Instagram Reels and Facebook Page."""
+    token = os.environ.get("META_ACCESS_TOKEN", "")
+    ig_id = os.environ.get("IG_BUSINESS_ID", "")
+    fb_page_id = os.environ.get("FB_PAGE_ID", "")
+    result = {"ig_id": "", "fb_id": ""}
+
+    if token and ig_id:
+        payload = {
+            "media_type": "REELS",
+            "video_url": video_url,
+            "caption": caption,
+            "share_to_feed": "true",
+            "access_token": token,
+        }
+        if cover_url:
+            payload["cover_url"] = cover_url
+        c = requests.post(f"https://graph.facebook.com/v21.0/{ig_id}/media", data=payload, timeout=40)
+        c.raise_for_status()
+        creation_id = c.json()["id"]
+
+        # Poll container processing status cleanly before publishing
+        for _ in range(24):
+            time.sleep(5)
+            st = requests.get(
+                f"https://graph.facebook.com/v21.0/{creation_id}",
+                params={"fields": "status_code", "access_token": token},
+                timeout=15,
+            )
+            code = st.json().get("status_code", "") if st.status_code == 200 else ""
+            if code == "FINISHED":
+                break
+            if code == "ERROR":
+                raise RuntimeError(f"Instagram Reel container failed: {st.text[:200]}")
+
+        p = requests.post(
+            f"https://graph.facebook.com/v21.0/{ig_id}/media_publish",
+            data={"creation_id": creation_id, "access_token": token},
+            timeout=30,
+        )
+        p.raise_for_status()
+        result["ig_id"] = p.json().get("id", "")
+
+    if token and fb_page_id:
+        fb = requests.post(
+            f"https://graph.facebook.com/v21.0/{fb_page_id}/videos",
+            data={"file_url": video_url, "description": caption, "access_token": token},
+            timeout=60,
+        )
+        if fb.status_code == 200:
+            result["fb_id"] = fb.json().get("id", "")
+
+    return result
