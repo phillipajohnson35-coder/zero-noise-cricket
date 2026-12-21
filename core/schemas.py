@@ -97,7 +97,7 @@ class ClassifiedStory(BaseModel):
     action_photo_type: ActionPhotoType = ActionPhotoType.MATCH_ACTION
     jersey_context: str = ""      # e.g. "India ODI blue jersey", "Perth Scorchers BBL orange jersey"
 
-    @field_validator("raw_headline", "summary_fact", "badge_label", "context_eyebrow")
+    @field_validator("raw_headline", "summary_fact", "context_eyebrow")
     @classmethod
     def reject_placeholders(cls, v: str) -> str:
         clean = re.sub(r"\s+", " ", v).strip()
