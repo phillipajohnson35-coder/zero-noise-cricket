@@ -79,29 +79,33 @@ class MultiKeyPool:
 
 TEXT_CHAINS: Dict[str, List[Tuple[str, str]]] = {
     "editorial": [
-        ("gemini", "gemini-2.5-flash"),
-        ("groq", "llama-3.3-70b-versatile"),
-        ("cerebras", "llama-3.3-70b"),
+        ("gemini", "gemini-3.5-flash-lite"),
         ("gemini", "gemini-2.5-flash-lite"),
-        ("gemini", "gemma-4-31b-it"),
-        ("groq", "llama-3.1-8b-instant"),
+        ("gemini", "gemini-2.5-flash"),
+        ("groq", "openai/gpt-oss-120b"),
+        ("groq", "openai/gpt-oss-20b"),
         ("openrouter", "openrouter/free"),
+        ("gemini", "gemini-helium"),
+        ("cerebras", "llama-3.3-70b"),
     ],
     "auditor": [
         ("gemini", "gemini-2.5-flash"),
-        ("groq", "llama-3.3-70b-versatile"),
-        ("cerebras", "llama-3.3-70b"),
+        ("gemini", "gemini-3.5-flash-lite"),
+        ("groq", "openai/gpt-oss-120b"),
+        ("groq", "openai/gpt-oss-20b"),
         ("openrouter", "openrouter/free"),
+        ("cerebras", "llama-3.3-70b"),
     ],
 }
 
 VISION_CHAIN: List[Tuple[str, str]] = [
+    ("gemini", "gemini-3.5-flash-lite"),
     ("gemini", "gemini-2.5-flash"),
-    ("groq", "meta-llama/llama-4-scout-17b-16e-instruct"),
-    ("groq", "meta-llama/llama-4-maverick-17b-128e-instruct"),
     ("gemini", "gemini-2.5-flash-lite"),
+    ("gemini", "gemini-helium"),
     ("openrouter", "nvidia/nemotron-3.5-super-vl:free"),
 ]
+
 
 _POOL = MultiKeyPool()
 
