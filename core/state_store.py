@@ -37,8 +37,27 @@ def write_json(filename: str, data: Any) -> Path:
 
 
 _STOPWORDS = {
-    "the", "and", "for", "with", "from", "that", "this", "into", "over", "after",
-    "against", "cricket", "match", "series", "india", "team", "says", "will",
+    "the", "and", "for", "with", "from", "that", "this", "these", "those",
+    "into", "onto", "over", "under", "after", "before", "amid", "during",
+    "against", "about", "have", "has", "had", "been", "being", "were", "was",
+    "are", "not", "but", "who", "what", "when", "where", "why", "how",
+    "can", "could", "should", "would", "may", "might", "must", "will", "shall",
+    "out", "off", "back", "down", "more", "most", "very", "just", "also",
+    "only", "even", "still", "now", "new", "first", "last", "next", "ahead",
+    "set", "get", "gets", "got", "make", "makes", "made", "take", "takes",
+    "took", "give", "gives", "gave", "keep", "keeps", "alive", "pressure",
+    "wants", "want", "urges", "urge", "asks", "asked", "says", "said", "told",
+    "tells", "claims", "reveals", "slams", "reacts", "breaks", "hints", "eyes",
+    "named", "becomes", "appointed", "joins", "leaves", "quits", "signs",
+    "leads", "lead", "wins", "win", "beats", "beat", "loses", "loss", "defeats",
+    "cricket", "match", "matches", "series", "game", "games", "season", "tour",
+    "team", "squad", "player", "players", "captain", "coach", "board", "media",
+    "report", "news", "breaking", "update", "latest", "official", "big", "huge",
+    "india", "indian", "australia", "australian", "england", "english",
+    "pakistan", "south", "africa", "zealand", "lanka", "west", "indies",
+    "ipl", "wpl", "bbl", "sa20", "icc", "bcci", "bgt", "test", "tests",
+    "odi", "odis", "t20", "t20i", "t20is", "trophy", "cup", "world",
+    "2025", "2026", "2027", "2028",
 }
 
 
@@ -47,17 +66,41 @@ def story_tokens(text: str) -> Set[str]:
     return {w for w in words if len(w) > 2 and w not in _STOPWORDS}
 
 
-def is_story_duplicate(headline: str, source_url: str = "", max_entries: int = 250) -> bool:
+def _entry_age_hours(entry: Dict[str, Any]) -> float:
+    ts = entry.get("ts", "")
+    if not ts:
+        return 999.0
+    try:
+        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return max(0.0, (datetime.now(timezone.utc) - dt).total_seconds() / 3600.0)
+    except Exception:
+        return 999.0
+
+
+def is_story_duplicate(
+    headline: str,
+    source_url: str = "",
+    max_entries: int = 250,
+    recent_hours: float = 36.0,
+) -> bool:
     ledger: List[Dict[str, Any]] = read_json("published_ledger.json", [])
     new_tokens = story_tokens(headline)
     for entry in ledger[-max_entries:]:
         if source_url and entry.get("source_url") == source_url:
             return True
-        prev_tokens = set(entry.get("tokens", []))
+        prev_raw = set(entry.get("tokens", [])) | story_tokens(entry.get("headline", ""))
+        prev_tokens = {t for t in prev_raw if len(t) > 2 and t not in _STOPWORDS}
         if not new_tokens or not prev_tokens:
             continue
-        overlap = len(new_tokens & prev_tokens) / max(1, min(len(new_tokens), len(prev_tokens)))
-        if overlap >= 0.65:
+        shared = new_tokens & prev_tokens
+        overlap = len(shared) / max(1, min(len(new_tokens), len(prev_tokens)))
+        if overlap >= 0.45:
+            return True
+        # Within 36h, sharing 2+ specific entity/topic tokens (e.g. gavaskar+sandpapergate, stokes+kkr)
+        # means it is the same story reworded by another outlet or follow-up article.
+        if len(shared) >= 2 and _entry_age_hours(entry) <= recent_hours:
             return True
     return False
 

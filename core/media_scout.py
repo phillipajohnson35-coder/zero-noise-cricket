@@ -62,11 +62,13 @@ def build_action_queries(story: ClassifiedStory, qa_hint: str = "") -> List[str]
             f"{spk} interview cricket {team}",
         ])
     else:
+        # For transfers/captaincies/first-time signings (e.g. Ben Stokes named KKR captain before playing for KKR),
+        # ALWAYS fall back to a genuine real cricket/portrait photo of the player in any recent kit.
         subject = player or f"{story.team_a} vs {story.team_b}".strip(" vs")
         queries.extend([
-            f"{subject} {jersey} cricket match{hint_suffix}".strip(),
-            f"{subject} {story.tournament_or_format} cricket".strip(),
-            f"{story.raw_headline[:70]} cricket",
+            f"{subject} {jersey} cricket photo{hint_suffix}".strip(),
+            f"{subject} cricketer real photo portrait".strip(),
+            f"{subject} cricket match press conference photo".strip(),
         ])
     return [re.sub(r"\s+", " ", q).strip() for q in queries if q.strip()]
 
@@ -85,7 +87,7 @@ def search_bing_image_urls(query: str, max_urls: int = 12) -> List[str]:
             low = u.lower()
             if u in seen or any(bad in low for bad in BANNED_DOMAINS):
                 continue
-            if any(ext in low for ext in (".svg", ".gif", ".ico", "logo")):
+            if any(ext in low for ext in (".svg", ".gif", ".ico", "logo", "cartoon", "illustration", "clipart", "vector", "drawing", "sketch", "caricature")):
                 continue
             seen.add(u)
             out.append(u)

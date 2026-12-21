@@ -106,7 +106,6 @@ VISION_CHAIN: List[Tuple[str, str]] = [
     ("openrouter", "nvidia/nemotron-3.5-super-vl:free"),
 ]
 
-
 _POOL = MultiKeyPool()
 
 
@@ -188,6 +187,7 @@ def call_json(prompt: str, role: str = "editorial", image_path: Optional[str] = 
         for _ in range(attempts):
             slot = _POOL.next_healthy(provider)
             if slot is None:
+                errors.append(f"{provider}/{model} -> all_keys_on_cooldown")
                 break
             try:
                 if provider == "gemini":
@@ -197,7 +197,7 @@ def call_json(prompt: str, role: str = "editorial", image_path: Optional[str] = 
                 if status == 200:
                     return _extract_json_block(body)
                 if status in (429, 503, 500, 402):
-                    _POOL.mark_cooldown(slot, seconds=90.0 if status == 429 else 45.0)
+                    _POOL.mark_cooldown(slot, seconds=35.0 if status == 429 else 25.0)
                 errors.append(f"{provider}/{model} -> HTTP {status}")
             except Exception as exc:
                 errors.append(f"{provider}/{model} -> {type(exc).__name__}: {exc}")
