@@ -17,7 +17,7 @@ CLASSIFIER_PROMPT = """You are the Chief Cricket Fact Extractor for @zeronoisecr
 Analyze the raw feed item below and decide if it is a high-signal, publishable cricket story.
 
 STRICT RULES:
-1. If it is vague, clickbait, betting/fantasy promo, old recap, or lacks concrete facts -> return {"publishable": false, "reason": "..."}.
+1. If it is vague, clickbait, betting/fantasy promo, old recap, or lacks concrete facts -> return {{"publishable": false, "reason": "..."}}.
 2. Pick the EXACT category:
    - "batting_milestone": ONLY for a real batting landmark (50, 100, 150, 200, fastest fifty/ton). NEVER for a dismissal/duck! stat_value MUST be the exact runs (e.g. "172*", "100"), action_photo_type MUST be "batting_celebration".
    - "bowling_milestone": ONLY for a real bowling landmark (5-wicket haul, 10-wicket match haul, hat-trick). stat_value MUST be exact wickets/figures (e.g. "5/24", "5W", "HAT-TRICK"), stat_label e.g. "5-WICKET HAUL" (NEVER "100" or "RECORD KNOCK"!). action_photo_type MUST be "bowling_celebration".
