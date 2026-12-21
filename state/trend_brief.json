@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-21T18:00:53.180458+00:00",
+  "updated_at": "2026-12-21T21:01:29.340483+00:00",
   "trends": [
     {
-      "trend_name": "IPL vs PSL Ownership & Power Tussle",
-      "category": "cricket",
-      "format_hint": "Comparison carousel breaking down the USD 50M offer vs KKR counter-move, ending with a poll sticker.",
-      "cricket_angle": "Reacting to Lalit Modi's warnings, the failed USD 50M Virat Kohli PSL bid, and Gavaskar backing BCCI.",
-      "comment_joke_hook": "Bro tried to unlock Virat with a 50M cheat code and still got sent back to lobby 💀"
-    },
-    {
-      "trend_name": "Gen Z Corporate Speak & Meme Co-optation",
+      "trend_name": "Seen It Without Watching It",
       "category": "meme",
-      "format_hint": "POV Reel using corporate Gen Z buzzwords to describe chaotic cricket board politics.",
-      "cricket_angle": "Applying terms like 'bandwidth', 'toxic synergy', and 'core values' to the BCCI vs PSL drama.",
-      "comment_joke_hook": "PCB giving 'we need to realign our synergies' vibes while sliding into player DMs at 3 AM"
+      "format_hint": "3-beat text-meme Reel or 4-slide carousel. Beat 1 hook: 'Have you seen it without watching it?' Beats 2-3: relatable cricket examples (watched only the highlights, judged a player off one reel, knew the score before the ball landed). Final slide = poll CTA: 'Team Watched 📺 vs Team Seen 👀'. Also run as a Story poll sticker with the same question.",
+      "cricket_angle": "Every Indian fan has a 'I've seen it' moment — 4th innings on a 2G stream, score seen on the lock screen, innings judged purely off WhatsApp forwards. Own the universal 'I watched the match without watching the match' confession and let fans self-identify in comments.",
+      "comment_joke_hook": "Maine pura T20 dekha hai… lock screen se. 🔔🏏 #TeamSeen"
     },
     {
-      "trend_name": "Future Captaincy Shuffling (2027 Rebuilds)",
-      "category": "cricket",
-      "format_hint": "Rapid-cut reel showing the unexpected captaincy announcements like Ben Stokes for KKR and Pooran for Lucknow.",
-      "cricket_angle": "Looking ahead at IPL 2027 team leadership changes and strategic overhauls.",
-      "comment_joke_hook": "Ben Stokes captaining KKR in 2027 is the ultimate 'how did we even get here' side quest"
+      "trend_name": "Hashtag Soup Caption (#caughtOneCamera Energy)",
+      "category": "meme",
+      "format_hint": "Caption-as-meme: start the caption sincere, then let the hashtag block spiral into absurd over-tagging (#cricket #funny #memes #instagood #viral #follow #photooftheday #myguru #mylife). Burn the growing hashtag block into the Reel as it scrolls, and pin the full soup as the first comment. Works best on low-effort, high-relatability posts.",
+      "cricket_angle": "Poke fun at how every cricket page tags a simple 'name your favourite cover drive' post like it's a film festival entry. Great for engagement-bait posts where the joke IS the caption, not the content.",
+      "comment_joke_hook": "Caption itna lamba ki hashtag scroll khatam hone se pehle match khatam ho gaya 😂🏏"
     },
     {
-      "trend_name": "Vaibhav Sooryavanshi Brand & Bowler Nightmare",
+      "trend_name": "Power Co-opts Gen Z Language (Official vs Fan Translation)",
       "category": "pop_culture",
-      "format_hint": "Highlight reel of young prodigies destroying bowling attacks, synced with a high-energy trending background track.",
-      "cricket_angle": "Focusing on Vaibhav Sooryavanshi emerging as both a bowler's worst nightmare and a brand's dream in 2026.",
-      "comment_joke_hook": "Bro is doing tax planning and homework while destroying international bowling attacks 😭"
+      "format_hint": "Carousel: Slide 1 = stiff official statement in corporate English, Slide 2 = 'Fan translation' in Gen Z Hinglish. Or split-screen Reel: 'What the board says' vs 'What we actually heard'. Keep the tone affectionate-roast, not bitter — safe for a media brand.",
+      "cricket_angle": "Boards, franchises and sponsors have all discovered slang — 'we're vibing with the fans', 'this season is a mood', 'big energy'. Mine the gap between the PR caption and the on-field reality: the statement says 'delighted to announce', the fans hear 'we have no idea what we're doing'.",
+      "comment_joke_hook": "Official: 'We are delighted to announce.' Fans: kuch toh hua hai, abhi samajh nahi aaya 😐🏏"
     },
     {
-      "trend_name": "Have You Seen It Without Watching It?",
+      "trend_name": "In My Hood We… (Street Cricket Rules)",
+      "category": "cricket",
+      "format_hint": "5-slide carousel or fast-cut Reel: one Indian city per slide with its 'In my hood we…' street-cricket rule (doebolti, tape-ball, chair wickets, chair-umpire appeals, last-man-out disputes). End card: 'Tag your hood 👇'. Best run as a weekly recurring series so the audience waits for the next city.",
+      "cricket_angle": "Street cricket is where 90% of Indian cricketers start — no helmets, no umpires, infinite arguments. Each city's 'in my hood' rule is a tiny cricket-culture bit that lets fans from every region feel seen and defend their area in comments.",
+      "comment_joke_hook": "In my hood we don't argue about the rules, we argue about who was last out 😂🏏"
+    },
+    {
+      "trend_name": "No Stardom, No Show-Off (Tera Yaar Hoon Main Audio)",
       "category": "audio_hook",
-      "format_hint": "Text-on-screen reel showing iconic cricket moments that everyone witnessed through reels and memes, even without watching live.",
-      "cricket_angle": "Highlighting how modern cricket consumption happens entirely through viral clips and Twitter wars.",
-      "comment_joke_hook": "Me explaining a 5-hour Test match entirely based on 3 Instagram reels and one meme"
+      "format_hint": "Reel using the 'Tera Yaar Hoon Main' audio (or a lo-fi/slowed version) over a slow-cut emotional montage: lone fan in the stands, small-town kid on a dusty pitch, tail-ender hanging at the end, then the boundary. Text overlay: 'No stardom. No show-off. Just yaari.' Save it as a reusable audio template for all sentimental cricket edits.",
+      "cricket_angle": "Ties the humble-celebrity moment to cricket's softest emotions — the star who waves at the boundary rope, the fan who never leaves the ground, the gully team playing purely for love. High-share, high-save sentimental content that balances out the meme-heavy feed.",
+      "comment_joke_hook": "Ye audio lagate hi tail-ender ka shot yaad aa gaya 🥹🏏 #TeraYaarHoonMain"
     }
   ]
 }
