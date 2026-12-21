@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-21T15:00:55.546078+00:00",
+  "updated_at": "2026-12-21T18:00:53.180458+00:00",
   "trends": [
     {
-      "trend_name": "‘Have you seen it without watching it?’ audio hook",
-      "category": "audio_hook",
-      "format_hint": "Short 15‑sec Reel using only stadium sounds, crowd chants or a famous commentary line; overlay text asking the question and reveal the clip at the end",
-      "cricket_angle": "Use iconic IPL moments (e.g., a six, a wicket celebration) where the visual is hidden—fans guess the play from the audio, then reveal the clip; tie to upcoming matches to boost hype",
-      "comment_joke_hook": "‘When you hear the crowd go wild but you’re still on the couch… #SeenItNotWatched’"
-    },
-    {
-      "trend_name": "Gen‑Z political meme lingo meets cricket politics",
-      "category": "meme",
-      "format_hint": "Carousel of meme panels swapping political buzzwords (e.g., ‘cancel culture’, ‘woke’) with cricket terms like ‘auction drama’, ‘captaincy saga’; use bold Telugu‑English captions",
-      "cricket_angle": "Highlight the IPL vs PSL power tussle, player contract leaks, and BCCI’s stance using the same snarky language Gen‑Z uses for politics—makes the cricket feud feel current",
-      "comment_joke_hook": "‘When the board drops a policy and we’re all like “Yo, that’s straight fire!” #CricketCancelCulture’"
-    },
-    {
-      "trend_name": "Bigg Boss Telugu drama x cricket crossover",
-      "category": "pop_culture",
-      "format_hint": "Reel mash‑up: split‑screen of a heated BB10 argument on one side and a heated IPL captaincy debate on the other; add a trending Telugu audio clip for comedic sync",
-      "cricket_angle": "Draw parallels between BB contestants’ ‘alliances’ and IPL team strategies; tease upcoming ‘reality‑show‑style’ captain swaps to keep fans hooked",
-      "comment_joke_hook": "‘If BB10 had a captain’s hat, who’d wear it? 🤔 #BiggBossMeetsIPL’"
-    },
-    {
-      "trend_name": "Captaincy Carousel: Who’s the real boss?",
+      "trend_name": "IPL vs PSL Ownership & Power Tussle",
       "category": "cricket",
-      "format_hint": "Carousel post of 5 slides: each slide features a captain (KL Rahul, Nicholas Pooran, etc.) with a quirky ‘boss level’ meter, stats, and a meme caption; encourage poll in Stories",
-      "cricket_angle": "Leverage recent captaincy statements (Rahul’s 2‑3 day decision, Pooran’s appointment) to spark debate on leadership styles and fan loyalty",
-      "comment_joke_hook": "‘Captain’s log: Day 1 – still figuring out the coffee machine. ☕️ #BossLevel’"
+      "format_hint": "Comparison carousel breaking down the USD 50M offer vs KKR counter-move, ending with a poll sticker.",
+      "cricket_angle": "Reacting to Lalit Modi's warnings, the failed USD 50M Virat Kohli PSL bid, and Gavaskar backing BCCI.",
+      "comment_joke_hook": "Bro tried to unlock Virat with a 50M cheat code and still got sent back to lobby 💀"
     },
     {
-      "trend_name": "IPL vs PSL salary showdown meme war",
+      "trend_name": "Gen Z Corporate Speak & Meme Co-optation",
       "category": "meme",
-      "format_hint": "Reel using split‑screen ‘price tag’ graphics: IPL offers vs PSL offers (e.g., Travis Head’s record deal); add a popular ‘money rain’ audio and caption “Choose your side”",
-      "cricket_angle": "Capitalize on the ongoing media buzz about massive contracts, player loyalty, and BCCI’s tough stance; position the brand as the neutral commentator with humor",
-      "comment_joke_hook": "‘When your wallet says IPL but your heart says PSL… #SalaryDrama’"
+      "format_hint": "POV Reel using corporate Gen Z buzzwords to describe chaotic cricket board politics.",
+      "cricket_angle": "Applying terms like 'bandwidth', 'toxic synergy', and 'core values' to the BCCI vs PSL drama.",
+      "comment_joke_hook": "PCB giving 'we need to realign our synergies' vibes while sliding into player DMs at 3 AM"
+    },
+    {
+      "trend_name": "Future Captaincy Shuffling (2027 Rebuilds)",
+      "category": "cricket",
+      "format_hint": "Rapid-cut reel showing the unexpected captaincy announcements like Ben Stokes for KKR and Pooran for Lucknow.",
+      "cricket_angle": "Looking ahead at IPL 2027 team leadership changes and strategic overhauls.",
+      "comment_joke_hook": "Ben Stokes captaining KKR in 2027 is the ultimate 'how did we even get here' side quest"
+    },
+    {
+      "trend_name": "Vaibhav Sooryavanshi Brand & Bowler Nightmare",
+      "category": "pop_culture",
+      "format_hint": "Highlight reel of young prodigies destroying bowling attacks, synced with a high-energy trending background track.",
+      "cricket_angle": "Focusing on Vaibhav Sooryavanshi emerging as both a bowler's worst nightmare and a brand's dream in 2026.",
+      "comment_joke_hook": "Bro is doing tax planning and homework while destroying international bowling attacks 😭"
+    },
+    {
+      "trend_name": "Have You Seen It Without Watching It?",
+      "category": "audio_hook",
+      "format_hint": "Text-on-screen reel showing iconic cricket moments that everyone witnessed through reels and memes, even without watching live.",
+      "cricket_angle": "Highlighting how modern cricket consumption happens entirely through viral clips and Twitter wars.",
+      "comment_joke_hook": "Me explaining a 5-hour Test match entirely based on 3 Instagram reels and one meme"
     }
   ]
 }
