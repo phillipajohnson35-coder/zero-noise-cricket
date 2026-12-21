@@ -1,51 +1,4 @@
 {
-  "img_97410d": {
-    "story": {
-      "category": "breaking_news",
-      "badge_label": "BREAKING",
-      "context_eyebrow": "IND VS SL \u2022 T20I SERIES",
-      "raw_headline": "Kusal Mendis focuses on building new team and blooding youngsters ahead of T20Is against India",
-      "summary_fact": "Sri Lanka captain highlighted 21-year-old Jayawardena as their next opener and emphasized the experience of their spinners ahead of the series against India.",
-      "source_domain": "cricinfo.com",
-      "source_url": "https://www.cricinfo.com/ci/content/story/1567933.html?ex_cid=OTC-RSS",
-      "source_tier": 1,
-      "player_name": "Kusal Mendis",
-      "team_a": "Sri Lanka",
-      "team_b": "India",
-      "tournament_or_format": "T20I",
-      "venue": "",
-      "stat_value": "",
-      "stat_label": "",
-      "match_margin": "",
-      "innings_score": "",
-      "top_performer_line": "",
-      "speaker": "Kusal Mendis",
-      "exact_quote": "",
-      "action_photo_type": "press_conference",
-      "jersey_context": "Sri Lanka T20I blue jersey"
-    },
-    "copy": {
-      "headline": "KUSAL MENDIS UNVEILS BOLD TRANSITION PLAN FOR INDIA SERIES",
-      "highlight_phrase": "BOLD TRANSITION PLAN",
-      "subline": "Sri Lanka captain highlights young talent and experienced spinners ahead of the T20I clash.",
-      "cta_pill": "NEW ERA LOADING",
-      "caption": "A bold new era begins for Sri Lanka cricket! \ud83c\uddf1\ud83c\uddf0\n\nCaptain Kusal Mendis is putting his faith in the future, hyping up 21-year-old Jayawardena as their next big opener while leaning on their spin heavyweights to take down Team India.\n\nCan this fresh squad pull off a massive upset against India, or is the experience gap too wide? Drop your predictions below \ud83d\udc47\n\n#KusalMendis #INDvSL #SriLankaCricket #TeamIndia #T20I #CricketTwitter #FutureStars",
-      "hashtags": [
-        "#KusalMendis",
-        "#INDvSL",
-        "#SriLankaCricket",
-        "#TeamIndia",
-        "#T20I",
-        "#CricketTwitter",
-        "#FutureStars"
-      ],
-      "headline_score": 8.5,
-      "trend_used": "Future Captaincy Shuffling (2027 Rebuilds)"
-    },
-    "reason": "[FactCaptionConsistencyInspector 2.0/10] Replace the meme image with a correct, genuine action or press conference photo of Kusal Mendis. | [ActionJerseyMatchInspector 1.0/10] Use a proper press conference or cricket photo of Kusal Mendis in a cricket context. | [LayoutTypographyInspector 7.0/10] Remove meme text overlays entirely or ensure text contrast and positioning are clean and legible.",
-    "created_at": 1797882480.5638905,
-    "expires_at": 1797886080.5638907
-  },
   "img_8748be": {
     "story": {
       "category": "breaking_news",
@@ -139,5 +92,53 @@
     "reason": "[ActionJerseyMatchInspector 0.0/10] Replace the image entirely with a proper portrait photo of cricketer Nicholas Pooran.",
     "created_at": 1797884418.0342097,
     "expires_at": 1797888018.03421
+  },
+  "img_645bd8": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "IPL AUCTION",
+      "raw_headline": "Shai Hope acquired by Sunrisers at IPL auction",
+      "summary_fact": "West Indies batter Shai Hope has been snapped up by the Sunrisers franchise at the IPL auction.",
+      "source_domain": "Zero Noise Desk",
+      "source_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE95RVF2NHhURkFQVzZBRkNScjhUZVFiRVNOakxFRUd6RjhjelEwQkhDWHhFdlk2N29Qd29ubWw2dk8tSjNNYVl1UVY1T1BfN0xoZG9qNnVLWm5idFY4SjdwRjVkN1dhd0Y2cHM5RnZjODUySUJrbjdTbmktUEthZw?oc=5",
+      "source_tier": 1,
+      "player_name": "Shai Hope",
+      "team_a": "Sunrisers Hyderabad",
+      "team_b": "",
+      "tournament_or_format": "Indian Premier League",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "portrait",
+      "jersey_context": "Sunrisers IPL jersey"
+    },
+    "copy": {
+      "headline": "ORANGE ARMY LANDS WEST INDIES STALWART SHAI HOPE",
+      "highlight_phrase": "WEST INDIES STALWART",
+      "subline": "West Indies batter Shai Hope has been acquired by Sunrisers Hyderabad at the IPL auction.",
+      "cta_pill": "RATE THIS BUY BELOW!",
+      "caption": "ORANGE ARMY LANDS SHAI HOPE! \ud83e\udde1\n\nSunrisers Hyderabad bolster their batting lineup by snapping up the West Indies white-ball stalwart at the IPL auction.\n\nWhere does Shai Hope fit into this explosive playing XI? Drop your batting order predictions below \ud83d\udc47\n\n#ShaiHope #SunrisersHyderabad #SRH #IPLAuction #IPL2024 #CricketNews #WestIndiesCricket #OrangeArmy",
+      "hashtags": [
+        "#ShaiHope",
+        "#SunrisersHyderabad",
+        "#SRH",
+        "#IPLAuction",
+        "#IPL2024",
+        "#CricketNews",
+        "#WestIndiesCricket",
+        "#OrangeArmy"
+      ],
+      "headline_score": 8.8,
+      "trend_used": ""
+    },
+    "reason": "[ActionJerseyMatchInspector 0.0/10] Replace the medical X-ray image immediately with a genuine portrait photo of cricketer Shai Hope.",
+    "created_at": 1797886584.731064,
+    "expires_at": 1797890184.7310646
   }
 }
