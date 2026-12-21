@@ -31,7 +31,7 @@ USER_AGENT = (
 BANNED_DOMAINS = (
     "shutterstock.com", "gettyimages.com", "alamy.com", "istockphoto.com",
     "dreamstime.com", "123rf.com", "vecteezy.com", "freepik.com",
-    "pinterest.com", "tiktok.com",
+    "pinterest.com", "tiktok.com", "wikimedia.org", "wikipedia.org", "wikia.nocookie.net", "fandom.com", "imdb.com", "themoviedb.org", "rottentomatoes.com", "wallpaperaccess.com", "wallpapercave.com", "tenor.com",
 )
 
 
