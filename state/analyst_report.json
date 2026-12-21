@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-21T08:42:38.387238+00:00",
+  "report_type": "weekly_audit",
+  "followers_count": 8,
+  "avg_reach_per_post": 10.1,
+  "engagement_rate_pct": 7.43,
+  "target_summary": "Target: grow followers and reach steadily every week; current followers=8, avg_reach=10.1, eng_rate=7.43%; recent posts show almost all images have reach=0 and no saves/shares.",
+  "pace_status": "behind",
+  "top_format": "VIDEO",
+  "bottleneck": "The lone video with reach 109 is the only reach driver; images have reach=0 and no saves/shares, so follows/saves/shares are not growing. #1 bottleneck is lack of video-led, interactive, shareable content.",
+  "ceo_action_items": [
+    "Switch content mix to 70% short video (cricket news/highlights) and 30% static teaser images; post at least 3 videos per week.",
+    "Reinvest the only reach-driving video: boost it, replicate its hook/format, and add a follow CTA; use it as the template for daily 15-30s clips.",
+    "Add interactive hooks to every post: ask a cricket question, run a poll, or prompt 'guess the player'; include explicit CTA to follow and share.",
+    "Run a weekly cricket recap series with consistent posting time, and kill any image with reach=0 or likes but no reach."
+  ],
+  "founder_digest": "Followers stuck at 8; avg reach only 10.1.\nOnly one video reached 109; all images had reach 0.\nSaves/shares are zero; engagement is not compounding.\nBottleneck is lack of video-led, interactive, shareable content.\nCEO must pivot to video-first, add CTAs, and scale the one viral format."
+}

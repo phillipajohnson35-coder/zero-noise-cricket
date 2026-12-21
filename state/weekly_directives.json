@@ -1,0 +1,15 @@
+{
+  "updated_at": "2026-12-21T08:43:07.857627+00:00",
+  "active_target": "Grow followers & reach steadily",
+  "carousels_per_week": 5,
+  "evergreen_reels_per_week": 2,
+  "hype_edits_per_week": 3,
+  "priority_hooks": [
+    "Guess the player before the reveal — comment your answer below!",
+    "Cricket question: who holds this record? Drop your pick in the comments!",
+    "Poll: who takes this match? Vote, then follow @zeronoisecricket for daily highlights!"
+  ],
+  "qa_min_score": 8.0,
+  "monetization_stage": "audience_building",
+  "board_memo": "Next week we pivot video-first: 70% short-form video — daily 15–30s cricket news/highlights clips templated on our lone 109-reach video, plus 2 evergreen history reels and 3 hype edits — against 30% static teaser carousels, clearing the 3-videos-per-week floor. Every post carries an interactive hook (cricket question, poll, or guess-the-player) plus explicit follow/share CTAs, and we boost the reach-driving video to scale its format. We launch a fixed-time weekly cricket recap series, kill any image posting reach=0 or likes-without-reach, and hold all visuals to QA min 8.0. Monetization stays in audience_building — no revenue pushes until followers and reach compound off the video-led mix."
+}
