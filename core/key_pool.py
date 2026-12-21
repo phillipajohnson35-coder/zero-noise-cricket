@@ -1,7 +1,8 @@
 """
 Zero Noise Cricket v2.0 — Multi-API Key Pool & Model Router
 Supports comma-separated free API keys per provider in GitHub Secrets:
-  GEMINI_API_KEYS, GROQ_API_KEYS, OPENROUTER_API_KEYS, CEREBRAS_API_KEYS
+  GEMINI_API_KEYS, GROQ_API_KEYS, INFERWAY_API_KEYS, MALIBU_API_KEYS,
+  OPENROUTER_API_KEYS, CEREBRAS_API_KEYS
 Automatically cools down rate-limited (429/503) keys and rotates to healthy keys.
 """
 
@@ -12,7 +13,7 @@ import json
 import os
 import re
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 import requests
@@ -36,6 +37,8 @@ class MultiKeyPool:
         self._slots: Dict[str, List[KeySlot]] = {
             "gemini": self._load_keys("GEMINI_API_KEYS", "GEMINI_API_KEY"),
             "groq": self._load_keys("GROQ_API_KEYS", "GROQ_API_KEY"),
+            "inferway": self._load_keys("INFERWAY_API_KEYS", "INFERWAY_API_KEY"),
+            "malibu": self._load_keys("MALIBU_API_KEYS", "MALIBU_API_KEY"),
             "openrouter": self._load_keys("OPENROUTER_API_KEYS", "OPENROUTER_API_KEY"),
             "cerebras": self._load_keys("CEREBRAS_API_KEYS", "CEREBRAS_API_KEY"),
         }
@@ -72,7 +75,7 @@ class MultiKeyPool:
         return None
 
     @staticmethod
-    def mark_cooldown(slot: KeySlot, seconds: float = 65.0) -> None:
+    def mark_cooldown(slot: KeySlot, seconds: float = 35.0) -> None:
         slot.failures += 1
         slot.cooldown_until = time.time() + seconds
 
@@ -82,6 +85,9 @@ TEXT_CHAINS: Dict[str, List[Tuple[str, str]]] = {
         ("gemini", "gemini-3.5-flash-lite"),
         ("gemini", "gemini-2.5-flash-lite"),
         ("gemini", "gemini-2.5-flash"),
+        ("inferway", "qwen/qwen4-35b-a3b-uncensored"),
+        ("malibu", "deepseek-v4.1-flash-1214-uncensored"),
+        ("malibu", "glm-5.3-flash-uncensored"),
         ("groq", "openai/gpt-oss-120b"),
         ("groq", "openai/gpt-oss-20b"),
         ("openrouter", "openrouter/free"),
@@ -90,9 +96,12 @@ TEXT_CHAINS: Dict[str, List[Tuple[str, str]]] = {
     ],
     "auditor": [
         ("gemini", "gemini-2.5-flash"),
+        ("inferway", "qwen/qwen4-35b-a3b-uncensored"),
+        ("malibu", "deepseek-v4.1-flash-1214-uncensored"),
         ("gemini", "gemini-3.5-flash-lite"),
         ("groq", "openai/gpt-oss-120b"),
         ("groq", "openai/gpt-oss-20b"),
+        ("malibu", "glm-5.3-flash-uncensored"),
         ("openrouter", "openrouter/free"),
         ("cerebras", "llama-3.3-70b"),
     ],
@@ -102,6 +111,7 @@ VISION_CHAIN: List[Tuple[str, str]] = [
     ("gemini", "gemini-3.5-flash-lite"),
     ("gemini", "gemini-2.5-flash"),
     ("gemini", "gemini-2.5-flash-lite"),
+    ("inferway", "qwen/qwen4-35b-a3b-uncensored"),
     ("gemini", "gemini-helium"),
     ("openrouter", "nvidia/nemotron-3.5-super-vl:free"),
 ]
@@ -142,7 +152,15 @@ def _call_gemini(api_key: str, model: str, prompt: str, image_path: Optional[str
     return 200, text
 
 
-def _call_openai_compat(base_url: str, api_key: str, model: str, prompt: str, image_path: Optional[str] = None, timeout: int = 40) -> Tuple[int, str]:
+def _call_openai_compat(
+    base_url: str,
+    api_key: str,
+    model: str,
+    prompt: str,
+    image_path: Optional[str] = None,
+    timeout: int = 40,
+    use_json_mode: bool = True,
+) -> Tuple[int, str]:
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
     content: Any = prompt
     if image_path and Path(image_path).exists():
@@ -157,9 +175,13 @@ def _call_openai_compat(base_url: str, api_key: str, model: str, prompt: str, im
         "messages": [{"role": "user", "content": content}],
         "temperature": 0.35,
     }
-    if not image_path:
+    if use_json_mode and not image_path:
         payload["response_format"] = {"type": "json_object"}
     resp = requests.post(base_url, headers=headers, json=payload, timeout=timeout)
+    # Some open-weight providers reject response_format=json_object with HTTP 400; retry cleanly without it.
+    if resp.status_code == 400 and "response_format" in payload:
+        payload.pop("response_format", None)
+        resp = requests.post(base_url, headers=headers, json=payload, timeout=timeout)
     if resp.status_code != 200:
         return resp.status_code, resp.text[:300]
     data = resp.json()
@@ -168,6 +190,8 @@ def _call_openai_compat(base_url: str, api_key: str, model: str, prompt: str, im
 
 _OPENAI_URLS = {
     "groq": "https://api.groq.com/openai/v1/chat/completions",
+    "inferway": "https://api.inferway.ai/v1/chat/completions",
+    "malibu": "https://api.malibu.tech/v1/chat/completions",
     "openrouter": "https://openrouter.ai/api/v1/chat/completions",
     "cerebras": "https://api.cerebras.ai/v1/chat/completions",
 }
@@ -182,8 +206,9 @@ def call_json(prompt: str, role: str = "editorial", image_path: Optional[str] = 
     errors: List[str] = []
 
     for provider, model in chain:
-        # Try up to all configured keys for this provider before moving to next model
-        attempts = max(1, _POOL.count(provider))
+        if _POOL.count(provider) == 0:
+            continue
+        attempts = _POOL.count(provider)
         for _ in range(attempts):
             slot = _POOL.next_healthy(provider)
             if slot is None:
@@ -193,7 +218,14 @@ def call_json(prompt: str, role: str = "editorial", image_path: Optional[str] = 
                 if provider == "gemini":
                     status, body = _call_gemini(slot.api_key, model, prompt, image_path=image_path)
                 else:
-                    status, body = _call_openai_compat(_OPENAI_URLS[provider], slot.api_key, model, prompt, image_path=image_path)
+                    status, body = _call_openai_compat(
+                        _OPENAI_URLS[provider],
+                        slot.api_key,
+                        model,
+                        prompt,
+                        image_path=image_path,
+                        use_json_mode=(provider in ("groq", "cerebras")),
+                    )
                 if status == 200:
                     return _extract_json_block(body)
                 if status in (429, 503, 500, 402):
