@@ -1,0 +1,50 @@
+{
+  "img_c68df2": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "IND VS SL \u2022 ODI",
+      "raw_headline": "Sri Lanka's Pavan Rathnayake receives signed jersey from childhood hero Virat Kohli",
+      "summary_fact": "Following the ODI series, Sri Lanka's Pavan Rathnayake received a signed India jersey from Virat Kohli after scoring 119 off 87 balls in the opening match.",
+      "source_domain": "timesofindia.indiatimes.com",
+      "source_url": "https://timesofindia.indiatimes.com/sports/cricket/india-vs-sri-lanka/once-my-childhood-inspiration-sri-lanka-star-pavan-rathnayake-shares-special-moment-with-virat-kohli/articleshow/136929927.cms",
+      "source_tier": 1,
+      "player_name": "Pavan Rathnayake",
+      "team_a": "India",
+      "team_b": "Sri Lanka",
+      "tournament_or_format": "ODI",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "portrait",
+      "jersey_context": "India ODI blue jersey"
+    },
+    "copy": {
+      "headline": "SRI LANKA STAR RATHNAYAKE MEETS CHILDHOOD HERO KOHLI",
+      "highlight_phrase": "RATHNAYAKE MEETS CHILDHOOD",
+      "subline": "After smashing 119 off 87 balls in the opening ODI match, Pavan Rathnayake was gifted a signed jersey by Virat Kohli.",
+      "cta_pill": "RATE THIS MOMENT 10/10",
+      "caption": "From idolizing him on TV to getting his signed jersey \ud83e\udd79\n\nAfter smashing a brilliant 119 off 87 balls against India, Sri Lanka's Pavan Rathnayake had a fanboy moment with his ultimate childhood inspiration, Virat Kohli. This is what the game is all about! \ud83d\udc10\n\nRate this core memory out of 10 \ud83d\udc47\n\n#ViratKohli #PavanRathnayake #INDvSL #CricketTwitter #TeamIndia #SriLankaCricket #WholesomeMoment #ODI",
+      "hashtags": [
+        "#ViratKohli",
+        "#PavanRathnayake",
+        "#INDvSL",
+        "#CricketTwitter",
+        "#TeamIndia",
+        "#SriLankaCricket",
+        "#WholesomeMoment",
+        "#ODI"
+      ],
+      "headline_score": 9.3,
+      "trend_used": ""
+    },
+    "reason": "[ActionJerseyMatchInspector 0.0/10] Replace the AWS S3 bucket graphic with a real portrait photo of Pavan Rathnayake or Virat Kohli as required by the story facts.",
+    "created_at": 1797881107.530288,
+    "expires_at": 1797884707.5302882
+  }
+}
