@@ -46,5 +46,52 @@
     "reason": "[ActionJerseyMatchInspector 0.0/10] Replace the AWS S3 bucket graphic with a real portrait photo of Pavan Rathnayake or Virat Kohli as required by the story facts.",
     "created_at": 1797881107.530288,
     "expires_at": 1797884707.5302882
+  },
+  "img_97410d": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "IND VS SL \u2022 T20I SERIES",
+      "raw_headline": "Kusal Mendis focuses on building new team and blooding youngsters ahead of T20Is against India",
+      "summary_fact": "Sri Lanka captain highlighted 21-year-old Jayawardena as their next opener and emphasized the experience of their spinners ahead of the series against India.",
+      "source_domain": "cricinfo.com",
+      "source_url": "https://www.cricinfo.com/ci/content/story/1567933.html?ex_cid=OTC-RSS",
+      "source_tier": 1,
+      "player_name": "Kusal Mendis",
+      "team_a": "Sri Lanka",
+      "team_b": "India",
+      "tournament_or_format": "T20I",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "Kusal Mendis",
+      "exact_quote": "",
+      "action_photo_type": "press_conference",
+      "jersey_context": "Sri Lanka T20I blue jersey"
+    },
+    "copy": {
+      "headline": "KUSAL MENDIS UNVEILS BOLD TRANSITION PLAN FOR INDIA SERIES",
+      "highlight_phrase": "BOLD TRANSITION PLAN",
+      "subline": "Sri Lanka captain highlights young talent and experienced spinners ahead of the T20I clash.",
+      "cta_pill": "NEW ERA LOADING",
+      "caption": "A bold new era begins for Sri Lanka cricket! \ud83c\uddf1\ud83c\uddf0\n\nCaptain Kusal Mendis is putting his faith in the future, hyping up 21-year-old Jayawardena as their next big opener while leaning on their spin heavyweights to take down Team India.\n\nCan this fresh squad pull off a massive upset against India, or is the experience gap too wide? Drop your predictions below \ud83d\udc47\n\n#KusalMendis #INDvSL #SriLankaCricket #TeamIndia #T20I #CricketTwitter #FutureStars",
+      "hashtags": [
+        "#KusalMendis",
+        "#INDvSL",
+        "#SriLankaCricket",
+        "#TeamIndia",
+        "#T20I",
+        "#CricketTwitter",
+        "#FutureStars"
+      ],
+      "headline_score": 8.5,
+      "trend_used": "Future Captaincy Shuffling (2027 Rebuilds)"
+    },
+    "reason": "[FactCaptionConsistencyInspector 2.0/10] Replace the meme image with a correct, genuine action or press conference photo of Kusal Mendis. | [ActionJerseyMatchInspector 1.0/10] Use a proper press conference or cricket photo of Kusal Mendis in a cricket context. | [LayoutTypographyInspector 7.0/10] Remove meme text overlays entirely or ensure text contrast and positioning are clean and legible.",
+    "created_at": 1797882480.5638905,
+    "expires_at": 1797886080.5638907
   }
 }
