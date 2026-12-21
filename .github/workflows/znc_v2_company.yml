@@ -14,6 +14,7 @@ on:
       - midweek_pulse
       - weekly_board
       - manual_learn
+      - manual_photo
       - brand_desk
       - set_target
   workflow_dispatch:
@@ -35,6 +36,7 @@ on:
           - midweek_pulse
           - weekly_board
           - manual_learn
+          - manual_photo
           - brand_desk
           - set_target
       payload:
@@ -88,7 +90,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Install FFmpeg (for Reels, Hype & Video /learn)
-        if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit' || env.JOB_NAME == 'manual_learn'
+        if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit' || env.JOB_NAME == 'manual_photo' || env.JOB_NAME == 'manual_learn'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Setup Node.js 20 & Remotion Studio (Reels only)
@@ -103,7 +105,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Cache Playwright Chromium
-        if: env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit'
+        if: env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit' || env.JOB_NAME == 'manual_photo'
         id: pw-cache
         uses: actions/cache@v4
         with:
@@ -111,11 +113,11 @@ jobs:
           key: playwright-chromium-${{ hashFiles('requirements.txt') }}
 
       - name: Install Chromium binary if cache miss
-        if: (env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit') && steps.pw-cache.outputs.cache-hit != 'true'
+        if: (env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit' || env.JOB_NAME == 'manual_photo') && steps.pw-cache.outputs.cache-hit != 'true'
         run: playwright install chromium --with-deps
 
       - name: Ensure Chromium OS deps
-        if: (env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit') && steps.pw-cache.outputs.cache-hit == 'true'
+        if: (env.JOB_NAME == 'breaking_news' || env.JOB_NAME == 'daily_carousel' || env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit' || env.JOB_NAME == 'manual_photo') && steps.pw-cache.outputs.cache-hit == 'true'
         run: playwright install-deps chromium
 
       - name: Run v2.0 Department Job
