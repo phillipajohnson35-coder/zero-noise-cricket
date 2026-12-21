@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 
 from core.media_scout import download_verified_photo, make_clean_cutout
 from core.schemas import AnalystReport, CEODirectives, StoryCategory
-from core.state_store import read_json, record_published_story, write_json
+from core.state_store import is_story_duplicate, read_json, record_published_story, write_json
 from departments.agency_brain.ceo_agent import run_ceo_strategy_update
 from departments.agency_brain.daily_learner import learn_from_manual_upload
 from departments.agency_brain.data_analyst import run_data_analyst_report
@@ -62,7 +62,36 @@ OUT_DIR = ROOT / "rendered_output"
 MAX_QA_RETRIES = 2
 
 
+
+def _prune_expired_photo_requests(ttl_seconds: int = 3600) -> None:
+    """Aborts any pending photo request where Founder did not reply within 1 hour."""
+    import json as _json, time as _time
+    pending_file = ROOT / "state" / "pending_photo_requests.json"
+    if not pending_file.exists():
+        return
+    try:
+        pending = _json.loads(pending_file.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    now = _time.time()
+    kept = {}
+    changed = False
+    for req_id, entry in pending.items():
+        expires_at = float(entry.get("expires_at", 0))
+        if expires_at and now > expires_at:
+            st = entry.get("story", {})
+            headline = st.get("raw_headline", req_id)
+            record_published_story(headline, "aborted_no_photo", st.get("source_url", ""))
+            notify_telegram(f"⏭️ [ABORTED — 1h Photo Timeout] {headline}\nNo photo received within 1 hour; skipped permanently.")
+            changed = True
+        else:
+            kept[req_id] = entry
+    if changed:
+        pending_file.write_text(_json.dumps(kept, indent=2), encoding="utf-8")
+
+
 def run_breaking_news_cycle(dry_run: bool = False) -> int:
+    _prune_expired_photo_requests(3600)
     fresh_items = fetch_fresh_cricket_items(max_age_hours=4.0, limit=10)
     if not fresh_items:
         print("[v2.0 Scout] No fresh non-duplicate stories in the last 4 hours.")
@@ -72,6 +101,10 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
     for raw in fresh_items:
         story = classify_raw_item(raw)
         if story is None:
+            continue
+        dedup_key = f"{story.raw_headline} {story.player_name} {story.team_a}".strip()
+        if is_story_duplicate(dedup_key, source_url=story.source_url):
+            print(f"[v2.0 Dedup] Skipping duplicate story context: {story.raw_headline}")
             continue
 
         work_dir = OUT_DIR / f"post_{uuid.uuid4().hex[:8]}"
@@ -102,8 +135,28 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
             qa_feedback = verdict.regeneration_feedback
 
         if not final_png or not final_copy:
-            reason = verdict.regeneration_feedback if verdict else "Media/cutout unavailable"
-            notify_telegram(f"⚠️ [v2.0 QA HELD] {story.raw_headline}\nReason: {reason}")
+            reason = verdict.regeneration_feedback if verdict else "No matching real cricket photo found"
+            req_id = f"img_{uuid.uuid4().hex[:6]}"
+            pending_file = ROOT / "state" / "pending_photo_requests.json"
+            pending_file.parent.mkdir(parents=True, exist_ok=True)
+            import json as _json
+            pending = _json.loads(pending_file.read_text(encoding="utf-8")) if pending_file.exists() else {}
+            import time as _time
+            pending[req_id] = {
+                "story": story.model_dump(mode="json"),
+                "copy": copy.model_dump(mode="json") if "copy" in locals() and copy else {},
+                "reason": reason,
+                "created_at": _time.time(),
+                "expires_at": _time.time() + 3600,
+            }
+            pending_file.write_text(_json.dumps(pending, indent=2), encoding="utf-8")
+            notify_telegram(
+                f"📸 [PHOTO NEEDED — {req_id}]\n"
+                f"Story: {story.raw_headline}\n"
+                f"Reason: {reason}\n\n"
+                f"Reply with a real photo of {story.player_name or story.team_a or 'this story'} "
+                f"captioned: /photo {req_id}\n(If no photo is sent within 1 hour, this story is aborted automatically.)"
+            )
             continue
 
         if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
@@ -111,7 +164,7 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
 
         img_url = upload_to_cloudinary(final_png)
         res = publish_to_instagram_and_facebook(img_url, final_copy.caption)
-        record_published_story(story.raw_headline, story.category.value, story.source_url, ig_id=res.get("ig_id", ""))
+        record_published_story(f"{story.raw_headline} | {final_copy.headline} {story.player_name} {story.team_a}".strip(), story.category.value, story.source_url, ig_id=res.get("ig_id", ""))
         notify_telegram(
             f"✅ [v2.0 AUTO-PUBLISHED] {final_copy.headline}\nCategory: {story.category.value} | QA: {verdict.overall_score}/10",
             photo_path=final_png,
