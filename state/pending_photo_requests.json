@@ -1,19 +1,19 @@
 {
-  "img_a34a23": {
+  "img_b1a015": {
     "story": {
       "category": "breaking_news",
       "badge_label": "BREAKING",
-      "context_eyebrow": "NEW ZEALAND \u2022 TEST TOUR",
-      "raw_headline": "Mitchell Santner rejoins New Zealand squad for Melbourne Test",
-      "summary_fact": "Mitchell Santner returns to the New Zealand squad ahead of the Melbourne Test after recovering from a fractured right hand.",
-      "source_domain": "cricinfo.com",
-      "source_url": "https://www.cricinfo.com/ci/content/story/1567955.html?ex_cid=OTC-RSS",
+      "context_eyebrow": "BCCI \u2022 BOARD GOVERNANCE",
+      "raw_headline": "Supreme Court extends tenure of sitting BCCI office-bearers until further orders",
+      "summary_fact": "The Supreme Court of India has extended the tenure of the sitting BCCI office-bearers until further orders, keeping the current board administration in place while the apex court's next direction is awaited.",
+      "source_domain": "Zero Noise Desk",
+      "source_url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQT0xJVGhRSWduRHpMMENCMlBPTWJmMXU5S1hlaThyT09pRGtRSjd4dWdTNXJfWVFFNGpFd2lWU083TkIzVjRNcHVXR050UHhHTEU4MzYtZE9DTks4ZWFJdEhKSXZqdURZQ2lmWDN3UVEwaGpHQWctZWRWQVdDNWVNekYtNVRsTWtWU3Z0eUhJRXJUNkwwS0poV1o0QzFnZTA?oc=5",
       "source_tier": 1,
-      "player_name": "Mitchell Santner",
-      "team_a": "New Zealand",
-      "team_b": "Australia",
-      "tournament_or_format": "Test",
-      "venue": "Melbourne Cricket Ground",
+      "player_name": "",
+      "team_a": "",
+      "team_b": "",
+      "tournament_or_format": "BCCI administration / Indian cricket governance",
+      "venue": "",
       "stat_value": "",
       "stat_label": "",
       "match_margin": "",
@@ -21,30 +21,29 @@
       "top_performer_line": "",
       "speaker": "",
       "exact_quote": "",
-      "action_photo_type": "portrait",
-      "jersey_context": "New Zealand Test whites"
+      "action_photo_type": "press_conference",
+      "jersey_context": "BCCI board crest \u2014 Indian cricket governance (office-bearers at a press conference, no playing jersey)"
     },
     "copy": {
-      "headline": "SANTNER IS BACK IN WHITES AFTER THE FRACTURED-HAND SETBACK",
-      "highlight_phrase": "BACK IN WHITES",
-      "subline": "Mitchell Santner rejoins New Zealand's squad for the Melbourne Test after recovering from a fractured right hand.",
-      "cta_pill": "SANTNER IN THE XI?",
-      "caption": "SANTNER'S BACK IN WHITES. \ud83c\udfcf\nOfficial: 'added to the squad.' Fans: wait, wasn't his hand fractured? \ud83e\udd15\nHealed up just in time for Box Day \u2014 New Zealand get their left-arm strike option back at the MCG.\nSpin, control, and handy hitting down the order in Test whites.\nSantner straight into the XI for Melbourne, or does the second spinner keep his spot? Call it \ud83d\udc47\n\n#MitchellSantner #BlackCaps #NZCricket #TestCricket #MCG #BoxingDayTest #CricketNews #Cricket",
+      "headline": "UNTIL FURTHER ORDERS: SUPREME COURT KEEPS BCCI BOARD IN PLACE",
+      "highlight_phrase": "UNTIL FURTHER ORDERS",
+      "subline": "The Supreme Court's order keeps the current BCCI office-bearers in office while its next direction is awaited.",
+      "cta_pill": "RATE THE INTERIM SETUP",
+      "caption": "Official: \"Tenure extended until further orders.\" Fans: \"So\u2026 who's actually running Indian cricket right now?\" \ud83d\ude10\ud83c\udfcf\n\nThe Supreme Court has kept the sitting BCCI office-bearers in place while its next direction is awaited. No new faces, no fresh mandate \u2014 just cricket's most powerful board running on borrowed time.\n\nFor a body that decides India's schedules, contracts and every selection room conversation, \"until further orders\" is a very long interim.\n\nExtended tenure or fresh polls \u2014 what should the BCCI do? Rate this interim setup out of 10 \ud83d\udc47\n\n#BCCI #IndianCricket #CricketNews #CricketGovernance #SupremeCourt #CricketIndia #ZeroNoiseCricket",
       "hashtags": [
-        "#MitchellSantner",
-        "#BlackCaps",
-        "#NZCricket",
-        "#TestCricket",
-        "#MCG",
-        "#BoxingDayTest",
+        "#BCCI",
+        "#IndianCricket",
         "#CricketNews",
-        "#Cricket"
+        "#CricketGovernance",
+        "#SupremeCourt",
+        "#CricketIndia",
+        "#ZeroNoiseCricket"
       ],
-      "headline_score": 8.7,
+      "headline_score": 8.9,
       "trend_used": "Power Co-opts Gen Z Language (Official vs Fan Translation)"
     },
-    "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the central corporate logo with a genuine portrait photograph of Mitchell Santner in New Zealand Test whites (any recent international jersey is acceptable under the breaking-news/transfer rule); keep the BREAKING badge and bottom card layout unchanged.",
-    "created_at": 1797893535.9105527,
-    "expires_at": 1797897135.910553
+    "reason": "[ActionJerseyMatchInspector 6.0/10] Replace the hoodie flat-lay with a genuine press conference photo of BCCI office-bearers, or add BCCI crest / press-conference visual context so the image matches the expected governance setting.",
+    "created_at": 1797897464.1847858,
+    "expires_at": 1797901064.184786
   }
 }
