@@ -1,51 +1,4 @@
 {
-  "img_8748be": {
-    "story": {
-      "category": "breaking_news",
-      "badge_label": "BREAKING",
-      "context_eyebrow": "IND VS SL \u2022 ODI",
-      "raw_headline": "India to face Sri Lanka in series-deciding ODI at Ahmedabad",
-      "summary_fact": "India and Sri Lanka are set to face off in the series-deciding final ODI match at Ahmedabad.",
-      "source_domain": "Zero Noise Desk",
-      "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOX2ZxTUx5ZUExZjViQXR1UTZpNm9rNF9lejE3c2FQZjJZd2pjdW5KYThYMlZOdmlhNFdwVm5EcDk1alpCdDVmZk1qekd0VURlWTBMZmVGdXZUaVdGLWV3TlpmLWluR2dFUnJkMC1jeWk1aWdNU2RfTXhwQTNXZXBoOTJxNmZ3cFNlZXl3UTRScnFHR2Vr?oc=5",
-      "source_tier": 1,
-      "player_name": "",
-      "team_a": "India",
-      "team_b": "Sri Lanka",
-      "tournament_or_format": "ODI",
-      "venue": "Ahmedabad",
-      "stat_value": "",
-      "stat_label": "",
-      "match_margin": "",
-      "innings_score": "",
-      "top_performer_line": "",
-      "speaker": "",
-      "exact_quote": "",
-      "action_photo_type": "match_action",
-      "jersey_context": "India ODI blue jersey"
-    },
-    "copy": {
-      "headline": "SERIES ON THE LINE AS INDIA HOSTS SRI LANKA",
-      "highlight_phrase": "SERIES ON THE LINE",
-      "subline": "India and Sri Lanka battle it out in the ultimate series-deciding ODI at Ahmedabad.",
-      "cta_pill": "PREDICT THE WINNER!",
-      "caption": "Everything boils down to this in Ahmedabad! \ud83c\udfdf\ufe0f\n\nIt's all square, the trophy is up for grabs, and both India and Sri Lanka are bringing their absolute A-game for the series decider.\n\nWho takes home the silverware tonight? Drop your predictions below \ud83d\udc47\n\n#INDvSL #TeamIndia #SriLankaCricket #AhmedabadODI #CricketTwitter #SeriesDecider #ZeroNoiseCricket",
-      "hashtags": [
-        "#INDvSL",
-        "#TeamIndia",
-        "#SriLankaCricket",
-        "#AhmedabadODI",
-        "#CricketTwitter",
-        "#SeriesDecider",
-        "#ZeroNoiseCricket"
-      ],
-      "headline_score": 9.1,
-      "trend_used": ""
-    },
-    "reason": "[ActionJerseyMatchInspector 3.0/10] Replace the background image of the Taj Mahal with an authentic cricket match action photo from a stadium in Ahmedabad.",
-    "created_at": 1797882967.6924462,
-    "expires_at": 1797886567.6924462
-  },
   "img_a0272e": {
     "story": {
       "category": "breaking_news",
@@ -140,5 +93,52 @@
     "reason": "[ActionJerseyMatchInspector 0.0/10] Replace the medical X-ray image immediately with a genuine portrait photo of cricketer Shai Hope.",
     "created_at": 1797886584.731064,
     "expires_at": 1797890184.7310646
+  },
+  "img_47dc0d": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "ACC WOMEN'S U19 ASIA CUP 2026",
+      "raw_headline": "India Women U19 vs Pakistan Women U19 Match Squads Announced",
+      "summary_fact": "Match squads have been announced for the 6th Match, Group A clash between India Women U19 and Pakistan Women U19 in the ACC Women's U19 Asia Cup 2026.",
+      "source_domain": "Zero Noise Desk",
+      "source_url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPY3BuUnlWOW5YWWx2c2FXN19vVWdNYnlvdnJVMHVkWG9VMFI1bkFIUHhCTHZSS0hUZkFzWGR4MEUwOUJ1TjdpRll3V1F4ZWJhRkFha1lIR1ZYTG5Zay11ZzlwNDUtU3JOeDYwd3R0bmNZQXBmbjdfZjZoelhSaExtNWs5OXF6Rm9aRkxqR2h0d1lEZlhqMkxpODdDMG05WEJFRHB3aGoyeEFoU0JqZV9SWG85MjdkWlVUWGc?oc=5",
+      "source_tier": 1,
+      "player_name": "",
+      "team_a": "India Women U19",
+      "team_b": "Pakistan Women U19",
+      "tournament_or_format": "ACC Women's U19 Asia Cup 2026",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "match_action",
+      "jersey_context": "India Women U19 blue jersey"
+    },
+    "copy": {
+      "headline": "SQUADS DONE: INDIA WOMEN U19 NAME SIDE FOR PAKISTAN CLASH",
+      "highlight_phrase": "SQUADS DONE",
+      "subline": "India Women U19 and Pakistan Women U19 squads are set for Group A Match 6, 2026 ACC U19 Asia Cup.",
+      "cta_pill": "SQUADS ANNOUNCED",
+      "caption": "SQUADS LOCKED IN! \ud83d\udea8\n\nThe battle lines are drawn as India Women U19 and Pakistan Women U19 get ready to lock horns in Group A of the ACC Women's U19 Asia Cup 2026. The stage is set for an absolute thriller!\n\nWho are you backing to shine in this high-voltage clash? Drop your prediction below \ud83d\udc47\n\n#WomensCricket #U19AsiaCup #TeamIndia #PakistanCricket #CricketNews #ZeroNoiseCricket #FutureStars",
+      "hashtags": [
+        "#WomensCricket",
+        "#U19AsiaCup",
+        "#TeamIndia",
+        "#PakistanCricket",
+        "#CricketNews",
+        "#ZeroNoiseCricket",
+        "#FutureStars"
+      ],
+      "headline_score": 8.6,
+      "trend_used": ""
+    },
+    "reason": "[ActionJerseyMatchInspector 6.0/10] Swap the background for a genuine match-action photo of India Women U19 players in blue jerseys (or a squad/press-conference photo featuring the players); keep the current text layout and branding.",
+    "created_at": 1797887420.6966445,
+    "expires_at": 1797891020.6966448
   }
 }
