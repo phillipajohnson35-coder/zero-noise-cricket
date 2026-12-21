@@ -140,5 +140,52 @@
     "reason": "[ActionJerseyMatchInspector 3.0/10] Replace the background image of the Taj Mahal with an authentic cricket match action photo from a stadium in Ahmedabad.",
     "created_at": 1797882967.6924462,
     "expires_at": 1797886567.6924462
+  },
+  "img_a0272e": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "IPL 2027 \u2022 CAPTAINCY",
+      "raw_headline": "Nicholas Pooran named LSG captain for IPL 2027",
+      "summary_fact": "Nicholas Pooran has been appointed as the captain of Lucknow Super Giants (LSG) for the IPL 2027 season.",
+      "source_domain": "Zero Noise Desk",
+      "source_url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOZkh5TzhGOFBGcUxjTHRLOUZHRmN6VVl6eFdsZ084Z2J0LXJPeHNJNWpxZVdNU2twMjdBOEcwV1diZG1PSXpJaUlaUHRra2FydWhYYzExSEI2NEF5LXUyVHJ1Zlhob3cxbGpodmlFZEkxamhMcDNJdXpmM2NiLXAxNmJaQ2RDMFBlRkdDaWRLU1JUaUxUYmt3d21uOGF1T2d5MkI1WVJpX1ppLU1BZ2p0bQ?oc=5",
+      "source_tier": 1,
+      "player_name": "Nicholas Pooran",
+      "team_a": "Lucknow Super Giants",
+      "team_b": "",
+      "tournament_or_format": "Indian Premier League",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "portrait",
+      "jersey_context": "Lucknow Super Giants IPL jersey"
+    },
+    "copy": {
+      "headline": "NICHOLAS POORAN NAMED LSG CAPTAIN FOR IPL 2027",
+      "highlight_phrase": "LSG CAPTAIN",
+      "subline": "Explosive West Indian batter Nicholas Pooran takes over the leadership role for Lucknow Super Giants ahead of IPL 2027.",
+      "cta_pill": "LSG NEW SKIPPER",
+      "caption": "\ud83d\udea8 OFFICIAL: Nicholas Pooran has been named the new captain of Lucknow Super Giants for IPL 2027! \n\nThe explosive West Indian takes over the leadership reins as LSG kicks off a massive future rebuild.\n\nCan Pooran's fearless style of play translate into tactical brilliance as a full-time skipper? Drop your thoughts below \ud83d\udc47\n\n#NicholasPooran #LSG #IPL2027 #LucknowSuperGiants #IPL #CricketTwitter #ZeroNoiseCricket",
+      "hashtags": [
+        "#NicholasPooran",
+        "#LSG",
+        "#IPL2027",
+        "#LucknowSuperGiants",
+        "#IPL",
+        "#CricketTwitter",
+        "#ZeroNoiseCricket"
+      ],
+      "headline_score": 9.1,
+      "trend_used": "Future Captaincy Shuffling (2027 Rebuilds)"
+    },
+    "reason": "[ActionJerseyMatchInspector 0.0/10] Replace the image entirely with a proper portrait photo of cricketer Nicholas Pooran.",
+    "created_at": 1797884418.0342097,
+    "expires_at": 1797888018.03421
   }
 }
