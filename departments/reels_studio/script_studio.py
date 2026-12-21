@@ -96,14 +96,14 @@ def _audit_three_scripts(scripts: List[dict]) -> tuple[int, float]:
     idx = max(0, min(int(audit.get("winner_index", 0)), len(scripts) - 1))
     scores = audit.get("scores", [8.5] * len(scripts))
     raw_s = scores[idx] if isinstance(scores, list) and idx < len(scores) else 8.5
-  if isinstance(raw_s, dict):
-      nums = [float(v) for v in raw_s.values() if isinstance(v, (int, float))]
-      win_score = sum(nums) / len(nums) if nums else 8.5
-  else:
-      try:
-          win_score = float(raw_s)
-      except (TypeError, ValueError):
-          win_score = 8.5
+      if isinstance(raw_s, dict):
+          nums = [float(v) for v in raw_s.values() if isinstance(v, (int, float))]
+          win_score = sum(nums) / len(nums) if nums else 8.5
+      else:
+          try:
+              win_score = float(raw_s)
+          except (TypeError, ValueError):
+              win_score = 8.5  
 
     return idx, win_score
 
