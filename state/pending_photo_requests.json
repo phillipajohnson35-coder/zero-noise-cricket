@@ -92,5 +92,53 @@
     "reason": "[FactCaptionConsistencyInspector 2.0/10] Replace the background image entirely with appropriate New Zealand cricket imagery related to the Test squad. | [ActionJerseyMatchInspector 1.0/10] Add a proper portrait action or press photo of a New Zealand cricketer in Test whites. | [LayoutTypographyInspector 4.0/10] Redesign the layout as a single cohesive graphic without unrelated background elements.",
     "created_at": 1797892700.6294665,
     "expires_at": 1797896300.6294665
+  },
+  "img_a34a23": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "NEW ZEALAND \u2022 TEST TOUR",
+      "raw_headline": "Mitchell Santner rejoins New Zealand squad for Melbourne Test",
+      "summary_fact": "Mitchell Santner returns to the New Zealand squad ahead of the Melbourne Test after recovering from a fractured right hand.",
+      "source_domain": "cricinfo.com",
+      "source_url": "https://www.cricinfo.com/ci/content/story/1567955.html?ex_cid=OTC-RSS",
+      "source_tier": 1,
+      "player_name": "Mitchell Santner",
+      "team_a": "New Zealand",
+      "team_b": "Australia",
+      "tournament_or_format": "Test",
+      "venue": "Melbourne Cricket Ground",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "portrait",
+      "jersey_context": "New Zealand Test whites"
+    },
+    "copy": {
+      "headline": "SANTNER IS BACK IN WHITES AFTER THE FRACTURED-HAND SETBACK",
+      "highlight_phrase": "BACK IN WHITES",
+      "subline": "Mitchell Santner rejoins New Zealand's squad for the Melbourne Test after recovering from a fractured right hand.",
+      "cta_pill": "SANTNER IN THE XI?",
+      "caption": "SANTNER'S BACK IN WHITES. \ud83c\udfcf\nOfficial: 'added to the squad.' Fans: wait, wasn't his hand fractured? \ud83e\udd15\nHealed up just in time for Box Day \u2014 New Zealand get their left-arm strike option back at the MCG.\nSpin, control, and handy hitting down the order in Test whites.\nSantner straight into the XI for Melbourne, or does the second spinner keep his spot? Call it \ud83d\udc47\n\n#MitchellSantner #BlackCaps #NZCricket #TestCricket #MCG #BoxingDayTest #CricketNews #Cricket",
+      "hashtags": [
+        "#MitchellSantner",
+        "#BlackCaps",
+        "#NZCricket",
+        "#TestCricket",
+        "#MCG",
+        "#BoxingDayTest",
+        "#CricketNews",
+        "#Cricket"
+      ],
+      "headline_score": 8.7,
+      "trend_used": "Power Co-opts Gen Z Language (Official vs Fan Translation)"
+    },
+    "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the central corporate logo with a genuine portrait photograph of Mitchell Santner in New Zealand Test whites (any recent international jersey is acceptable under the breaking-news/transfer rule); keep the BREAKING badge and bottom card layout unchanged.",
+    "created_at": 1797893535.9105527,
+    "expires_at": 1797897135.910553
   }
 }
