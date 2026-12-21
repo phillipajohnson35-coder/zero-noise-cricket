@@ -107,6 +107,8 @@ def fetch_fresh_cricket_items(max_age_hours: float = 4.0, limit: int = 12) -> Li
                 desc = _strip_html(elem.findtext("description") or "")
                 if not _is_relevant_tier(title, desc):
                     continue
+                if is_live and not _PRIORITY_ALLOW_RE.search(f"{title} {desc}"):
+                    continue
                 pub_raw = elem.findtext("pubDate") or elem.findtext("{http://purl.org/dc/elements/1.1/}date") or ""
                 pub_dt = _parse_rfc_or_iso_date(pub_raw)
 
@@ -139,6 +141,20 @@ def fetch_fresh_cricket_items(max_age_hours: float = 4.0, limit: int = 12) -> Li
         except Exception:
             continue
 
-    # Prioritize newest Tier-1 stories and live scorecards
-    items.sort(key=lambda x: (0 if x.source_tier == 1 else 1, x.age_hours(now)))
-    return items[:limit]
+    # Split news articles vs live scorecards so live score ticks NEVER crowd out breaking news
+    news_items = [x for x in items if not x.is_live_scorecard]
+    live_items = [x for x in items if x.is_live_scorecard]
+
+    news_items.sort(
+        key=lambda x: (
+            0 if _PRIORITY_ALLOW_RE.search(f"{x.title} {x.summary}") else 1,
+            0 if x.source_tier == 1 else 1,
+            x.age_hours(now),
+        )
+    )
+    # Reserve at most 2 slots for priority live scorecards; give the rest to breaking news
+    selected = news_items[: max(limit - 2, 1)] + live_items[:2]
+    print(f"[v2.0 Scout] Selected {len(selected)} fresh items ({len(news_items)} news, {len(live_items)} priority live):")
+    for it in selected[:6]:
+        print(f"  - [{it.source_domain} | {it.age_hours(now):.1f}h] {it.title[:95]}")
+    return selected[:limit]
