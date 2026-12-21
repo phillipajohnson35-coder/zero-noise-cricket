@@ -62,6 +62,8 @@ jobs:
       JOB_NAME: ${{ github.event.action || github.event.inputs.job }}
       GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
       GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
+      INFERWAY_API_KEYS: ${{ secrets.INFERWAY_API_KEYS }}
+      MALIBU_API_KEYS: ${{ secrets.MALIBU_API_KEYS }}
       OPENROUTER_API_KEYS: ${{ secrets.OPENROUTER_API_KEYS }}
       CEREBRAS_API_KEYS: ${{ secrets.CEREBRAS_API_KEYS }}
       CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
