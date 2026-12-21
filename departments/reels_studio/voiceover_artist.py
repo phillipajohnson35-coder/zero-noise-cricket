@@ -34,7 +34,7 @@ CRICKET_PHONETIC_MAP = {
     r"\bLBW\b": "L B W",
 }
 
-DEFAULT_VOICE = "en-IN-PrabhatNeural"
+DEFAULT_VOICE = "en-IN-PrabhatNeural"  # Crisp Indian-English sports narrator
 
 
 def prepare_tts_text(narration: str) -> str:
@@ -57,7 +57,7 @@ def _probe_duration(media_path: Path) -> float:
     return max(2.0, float(res.stdout.strip()))
 
 
-async def _synth_scene_mp3(text: str, out_mp3: Path, voice: str = DEFAULT_VOICE, rate: str = "+6%") -> None:
+async def _synth_scene_mp3(text: str, out_mp3: Path, voice: str = DEFAULT_VOICE, rate: str = "+10%") -> None:
     import edge_tts  # type: ignore
 
     comm = edge_tts.Communicate(text=text, voice=voice, rate=rate)

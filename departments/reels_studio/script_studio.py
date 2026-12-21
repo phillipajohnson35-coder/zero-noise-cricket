@@ -88,7 +88,7 @@ def _audit_three_scripts(scripts: List[dict]) -> tuple[int, float]:
     prompt = (
         "You are the Senior Script Auditor for @zeronoisecricket.\n"
         "Rate each of the 3 Reel scripts out of 10 across:\n"
-        "  - 3-Second Hook Strength\n  - Retention Pacing\n  - Factual Cricket Accuracy\n  - Natural Hinglish Flow\n  - Share & Comment Potential\n"
+        "  - 3-Second Hook Strength\n  - Retention Pacing\n  - Factual Cricket Accuracy\n  - Natural Punchy Sports English Flow\n  - Share & Comment Potential\n"
         f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:7000]}\n\n"
         'Return strict JSON: {"winner_index": 0, "scores": [8.4, 9.2, 7.8], "rationale": "..."}'
     )
