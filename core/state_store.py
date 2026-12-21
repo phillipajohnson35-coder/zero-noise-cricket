@@ -61,9 +61,28 @@ _STOPWORDS = {
 }
 
 
+_TEAM_ALIASES = {
+    "lucknow": "lsg", "giants": "lsg",
+    "kolkata": "kkr", "knight": "kkr", "riders": "kkr",
+    "bengaluru": "rcb", "bangalore": "rcb", "challengers": "rcb",
+    "chennai": "csk", "kings": "csk",
+    "mumbai": "mi", "indians": "mi",
+    "hyderabad": "srh", "sunrisers": "srh",
+    "punjab": "pbks",
+    "rajasthan": "rr", "royals": "rr",
+    "delhi": "dc", "capitals": "dc",
+    "gujarat": "gt", "titans": "gt",
+}
+
+
 def story_tokens(text: str) -> Set[str]:
     words = re.findall(r"[a-z0-9]+", text.lower())
-    return {w for w in words if len(w) > 2 and w not in _STOPWORDS}
+    out: Set[str] = set()
+    for w in words:
+        if len(w) <= 2 or w in _STOPWORDS:
+            continue
+        out.add(_TEAM_ALIASES.get(w, w))
+    return out
 
 
 def _entry_age_hours(entry: Dict[str, Any]) -> float:
