@@ -1,14 +1,14 @@
 """
-Zero Noise Cricket v2.0 — Dept 6B: Ban-Safe External Engagement Sniper (In-Niche + Out-of-Niche)
-Scans BOTH cricket (athletes, creators, IPL, ICC/BCCI) AND out-of-niche viral memes/brands,
-drafts 3 witty comment angles per item, audits them /10 for humor & memorability,
-and delivers a copy-ready 1-tap Sniper Pack to Telegram (zero bot-ban risk).
+Zero Noise Cricket v2.0 — Dept 6B: Ban-Safe External Engagement Sniper (Instagram & Facebook Only)
+Finds REAL Instagram / Facebook posts & reels (NEVER news articles),
+drafts 3 witty comment angles per post, and delivers a copy-ready 1-tap Sniper Pack to Telegram.
 """
 
 from __future__ import annotations
 
-import json
-import xml.etree.ElementTree as ET
+import html
+import re
+import urllib.parse
 from typing import List, Tuple
 import requests
 
@@ -16,34 +16,67 @@ from core.key_pool import call_json
 from core.schemas import SniperCommentDraft, TrendBrief
 from departments.publishing.publisher import notify_telegram
 
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+)
 
-SNIPER_FEEDS: List[Tuple[str, str]] = [
-    ("cricket", "https://news.google.com/rss/search?q=(Virat+Kohli+OR+Rohit+Sharma+OR+MS+Dhoni+OR+IPL+OR+BCCI)+Instagram+when:1d&hl=en-IN&gl=IN&ceid=IN:en"),
-    ("out_of_niche_meme", "https://news.google.com/rss/search?q=(viral+meme+India+OR+Instagram+trend+India+OR+trending+reel)+when:1d&hl=en-IN&gl=IN&ceid=IN:en"),
-    ("brand_or_athlete", "https://news.google.com/rss/search?q=(Zomato+OR+Swiggy+OR+Netflix+India+OR+Indian+athlete)+viral+post+when:1d&hl=en-IN&gl=IN&ceid=IN:en"),
+SOCIAL_QUERIES: List[Tuple[str, str]] = [
+    ("cricket", 'site:instagram.com/reel OR site:instagram.com/p ("Virat Kohli" OR "Rohit Sharma" OR "IPL" OR "KKR" OR "LSG" OR "CSK" OR "RCB" OR "BCCI")'),
+    ("cricket", 'site:facebook.com ("Indian Cricket" OR "IPL" OR "Virat Kohli" OR "Rohit Sharma")'),
+    ("out_of_niche_meme", 'site:instagram.com/reel ("India" "meme" OR "relatable" OR "viral")'),
+    ("brand_or_athlete", 'site:instagram.com/p ("Zomato" OR "Swiggy" OR "Netflix India")'),
 ]
+
+_VALID_SOCIAL_URL_RE = re.compile(
+    r"^https?://(?:www\.)?(?:instagram\.com/(?:p|reel|tv)/|facebook\.com/(?:[^/]+/posts/|reel/|watch/|photo))",
+    re.IGNORECASE,
+)
+
+
+def _search_duckduckgo_social(query: str, max_results: int = 3) -> List[Tuple[str, str]]:
+    """Finds real Instagram/Facebook post URLs via DuckDuckGo HTML (free, zero API key)."""
+    url = f"https://html.duckduckgo.com/html/?q={urllib.parse.quote_plus(query)}"
+    try:
+        r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=12)
+        if r.status_code != 200:
+            return []
+        matches = re.findall(
+            r'<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>(.*?)</a>',
+            r.text,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        out: List[Tuple[str, str]] = []
+        seen = set()
+        for raw_href, raw_title in matches:
+            href = raw_href
+            if "uddg=" in href:
+                qs = urllib.parse.parse_qs(urllib.parse.urlparse(href).query)
+                href = qs.get("uddg", [href])[0]
+            href = urllib.parse.unquote(href).strip()
+            if not _VALID_SOCIAL_URL_RE.match(href) or href in seen:
+                continue
+            title = re.sub(r"<[^>]+>", "", html.unescape(raw_title)).strip()
+            if not title:
+                continue
+            seen.add(href)
+            out.append((title, href))
+            if len(out) >= max_results:
+                break
+        return out
+    except Exception:
+        return []
 
 
 def _collect_targets(limit_per_niche: int = 2) -> List[dict]:
     targets: List[dict] = []
-    for niche, url in SNIPER_FEEDS:
-        try:
-            r = requests.get(url, timeout=10)
-            if r.status_code != 200:
+    seen = set()
+    for niche, query in SOCIAL_QUERIES:
+        for title, link in _search_duckduckgo_social(query, max_results=limit_per_niche):
+            if link in seen:
                 continue
-            root = ET.fromstring(r.content)
-            count = 0
-            for item in root.findall(".//item"):
-                title = (item.findtext("title") or "").strip()
-                link = (item.findtext("link") or "").strip()
-                if not title:
-                    continue
-                targets.append({"niche": niche, "title": title, "url": link})
-                count += 1
-                if count >= limit_per_niche:
-                    break
-        except Exception:
-            continue
+            seen.add(link)
+            targets.append({"niche": niche, "title": title, "url": link})
     return targets
 
 
@@ -58,12 +91,12 @@ def build_external_sniper_pack(trends: TrendBrief) -> List[SniperCommentDraft]:
     for t in targets[:4]:
         prompt = (
             "You are the Viral Comment Writer + Humor Auditor for @zeronoisecricket.\n"
-            f"TARGET ({t['niche']}): {t['title']}\n"
+            f"SOCIAL POST ({t['niche']}): {t['title']}\n"
+            f"PLATFORM URL: {t['url']}\n"
             f"ACTIVE TREND JOKES:\n{trend_ctx}\n\n"
-            "Step 1: Brainstorm 3 short, ultra-witty, memorable, humorous comments (max 16 words each) that @zeronoisecricket "
-            "can leave on this creator/athlete/brand/meme post to earn pinned comments & profile clicks. "
-            "Even for out-of-niche viral memes, keep it naturally hilarious (subtle cricket twist ONLY if funny, never forced!).\n"
-            "Step 2: Score all 3 out of 10 for Humor, Relatability, and Memorability, and output ONLY the winning comment.\n\n"
+            "Step 1: Brainstorm 3 short, ultra-witty, memorable, humorous comments (max 15 words each) to leave "
+            "on this Instagram/Facebook post to earn pinned comments & profile clicks.\n"
+            "Step 2: Score all 3 out of 10 and output ONLY the winning comment.\n\n"
             'Return strict JSON: {"best_comment": "...", "humor_score": 8.9, "trend_reference": "..."}'
         )
         try:
@@ -87,11 +120,13 @@ def build_external_sniper_pack(trends: TrendBrief) -> List[SniperCommentDraft]:
 def dispatch_sniper_pack_to_telegram(trends: TrendBrief) -> int:
     drafts = build_external_sniper_pack(trends)
     if not drafts:
+        print("[Sniper] No fresh Instagram/Facebook post links found this cycle.")
         return 0
 
-    lines = ["🎯 ZERO NOISE SNIPER PACK (1-Tap Safe Engagement — In-Niche + Viral Memes)\n"]
+    lines = ["🎯 ZERO NOISE SNIPER PACK (Real Instagram & Facebook Posts Only)\n"]
     for idx, d in enumerate(drafts, start=1):
-        tag = "🏏 CRICKET" if d.niche == "cricket" else ("🔥 VIRAL MEME" if d.niche == "out_of_niche_meme" else "🏢 BRAND/ATHLETE")
+        plat = "IG" if "instagram.com" in d.target_url.lower() else "FB"
+        tag = f"🏏 CRICKET ({plat})" if d.niche == "cricket" else (f"🔥 VIRAL MEME ({plat})" if d.niche == "out_of_niche_meme" else f"🏢 BRAND ({plat})")
         lines.append(
             f"{idx}. [{tag}] ({d.humor_score:.1f}/10)\n"
             f"Post: {d.target_title}\n"
