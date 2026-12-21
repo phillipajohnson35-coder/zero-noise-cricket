@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from core.media_scout import download_verified_photo, make_clean_cutout
-from core.schemas import AnalystReport, CEODirectives, StoryCategory
+from core.schemas import AnalystReport, CEODirectives, ClassifiedStory, CopyPackage, StoryCategory
 from core.state_store import is_story_duplicate, read_json, record_published_story, story_tokens, write_json
 from departments.agency_brain.ceo_agent import run_ceo_strategy_update
 from departments.agency_brain.daily_learner import learn_from_manual_upload
@@ -309,6 +309,88 @@ def run_hype_studio_cycle(dry_run: bool = False) -> int:
     return 1
 
 
+def run_manual_photo_cycle(payload_str: str, dry_run: bool = False) -> int:
+    """Publishes a held breaking news story using the Founder's Telegram /photo upload & optional source credit."""
+    import re as _re
+    import requests as _requests
+
+    try:
+        obj = json.loads(payload_str) if payload_str.strip().startswith("{") else {"caption": payload_str}
+    except Exception:
+        obj = {"caption": payload_str}
+
+    file_id = str(obj.get("file_id", "")).strip()
+    caption = str(obj.get("caption", "")).strip()
+    if not file_id:
+        notify_telegram("⚠️ Please attach a photo with your /photo message.")
+        return 0
+
+    pending_file = ROOT / "state" / "pending_photo_requests.json"
+    if not pending_file.exists():
+        notify_telegram("⚠️ No pending photo requests found (they expire after 1 hour).")
+        return 0
+
+    pending = json.loads(pending_file.read_text(encoding="utf-8"))
+    if not pending:
+        notify_telegram("⚠️ No pending photo requests found.")
+        return 0
+
+    # Match explicit img_XXXXXX if given; otherwise pick the most recent pending request
+    m_id = _re.search(r"(img_[a-f0-9]{6})", caption, flags=_re.IGNORECASE)
+    req_id = m_id.group(1).lower() if (m_id and m_id.group(1).lower() in pending) else max(
+        pending.keys(), key=lambda k: float(pending[k].get("created_at", 0))
+    )
+    entry = pending[req_id]
+    story = ClassifiedStory(**entry["story"])
+
+    # Extract optional custom credit (e.g., "image-source: ANI", "source: BCCI", "credit: Getty")
+    m_src = _re.search(r"(?:image[-_ ]?source|source|credit)\s*[:=-]?\s*([A-Za-z0-9 ._&-]{2,40})", caption, flags=_re.IGNORECASE)
+    if m_src:
+        story.source_domain = m_src.group(1).strip()
+
+    copy_data = entry.get("copy") or {}
+    if copy_data:
+        copy = CopyPackage(**copy_data)
+    else:
+        copy = produce_copy_package(story, load_active_trends())
+
+    # Download exact photo from Telegram Bot API
+    bot = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    gf = _requests.get(f"https://api.telegram.org/bot{bot}/getFile", params={"file_id": file_id}, timeout=15)
+    gf.raise_for_status()
+    file_path = gf.json()["result"]["file_path"]
+    dl = _requests.get(f"https://api.telegram.org/file/bot{bot}/{file_path}", timeout=25)
+    dl.raise_for_status()
+
+    work_dir = OUT_DIR / f"manual_photo_{uuid.uuid4().hex[:6]}"
+    work_dir.mkdir(parents=True, exist_ok=True)
+    bg_photo = work_dir / "founder_photo.jpg"
+    bg_photo.write_bytes(dl.content)
+
+    cutout_photo = None
+    if story.category in (StoryCategory.BATTING_MILESTONE, StoryCategory.BOWLING_MILESTONE):
+        cutout_photo = make_clean_cutout(bg_photo, work_dir / "cutout.png")
+
+    out_png = work_dir / "card_final.png"
+    render_story_graphic(story, copy, out_png, bg_photo=bg_photo, cutout_photo=cutout_photo)
+
+    if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
+        return 1
+
+    img_url = upload_to_cloudinary(out_png)
+    res = publish_to_instagram_and_facebook(img_url, copy.caption)
+    record_published_story(
+        f"{story.raw_headline} | {copy.headline} {story.player_name} {story.team_a}".strip(),
+        story.category.value,
+        story.source_url,
+        ig_id=res.get("ig_id", ""),
+    )
+    pending.pop(req_id, None)
+    pending_file.write_text(json.dumps(pending, indent=2), encoding="utf-8")
+    notify_telegram(_format_live_telegram_post(res, copy.caption), photo_path=out_png)
+    return 1
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Zero Noise Cricket v2.0 Complete Company Runner")
     parser.add_argument(
@@ -317,7 +399,7 @@ def main() -> None:
         choices=[
             "breaking_news", "daily_carousel", "daily_reel", "evergreen_reel",
             "hype_edit", "community_replies", "external_sniper", "trend_radar",
-            "midweek_pulse", "weekly_board", "manual_learn", "brand_desk", "set_target",
+            "midweek_pulse", "weekly_board", "manual_learn", "manual_photo", "brand_desk", "set_target",
         ],
     )
     parser.add_argument("--payload", default="")
@@ -352,6 +434,8 @@ def main() -> None:
         directives = run_ceo_strategy_update(report)
         update_live_media_kit_page(report, directives)
         draft_brand_outreach_pitches(report, directives, force=False)
+    elif args.job == "manual_photo":
+        run_manual_photo_cycle(args.payload, dry_run=args.dry_run)
     elif args.job == "manual_learn":
         try:
             obj = json.loads(args.payload) if args.payload.strip().startswith("{") else {"caption": args.payload}
