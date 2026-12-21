@@ -31,6 +31,27 @@ def upload_to_cloudinary(image_path: Path) -> str:
     return resp.json()["secure_url"]
 
 
+def _wait_for_ig_container(creation_id: str, token: str, max_wait: int = 24) -> None:
+    """Polls Instagram media container status until FINISHED before calling media_publish."""
+    for _ in range(max(1, max_wait // 4)):
+        time.sleep(4)
+        try:
+            st = requests.get(
+                f"https://graph.facebook.com/v21.0/{creation_id}",
+                params={"fields": "status_code", "access_token": token},
+                timeout=15,
+            )
+            if st.status_code == 200:
+                code = (st.json().get("status_code") or "").upper()
+                if code == "FINISHED":
+                    return
+                if code == "ERROR":
+                    print(f"[Publisher] IG container {creation_id} reported ERROR: {st.text[:300]}")
+                    return
+        except Exception:
+            pass
+
+
 def publish_to_instagram_and_facebook(image_url: str, caption: str) -> Dict[str, str]:
     token = os.environ.get("META_ACCESS_TOKEN", "")
     ig_id = os.environ.get("IG_BUSINESS_ID", "")
@@ -43,15 +64,26 @@ def publish_to_instagram_and_facebook(image_url: str, caption: str) -> Dict[str,
             data={"image_url": image_url, "caption": caption, "access_token": token},
             timeout=30,
         )
-        c.raise_for_status()
+        if c.status_code != 200:
+            raise RuntimeError(f"IG /media failed ({c.status_code}): {c.text[:400]}")
         creation_id = c.json()["id"]
-        time.sleep(3)
+        _wait_for_ig_container(creation_id, token)
+
         p = requests.post(
             f"https://graph.facebook.com/v21.0/{ig_id}/media_publish",
             data={"creation_id": creation_id, "access_token": token},
             timeout=30,
         )
-        p.raise_for_status()
+        if p.status_code == 403 or p.status_code >= 500:
+            # Retry once after a short pause in case Meta container just finished
+            time.sleep(6)
+            p = requests.post(
+                f"https://graph.facebook.com/v21.0/{ig_id}/media_publish",
+                data={"creation_id": creation_id, "access_token": token},
+                timeout=30,
+            )
+        if p.status_code != 200:
+            raise RuntimeError(f"IG /media_publish failed ({p.status_code}): {p.text[:400]}")
         result["ig_id"] = p.json().get("id", "")
 
     if token and fb_page_id:
@@ -62,6 +94,8 @@ def publish_to_instagram_and_facebook(image_url: str, caption: str) -> Dict[str,
         )
         if fb.status_code == 200:
             result["fb_id"] = fb.json().get("post_id", fb.json().get("id", ""))
+        else:
+            print(f"[Publisher] FB /photos returned {fb.status_code}: {fb.text[:300]}")
 
     return result
 
