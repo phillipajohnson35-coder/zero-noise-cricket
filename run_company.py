@@ -31,7 +31,7 @@ sys.path.insert(0, str(ROOT))
 
 from core.media_scout import download_verified_photo, make_clean_cutout
 from core.schemas import AnalystReport, CEODirectives, StoryCategory
-from core.state_store import is_story_duplicate, read_json, record_published_story, write_json
+from core.state_store import is_story_duplicate, read_json, record_published_story, story_tokens, write_json
 from departments.agency_brain.ceo_agent import run_ceo_strategy_update
 from departments.agency_brain.daily_learner import learn_from_manual_upload
 from departments.agency_brain.data_analyst import run_data_analyst_report
@@ -61,6 +61,43 @@ from departments.visual_qa.gatekeeper import inspect_before_publish, inspect_car
 OUT_DIR = ROOT / "rendered_output"
 MAX_QA_RETRIES = 2
 
+
+
+def _is_pending_photo_request(headline: str, source_url: str = "") -> bool:
+    """Returns True if this story (or same-context headline) already has an active Telegram photo request."""
+    pending_file = ROOT / "state" / "pending_photo_requests.json"
+    if not pending_file.exists():
+        return False
+    try:
+        pending = json.loads(pending_file.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    new_toks = story_tokens(headline)
+    for entry in pending.values():
+        st = entry.get("story", {})
+        if source_url and st.get("source_url") == source_url:
+            return True
+        prev_text = f"{st.get('raw_headline', '')} {st.get('player_name', '')} {st.get('team_a', '')}"
+        prev_toks = story_tokens(prev_text)
+        if new_toks and prev_toks and len(new_toks & prev_toks) >= 2:
+            return True
+    return False
+
+
+def _format_live_telegram_post(res: dict, caption: str) -> str:
+    """Formats the post-publish Telegram notification cleanly with IG/FB IDs and full caption."""
+    ig_id = res.get("ig_id", "")
+    fb_id = res.get("fb_id", "")
+    lines = []
+    if ig_id:
+        lines.append(f"AUTO-PUBLISHED LIVE ON @zeronoisecricket (IG ID: {ig_id})")
+    else:
+        lines.append("AUTO-PUBLISHED LIVE ON @zeronoisecricket")
+    if fb_id:
+        lines.append(f"Cross-posted to Facebook Page: ZeroNoise Cricket (FB ID: {fb_id})")
+    header = "\n".join(lines)
+    full_msg = f"{header}\n\n{caption.strip()}"
+    return full_msg[:1000]
 
 
 def _prune_expired_photo_requests(ttl_seconds: int = 3600) -> None:
@@ -98,6 +135,7 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
         return 0
 
     trends = load_active_trends()
+    photo_requests_sent = 0
     for raw in fresh_items:
         story = classify_raw_item(raw)
         if story is None:
@@ -105,6 +143,9 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
         dedup_key = f"{story.raw_headline} {story.player_name} {story.team_a}".strip()
         if is_story_duplicate(dedup_key, source_url=story.source_url):
             print(f"[v2.0 Dedup] Skipping duplicate story context: {story.raw_headline}")
+            continue
+        if _is_pending_photo_request(dedup_key, source_url=story.source_url):
+            print(f"[v2.0 PhotoWait] Already awaiting Founder photo on Telegram (skipping spam): {story.raw_headline}")
             continue
 
         work_dir = OUT_DIR / f"post_{uuid.uuid4().hex[:8]}"
@@ -136,12 +177,20 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
 
         if not final_png or not final_copy:
             reason = verdict.regeneration_feedback if verdict else "No matching real cricket photo found"
+            # Never spam Telegram on transient AI/Vision API rate-limits or 503 errors
+            lower_reason = reason.lower()
+            if any(tok in lower_reason for tok in ("all ai models failed", "vision qa error", "http 429", "http 503", "vision api recovers")):
+                print(f"[v2.0 Transient AI Hold — No Telegram Spam] {story.raw_headline}: {reason}")
+                continue
+            # Only ask Founder once per story (and max 1 photo request per run)
+            if photo_requests_sent >= 1 or _is_pending_photo_request(dedup_key, source_url=story.source_url):
+                print(f"[v2.0 PhotoReq Throttled] {story.raw_headline}")
+                continue
             req_id = f"img_{uuid.uuid4().hex[:6]}"
             pending_file = ROOT / "state" / "pending_photo_requests.json"
             pending_file.parent.mkdir(parents=True, exist_ok=True)
-            import json as _json
-            pending = _json.loads(pending_file.read_text(encoding="utf-8")) if pending_file.exists() else {}
             import time as _time
+            pending = json.loads(pending_file.read_text(encoding="utf-8")) if pending_file.exists() else {}
             pending[req_id] = {
                 "story": story.model_dump(mode="json"),
                 "copy": copy.model_dump(mode="json") if "copy" in locals() and copy else {},
@@ -149,7 +198,8 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
                 "created_at": _time.time(),
                 "expires_at": _time.time() + 3600,
             }
-            pending_file.write_text(_json.dumps(pending, indent=2), encoding="utf-8")
+            pending_file.write_text(json.dumps(pending, indent=2), encoding="utf-8")
+            photo_requests_sent += 1
             notify_telegram(
                 f"📸 [PHOTO NEEDED — {req_id}]\n"
                 f"Story: {story.raw_headline}\n"
@@ -166,7 +216,7 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
         res = publish_to_instagram_and_facebook(img_url, final_copy.caption)
         record_published_story(f"{story.raw_headline} | {final_copy.headline} {story.player_name} {story.team_a}".strip(), story.category.value, story.source_url, ig_id=res.get("ig_id", ""))
         notify_telegram(
-            f"✅ [v2.0 AUTO-PUBLISHED] {final_copy.headline}\nCategory: {story.category.value} | QA: {verdict.overall_score}/10",
+            _format_live_telegram_post(res, final_copy.caption),
             photo_path=final_png,
         )
         return 1
@@ -199,7 +249,7 @@ def run_daily_carousel_cycle(dry_run: bool = False) -> int:
     urls = [upload_to_cloudinary(p) for p in final_slides]
     res = publish_carousel_to_instagram_and_facebook(urls, final_deck.caption)
     record_published_story(final_deck.topic, "carousel", ig_id=res.get("ig_id", ""))
-    notify_telegram(f"✅ [v2.0 CAROUSEL AUTO-PUBLISHED] {final_deck.topic} ({len(final_slides)} slides)", photo_path=final_slides[0])
+    notify_telegram(_format_live_telegram_post(res, final_deck.caption), photo_path=final_slides[0])
     return 1
 
 
