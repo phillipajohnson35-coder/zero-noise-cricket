@@ -93,5 +93,52 @@
     "reason": "[FactCaptionConsistencyInspector 2.0/10] Replace the meme image with a correct, genuine action or press conference photo of Kusal Mendis. | [ActionJerseyMatchInspector 1.0/10] Use a proper press conference or cricket photo of Kusal Mendis in a cricket context. | [LayoutTypographyInspector 7.0/10] Remove meme text overlays entirely or ensure text contrast and positioning are clean and legible.",
     "created_at": 1797882480.5638905,
     "expires_at": 1797886080.5638907
+  },
+  "img_8748be": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "IND VS SL \u2022 ODI",
+      "raw_headline": "India to face Sri Lanka in series-deciding ODI at Ahmedabad",
+      "summary_fact": "India and Sri Lanka are set to face off in the series-deciding final ODI match at Ahmedabad.",
+      "source_domain": "Zero Noise Desk",
+      "source_url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOX2ZxTUx5ZUExZjViQXR1UTZpNm9rNF9lejE3c2FQZjJZd2pjdW5KYThYMlZOdmlhNFdwVm5EcDk1alpCdDVmZk1qekd0VURlWTBMZmVGdXZUaVdGLWV3TlpmLWluR2dFUnJkMC1jeWk1aWdNU2RfTXhwQTNXZXBoOTJxNmZ3cFNlZXl3UTRScnFHR2Vr?oc=5",
+      "source_tier": 1,
+      "player_name": "",
+      "team_a": "India",
+      "team_b": "Sri Lanka",
+      "tournament_or_format": "ODI",
+      "venue": "Ahmedabad",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "match_action",
+      "jersey_context": "India ODI blue jersey"
+    },
+    "copy": {
+      "headline": "SERIES ON THE LINE AS INDIA HOSTS SRI LANKA",
+      "highlight_phrase": "SERIES ON THE LINE",
+      "subline": "India and Sri Lanka battle it out in the ultimate series-deciding ODI at Ahmedabad.",
+      "cta_pill": "PREDICT THE WINNER!",
+      "caption": "Everything boils down to this in Ahmedabad! \ud83c\udfdf\ufe0f\n\nIt's all square, the trophy is up for grabs, and both India and Sri Lanka are bringing their absolute A-game for the series decider.\n\nWho takes home the silverware tonight? Drop your predictions below \ud83d\udc47\n\n#INDvSL #TeamIndia #SriLankaCricket #AhmedabadODI #CricketTwitter #SeriesDecider #ZeroNoiseCricket",
+      "hashtags": [
+        "#INDvSL",
+        "#TeamIndia",
+        "#SriLankaCricket",
+        "#AhmedabadODI",
+        "#CricketTwitter",
+        "#SeriesDecider",
+        "#ZeroNoiseCricket"
+      ],
+      "headline_score": 9.1,
+      "trend_used": ""
+    },
+    "reason": "[ActionJerseyMatchInspector 3.0/10] Replace the background image of the Taj Mahal with an authentic cricket match action photo from a stadium in Ahmedabad.",
+    "created_at": 1797882967.6924462,
+    "expires_at": 1797886567.6924462
   }
 }
