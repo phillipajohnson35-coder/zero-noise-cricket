@@ -1,0 +1,40 @@
+{
+  "updated_at": "2026-12-21T15:00:55.546078+00:00",
+  "trends": [
+    {
+      "trend_name": "‘Have you seen it without watching it?’ audio hook",
+      "category": "audio_hook",
+      "format_hint": "Short 15‑sec Reel using only stadium sounds, crowd chants or a famous commentary line; overlay text asking the question and reveal the clip at the end",
+      "cricket_angle": "Use iconic IPL moments (e.g., a six, a wicket celebration) where the visual is hidden—fans guess the play from the audio, then reveal the clip; tie to upcoming matches to boost hype",
+      "comment_joke_hook": "‘When you hear the crowd go wild but you’re still on the couch… #SeenItNotWatched’"
+    },
+    {
+      "trend_name": "Gen‑Z political meme lingo meets cricket politics",
+      "category": "meme",
+      "format_hint": "Carousel of meme panels swapping political buzzwords (e.g., ‘cancel culture’, ‘woke’) with cricket terms like ‘auction drama’, ‘captaincy saga’; use bold Telugu‑English captions",
+      "cricket_angle": "Highlight the IPL vs PSL power tussle, player contract leaks, and BCCI’s stance using the same snarky language Gen‑Z uses for politics—makes the cricket feud feel current",
+      "comment_joke_hook": "‘When the board drops a policy and we’re all like “Yo, that’s straight fire!” #CricketCancelCulture’"
+    },
+    {
+      "trend_name": "Bigg Boss Telugu drama x cricket crossover",
+      "category": "pop_culture",
+      "format_hint": "Reel mash‑up: split‑screen of a heated BB10 argument on one side and a heated IPL captaincy debate on the other; add a trending Telugu audio clip for comedic sync",
+      "cricket_angle": "Draw parallels between BB contestants’ ‘alliances’ and IPL team strategies; tease upcoming ‘reality‑show‑style’ captain swaps to keep fans hooked",
+      "comment_joke_hook": "‘If BB10 had a captain’s hat, who’d wear it? 🤔 #BiggBossMeetsIPL’"
+    },
+    {
+      "trend_name": "Captaincy Carousel: Who’s the real boss?",
+      "category": "cricket",
+      "format_hint": "Carousel post of 5 slides: each slide features a captain (KL Rahul, Nicholas Pooran, etc.) with a quirky ‘boss level’ meter, stats, and a meme caption; encourage poll in Stories",
+      "cricket_angle": "Leverage recent captaincy statements (Rahul’s 2‑3 day decision, Pooran’s appointment) to spark debate on leadership styles and fan loyalty",
+      "comment_joke_hook": "‘Captain’s log: Day 1 – still figuring out the coffee machine. ☕️ #BossLevel’"
+    },
+    {
+      "trend_name": "IPL vs PSL salary showdown meme war",
+      "category": "meme",
+      "format_hint": "Reel using split‑screen ‘price tag’ graphics: IPL offers vs PSL offers (e.g., Travis Head’s record deal); add a popular ‘money rain’ audio and caption “Choose your side”",
+      "cricket_angle": "Capitalize on the ongoing media buzz about massive contracts, player loyalty, and BCCI’s tough stance; position the brand as the neutral commentator with humor",
+      "comment_joke_hook": "‘When your wallet says IPL but your heart says PSL… #SalaryDrama’"
+    }
+  ]
+}
