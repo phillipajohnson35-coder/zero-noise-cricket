@@ -172,11 +172,13 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
     if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
         return 1
 
+    # Reels auto-publishing DISABLED per Founder rule — send preview + video URL to Telegram for manual review
     vid_url = upload_video_to_cloudinary(final_mp4)
-    cov_url = upload_to_cloudinary(final_cover)
-    res = publish_reel_to_instagram_and_facebook(vid_url, cov_url, final_pkg.caption)
-    record_published_story(final_pkg.topic, f"reel_{mode}", ig_id=res.get("ig_id", ""))
-    notify_telegram(f"🎬 [v2.0 REEL AUTO-PUBLISHED] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10", photo_path=final_cover)
+    notify_telegram(
+        f"🎬 [v2.0 REEL DRAFT — NOT PUBLISHED] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10\n"
+        f"Video: {vid_url}\n\nCaption:\n{final_pkg.caption[:600]}",
+        photo_path=final_cover,
+    )
     return 1
 
 
@@ -194,11 +196,13 @@ def run_hype_studio_cycle(dry_run: bool = False) -> int:
     if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
         return 1
 
+    # Hype Reels auto-publishing DISABLED per Founder rule — send preview + video URL to Telegram for manual review
     vid_url = upload_video_to_cloudinary(mp4)
-    cov_url = upload_to_cloudinary(cover)
-    res = publish_reel_to_instagram_and_facebook(vid_url, cov_url, pkg.caption)
-    record_published_story(f"{pkg.player_name} {pkg.cover_headline}", pkg.mode, ig_id=res.get("ig_id", ""))
-    notify_telegram(f"🔥 [v2.0 HYPE EDIT AUTO-PUBLISHED] {pkg.player_name} ({pkg.mode}) | QA: {verdict.overall_score}/10", photo_path=cover)
+    notify_telegram(
+        f"🔥 [v2.0 HYPE REEL DRAFT — NOT PUBLISHED] {pkg.player_name} ({pkg.mode}) | QA: {verdict.overall_score}/10\n"
+        f"Video: {vid_url}\n\nCaption:\n{pkg.caption[:600]}",
+        photo_path=cover,
+    )
     return 1
 
 
