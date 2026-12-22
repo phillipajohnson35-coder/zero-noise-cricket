@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-22T00:02:42.451461+00:00",
+  "updated_at": "2026-12-22T03:01:30.270415+00:00",
   "trends": [
     {
       "trend_name": "Seen It Without Watching It",
       "category": "meme",
-      "format_hint": "Text-on-screen reel or 2-slide carousel. Slide 1: 'Have you seen it without watching it?' Slide 2: the flex — 'Yes. Scorecard, memes, and my cousin's WhatsApp group.' Reel version: 3 quick cuts (live match / phone showing only the score / guy asleep) with a 'we see it, we know it, we don't watch it' caption. Works best as a relatable-cricket-fan series with 5 variations.",
-      "cricket_angle": "Every Indian cricket fan has a 'watched' version that is actually 40 minutes of highlights, a sound-on-mute phone, and a group chat narrating. Tie it to how Gen Z consumes cricket — memes first, match second — and to the classic 'I watched the whole match' uncle claim.",
-      "comment_joke_hook": "\"Us: watched the full match. Also us: slept through the 3rd over but knew the six before it was hit 😂\""
+      "format_hint": "Reel with hard text-on-screen: 'Cricket fans who have seen it without watching it' — cut 4-5 quick frames of meme clips, commentary screenshots, scorecard apps and 'highlight' thumbnails. Alternate version: carousel of 6 slides, each slide a 'cricket fan type' (Reel Watcher, Meme Watcher, Fantasy-only Fan, Parent-in-the-background Fan). End card: 'Tag someone who has never seen a ball but knows every stat.'",
+      "cricket_angle": "Every franchise-cricket news cycle (IPL vs PSL, Stokes to KKR, Kohli's $50M) now travels faster than the match itself. Play on the very real behaviour: Indian fans 'watch' cricket through reels, memes and fantasy apps, not full 3-hour games. Tie the trend to the transfer-market news week — 'you've seen the Stokes-KKR news without watching a single KKR match.'",
+      "comment_joke_hook": "Bhai ne 47 reels dekh li, ab tak ek ball nahi dekhi 😂 #SeenItWithoutWatchingIt"
     },
     {
-      "trend_name": "In My Hood (City Cricket Flex)",
-      "category": "pop_culture",
-      "format_hint": "Rapid-cut reel or 6-slide carousel, one city per slide, all using the 'In my hood…' opener. Format: 'In my hood, we don't play cricket, we argue about it.' Keep each line to 6-8 words, big bold text, one local visual per slide. End card: 'Which hood are you repping?' to farm comments.",
-      "cricket_angle": "Every Indian city has a distinct cricket personality — Kolkata is IPL religion, Mumbai is gully cricket royalty, Bengaluru is analytics-and-attitude, Delhi is 'we'll win the next one'. The 'In my hood' trend lets us localise cricket culture instead of posting generic team edits.",
-      "comment_joke_hook": "\"In my hood we don't support a team, we support our childhood 😌🏏\""
-    },
-    {
-      "trend_name": "Gen Z Language Takeover (Authority Speaks Slang)",
+      "trend_name": "In My Hood We Play Cricket Like This",
       "category": "meme",
-      "format_hint": "Two-column carousel or split-screen reel: left side 'Official Statement' in stiff corporate/boardroom English, right side 'What they actually meant' in Gen Z Hinglish. Alternate 3-4 pairs. Strong for a 'Cricket Translation' recurring series — highly screenshot-able, drives shares in group chats.",
-      "cricket_angle": "Bodies, boards, commentators and captains all adopt trending words to sound relatable. Play it straight: translate cricket-speak into real-speak — 'We are building for the future' = 'we lost again', 'honouring contracts' = 'we said yes to the bigger cheque'.",
-      "comment_joke_hook": "\"Board statement: 'building for the future.' Translation: we lost and we're calling it a plan 💀\""
+      "format_hint": "POV / listicle reel riding the 'In my hood…' trend format. 5-6 rapid cuts, each with a caption card: 'In my hood we…' + gully cricket rule (bottle-clip wickets, one tap = six, chahiwaala as umpire, 'Sledge' = sister shouting from balcony). Keep it 12-18 seconds, no voiceover needed, trending audio + text cards. Carousel version: 'Gully Cricket Rulebook, Vol. 1' with 8 rules.",
+      "cricket_angle": "Contrast the glitz of franchise cricket money (IPL/PSL bidding wars, USD 50 million offers) with the zero-budget, infinite-passion version of the game in Indian neighbourhoods. Positions @zeronoisecricket as the brand that covers both the boardroom and the gully.",
+      "comment_joke_hook": "In my hood, 'wide ball' = free hit for the chaiwala ☕🏏 #InMyHood"
     },
     {
-      "trend_name": "No Stardom, No Show-Off (Tera Yaar Hoon Main)",
-      "category": "audio_hook",
-      "format_hint": "Warm, slow-cut reel using the 'Tera Yaar Hoon Main' hum/singing audio. Structure: 3 emotional beats — the kid playing with a taped bat, the empty gully at dusk, the hero showing up without cameras. Keep text minimal (3 lines max), let the audio carry it. Ideal as our one 'soft' post of the week for saves and shares.",
-      "cricket_angle": "Mirror the Arjit Singh-with-schoolkids energy: cricket's most lovable figures are the ones who show up for kids, small grounds and village ghars without the glamour. Frame it as 'cricket ka asli yaar' — humble icons, gully cricket, and the reason we all started.",
-      "comment_joke_hook": "\"No cameras, no contracts, just a taped bat and pure pyaar 🥹🏏\""
-    },
-    {
-      "trend_name": "Franchise Cricket Free Agency Wars (IPL vs PSL)",
+      "trend_name": "The Franchise Cricket Free-Agent War (IPL vs PSL)",
       "category": "cricket",
-      "format_hint": "Carousel 'transfer window board' format — Slide 1: the money offer, Slides 2-4: who went where, Slide 5: poll 'Who made the smarter move?'. Reel version: newsroom-style voiceover with a running ticker of offers and signings. Pair with a 'price tag' visual (₹/$ numbers on screen) for maximum scroll-stop.",
-      "cricket_angle": "The IPL vs PSL bidding war, KKR locking in Ben Stokes as captain for 2027, a reported USD 50 million offer for Kohli, and young assets like Vaibhav Sooryavanshi being chased by every brand — this is cricket's biggest money story right now. Angle it as 'cricket players are now global assets, not one-team kids'.",
-      "comment_joke_hook": "\"Cricketers in 2000: played for the love of the game. Cricketers in 2026: played for the number on the offer letter 💸🏏\""
+      "format_hint": "Carousel, 6-7 slides: 'The Great Franchise Cricket Money War' — Slide 1 hook, then mock 'contract cards' / salary-sheet graphics for each headline (Stokes to KKR 2027, Kohli's USD 50M PSL offer, Head deal, Phillips rejecting PSL, Marsh quitting IPL). Last slide: poll sticker 'Who wins the star-player war?' Reel version: fast-cut 'auction board' animation with a trending money/countdown audio.",
+      "cricket_angle": "Directly from the signals: Lalit Modi's warning that 'world cricket will die if India own everything', PSL's spending spree vs IPL's revenue model, pay-gap complaints, and 'honouring contracts'. Frame it as fans-vs-owners drama: players as free agents, boards as exes, money as the third character. Highly debatable = comment gold.",
+      "comment_joke_hook": "IPL: revenue model. PSL: swiping card. Players: 'thanks, will honour the contract' 💀💸"
+    },
+    {
+      "trend_name": "Corporate Gen Z Translation",
+      "category": "pop_culture",
+      "format_hint": "Skit reel: split-screen or two-character format — 'Official cricket board statement' (formal, stiff, delivered deadpan) vs 'What it actually means' (Gen Z slang, chaotic energy). 3 rounds max, 20 seconds. Carousel version: 'Board statement → Gen Z translation' with 5 statements. Keep captions short and punchy, big text, no long paragraphs.",
+      "cricket_angle": "Rides the Frontline piece on how power co-opts Gen Z language. Apply it to cricket institutions — BCCI/ECB/franchise owners announcing 'player-centric reforms', 'a new era', 'honouring contracts' — and translate what they really mean. Also lets the brand poke fun at brands jumping on slang without meaning it.",
+      "comment_joke_hook": "Statement padh liya? Translation: 'hum bhi confused hain, next season dekhna' 📜😭"
+    },
+    {
+      "trend_name": "Teri Yaar Hoon Main — Grassroots Cricket Audio",
+      "category": "audio_hook",
+      "format_hint": "Reel using the Arijit Singh 'Teri Yaar Hoon Main' audio (or the trending slowed/reverb version) over raw, handheld footage of kids playing gully cricket, small-ground crowds, tape-ball tournaments, village grounds. Text overlay: 'No star power. No show-off. Just cricket.' Keep cuts emotional and slow, 15-25 seconds, end on a single still frame of a kid mid-swing.",
+      "cricket_angle": "Inspired by Arijit Singh singing with school students in West Bengal — 'na stardom, na dikhawa'. Use it as the brand's emotional counterweight to a week of million-dollar contract news: the reminder that Indian cricket's real base is a child with a taped bat. Great for a 'cricket for everyone' series and for grassroots/UGC submissions.",
+      "comment_joke_hook": "Cricket ka sabse pure version: tape ball, bottle clips, aur tera yaar hoon main 🥹🏏"
     }
   ]
 }
