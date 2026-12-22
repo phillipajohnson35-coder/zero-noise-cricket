@@ -74,18 +74,44 @@ _MINOR_REJECT_RE = re.compile(
 )
 
 
+_SEO_FLUFF_RE = re.compile(
+    r"\b(when and where to watch|how to watch|live streaming|live telecast|"
+    r"dream11|fantasy xi|fantasy tips|playing 11 prediction|probable xi|"
+    r"pitch report|weather forecast|tickets booking|match preview|to face .+ in .+ odi)\b",
+    re.IGNORECASE,
+)
+
+
+_MAJOR_TOURNAMENT_RE = re.compile(r"\b(icc|world cup|champions trophy|wtc|asia cup)\b", re.IGNORECASE)
+
+
 def _is_relevant_tier(title: str, desc: str) -> bool:
     blob = f"{title} {desc}"
-    if _MINOR_REJECT_RE.search(blob) and not _PRIORITY_ALLOW_RE.search(blob):
+    if _SEO_FLUFF_RE.search(blob):
+        return False
+    # Always reject associate/minor teams (e.g. Japan, Nepal, Kuwait, Oman) unless it's an ICC World Cup / Asia Cup game
+    if _MINOR_REJECT_RE.search(blob) and not _MAJOR_TOURNAMENT_RE.search(blob):
         return False
     return True
+
+
+def _url_looks_stale(url: str, now: datetime) -> bool:
+    """Rejects republished old articles whose URL path contains a past year or month > 1 month old."""
+    m = re.search(r"/(202[0-9])/(\d{1,2})(?:/(\d{1,2}))?/", url or "")
+    if not m:
+        return False
+    y, mo = int(m.group(1)), int(m.group(2))
+    if y < now.year - 1:
+        return True
+    months_diff = (now.year - y) * 12 + (now.month - mo)
+    return months_diff > 1
 
 
 def _strip_html(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text or "")).strip()
 
 
-def fetch_fresh_cricket_items(max_age_hours: float = 4.0, limit: int = 12) -> List[RawFeedItem]:
+def fetch_fresh_cricket_items(max_age_hours: float = 3.0, limit: int = 12) -> List[RawFeedItem]:
     """
     Fetches fresh, non-duplicate cricket stories and live scorecards.
     Strictly drops items older than max_age_hours (stops day-late posts).
@@ -122,14 +148,14 @@ def fetch_fresh_cricket_items(max_age_hours: float = 4.0, limit: int = 12) -> Li
                     title=title,
                     summary=desc[:320],
                     source_url=link,
-                    source_domain=_extract_domain(link, fallback="espncricinfo.com" if is_live else "Zero Noise Desk"),
+                    source_domain=_extract_domain(link, fallback=(elem.findtext("source") or ("espncricinfo.com" if is_live else "Zero Noise Desk")).strip()),
                     source_tier=tier,  # type: ignore[arg-type]
                     published_at=pub_dt,
                     is_live_scorecard=is_live,
                 )
 
-                # Hard freshness gate
-                if not is_live and item.age_hours(now) > max_age_hours:
+                # Hard freshness gate + stale URL date blocker
+                if not is_live and (item.age_hours(now) > max_age_hours or _url_looks_stale(link, now)):
                     continue
                 if len(title) < 14 or title.lower() in seen_titles:
                     continue
