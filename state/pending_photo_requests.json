@@ -1,52 +1,4 @@
 {
-  "img_7e676e": {
-    "story": {
-      "category": "breaking_news",
-      "badge_label": "BREAKING",
-      "context_eyebrow": "IPL 2027 \u2022 BCCI REGISTRATION POOL",
-      "raw_headline": "BCCI finalises 1,188-player registered available pool for IPL 2027, eight capped India internationals included",
-      "summary_fact": "BCCI's registered available player pool for IPL 2027 totals 1,188 players, of whom eight are capped India internationals.",
-      "source_domain": "Zero Noise Desk",
-      "source_url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQeF82SnpEbnlRV1g5NXVBN3M4QkVucTFkYzlmQW5IRUJ6eUVHSXR5OXhvalZMZVJESXcyUVp3QWZ5eXJpNE45a2VKQmhHMHFxdGZEX08wTWlxZ1VtU1RWWXVkaFQ0NjJYRW1EQTBWMUtJZ0NDTlh4TzVVUUlYRVV6SDBPUWtwV1llbXZxd0k4TnF1eEgyTDd0bWUyeU9DRDl3NV9kd1EzSnR3M2JMUmYzTkdKemdKdmhQM1g3LUxON1c3VG1zMEdnVE9fdUdVQQ?oc=5",
-      "source_tier": 1,
-      "player_name": "",
-      "team_a": "",
-      "team_b": "",
-      "tournament_or_format": "IPL 2027",
-      "venue": "",
-      "stat_value": "1,188",
-      "stat_label": "REGISTERED PLAYER POOL",
-      "match_margin": "",
-      "innings_score": "",
-      "top_performer_line": "",
-      "speaker": "",
-      "exact_quote": "",
-      "action_photo_type": "press_conference",
-      "jersey_context": "BCCI India pool \u2014 IPL 2027 franchise jersey context"
-    },
-    "copy": {
-      "headline": "1,188 REGISTERED, JUST EIGHT CAPPED: IPL 2027 POOL REVEALED",
-      "highlight_phrase": "JUST EIGHT CAPPED",
-      "subline": "The BCCI's IPL 2027 registered available pool totals 1,188 players, with eight capped India internationals among them.",
-      "cta_pill": "RATE THE POOL DEPTH",
-      "caption": "1,188 registered. Just 8 capped India internationals. \ud83d\udea8\n\nBCCI's IPL 2027 registered available pool is official \u2014 a 1,188-deep list, but only eight names carry full India cap credentials.\n\nSo the market is deep, not star-studded. Franchises won't chase numbers, they'll chase scarcity.\n\nWhich 8 capped internationals would you build a core around \u2014 and is 1,188 the right pool size? Rate the depth out of 10 \ud83d\udc47\n\n#IPL2027 #BCCI #IndianCricket #IPL #CricketNews #PlayerAuction #Cricket #ZeroNoiseCricket",
-      "hashtags": [
-        "#IPL2027",
-        "#BCCI",
-        "#IndianCricket",
-        "#IPL",
-        "#CricketNews",
-        "#PlayerAuction",
-        "#Cricket",
-        "#ZeroNoiseCricket"
-      ],
-      "headline_score": 9.3,
-      "trend_used": "The Franchise Cricket Free-Agent War"
-    },
-    "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the cartoon background with a genuine real-world press conference photo (e.g., BCCI official podium or a player in an India/franchise jersey at a presser); retain the dark overlay panel and all text unchanged. | [LayoutTypographyInspector 7.5/10] Use a background template with fully visible labels (no edge clipping) and position the logo so it does not cover template text; keep the overlay panel layout unchanged.",
-    "created_at": 1797916265.85926,
-    "expires_at": 1797919865.85926
-  },
   "img_a64b9f": {
     "story": {
       "category": "report_rumour",
@@ -93,5 +45,52 @@
     "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the sloth photo with a genuine portrait photograph of Vaibhav Sooryavanshi \u2014 India T20I blue jersey preferred; per the transfer/new-team rule, a press conference or previous-team jersey photo is also acceptable.",
     "created_at": 1797917637.1674292,
     "expires_at": 1797921237.1674294
+  },
+  "img_ca297c": {
+    "story": {
+      "category": "report_rumour",
+      "badge_label": "REPORT",
+      "context_eyebrow": "AUS VS IND \u2022 BGT TEST SERIES",
+      "raw_headline": "Australia handed injury setback for Border-Gavaskar Trophy with Kuhnemann and Rocchiccioli in doubt",
+      "summary_fact": "Australia face an injury setback ahead of the five-match Border-Gavaskar Trophy against India, with spinners Matthew Kuhnemann and Corey Rocchiccioli expected to miss the start of the series.",
+      "source_domain": "timesofindia.indiatimes.com",
+      "source_url": "https://timesofindia.indiatimes.com/sports/cricket/news/border-gavaskar-trophy-australia-sweat-over-fitness-of-key-spinners-ahead-of-india-series/articleshow/136940852.cms",
+      "source_tier": 1,
+      "player_name": "Matthew Kuhnemann & Corey Rocchiccioli",
+      "team_a": "Australia",
+      "team_b": "India",
+      "tournament_or_format": "Border-Gavaskar Trophy \u2022 5-match Test series",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "portrait",
+      "jersey_context": "Australia Test whites with baggy green cap"
+    },
+    "copy": {
+      "headline": "TWO SPINERS, FIVE TESTS: AUSTRALIA'S BGT FITNESS CHECK",
+      "highlight_phrase": "TWO SPINERS, FIVE TESTS",
+      "subline": "Kuhnemann and Rocchiccioli are both expected out of Australia's opening Tests of the five-match Border-Gavaskar Trophy.",
+      "cta_pill": "RATE THE SPIN DEPTH",
+      "caption": "Two spinners out. Five Tests to survive. \ud83c\udfcf\nAustralia's BGT blueprint just got a fitness-shaped hole in the middle.\nKuhnemann and Rocchiccioli are both expected to miss the opening Tests of the five-match series \u2014 so the spin bench, not the top order, decides how long this Trophy stays alive.\nCaptaincy musical chairs starts in the attack: does Pat Cummins roll with a home-season rookie, or blood an untried pair on the biggest stage? \ud83e\ude91\nRate Australia's spin depth ahead of the series out of 10 \ud83d\udc47\n\n#BorderGavaskarTrophy #BGT #AusvsInd #TestCricket #AustralianCricket #TeamIndia #CricketNews",
+      "hashtags": [
+        "#BorderGavaskarTrophy",
+        "#BGT",
+        "#AusvsInd",
+        "#TestCricket",
+        "#AustralianCricket",
+        "#TeamIndia",
+        "#CricketNews"
+      ],
+      "headline_score": 9.1,
+      "trend_used": "Captaincy Musical Chairs"
+    },
+    "reason": "[ActionJerseyMatchInspector 6.5/10] Swap the scenic background for a genuine portrait of Matthew Kuhnemann or Corey Rocchiccioli in Australia Test whites with baggy green cap (or a recent press-conference photo), keeping the existing card layout; the current landmark shot is on-topic but does not satisfy the portrait requirement.",
+    "created_at": 1797920221.5781655,
+    "expires_at": 1797923821.5781658
   }
 }
