@@ -1,7 +1,8 @@
 /**
  * Zero Noise Cricket v2.0 — Complete Cloudflare Worker (All 7 Departments, ₹0/month, Never Sleeps)
  * Schedules (UTC -> IST = UTC+5:30):
- *   - Every 2 min                        : breaking_news
+ *   - Every 2 min                        : breaking_news (dispatched every 6 min)
+ *   - Every 10 min                       : optional gemini-web2api-go keep-alive ping (Render free tier)
  *   - Every 20 min                       : community_replies (official Graph API)
  *   - Every 3 hours                      : trend_radar
  *   - 03:30 UTC (9:00 AM IST) Mon-Sat    : daily_reel (Live Explainer)
@@ -54,12 +55,19 @@ export default {
 
     ctx.waitUntil(
       (async () => {
-        await dispatchGitHub(env, "breaking_news", { trigger: "cron_2m" });
+        if (m % 10 === 0 && env.GEMINI_WEB_HEALTH_URL) {
+          await fetch(env.GEMINI_WEB_HEALTH_URL, { method: "GET" }).catch(() => {});
+        }
+
+        if (m % 6 === 0) await dispatchGitHub(env, "breaking_news", { trigger: "cron_6m" });
 
         if (m % 20 === 0) await dispatchGitHub(env, "community_replies", { trigger: "cron_20m" });
         if (m === 0 && h % 3 === 0) await dispatchGitHub(env, "trend_radar", { trigger: "cron_3h" });
         if (h === 3 && m === 30) {
           await dispatchGitHub(env, d === 0 ? "evergreen_reel" : "daily_reel", { trigger: "9am_ist" });
+        }
+        if (h === 6 && m === 30) {
+          await dispatchGitHub(env, "daily_reel", { trigger: "12pm_ist" });
         }
         if (h === 7 && m === 30) await dispatchGitHub(env, "daily_carousel", { trigger: "1pm_ist" });
         if (h === 12 && m === 30 && (d === 2 || d === 4 || d === 6)) {
@@ -108,6 +116,15 @@ export default {
         (async () => {
           await dispatchGitHub(env, "set_target", { payload: targetPayload });
           await replyTelegram(env, chatId, `🎯 Target sent to CEO Agent: ${targetPayload || "(empty)"}`);
+        })()
+      );
+    } else if (text.startsWith("/photo") || (extractTelegramFileId(msg) && msg.reply_to_message && (msg.reply_to_message.text || "").includes("PHOTO NEEDED"))) {
+      const fileId = extractTelegramFileId(msg);
+      const photoPayload = JSON.stringify({ file_id: fileId, caption: text });
+      ctx.waitUntil(
+        (async () => {
+          await dispatchGitHub(env, "manual_photo", { payload: photoPayload });
+          await replyTelegram(env, chatId, "📸 Got your photo! Rendering your card and publishing now...");
         })()
       );
     } else if (text.startsWith("/learn")) {
