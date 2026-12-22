@@ -272,5 +272,35 @@
       "samson",
       "sooryavanshi"
     ]
+  },
+  {
+    "ts": "2026-12-22T07:30:19.919820+00:00",
+    "headline": "Australia handed injury setback for Border-Gavaskar Trophy with Kuhnemann and Rocchiccioli in doubt",
+    "category": "aborted_no_photo",
+    "source_url": "https://timesofindia.indiatimes.com/sports/cricket/news/border-gavaskar-trophy-australia-sweat-over-fitness-of-key-spinners-ahead-of-india-series/articleshow/136940852.cms",
+    "ig_id": "",
+    "tokens": [
+      "border",
+      "doubt",
+      "gavaskar",
+      "handed",
+      "injury",
+      "kuhnemann",
+      "rocchiccioli",
+      "setback"
+    ]
+  },
+  {
+    "ts": "2026-12-22T07:30:20.615546+00:00",
+    "headline": "Ishan Kishan in line to lead India in ODI series against Zimbabwe",
+    "category": "aborted_no_photo",
+    "source_url": "https://www.cricinfo.com/ci/content/story/1567978.html?ex_cid=OTC-RSS",
+    "ig_id": "",
+    "tokens": [
+      "ishan",
+      "kishan",
+      "line",
+      "zimbabwe"
+    ]
   }
 ]
