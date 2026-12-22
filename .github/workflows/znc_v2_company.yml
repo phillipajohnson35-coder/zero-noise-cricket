@@ -50,7 +50,7 @@ on:
         type: boolean
 
 concurrency:
-  group: znc-v2-${{ github.event.action || github.event.inputs.job }}
+  group: znc-v2-company-runner
   cancel-in-progress: false
 
 permissions:
@@ -130,12 +130,13 @@ jobs:
           python3 run_company.py --job "$JOB_NAME" --payload "$PAYLOAD" $DRY_FLAG
 
       - name: Persist company state & live Media Kit (GitHub Pages)
+        if: always()
         run: |
           git config user.name "ZeroNoise-v2-Bot"
           git config user.email "bot@zeronoisecricket.local"
           git add state/ docs/ || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(v2.0): update state & live media kit [skip ci]"
-            git pull --rebase origin main || true
-            git push origin HEAD:main || true
+            git pull --rebase --autostash -X theirs origin main || (git rebase --abort || true; git pull --no-rebase -X ours origin main || true)
+            git push origin HEAD:main
           fi
