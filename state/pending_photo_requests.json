@@ -46,5 +46,52 @@
     "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the cartoon background with a genuine real-world press conference photo (e.g., BCCI official podium or a player in an India/franchise jersey at a presser); retain the dark overlay panel and all text unchanged. | [LayoutTypographyInspector 7.5/10] Use a background template with fully visible labels (no edge clipping) and position the logo so it does not cover template text; keep the overlay panel layout unchanged.",
     "created_at": 1797916265.85926,
     "expires_at": 1797919865.85926
+  },
+  "img_a64b9f": {
+    "story": {
+      "category": "report_rumour",
+      "badge_label": "REPORT",
+      "context_eyebrow": "INDIA T20I \u2022 SELECTION",
+      "raw_headline": "Sooryavanshi in line to open for India in T20Is as Samson misses out",
+      "summary_fact": "With Sanju Samson \u2014 India's Player of the Tournament at the T20 World Cup \u2014 absent from the squad, 15-year-old Vaibhav Sooryavanshi is tipped to open India's T20I innings alongside Abhishek Sharma.",
+      "source_domain": "timesofindia.indiatimes.com",
+      "source_url": "https://timesofindia.indiatimes.com/sports/cricket/india-vs-sri-lanka/six-sixes-in-an-over-or-fastest-t20i-ton-vaibhav-sooryavanshi-reveals-his-biggest-t20-dream-watch/articleshow/136939330.cms",
+      "source_tier": 1,
+      "player_name": "Vaibhav Sooryavanshi",
+      "team_a": "India",
+      "team_b": "",
+      "tournament_or_format": "India T20I",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "portrait",
+      "jersey_context": "India T20I blue jersey"
+    },
+    "copy": {
+      "headline": "SOORYAVANSHI, 15, TIPPED TO OPEN AS SAMSON MISSES OUT",
+      "highlight_phrase": "TIPPED TO OPEN",
+      "subline": "With Sanju Samson \u2014 India's T20 World Cup Player of the Tournament \u2014 out, 15-year-old Sooryavanshi is tipped to open.",
+      "cta_pill": "RATE THE SELECTION CALL",
+      "caption": "15 years old. Opening for India in T20Is. \ud83c\uddee\ud83c\uddf3\n\nSanju Samson \u2014 India's T20 World Cup Player of the Tournament \u2014 misses out.\nVaibhav Sooryavanshi steps in at the top alongside Abhishek Sharma.\nTranslation: the selection committee is betting on age, not track record.\n\nWould you hand the opener's job to a 15-year-old, or is Samson simply too good to leave out? Rate the call out of 10 \ud83d\udc47\n\n#VaibhavSooryavanshi #IndianCricket #TeamIndia #T20I #SanjuSamson #CricketSelection #CricketIndia",
+      "hashtags": [
+        "#VaibhavSooryavanshi",
+        "#IndianCricket",
+        "#TeamIndia",
+        "#T20I",
+        "#SanjuSamson",
+        "#CricketSelection",
+        "#CricketIndia"
+      ],
+      "headline_score": 8.9,
+      "trend_used": "Corporate Gen Z Translation"
+    },
+    "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the sloth photo with a genuine portrait photograph of Vaibhav Sooryavanshi \u2014 India T20I blue jersey preferred; per the transfer/new-team rule, a press conference or previous-team jersey photo is also acceptable.",
+    "created_at": 1797917637.1674292,
+    "expires_at": 1797921237.1674294
   }
 }
