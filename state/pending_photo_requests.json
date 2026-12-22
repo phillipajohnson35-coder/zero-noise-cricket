@@ -93,5 +93,53 @@
     "reason": "[ActionJerseyMatchInspector 3.0/10] Replace the painted artwork with a genuine press conference photo of Andrew McDonald (Australia head coach) in Australia team attire or Test whites context at Adelaide Oval; retain the existing badge, eyebrow, headline, quote panel, and footer.",
     "created_at": 1797909183.7225702,
     "expires_at": 1797912783.7225704
+  },
+  "img_77335a": {
+    "story": {
+      "category": "batting_milestone",
+      "badge_label": "MILESTONE",
+      "context_eyebrow": "SA A VS ENGLAND LIONS \u2022 MULTI-DAY SERIES",
+      "raw_headline": "Hermann's unbeaten 104 holds South Africa A to a draw against England Lions",
+      "summary_fact": "Hermann made a match-saving 104 not out, with Bedingham seeing the final day through, as South Africa A drew their series match against England Lions after Thomas Rew and Vasconcelos made fifties for the Lions.",
+      "source_domain": "cricinfo.com",
+      "source_url": "https://www.cricinfo.com/ci/content/story/1567936.html?ex_cid=OTC-RSS",
+      "source_tier": 1,
+      "player_name": "Hermann",
+      "team_a": "South Africa A",
+      "team_b": "England Lions",
+      "tournament_or_format": "South Africa A tour of England vs England Lions - multi-day (first-class/list A) series",
+      "venue": "",
+      "stat_value": "104*",
+      "stat_label": "UNBEATEN 104",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "batting_celebration",
+      "jersey_context": "South Africa A multi-day match jersey (SA A vs England Lions series)"
+    },
+    "copy": {
+      "headline": "HERMANN'S UNBEATEN 104 RESCUES SOUTH AFRICA A FROM ENGLAND LIONS",
+      "highlight_phrase": "UNBEATEN 104 RESCUES",
+      "subline": "Hermann's unbeaten 104 held South Africa A to a draw against England Lions, with Bedingham surviving the final day.",
+      "cta_pill": "RATE THE KNOCK BELOW",
+      "caption": "Seen the scorecard without watching a ball? 104* still reads 104*.\n\nHermann's unbeaten hundred dragged South Africa A back from the brink, then Bedingham survived the final day to bank the draw.\nRew and Vasconcelos struck fifties for the England Lions \u2014 a multi-day contest that finished level, never settled.\n\nRate Hermann's match-saving knock out of 10 \ud83d\udc47\n\n#SouthAfricaA #EnglandLions #BattingMilestone #FirstClassCricket #MultiDayCricket #Cricket #Century #CricketStats",
+      "hashtags": [
+        "#SouthAfricaA",
+        "#EnglandLions",
+        "#BattingMilestone",
+        "#FirstClassCricket",
+        "#MultiDayCricket",
+        "#Cricket",
+        "#Century",
+        "#CricketStats"
+      ],
+      "headline_score": 8.8,
+      "trend_used": "Seen It Without Watching It"
+    },
+    "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the KN95 mask product render with a genuine photo of Hermann celebrating his unbeaten 104 in a South Africa A multi-day match jersey (batting celebration), keeping the existing badge, stat, and text overlays unchanged.",
+    "created_at": 1797910015.124721,
+    "expires_at": 1797913615.1247215
   }
 }
