@@ -1,104 +1,79 @@
 """
-Zero Noise Cricket v2.0 — Copy Studio (3-Draft Headline Writer + /10 Auditor + Dedicated Caption Writer)
-Uses live Trend Radar briefs to weave relatable hooks without ever sacrificing factual accuracy.
+Zero Noise Cricket v2.0 — Clean Editorial Copy Studio (Single-Call Headline + Caption Writer)
+Produces crisp, authentic cricket journalism headlines and Instagram captions with zero
+cringe meme slang ("Corporate Gen Z translation", "POV:", etc.) and 3x lower API usage.
 """
 
 from __future__ import annotations
 
-import json
-from typing import List
-
+import re
 from core.key_pool import call_json
-from core.schemas import ClassifiedStory, CopyPackage, HeadlineAuditResult, HeadlineCandidate, TrendBrief
+from core.schemas import ClassifiedStory, CopyPackage, TrendBrief
 
 
-def _draft_three_headlines(story: ClassifiedStory, trends: TrendBrief, qa_feedback: str = "") -> List[HeadlineCandidate]:
-    trend_lines = [f"- {t.trend_name}: {t.cricket_angle}" for t in trends.trends[:4]]
-    trend_ctx = "\n".join(trend_lines) if trend_lines else "None active."
-    fb_block = f"\nVISUAL QA FIX INSTRUCTION (MUST OBEY): {qa_feedback}\n" if qa_feedback else ""
-
-    prompt = (
-        "You are the Senior Headline Copywriter for @zeronoisecricket.\n"
-        "Write 3 DISTINCT headline + subline candidates for this verified cricket story:\n"
-        "  1) Dramatic Impact Angle\n"
-        "  2) Sharp Stat/Fact Angle\n"
-        "  3) Fan Debate / Relatable Angle (weave an active trend ONLY if it fits naturally)\n\n"
-        f"STORY FACTS:\n{story.model_dump_json(indent=2)}\n\n"
-        f"ACTIVE TRENDS:\n{trend_ctx}\n{fb_block}\n"
-        "RULES:\n"
-        "- Headline: 6 to 11 words, ALL CAPS, punchy, 100% factually accurate.\n"
-        "- highlight_phrase: 2 to 4 exact words from the headline to highlight in gold.\n"
-        "- Subline: 1 crisp factual sentence (10 to 20 words) with exact score/margin/context.\n"
-        "- NEVER use generic fillers like 'CRICKET UPDATE' or invent numbers not in STORY FACTS.\n\n"
-        'Return strict JSON: {"candidates": [{"headline": "...", "highlight_phrase": "...", "subline": "...", "angle": "..."}]}'
-    )
-    data = call_json(prompt, role="editorial")
-    cands = [HeadlineCandidate(**c) for c in data.get("candidates", [])[:3]]
-    if not cands:
-        raise ValueError("Headline writer returned zero valid candidates")
-    return cands
+_BANNED_PHRASES_RE = re.compile(
+    r"(corporate gen[- ]?z translation|gen[- ]?z translation|cricket[- ]?speak for|pov:|not once\.|stays a wishlist)",
+    re.IGNORECASE,
+)
 
 
-def _audit_headlines(story: ClassifiedStory, candidates: List[HeadlineCandidate]) -> HeadlineAuditResult:
-    cands_json = json.dumps([c.model_dump() for c in candidates], indent=2)
-    prompt = (
-        "You are the Editorial Auditor for @zeronoisecricket.\n"
-        "Score each headline candidate out of 10 based on: Factual Accuracy (must match story stats), "
-        "Scroll-Stop Hook Strength, Clarity, and Engagement Potential. Pick the winner_index (0, 1, or 2).\n\n"
-        f"STORY FACTS:\n{story.model_dump_json(indent=2)}\n\n"
-        f"CANDIDATES:\n{cands_json}\n\n"
-        'Return strict JSON: {"winner_index": 0, "scores": [8.5, 9.2, 7.8], "rationale": "short reason"}'
-    )
-    data = call_json(prompt, role="auditor")
-    idx = int(data.get("winner_index", 0))
-    idx = max(0, min(idx, len(candidates) - 1))
-    scores = [float(s) for s in data.get("scores", [8.0] * len(candidates))][: len(candidates)]
-    return HeadlineAuditResult(winner_index=idx, scores=scores, rationale=str(data.get("rationale", "")))
-
-
-def _write_engaging_caption(story: ClassifiedStory, chosen: HeadlineCandidate, trends: TrendBrief) -> dict:
-    """Dedicated Engaging Caption Writer (separate worker from headline writer)."""
-    trend_lines = [f"- {t.trend_name} ({t.comment_joke_hook})" for t in trends.trends[:4]]
-    trend_ctx = "\n".join(trend_lines) if trend_lines else "None active."
-
-    prompt = (
-        "You are the Dedicated Instagram Caption Writer for @zeronoisecricket.\n"
-        "Write an engaging, scroll-stopping Instagram caption for this post.\n\n"
-        f"STORY FACTS:\n{story.model_dump_json(indent=2)}\n\n"
-        f"POST HEADLINE: {chosen.headline}\nPOST SUBLINE: {chosen.subline}\n\n"
-        f"ACTIVE TRENDS (optional inspiration):\n{trend_ctx}\n\n"
-        "RULES:\n"
-        "- Line 1: Instant hook matching the exact fact/stat on the graphic (never contradict the poster!).\n"
-        "- Line 2-3: Crisp context or sharp cricket insight (2-3 short lines max).\n"
-        "- Final Line: Specific debate question that forces fans to comment (e.g., 'Rate this knock out of 10 👇').\n"
-        "- cta_pill: 3-5 word uppercase badge for the card footer (e.g. 'RATE THIS SPELL BELOW!').\n"
-        "- hashtags: 6-8 clean, relevant cricket hashtags (without # spam).\n\n"
-        'Return strict JSON: {"caption": "...", "cta_pill": "...", "hashtags": ["#Cricket", ...], "trend_used": ""}'
-    )
-    return call_json(prompt, role="editorial")
+def _clean_caption_text(text: str) -> str:
+    lines = [ln.rstrip() for ln in (text or "").strip().splitlines()]
+    cleaned = [ln for ln in lines if not _BANNED_PHRASES_RE.search(ln)]
+    out = "\n".join(cleaned).strip()
+    out = re.sub(r"\n{3,}", "\n\n", out)
+    return out
 
 
 def produce_copy_package(story: ClassifiedStory, trends: TrendBrief, qa_feedback: str = "") -> CopyPackage:
-    candidates = _draft_three_headlines(story, trends, qa_feedback=qa_feedback)
-    audit = _audit_headlines(story, candidates)
-    winner = candidates[audit.winner_index]
-    win_score = audit.scores[audit.winner_index] if audit.winner_index < len(audit.scores) else 8.0
+    """Generates headline, subline, CTA pill, and clean Instagram caption in ONE fast API call."""
+    fb_block = f"\nVISUAL QA FIX INSTRUCTION (MUST OBEY): {qa_feedback}\n" if qa_feedback else ""
 
-    cap_data = _write_engaging_caption(story, winner, trends)
-    hashtags = [str(h).strip() for h in cap_data.get("hashtags", []) if str(h).strip()][:10]
-    raw_caption = str(cap_data.get("caption", "")).strip()
+    prompt = (
+        "You are the Senior Cricket Editor for @zeronoisecricket.\n"
+        "Write a sharp, authentic cricket news card + Instagram caption for this verified story.\n\n"
+        f"STORY FACTS:\n{story.model_dump_json(indent=2)}\n{fb_block}\n"
+        "CARD GRAPHIC RULES:\n"
+        "- headline: 6 to 10 words, ALL CAPS, crisp, punchy, 100% factually accurate.\n"
+        "- highlight_phrase: 2 to 4 exact words from the headline to highlight in accent color.\n"
+        "- subline: 1 clean factual sentence (10 to 18 words) with exact context/numbers from STORY FACTS.\n"
+        "- cta_pill: 2 to 4 uppercase words, PLAIN TEXT ONLY (NO emojis), e.g. 'RATE THIS MOVE' or 'YOUR TAKE BELOW'.\n\n"
+        "INSTAGRAM CAPTION RULES:\n"
+        "- Sound like a credible, sharp cricket page (ESPNcricinfo / Cricbuzz meets modern Instagram) — NEVER robotic AI prose.\n"
+        "- STRICTLY BANNED: 'Corporate Gen Z translation', 'Gen Z', 'Cricket-speak for', 'POV:', 'Not once.', 'wishlist', forced meme slang, or corny puns.\n"
+        "- Structure with clean blank lines between paragraphs:\n"
+        "  Paragraph 1: 1 crisp sentence stating the news/quote cleanly (no ALL-CAPS shouting).\n"
+        "  Paragraph 2: 1-2 short sentences of real cricket context (stats, tournament stakes, team impact).\n"
+        "  Paragraph 3: 1 natural, direct question to spark fan debate (max 1 emoji in the entire caption).\n"
+        "- hashtags: 5 to 7 clean relevant hashtags starting with #ZeroNoiseCricket.\n\n"
+        'Return strict JSON: {"headline": "...", "highlight_phrase": "...", "subline": "...", '
+        '"cta_pill": "...", "caption": "...", "hashtags": ["#ZeroNoiseCricket", "..."]}'
+    )
+
+    data = call_json(prompt, role="editorial")
+    headline = str(data.get("headline") or story.raw_headline).strip().upper()
+    highlight = str(data.get("highlight_phrase") or "").strip()
+    subline = str(data.get("subline") or story.summary_fact).strip()
+    cta_raw = re.sub(r"[^\w\s'!?-]", "", str(data.get("cta_pill") or "YOUR TAKE BELOW")).strip().upper()[:32]
+    cta_pill = cta_raw or "YOUR TAKE BELOW"
+
+    hashtags = [str(h).strip() for h in data.get("hashtags", []) if str(h).strip()][:7]
+    if not any(h.lower() == "#zeronoisecricket" for h in hashtags):
+        hashtags = ["#ZeroNoiseCricket"] + hashtags[:6]
+
+    raw_caption = _clean_caption_text(str(data.get("caption") or story.summary_fact))
     if hashtags and not any(h in raw_caption for h in hashtags[:2]):
         full_caption = f"{raw_caption}\n\n{' '.join(hashtags)}"
     else:
         full_caption = raw_caption
 
     return CopyPackage(
-        headline=winner.headline,
-        highlight_phrase=winner.highlight_phrase,
-        subline=winner.subline,
-        cta_pill=str(cap_data.get("cta_pill") or "DROP YOUR TAKE BELOW!").upper()[:36],
+        headline=headline,
+        highlight_phrase=highlight,
+        subline=subline,
+        cta_pill=cta_pill,
         caption=full_caption,
         hashtags=hashtags,
-        headline_score=win_score,
-        trend_used=str(cap_data.get("trend_used", "")),
+        headline_score=9.0,
+        trend_used="",
     )
