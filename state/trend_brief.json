@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-21T21:01:29.340483+00:00",
+  "updated_at": "2026-12-22T00:02:42.451461+00:00",
   "trends": [
     {
       "trend_name": "Seen It Without Watching It",
       "category": "meme",
-      "format_hint": "3-beat text-meme Reel or 4-slide carousel. Beat 1 hook: 'Have you seen it without watching it?' Beats 2-3: relatable cricket examples (watched only the highlights, judged a player off one reel, knew the score before the ball landed). Final slide = poll CTA: 'Team Watched 📺 vs Team Seen 👀'. Also run as a Story poll sticker with the same question.",
-      "cricket_angle": "Every Indian fan has a 'I've seen it' moment — 4th innings on a 2G stream, score seen on the lock screen, innings judged purely off WhatsApp forwards. Own the universal 'I watched the match without watching the match' confession and let fans self-identify in comments.",
-      "comment_joke_hook": "Maine pura T20 dekha hai… lock screen se. 🔔🏏 #TeamSeen"
+      "format_hint": "Text-on-screen reel or 2-slide carousel. Slide 1: 'Have you seen it without watching it?' Slide 2: the flex — 'Yes. Scorecard, memes, and my cousin's WhatsApp group.' Reel version: 3 quick cuts (live match / phone showing only the score / guy asleep) with a 'we see it, we know it, we don't watch it' caption. Works best as a relatable-cricket-fan series with 5 variations.",
+      "cricket_angle": "Every Indian cricket fan has a 'watched' version that is actually 40 minutes of highlights, a sound-on-mute phone, and a group chat narrating. Tie it to how Gen Z consumes cricket — memes first, match second — and to the classic 'I watched the whole match' uncle claim.",
+      "comment_joke_hook": "\"Us: watched the full match. Also us: slept through the 3rd over but knew the six before it was hit 😂\""
     },
     {
-      "trend_name": "Hashtag Soup Caption (#caughtOneCamera Energy)",
-      "category": "meme",
-      "format_hint": "Caption-as-meme: start the caption sincere, then let the hashtag block spiral into absurd over-tagging (#cricket #funny #memes #instagood #viral #follow #photooftheday #myguru #mylife). Burn the growing hashtag block into the Reel as it scrolls, and pin the full soup as the first comment. Works best on low-effort, high-relatability posts.",
-      "cricket_angle": "Poke fun at how every cricket page tags a simple 'name your favourite cover drive' post like it's a film festival entry. Great for engagement-bait posts where the joke IS the caption, not the content.",
-      "comment_joke_hook": "Caption itna lamba ki hashtag scroll khatam hone se pehle match khatam ho gaya 😂🏏"
-    },
-    {
-      "trend_name": "Power Co-opts Gen Z Language (Official vs Fan Translation)",
+      "trend_name": "In My Hood (City Cricket Flex)",
       "category": "pop_culture",
-      "format_hint": "Carousel: Slide 1 = stiff official statement in corporate English, Slide 2 = 'Fan translation' in Gen Z Hinglish. Or split-screen Reel: 'What the board says' vs 'What we actually heard'. Keep the tone affectionate-roast, not bitter — safe for a media brand.",
-      "cricket_angle": "Boards, franchises and sponsors have all discovered slang — 'we're vibing with the fans', 'this season is a mood', 'big energy'. Mine the gap between the PR caption and the on-field reality: the statement says 'delighted to announce', the fans hear 'we have no idea what we're doing'.",
-      "comment_joke_hook": "Official: 'We are delighted to announce.' Fans: kuch toh hua hai, abhi samajh nahi aaya 😐🏏"
+      "format_hint": "Rapid-cut reel or 6-slide carousel, one city per slide, all using the 'In my hood…' opener. Format: 'In my hood, we don't play cricket, we argue about it.' Keep each line to 6-8 words, big bold text, one local visual per slide. End card: 'Which hood are you repping?' to farm comments.",
+      "cricket_angle": "Every Indian city has a distinct cricket personality — Kolkata is IPL religion, Mumbai is gully cricket royalty, Bengaluru is analytics-and-attitude, Delhi is 'we'll win the next one'. The 'In my hood' trend lets us localise cricket culture instead of posting generic team edits.",
+      "comment_joke_hook": "\"In my hood we don't support a team, we support our childhood 😌🏏\""
     },
     {
-      "trend_name": "In My Hood We… (Street Cricket Rules)",
-      "category": "cricket",
-      "format_hint": "5-slide carousel or fast-cut Reel: one Indian city per slide with its 'In my hood we…' street-cricket rule (doebolti, tape-ball, chair wickets, chair-umpire appeals, last-man-out disputes). End card: 'Tag your hood 👇'. Best run as a weekly recurring series so the audience waits for the next city.",
-      "cricket_angle": "Street cricket is where 90% of Indian cricketers start — no helmets, no umpires, infinite arguments. Each city's 'in my hood' rule is a tiny cricket-culture bit that lets fans from every region feel seen and defend their area in comments.",
-      "comment_joke_hook": "In my hood we don't argue about the rules, we argue about who was last out 😂🏏"
+      "trend_name": "Gen Z Language Takeover (Authority Speaks Slang)",
+      "category": "meme",
+      "format_hint": "Two-column carousel or split-screen reel: left side 'Official Statement' in stiff corporate/boardroom English, right side 'What they actually meant' in Gen Z Hinglish. Alternate 3-4 pairs. Strong for a 'Cricket Translation' recurring series — highly screenshot-able, drives shares in group chats.",
+      "cricket_angle": "Bodies, boards, commentators and captains all adopt trending words to sound relatable. Play it straight: translate cricket-speak into real-speak — 'We are building for the future' = 'we lost again', 'honouring contracts' = 'we said yes to the bigger cheque'.",
+      "comment_joke_hook": "\"Board statement: 'building for the future.' Translation: we lost and we're calling it a plan 💀\""
     },
     {
-      "trend_name": "No Stardom, No Show-Off (Tera Yaar Hoon Main Audio)",
+      "trend_name": "No Stardom, No Show-Off (Tera Yaar Hoon Main)",
       "category": "audio_hook",
-      "format_hint": "Reel using the 'Tera Yaar Hoon Main' audio (or a lo-fi/slowed version) over a slow-cut emotional montage: lone fan in the stands, small-town kid on a dusty pitch, tail-ender hanging at the end, then the boundary. Text overlay: 'No stardom. No show-off. Just yaari.' Save it as a reusable audio template for all sentimental cricket edits.",
-      "cricket_angle": "Ties the humble-celebrity moment to cricket's softest emotions — the star who waves at the boundary rope, the fan who never leaves the ground, the gully team playing purely for love. High-share, high-save sentimental content that balances out the meme-heavy feed.",
-      "comment_joke_hook": "Ye audio lagate hi tail-ender ka shot yaad aa gaya 🥹🏏 #TeraYaarHoonMain"
+      "format_hint": "Warm, slow-cut reel using the 'Tera Yaar Hoon Main' hum/singing audio. Structure: 3 emotional beats — the kid playing with a taped bat, the empty gully at dusk, the hero showing up without cameras. Keep text minimal (3 lines max), let the audio carry it. Ideal as our one 'soft' post of the week for saves and shares.",
+      "cricket_angle": "Mirror the Arjit Singh-with-schoolkids energy: cricket's most lovable figures are the ones who show up for kids, small grounds and village ghars without the glamour. Frame it as 'cricket ka asli yaar' — humble icons, gully cricket, and the reason we all started.",
+      "comment_joke_hook": "\"No cameras, no contracts, just a taped bat and pure pyaar 🥹🏏\""
+    },
+    {
+      "trend_name": "Franchise Cricket Free Agency Wars (IPL vs PSL)",
+      "category": "cricket",
+      "format_hint": "Carousel 'transfer window board' format — Slide 1: the money offer, Slides 2-4: who went where, Slide 5: poll 'Who made the smarter move?'. Reel version: newsroom-style voiceover with a running ticker of offers and signings. Pair with a 'price tag' visual (₹/$ numbers on screen) for maximum scroll-stop.",
+      "cricket_angle": "The IPL vs PSL bidding war, KKR locking in Ben Stokes as captain for 2027, a reported USD 50 million offer for Kohli, and young assets like Vaibhav Sooryavanshi being chased by every brand — this is cricket's biggest money story right now. Angle it as 'cricket players are now global assets, not one-team kids'.",
+      "comment_joke_hook": "\"Cricketers in 2000: played for the love of the game. Cricketers in 2026: played for the number on the offer letter 💸🏏\""
     }
   ]
 }
