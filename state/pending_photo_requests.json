@@ -1,1 +1,50 @@
-{}
+{
+  "img_7e676e": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "IPL 2027 \u2022 BCCI REGISTRATION POOL",
+      "raw_headline": "BCCI finalises 1,188-player registered available pool for IPL 2027, eight capped India internationals included",
+      "summary_fact": "BCCI's registered available player pool for IPL 2027 totals 1,188 players, of whom eight are capped India internationals.",
+      "source_domain": "Zero Noise Desk",
+      "source_url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQeF82SnpEbnlRV1g5NXVBN3M4QkVucTFkYzlmQW5IRUJ6eUVHSXR5OXhvalZMZVJESXcyUVp3QWZ5eXJpNE45a2VKQmhHMHFxdGZEX08wTWlxZ1VtU1RWWXVkaFQ0NjJYRW1EQTBWMUtJZ0NDTlh4TzVVUUlYRVV6SDBPUWtwV1llbXZxd0k4TnF1eEgyTDd0bWUyeU9DRDl3NV9kd1EzSnR3M2JMUmYzTkdKemdKdmhQM1g3LUxON1c3VG1zMEdnVE9fdUdVQQ?oc=5",
+      "source_tier": 1,
+      "player_name": "",
+      "team_a": "",
+      "team_b": "",
+      "tournament_or_format": "IPL 2027",
+      "venue": "",
+      "stat_value": "1,188",
+      "stat_label": "REGISTERED PLAYER POOL",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "press_conference",
+      "jersey_context": "BCCI India pool \u2014 IPL 2027 franchise jersey context"
+    },
+    "copy": {
+      "headline": "1,188 REGISTERED, JUST EIGHT CAPPED: IPL 2027 POOL REVEALED",
+      "highlight_phrase": "JUST EIGHT CAPPED",
+      "subline": "The BCCI's IPL 2027 registered available pool totals 1,188 players, with eight capped India internationals among them.",
+      "cta_pill": "RATE THE POOL DEPTH",
+      "caption": "1,188 registered. Just 8 capped India internationals. \ud83d\udea8\n\nBCCI's IPL 2027 registered available pool is official \u2014 a 1,188-deep list, but only eight names carry full India cap credentials.\n\nSo the market is deep, not star-studded. Franchises won't chase numbers, they'll chase scarcity.\n\nWhich 8 capped internationals would you build a core around \u2014 and is 1,188 the right pool size? Rate the depth out of 10 \ud83d\udc47\n\n#IPL2027 #BCCI #IndianCricket #IPL #CricketNews #PlayerAuction #Cricket #ZeroNoiseCricket",
+      "hashtags": [
+        "#IPL2027",
+        "#BCCI",
+        "#IndianCricket",
+        "#IPL",
+        "#CricketNews",
+        "#PlayerAuction",
+        "#Cricket",
+        "#ZeroNoiseCricket"
+      ],
+      "headline_score": 9.3,
+      "trend_used": "The Franchise Cricket Free-Agent War"
+    },
+    "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the cartoon background with a genuine real-world press conference photo (e.g., BCCI official podium or a player in an India/franchise jersey at a presser); retain the dark overlay panel and all text unchanged. | [LayoutTypographyInspector 7.5/10] Use a background template with fully visible labels (no edge clipping) and position the logo so it does not cover template text; keep the overlay panel layout unchanged.",
+    "created_at": 1797916265.85926,
+    "expires_at": 1797919865.85926
+  }
+}
