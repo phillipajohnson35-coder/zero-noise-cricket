@@ -1,0 +1,15 @@
+# Secrets & local proxy state (never commit to public repo)
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+cookies*.json
+
+# Python & Node build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+rendered_output/
+node_modules/
