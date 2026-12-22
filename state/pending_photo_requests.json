@@ -1,1 +1,49 @@
-{}
+{
+  "img_3596e8": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "ICC WOMEN'S ODI RANKINGS",
+      "raw_headline": "Smriti Mandhana regains top spot in ICC Women's ODI batting rankings",
+      "summary_fact": "India opener Smriti Mandhana has reclaimed the number one position in the latest ICC Women's ODI batting rankings.",
+      "source_domain": "Zero Noise Desk",
+      "source_url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQeW9YWDNOSTM3ZUY0SHRIM09OSUFHVTUzUEd0RElGTG56YWViSWNSclB1T2ExTFF1ZzFpM0RURnlRQ0lTcFZvY2ZiUDJBbXRiVl9FbzVnZnNLakxuVXhRWWhwdHA4MlFBdXFsZTU3NzNoVFg0UnBTYXhfMTJPTW1YUUozQ2FjV3FLb29JVXBCR0gxT1JCcWw4bWtteXF3bUZaYjZKVXRIVQ?oc=5",
+      "source_tier": 1,
+      "player_name": "Smriti Mandhana",
+      "team_a": "India",
+      "team_b": "",
+      "tournament_or_format": "ICC Women's ODI",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "portrait",
+      "jersey_context": "India ODI blue jersey"
+    },
+    "copy": {
+      "headline": "SMRITI MANDHANA BACK AT #1 IN ICC WOMEN'S ODI RANKINGS",
+      "highlight_phrase": "#1 IN ICC",
+      "subline": "India opener Smriti Mandhana has reclaimed the No.1 spot in the ICC Women's ODI batting rankings.",
+      "cta_pill": "RANKINGS RECLAIMED",
+      "caption": "Queen Smriti is back on her throne! \ud83d\udc51\ud83c\uddee\ud83c\uddf3\n\nIndia opener Smriti Mandhana has officially reclaimed the No.1 spot in the latest ICC Women's ODI batting rankings with her sublime form and sheer consistency at the top.\n\nDrop a \ud83c\udf1f in the comments to celebrate her return to the summit! \ud83d\udc47\n\n#SmritiMandhana #TeamIndia #ICC #WomensCricket #CricketNews #ZeroNoiseCricket #ODIRankings",
+      "hashtags": [
+        "#SmritiMandhana",
+        "#TeamIndia",
+        "#ICC",
+        "#WomensCricket",
+        "#CricketNews",
+        "#ZeroNoiseCricket",
+        "#ODIRankings"
+      ],
+      "headline_score": 9.2,
+      "trend_used": ""
+    },
+    "reason": "[FactCaptionConsistencyInspector 0.0/10] Replace the entire meme image with a correct portrait photo of Smriti Mandhana in her India ODI blue jersey. | [ActionJerseyMatchInspector 0.0/10] Use a genuine real photo of Smriti Mandhana in an India cricket context. | [LayoutTypographyInspector 3.0/10] Ensure the visual content matches the professional layout expected for cricket news updates.",
+    "created_at": 1797927678.7985928,
+    "expires_at": 1797931278.798593
+  }
+}
