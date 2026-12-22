@@ -141,5 +141,53 @@
     "reason": "[ActionJerseyMatchInspector 2.0/10] Replace the KN95 mask product render with a genuine photo of Hermann celebrating his unbeaten 104 in a South Africa A multi-day match jersey (batting celebration), keeping the existing badge, stat, and text overlays unchanged.",
     "created_at": 1797910015.124721,
     "expires_at": 1797913615.1247215
+  },
+  "img_37239e": {
+    "story": {
+      "category": "breaking_news",
+      "badge_label": "BREAKING",
+      "context_eyebrow": "IPL 2027 \u2022 CAPTAIN ANNOUNCEMENTS",
+      "raw_headline": "IPL 2027: All 10 franchises confirm captains, Rohit Sharma back at Mumbai Indians",
+      "summary_fact": "All 10 IPL 2027 teams have confirmed their captains, with Mumbai Indians retaining Rohit Sharma, Kolkata Knight Riders appointing Ben Stokes, Lucknow Super Giants naming Nicholas Pooran and Delhi Capitals handing the role to KL Rahul.",
+      "source_domain": "timesofindia.indiatimes.com",
+      "source_url": "https://timesofindia.indiatimes.com/sports/cricket/ipl/ipl-2027/ipl-2027-mumbai-indians-bring-back-rohit-sharma-kkr-appoint-ben-stokes-full-list-of-captains-of-all-10-teams/articleshow/136937288.cms",
+      "source_tier": 1,
+      "player_name": "Rohit Sharma",
+      "team_a": "Mumbai Indians",
+      "team_b": "Kolkata Knight Riders",
+      "tournament_or_format": "Indian Premier League 2027 (T20)",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "",
+      "exact_quote": "",
+      "action_photo_type": "press_conference",
+      "jersey_context": "IPL 2027 franchise jersey"
+    },
+    "copy": {
+      "headline": "ROHIT SHARMA RETURNS AS MUMBAI INDIANS CAPTAIN FOR IPL 2027",
+      "highlight_phrase": "ROHIT SHARMA RETURNS",
+      "subline": "Mumbai Indians retain Rohit Sharma as captain, completing all 10 franchise appointments for IPL 2027.",
+      "cta_pill": "RATE THESE CAPTAIN CALLS",
+      "caption": "\ud83d\udea8 Rohit Sharma is back in blue \u2014 Mumbai Indians name him captain for IPL 2027.\n\nAll 10 franchises have now locked in their leaders: KKR hand the armband to Ben Stokes, LSG go with Nicholas Pooran, and Delhi Capitals back KL Rahul.\n\nBig names, big responsibility \u2014 and zero time to settle in.\n\nWho walks into IPL 2027 with the strongest leadership trio: MI, KKR or DC? Settle it \ud83d\udc47\n\n#IPL2027 #RohitSharma #MumbaiIndians #BenStokes #KolkataKnightRiders #KLRahul #IPL #Cricket",
+      "hashtags": [
+        "#IPL2027",
+        "#RohitSharma",
+        "#MumbaiIndians",
+        "#BenStokes",
+        "#KolkataKnightRiders",
+        "#KLRahul",
+        "#IPL",
+        "#Cricket"
+      ],
+      "headline_score": 9.1,
+      "trend_used": "The Franchise Cricket Free-Agent War (IPL vs PSL)"
+    },
+    "reason": "[ActionJerseyMatchInspector 7.0/10] Swap or supplement the stadium shot with a genuine press-conference photo of Rohit Sharma (in an MI jersey or any recent international/previous-team jersey) as the hero visual; the stadium/trophy shot may remain as a background element.",
+    "created_at": 1797911174.8908865,
+    "expires_at": 1797914774.8908865
   }
 }
