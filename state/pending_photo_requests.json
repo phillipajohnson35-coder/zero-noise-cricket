@@ -1,1 +1,50 @@
-{}
+{
+  "img_d6111e": {
+    "story": {
+      "category": "quote_presser",
+      "badge_label": "QUOTE",
+      "context_eyebrow": "IND VS PAK \u2022 T20I",
+      "raw_headline": "Tilak Varma on batting role flexibility, Test ambition and winning every ICC trophy with India",
+      "summary_fact": "India's T20I vice-captain Tilak Varma says being given responsibility by the team has built his confidence, as he backs himself to bat at different positions, targets a Test debut and aims to win every ICC trophy with India.",
+      "source_domain": "timesofindia.indiatimes.com",
+      "source_url": "https://timesofindia.indiatimes.com/sports/cricket/india-vs-sri-lanka/people-always-remember-virat-bhais-knocks-against-pakistan-they-will-remember-mine-too-tilak-varma-exclusive/articleshow/136936200.cms",
+      "source_tier": 1,
+      "player_name": "Tilak Varma",
+      "team_a": "India",
+      "team_b": "Pakistan",
+      "tournament_or_format": "International T20I (India)",
+      "venue": "",
+      "stat_value": "",
+      "stat_label": "",
+      "match_margin": "",
+      "innings_score": "",
+      "top_performer_line": "",
+      "speaker": "Tilak Varma",
+      "exact_quote": "When team gives you responsibility, it builds a lot of confidence.",
+      "action_photo_type": "press_conference",
+      "jersey_context": "India T20I blue jersey"
+    },
+    "copy": {
+      "headline": "TILAK VARMA: ANY POSITION, TEST DEBUT, ALL ICC TROPHIES",
+      "highlight_phrase": "TEST DEBUT",
+      "subline": "India's T20I vice-captain backs himself at different positions and targets a Test debut in international cricket.",
+      "cta_pill": "PICK HIS BEST NUMBER",
+      "caption": "TILAK VARMA: \"When team gives you responsibility, it builds a lot of confidence.\" \ud83d\udc99\nTranslation: give him a job, he'll give you a series.\nVice-captain who's happy at 3, 4 or 5 \u2014 with a Test debut and every ICC trophy on the checklist.\nWhere does India lock him in for keeps \u2014 3, 4 or 5? \ud83d\udc47\n\n#TilakVarma #TeamIndia #INDvsPAK #IndianCricket #Cricket #T20Cricket #TestCricket #CricketIndia",
+      "hashtags": [
+        "#TilakVarma",
+        "#TeamIndia",
+        "#INDvsPAK",
+        "#IndianCricket",
+        "#Cricket",
+        "#T20Cricket",
+        "#TestCricket",
+        "#CricketIndia"
+      ],
+      "headline_score": 9.1,
+      "trend_used": "Gen Z Language Takeover (Authority Speaks Slang)"
+    },
+    "reason": "[ActionJerseyMatchInspector 7.5/10] Genuine real cricket photo in India blue kit \u2014 acceptable, no critical fail. Optionally swap in a press-conference cutout of Tilak Varma in the India T20I blue jersey for a tighter match to the expected photo type.",
+    "created_at": 1797908341.895816,
+    "expires_at": 1797911941.8958166
+  }
+}
