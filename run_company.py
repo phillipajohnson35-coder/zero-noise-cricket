@@ -129,7 +129,7 @@ def _prune_expired_photo_requests(ttl_seconds: int = 3600) -> None:
 
 def run_breaking_news_cycle(dry_run: bool = False) -> int:
     _prune_expired_photo_requests(3600)
-    fresh_items = fetch_fresh_cricket_items(max_age_hours=4.0, limit=10)
+    fresh_items = fetch_fresh_cricket_items(max_age_hours=3.0, limit=10)
     if not fresh_items:
         print("[v2.0 Scout] No fresh non-duplicate stories in the last 4 hours.")
         return 0
@@ -141,7 +141,7 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
         if story is None:
             continue
         dedup_key = f"{story.raw_headline} {story.player_name} {story.team_a}".strip()
-        if is_story_duplicate(dedup_key, source_url=story.source_url):
+        if is_story_duplicate(dedup_key, source_url=story.source_url, player_name=story.player_name):
             print(f"[v2.0 Dedup] Skipping duplicate story context: {story.raw_headline}")
             continue
         if _is_pending_photo_request(dedup_key, source_url=story.source_url):
@@ -177,11 +177,8 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
 
         if not final_png or not final_copy:
             reason = verdict.regeneration_feedback if verdict else "No matching real cricket photo found"
-            # Never spam Telegram on transient AI/Vision API rate-limits or 503 errors
-            lower_reason = reason.lower()
-            if any(tok in lower_reason for tok in ("all ai models failed", "vision qa error", "http 429", "http 503", "vision api recovers")):
-                print(f"[v2.0 Transient AI Hold — No Telegram Spam] {story.raw_headline}: {reason}")
-                continue
+            print(f"[v2.0 Skipped — No Valid Photo / QA Hold] {story.raw_headline}: {reason}")
+            continue
             # Only ask Founder once per story (and max 1 photo request per run)
             if photo_requests_sent >= 1 or _is_pending_photo_request(dedup_key, source_url=story.source_url):
                 print(f"[v2.0 PhotoReq Throttled] {story.raw_headline}")
@@ -214,7 +211,7 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
 
         img_url = upload_to_cloudinary(final_png)
         res = publish_to_instagram_and_facebook(img_url, final_copy.caption)
-        record_published_story(f"{story.raw_headline} | {final_copy.headline} {story.player_name} {story.team_a}".strip(), story.category.value, story.source_url, ig_id=res.get("ig_id", ""))
+        record_published_story(f"{story.raw_headline} | {final_copy.headline} {story.player_name} {story.team_a}".strip(), story.category.value, story.source_url, ig_id=res.get("ig_id", ""), player_name=story.player_name)
         notify_telegram(
             _format_live_telegram_post(res, final_copy.caption),
             photo_path=final_png,
@@ -411,9 +408,17 @@ def main() -> None:
     elif args.job == "daily_carousel":
         run_daily_carousel_cycle(dry_run=args.dry_run)
     elif args.job == "daily_reel":
-        run_reel_studio_cycle("live_explainer", dry_run=args.dry_run)
+        try:
+            run_reel_studio_cycle("live_explainer", dry_run=args.dry_run)
+        except Exception as exc:
+            notify_telegram(f"⚠️ [v2.0 REEL FAILED] daily_reel error: {type(exc).__name__}: {str(exc)[:300]}")
+            raise
     elif args.job == "evergreen_reel":
-        run_reel_studio_cycle("evergreen_history", dry_run=args.dry_run)
+        try:
+            run_reel_studio_cycle("evergreen_history", dry_run=args.dry_run)
+        except Exception as exc:
+            notify_telegram(f"⚠️ [v2.0 REEL FAILED] evergreen_reel error: {type(exc).__name__}: {str(exc)[:300]}")
+            raise
     elif args.job == "hype_edit":
         run_hype_studio_cycle(dry_run=args.dry_run)
     elif args.job == "community_replies":
