@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-22T09:02:51.449933+00:00",
+  "updated_at": "2026-12-22T12:01:43.347297+00:00",
   "trends": [
     {
-      "trend_name": "King of Hearts (Virat x SRK Crossover)",
+      "trend_name": "King Khan x Virat Kohli Crossover",
       "category": "pop_culture",
-      "format_hint": "Side-by-side transition Reel matching Virat Kohli's swagger with Shah Rukh Khan's iconic poses",
-      "cricket_angle": "Merging the 'King' of Bollywood with the 'King' of Indian Cricket (Virat Kohli) using aesthetic edits and slow-mo audio.",
-      "comment_joke_hook": "Screen par bhi King, pitch par bhi King. Bas script alag hai! 👑🔥"
+      "format_hint": "Side-by-side transition reels using SRK's Dubai performance audio and Virat Kohli edits.",
+      "cricket_angle": "Merging Bollywood royalty (SRK) with Cricket royalty (Virat Kohli) under the 'King' moniker.",
+      "comment_joke_hook": "Only one King can acknowledge the other. Absolute cinema! 👑🐐"
     },
     {
-      "trend_name": "IPL vs PSL Financial Debate",
+      "trend_name": "IPL vs PSL Financial & Poaching Debates",
       "category": "cricket",
-      "format_hint": "POV carousel comparing player salaries, brand value, and fan bases with humorous meme reactions at the end",
-      "cricket_angle": "Capitalizing on the latest news regarding PSL new signings, financial comparisons, and Dilip Vengsarkar's comments on IPL vs PSL.",
-      "comment_joke_hook": "Comparison wahan ho sakta hai jahan competition ho, yahan toh league hi alag hai bhai! 💀💸"
+      "format_hint": "Data-driven carousel posts comparing the financial growth, salaries, and Ramiz Raja's statements.",
+      "cricket_angle": "Highlighting the massive gap in valuation, revenue, and global dominance of the IPL over other leagues.",
+      "comment_joke_hook": "Bro comparing IPL to PSL is like comparing a private jet to a local auto rickshaw 💀"
     },
     {
-      "trend_name": "Future IPL 2027 Captaincy Shuffles (Pooran & Stokes)",
-      "category": "cricket",
-      "format_hint": "Breaking news style rapid-fire Reel or prediction template with comedic panic reactions",
-      "cricket_angle": "Reacting to Nicholas Pooran taking over LSG and Ben Stokes leading KKR for IPL 2027.",
-      "comment_joke_hook": "2027 ki planning abhi se? Lagta hai auction table pe neend nahi aa rahi management ko! 😭🏏"
+      "trend_name": "Arijit Singh's Pure Simplicity & Soul",
+      "category": "audio_hook",
+      "format_hint": "Emotional tribute reels using Arijit's unpretentious school visit moments mixed with classic cricket nostalgia.",
+      "cricket_angle": "Connecting Arijit's zero-show-off attitude in Jiaganj to legendary cricketers who stay humble despite massive stardom (like MSD or Rohit).",
+      "comment_joke_hook": "Man lives in a simple house, sings with kids, yet rules the entire nation's heart. True King behaviour."
     },
     {
-      "trend_name": "Arijit Singh's Pure Wholesome Simplicity",
-      "category": "pop_culture",
-      "format_hint": "Use Arijit's soulful tracks as background audio for wholesome, low-fi nostalgia edits of classic cricket moments",
-      "cricket_angle": "Translating Arijit Singh singing simply with school kids in Jiaganj into the pure, non-commercial love for street/local cricket.",
-      "comment_joke_hook": "Arijit ki aawaz aur purane 90s ke cricket moments = Instant tears. 🥺❤️"
-    },
-    {
-      "trend_name": "Gen Z Power Co-opted by Memes",
+      "trend_name": "AI Fake Video Fumes",
       "category": "meme",
-      "format_hint": "Text-on-screen meme template using Gen Z slang to describe hilarious cricket match situations",
-      "cricket_angle": "Using modern Gen Z internet lingo ('Cut the foolery', 'In my hood') to roast team collapses or bizarre umpiring decisions.",
-      "comment_joke_hook": "Bro said 'we aren't ready to go home' right before getting out on a duck. 💀🧢"
+      "format_hint": "Point-of-view reels or meme templates reacting to bizarre AI-generated cricket controversy videos.",
+      "cricket_angle": "Addressing Irfan Pathan's anger over fake AI videos praising rival leagues, warning fans about deepfakes in sports media.",
+      "comment_joke_hook": "AI is getting out of hand man, nexting you'll see me hitting a six off Shoaib Akhtar in 2004 😭"
+    },
+    {
+      "trend_name": "Future IPL Speculations (2027 Kits & Captains)",
+      "category": "cricket",
+      "format_hint": "Futuristic predictive carousels and jersey showcase reels.",
+      "cricket_angle": "Leaning into early hype and memes around KKR appointing Ben Stokes as captain for IPL 2027 and futuristic team jerseys.",
+      "comment_joke_hook": "Bro is living in 2027 while we are still recovering last night's RCB loss 😭"
     }
   ]
 }
