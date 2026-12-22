@@ -63,6 +63,10 @@ jobs:
     env:
       JOB_NAME: ${{ github.event.action || github.event.inputs.job }}
       GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+      GEMINI_WEB_BASE_URL: ${{ secrets.GEMINI_WEB_BASE_URL }}
+      GEMINI_WEB_API_KEYS: ${{ secrets.GEMINI_WEB_API_KEYS }}
+      GEMINI_WEB_MODEL: ${{ vars.GEMINI_WEB_MODEL }}
+      GEMINI_WEB_VISION_MODEL: ${{ vars.GEMINI_WEB_VISION_MODEL }}
       GROQ_API_KEYS: ${{ secrets.GROQ_API_KEYS }}
       INFERWAY_API_KEYS: ${{ secrets.INFERWAY_API_KEYS }}
       MALIBU_API_KEYS: ${{ secrets.MALIBU_API_KEYS }}
