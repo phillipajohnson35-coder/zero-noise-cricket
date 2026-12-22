@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-22T15:01:02.907745+00:00",
+  "updated_at": "2026-12-22T21:02:54.357259+00:00",
   "trends": [
     {
-      "trend_name": "King Kohli x SRK Crossover",
+      "trend_name": "IPL 2027 Mega Leaks & Captaincy Shocks",
+      "category": "cricket",
+      "format_hint": "Carousel breaking down the Ben Stokes KKR captaincy and new jersey reveals with a ranking slide",
+      "cricket_angle": "Focusing on future timeline shockers like Ben Stokes leading KKR and insane franchise valuations",
+      "comment_joke_hook": "Bro time traveler 2027 se aaya hai kya? 😭"
+    },
+    {
+      "trend_name": "King Kohli x SRK Cross-Over Edges",
       "category": "pop_culture",
-      "format_hint": "Instagram Reel blending SRK's Dubai 'Daddy Cool' performance with Virat Kohli's 'King' edits using a split-screen or transition effect.",
-      "cricket_angle": "Combining the two biggest 'Kings' of India (SRK in Bollywood, Kohli in Cricket) to hype up upcoming IPL narratives.",
-      "comment_joke_hook": "Directors cut when? Box office aur pitch dono pe ek hi King chal raha hai! 🔥👑"
+      "format_hint": "High-energy aesthetic edit matching Shah Rukh Khan's Dubai 'Daddy Cool' performance with Virat Kohli's aggressive stadium walks",
+      "cricket_angle": "Merging Bollywood royalty (SRK) with cricket royalty (Virat Kohli) under the 'King' moniker",
+      "comment_joke_hook": "Only one King can match the other King's aura. Absolute cinema! 🔥"
     },
     {
-      "trend_name": "PSL vs IPL Money Wars & $50M Memes",
+      "trend_name": "PSL vs IPL Financial Reality Check",
       "category": "cricket",
-      "format_hint": "Carousel post breaking down the crazy financial news with humorous reaction images of meme characters looking at cash.",
-      "cricket_angle": "Reacting to reports of PSL team owners offering massive sums and the Ramiz Raja drama regarding IPL dominance.",
-      "comment_joke_hook": "Bro thinks he's offering GTA money in real life 💀 Valuation dekh ke hi chakkar aa gaya."
+      "format_hint": "POV meme reel contrasting a wild multi-million dollar rumor against the actual gritty reality of auction tables",
+      "cricket_angle": "Using Ramiz Raja and Michael Clarke's debates on PSL financial models vs IPL dominance for banter",
+      "comment_joke_hook": "Bro $50 million offer sunke RCB fan ka bhi dimag hil gaya 💀"
     },
     {
-      "trend_name": "Ben Stokes KKR 2027 Long-term Planning",
-      "category": "cricket",
-      "format_hint": "Sarcastic prediction reel about futuristic timelines and unexpected captaincy announcements.",
-      "cricket_angle": "Trolling early, unbelievable franchise announcements like Ben Stokes being appointed KKR captain for 2027.",
-      "comment_joke_hook": "2027? Bhai main toh kal ka breakfast bhul gaya, ye log 3 saal aage ki script likh rahe hain."
+      "trend_name": "Arijit Singh's Pure Unfiltered Simplicity",
+      "category": "pop_culture",
+      "format_hint": "Wholesome Reel showcasing a wholesome cricket moment (like a legend playing with kids) set to a calm acoustic track",
+      "cricket_angle": "Comparing the zero-pr/zero-showoff nature of artists like Arijit to modern cricketers who stay grounded",
+      "comment_joke_hook": "Bro has infinite fame and zero ego. Pure soul fr. 🫶"
     },
     {
-      "trend_name": "Gen Z Corporate / Co-opted Slang in Cricket",
+      "trend_name": "Gen Z Corporate Speak Parody",
       "category": "meme",
-      "format_hint": "Meme template using Gen Z corporate speak ('delulu is the solulu', 'let him cook') applied to cricket team strategies.",
-      "cricket_angle": "Mocking team management strategies and auction tactics using hyper-trendy Gen Z terminology.",
-      "comment_joke_hook": "Management is heavily relying on 'delulu is the solulu' for this auction strategy ngl 😭"
-    },
-    {
-      "trend_name": "Wholesome Arijit Singh Vibe",
-      "category": "audio_hook",
-      "format_hint": "Chill, aesthetic reel using an unplugged Arijit track over classic, nostalgic cricket moments of legends retiring or mentoring youngsters.",
-      "cricket_angle": "Channeling Arijit Singh's simple, grounded school-student jam session in Jiaganj into an emotional tribute for veteran cricketers.",
-      "comment_joke_hook": "Rula diya na yaar. Ye gana aur ye vibe ka koi competition hi nahi hai. 🥺❤️"
+      "format_hint": "Text-on-screen reel mocking how old school pundits react to modern cricket strategies using corporate slang",
+      "cricket_angle": "Satirizing how cricket boards and analysts try to co-opt Gen Z language to justify terrible team selections",
+      "comment_joke_hook": "When management says 'low performance' instead of 'ye player form mein nahi hai' 😭"
     }
   ]
 }
