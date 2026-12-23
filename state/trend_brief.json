@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-23T15:09:27.497874+00:00",
+  "updated_at": "2026-12-23T18:00:56.187064+00:00",
   "trends": [
     {
-      "trend_name": "King Khan x Virat Kohli Crossover",
+      "trend_name": "IPL vs PSL Franchise Money & Poaching Chaos",
+      "category": "cricket",
+      "format_hint": "Side-by-side comparison meme or a breaking news style carousel breaking down the franchise league drama",
+      "cricket_angle": "Use recent headlines about PSL owner accusations, ECB favoring IPL, and Marco Jansen choosing country over leagues to debate where loyalty lies in modern franchise cricket.",
+      "comment_joke_hook": "Bro thinks he's playing IPL until the bank alert hits different 💀📉"
+    },
+    {
+      "trend_name": "King of Hearts x Virat Kohli Edit",
       "category": "pop_culture",
-      "format_hint": "Side-by-side transition Reel matching SRK's 'Daddy Cool' Dubai energy with Virat Kohli's aggressive stadium swagger.",
-      "cricket_angle": "Merging Bollywood royalty (SRK) with Cricket royalty (Virat) as the ultimate 'King' duality.",
-      "comment_joke_hook": "Ek frame mein do hi King hain, baaki sab extra players hain 👑🔥"
-    },
-    {
-      "trend_name": "IPL vs PSL Financial Chaos",
-      "category": "cricket",
-      "format_hint": "Documentary-style breakdown carousel or POV meme about franchise cricket economics and global dominance.",
-      "cricket_angle": "Reacting to Lalit Modi's warnings and PSL vs IPL financial flexing with tongue-in-cheek stats.",
-      "comment_joke_hook": "Bro, even pocket money in IPL has a bigger auction than some leagues 💀💸"
-    },
-    {
-      "trend_name": "The '67' Meme Confusion",
-      "category": "meme",
-      "format_hint": "Relatable text-on-screen Reel asking what a bizarre cricket stat or player decision actually means.",
-      "cricket_angle": "Using the viral '67' confusion to describe Pakistan cricket's current priority chaos or baffling team selections.",
-      "comment_joke_hook": "Me trying to understand Pakistan cricket board logic like that 67 meme 🤔📉"
-    },
-    {
-      "trend_name": "League vs Country Loyalty (Marco Jansen Debate)",
-      "category": "cricket",
-      "format_hint": "Opinion poll carousel or talking-head video discussing players picking national team over lucrative T20 leagues.",
-      "cricket_angle": "Discussing Marco Jansen prioritizing Proteas over the IPL auction buzz and modern player dilemmas.",
-      "comment_joke_hook": "Respect to the man choosing Test whites over bag of cash 🫡 Respect 📈"
+      "format_hint": "High-aesthetic cinematic Reel using moody color grading and a trending audio mashup",
+      "cricket_angle": "Blend Shah Rukh Khan's 'King' persona with Virat Kohli's 'King Kohli' moniker, tying into IPL fandom and clutch moments.",
+      "comment_joke_hook": "Only one King rules both Bollywood and the cricket pitch 👑🔥"
     },
     {
       "trend_name": "Cut The Foolery / In My Hood",
-      "category": "audio_hook",
-      "format_hint": "High-energy meme Reel using the 'Cut The Foolery' audio to call out shocking social media takes or team collapses.",
-      "cricket_angle": "Calling out absurd cricket pundit takes or bizarre umpiring decisions using the dramatic audio shift.",
-      "comment_joke_hook": "Pundits after making the most clown-level match prediction of the century 🤡"
+      "category": "meme",
+      "format_hint": "Text-on-screen transition Reel reacting to absurd cricket headlines or fan logic",
+      "cricket_angle": "Use the viral 'In my hood...' audio/text format to mock wild cricket fan theories, like someone claiming their local team can beat prime RCB.",
+      "comment_joke_hook": "Bro's hood stats are crazier than Rohit Sharma's pull shot 😭🙏"
+    },
+    {
+      "trend_name": "The Mystery of the '67' Meme",
+      "category": "meme",
+      "format_hint": "POV Reel explaining an inside joke or bizarre cricket statistic that makes zero sense",
+      "cricket_angle": "Apply the confusing '67' meme logic to explain confusing cricket rules, Duckworth-Lewis calculations, or weird IPL auction strategies.",
+      "comment_joke_hook": "Me trying to understand DLS method be like: What does 67 even mean bro 🤯📉"
+    },
+    {
+      "trend_name": "Lalit Modi's 'World Cricket Will Die' Warning",
+      "category": "cricket",
+      "format_hint": "Opinionated text graphic carousel or a talking-head breakdown video",
+      "cricket_angle": "Discuss Lalit Modi urging BCCI and ICC to restrict multi-team franchise owners, debating if private leagues are ruining international cricket.",
+      "comment_joke_hook": "Bro dropped a villain monologue and left 🍿 franchise cricket is basically Monopoly now"
     }
   ]
 }
