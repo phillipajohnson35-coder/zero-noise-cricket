@@ -232,25 +232,47 @@ class SniperCommentDraft(BaseModel):
 
 class ReelScene(BaseModel):
     scene_number: int = Field(..., ge=1, le=10)
-    narration: str = Field(..., min_length=8, max_length=260)
-    on_screen_text: str = Field(..., min_length=3, max_length=65)
+    narration: str = Field(..., min_length=8, max_length=320)
+    spoken_tts: str = ""  # Optional Devanagari/Hinglish phonetic line for natural hi-IN-MadhurNeural TTS
+    on_screen_text: str = Field(..., min_length=3, max_length=72)
     animation_style: Literal[
         "zoom_punch", "ken_burns_pan", "stat_counter_pop", "scoreboard_slide",
         "cutout_reveal", "split_compare", "kinetic_quote", "timeline_flash"
     ] = "zoom_punch"
+    visual_type: Literal[
+        "photo_polaroid", "photo_cutout", "photo_frame", "vs_split",
+        "stat_bar", "timeline", "ball_tiles", "jersey_2d", "poll_end"
+    ] = "photo_polaroid"
     stat_badge: str = ""
+    player_name_tag: str = ""
+    badge_tag: str = ""
+    compare_left: str = ""
+    compare_right: str = ""
+    compare_left_val: str = ""
+    compare_right_val: str = ""
     player_query: str = ""
     jersey_context: str = ""
-    duration_sec: float = Field(default=4.5, ge=2.0, le=12.0)
+    duration_sec: float = Field(default=4.5, ge=2.0, le=14.0)
 
 
 class ReelScriptPackage(BaseModel):
     mode: Literal["live_explainer", "evergreen_history"] = "live_explainer"
     topic: str = Field(..., min_length=8, max_length=140)
-    cover_headline: str = Field(..., min_length=6, max_length=64)
+    cover_headline: str = Field(..., min_length=6, max_length=72)
     cover_highlight: str = ""
     cover_eyebrow: str = "ZERO NOISE REEL"
+    cover_stamp: str = ""
+    cover_stat_pill: str = ""
     theme_accent: str = "#F5B800"
+    visual_template: Literal[
+        "scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d"
+    ] = "scrapbook_board"
+    cover_template: Literal[
+        "scrapbook_polaroid", "dramatic_cutout", "broadcast_gold"
+    ] = "scrapbook_polaroid"
+    caption_style: Literal["pill_red", "bold_yellow"] = "pill_red"
+    bgm_mood: Literal["hype", "suspense", "debate", "triumph"] = "debate"
+    competitor_inspiration: str = ""
     scenes: List[ReelScene] = Field(..., min_length=4, max_length=8)
     caption: str = Field(..., min_length=40, max_length=1800)
     hashtags: List[str] = Field(default_factory=list)
