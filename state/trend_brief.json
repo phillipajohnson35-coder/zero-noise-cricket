@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-23T09:03:03.268711+00:00",
+  "updated_at": "2026-12-23T12:03:51.755425+00:00",
   "trends": [
     {
       "trend_name": "King of Hearts Crossover",
       "category": "pop_culture",
-      "format_hint": "IG Reel blending SRK's 'Daddy Cool' energy with Virat Kohli's RCB walkout moments using cinematic slow-mo.",
-      "cricket_angle": "Treating Virat Kohli as the ultimate crossover icon between Bollywood royalty and cricket dominance.",
-      "comment_joke_hook": "Bro thinks he's starring in Don 3 instead of batting at No. 3 👑🔥"
+      "format_hint": "Reel using dramatic SRK king edits seamlessly blending into Virat Kohli's aggressive or iconic field celebrations.",
+      "cricket_angle": "Comparing Virat Kohli's unmatched aura on the cricket pitch to Shah Rukh Khan's Bollywood royalty status.",
+      "comment_joke_hook": "Bro really thought he could drop a King x King edit and expect us to survive. 🔥👑"
+    },
+    {
+      "trend_name": "League Loyalty vs. Country Debate",
+      "category": "cricket",
+      "format_hint": "Carousel post breaking down players choosing international duties over lucrative league auctions with polling stickers.",
+      "cricket_angle": "Discussing Marco Jansen's shock IPL exit and the shifting priorities of modern cricketers towards international legacy.",
+      "comment_joke_hook": "Bro chose country over bag. Massive respect, but my fantasy team is crying rn. 😭"
+    },
+    {
+      "trend_name": "Gen Z Slang Co-option",
+      "category": "meme",
+      "format_hint": "Meme template or text-on-screen reel poking fun at how cricket boards and old-school pundits try to use Gen Z lingo.",
+      "cricket_angle": "Poking fun at commentators or franchises trying too hard to relate to Gen Z fans using outdated slang.",
+      "comment_joke_hook": "Admin, please stop using Gen Z words, it's giving severe second-hand embarrassment. 💀"
+    },
+    {
+      "trend_name": "The '67' Mystery Meme",
+      "category": "meme",
+      "format_hint": "POV Reel using the mysterious '67' meme format to describe totally random, hyper-specific cricket situations.",
+      "cricket_angle": "Relating the bizarre '67' trend to inexplicable cricket moments, like a batter getting out on 67 or an unexpected collapse.",
+      "comment_joke_hook": "Still trying to figure out if '67' means Thala for a reason or just another RCB trophy loading. 😭"
     },
     {
       "trend_name": "IPL vs PSL Financial Flex",
       "category": "cricket",
-      "format_hint": "Data-driven carousel comparing franchise spends with meme reaction templates at the end.",
-      "cricket_angle": "Riding the massive news wave of Ramiz Raja, Lalit Modi, and Michael Clarke's debate on franchise cricket dominance.",
-      "comment_joke_hook": "Bro comparison is crazy, one pays in rupees, other in pure anxiety 💀"
-    },
-    {
-      "trend_name": "Arijit Singh's Pure Simplicity",
-      "category": "pop_culture",
-      "format_hint": "Wholesome Reel showcasing a wholesome player moment with 'Tera Yaar Hoon Main' playing in the background.",
-      "cricket_angle": "Comparing the down-to-earth nature of legends like MS Dhoni or Arijit's Jiyaganj vibe to modern flashy stardom.",
-      "comment_joke_hook": "No PR, no flash, just pure soul. Unlike my ex's texts 😭"
-    },
-    {
-      "trend_name": "Player Loyalty vs Bag (Glenn Phillips angle)",
-      "category": "cricket",
-      "format_hint": "POV Reel: When the bag is huge but loyalty to the franchise is bigger.",
-      "cricket_angle": "Highlighting Glenn Phillips choosing Gujarat Titans over lucrative PSL offers—pure loyalty core.",
-      "comment_joke_hook": "Bro chose franchise loyalty over generational wealth, respect 🫡"
-    },
-    {
-      "trend_name": "Gen Z Language Co-opted by Boomers",
-      "category": "meme",
-      "format_hint": "Meme template showing cricket pundits using Gen Z slang while analyzing powerplays.",
-      "cricket_angle": "Poking fun at commentators trying to relate to Gen Z fans using words like 'rizz' and 'no cap' during tactical timeouts.",
-      "comment_joke_hook": "Commentators saying 'That's pure aura' instead of 'Good shot' has me crying 💀"
+      "format_hint": "Data-driven comparison carousel or explainer reel breaking down the financial growth and auction dynamics.",
+      "cricket_angle": "Analyzing the continuous debate on financial growth, player salaries, and franchise valuations between IPL and PSL.",
+      "comment_joke_hook": "Bro brought a calculator to a cricket argument. Let's just enjoy the chaos. 📉🍿"
     }
   ]
 }
