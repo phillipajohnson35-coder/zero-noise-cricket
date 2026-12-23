@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-23T18:00:56.187064+00:00",
+  "updated_at": "2026-12-23T21:00:58.441698+00:00",
   "trends": [
     {
-      "trend_name": "IPL vs PSL Franchise Money & Poaching Chaos",
-      "category": "cricket",
-      "format_hint": "Side-by-side comparison meme or a breaking news style carousel breaking down the franchise league drama",
-      "cricket_angle": "Use recent headlines about PSL owner accusations, ECB favoring IPL, and Marco Jansen choosing country over leagues to debate where loyalty lies in modern franchise cricket.",
-      "comment_joke_hook": "Bro thinks he's playing IPL until the bank alert hits different 💀📉"
-    },
-    {
-      "trend_name": "King of Hearts x Virat Kohli Edit",
+      "trend_name": "King of Hearts x Virat Kohli",
       "category": "pop_culture",
-      "format_hint": "High-aesthetic cinematic Reel using moody color grading and a trending audio mashup",
-      "cricket_angle": "Blend Shah Rukh Khan's 'King' persona with Virat Kohli's 'King Kohli' moniker, tying into IPL fandom and clutch moments.",
-      "comment_joke_hook": "Only one King rules both Bollywood and the cricket pitch 👑🔥"
+      "format_hint": "Side-by-side aesthetic reel using royal/boss edit audio transitioning from SRK to Kohli",
+      "cricket_angle": "Blending Bollywood royalty (Shah Rukh Khan) with cricket royalty (Virat Kohli) ahead of IPL season hype.",
+      "comment_joke_hook": "Bro thinks he's the real King Khan of the cricket pitch 👑🔥"
     },
     {
-      "trend_name": "Cut The Foolery / In My Hood",
-      "category": "meme",
-      "format_hint": "Text-on-screen transition Reel reacting to absurd cricket headlines or fan logic",
-      "cricket_angle": "Use the viral 'In my hood...' audio/text format to mock wild cricket fan theories, like someone claiming their local team can beat prime RCB.",
-      "comment_joke_hook": "Bro's hood stats are crazier than Rohit Sharma's pull shot 😭🙏"
+      "trend_name": "Marco Jansen's 'Proteas First' Shock IPL Exit",
+      "category": "cricket",
+      "format_hint": "Text-on-screen carousel breaking down the player vs league loyalty debate",
+      "cricket_angle": "Discussing players choosing international duty and national legacy over mega IPL paychecks, sparking loyalty debates.",
+      "comment_joke_hook": "Bro chose country over bag. Respect, but fantasy XI players are crying rn 😭"
     },
     {
-      "trend_name": "The Mystery of the '67' Meme",
-      "category": "meme",
-      "format_hint": "POV Reel explaining an inside joke or bizarre cricket statistic that makes zero sense",
-      "cricket_angle": "Apply the confusing '67' meme logic to explain confusing cricket rules, Duckworth-Lewis calculations, or weird IPL auction strategies.",
-      "comment_joke_hook": "Me trying to understand DLS method be like: What does 67 even mean bro 🤯📉"
+      "trend_name": "PSL vs IPL Franchise Chaos & ECB Clash",
+      "category": "cricket",
+      "format_hint": "Point-of-view (POV) meme reel about cricket board drama and franchise bidding wars",
+      "cricket_angle": "Highlighting owners accusing boards of favoring IPL and the ongoing global T20 league monopoly debate.",
+      "comment_joke_hook": "IPL drama outside the field is more entertaining than half the matches ngl 🍿"
     },
     {
       "trend_name": "Lalit Modi's 'World Cricket Will Die' Warning",
       "category": "cricket",
-      "format_hint": "Opinionated text graphic carousel or a talking-head breakdown video",
-      "cricket_angle": "Discuss Lalit Modi urging BCCI and ICC to restrict multi-team franchise owners, debating if private leagues are ruining international cricket.",
-      "comment_joke_hook": "Bro dropped a villain monologue and left 🍿 franchise cricket is basically Monopoly now"
+      "format_hint": "Opinion-based Instagram carousel or talking-head explainer reel with bold subtitles",
+      "cricket_angle": "Addressing multi-team franchise owners taking over global cricket and the warning to restrict team ownership.",
+      "comment_joke_hook": "Bro started the empire and now wants to regulate it. Classic mastermind behavior 💀"
+    },
+    {
+      "trend_name": "Siddharth Joon's WK Runs Visualization",
+      "category": "cricket",
+      "format_hint": "Inspirational rising-star graphic carousel or mini-documentary reel snippet",
+      "cricket_angle": "Focusing on the upcoming mega IPL auction hype and the hustle of uncapped/wicketkeeper batters visualizing success.",
+      "comment_joke_hook": "Bro's manifestation game is stronger than my entire career planning 📈"
     }
   ]
 }
