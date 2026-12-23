@@ -2,9 +2,9 @@
 Zero Noise Cricket v2.0 — Dept 3D: Hinglish Reels Studio Pipeline Orchestrator
 Coordinates:
   Script Studio (Competitor Outliers + Insights + Hinglish 3-Script Writer + /10 Auditor + SEO Caption) ->
-  Voiceover Artist (hi-IN-MadhurNeural Hinglish + Procedural BGM + Scene-Cut SFX + -14 LUFS) ->
-  Strict Cricket-Only Media & Cutout Scout (ZERO random stock/non-cricket fallbacks!) ->
-  Remotion 4-Template Motion Studio (Scrapbook Polaroid / Broadcast Data-Viz / Cinematic Doc / 2D Stadium) ->
+  Voiceover Artist (Gemini Native Audio Hinglish + Procedural BGM + Scene-Cut SFX + -14 LUFS) ->
+  Strict Cricket-Only Media & Cutout Scout (Wikipedia Cricketer Portraits + Trusted Sports Hosts) ->
+  Remotion 4-Template Motion Studio ->
   3-Archetype High-CTR Cover Designer ->
   Visual QA Gatekeeper (cover + caption)
 """
@@ -44,14 +44,14 @@ def produce_remotion_reel(
     work_dir.mkdir(parents=True, exist_ok=True)
     pkg = produce_reel_script_package(mode, live_items, trends, qa_feedback=qa_feedback)
 
-    # Dedicated Hinglish Voiceover Artist + procedural BGM + transition SFX
+    # Dedicated Human-Like Hinglish Voiceover Artist + procedural BGM + transition SFX
     vo_mp3, scene_durations = produce_mastered_voiceover(
         pkg.scenes, work_dir, bgm_mood=pkg.bgm_mood
     )
     for scene, dur in zip(pkg.scenes, scene_durations):
         scene.duration_sec = max(2.2, dur)
 
-    # Fetch STRICT cricket-only verified scene photos (zero non-cricket web junk!)
+    # Always try to fetch a real verified cricketer photo whenever a player is named!
     remotion_scenes = []
     verified_photos: List[Path] = []
     hero_bg: Optional[Path] = None
@@ -61,8 +61,8 @@ def produce_remotion_reel(
         bg: Optional[Path] = None
         cut: Optional[Path] = None
 
-        # Only fetch a photo when the scene actually uses a photo (skip for pure vs_split/jersey_2d)
-        if scene.player_query.strip() and scene.visual_type not in ("jersey_2d",):
+        query_name = (scene.player_query or scene.player_name_tag or "").strip()
+        if query_name and query_name.upper() not in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
             pseudo = ClassifiedStory(
                 category=StoryCategory.STAT_RECORD,
                 badge_label="REEL",
@@ -70,7 +70,7 @@ def produce_remotion_reel(
                 raw_headline=pkg.topic,
                 summary_fact=scene.narration[:160],
                 source_domain="Zero Noise Desk",
-                player_name=scene.player_query,
+                player_name=query_name,
                 jersey_context=scene.jersey_context,
                 action_photo_type=ActionPhotoType.MATCH_ACTION,
             )
@@ -78,7 +78,7 @@ def produce_remotion_reel(
                 pseudo,
                 work_dir / f"s{scene.scene_number}",
                 strict_cricket_only=True,
-                verify_vision=(idx < 3),  # Vision-verify top 3 hero scenes for zero junk
+                verify_vision=(idx < 3),
             )
             if bg:
                 verified_photos.append(bg)
@@ -155,23 +155,25 @@ def produce_remotion_reel(
         capture_output=True,
     )
 
-    # Strict cricket-only fallback for cover if Scene 1 had no photo; otherwise cover_designer uses 2D jersey Polaroid cleanly
+    # Strict cricket-only fallback for cover if Scene 1 had no photo
     if hero_bg is None and pkg.seo_keywords:
-        fb_story = ClassifiedStory(
-            category=StoryCategory.STAT_RECORD,
-            badge_label="REEL",
-            context_eyebrow=pkg.cover_eyebrow,
-            raw_headline=pkg.topic,
-            summary_fact=pkg.topic,
-            source_domain="Zero Noise Desk",
-            player_name=f"{pkg.seo_keywords[0]} cricketer",
-            jersey_context="cricket jersey match action",
-            action_photo_type=ActionPhotoType.MATCH_ACTION,
-        )
-        hero_bg = download_verified_photo(fb_story, work_dir / "hero_fb", strict_cricket_only=True, verify_vision=True)
-        if hero_bg:
-            verified_photos.insert(0, hero_bg)
-            hero_cutout = make_clean_cutout(hero_bg, work_dir / "hero_fb_cut.png")
+        for kw in pkg.seo_keywords[:3]:
+            fb_story = ClassifiedStory(
+                category=StoryCategory.STAT_RECORD,
+                badge_label="REEL",
+                context_eyebrow=pkg.cover_eyebrow,
+                raw_headline=pkg.topic,
+                summary_fact=pkg.topic,
+                source_domain="Zero Noise Desk",
+                player_name=kw,
+                jersey_context="cricket jersey match action",
+                action_photo_type=ActionPhotoType.MATCH_ACTION,
+            )
+            hero_bg = download_verified_photo(fb_story, work_dir / "hero_fb", strict_cricket_only=True, verify_vision=True)
+            if hero_bg:
+                verified_photos.insert(0, hero_bg)
+                hero_cutout = make_clean_cutout(hero_bg, work_dir / "hero_fb_cut.png")
+                break
 
     cover_png = render_reel_cover_png(
         pkg,

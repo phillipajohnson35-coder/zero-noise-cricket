@@ -1,21 +1,32 @@
 """
-Zero Noise Cricket v2.0 — Dept 3B: Hinglish Voiceover Artist & Procedural BGM/SFX Mastering Worker
-Upgraded from stiff English to energetic Indian Hinglish narration:
-  1. Uses hi-IN-MadhurNeural (energetic Indian male Hindi/Hinglish narrator) on Devanagari/Hinglish
-     `spoken_tts` (falling back cleanly to `narration` or en-IN-PrabhatNeural if needed).
-  2. Synthesizes each scene separately via Edge-TTS (₹0) to capture exact per-scene audio duration.
-  3. Generates a 100% copyright-free procedural ambient BGM bed (mood-matched: hype/suspense/debate/triumph)
-     + crisp subtle whoosh/pop transition SFX at every scene cut via FFmpeg.
-  4. Ducks BGM cleanly beneath voice (-21dB) and masters final track to broadcast -14 LUFS.
+Zero Noise Cricket v2.0 — Dept 3B: Human-Like Hinglish Voiceover Artist & Audio Mastering
+4-Tier Expressive Hinglish Voice Engine (₹0/month, Zero Credit Card):
+  Tier 1 (PRIMARY — Already connected via GEMINI_API_KEYS!):
+    Google Gemini Native Audio TTS (`gemini-2.5-flash-preview-tts` / `gemini-3.1-flash-tts-preview`)
+    using expressive voice `Fenrir` with natural Indian cricket Reels creator style direction
+    and `temperature: 1.0`. Produces genuinely human, non-robotic Hinglish storytelling!
+  Tier 2 (Optional — if SARVAM_API_KEY is set in GitHub Secrets):
+    Sarvam.ai Bulbul v2 (Indian-built Hinglish voice engine, ₹1000 free credits, zero card).
+  Tier 3 (Optional — if ELEVENLABS_API_KEY is set in GitHub Secrets):
+    ElevenLabs `eleven_multilingual_v2` creator voice.
+  Tier 4 (Zero-fail fallback):
+    Microsoft Edge-TTS (`hi-IN-MadhurNeural` -> `en-IN-PrabhatNeural`) only if all Tier 1-3 keys are busy.
+
+Also mixes a subtle, 100% copyright-free procedural mood BGM bed + soft scene-cut SFX and
+masters the final audio to broadcast -14 LUFS.
 """
 
 from __future__ import annotations
 
 import asyncio
+import base64
+import os
 import re
 import subprocess
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Optional, Tuple
+
+import requests
 
 from core.schemas import ReelScene
 
@@ -34,20 +45,31 @@ CRICKET_PHONETIC_MAP = {
     r"\bICC\b": "आई सी सी",
     r"\bRCB\b": "आर सी बी",
     r"\bCSK\b": "सी एस के",
+    r"\bPBKS\b": "पंजाब किंग्स",
     r"\bMI\b": "एम आई",
     r"\bKKR\b": "के के आर",
     r"\bLSG\b": "एल एस जी",
     r"\bPSL\b": "पी एस एल",
 }
 
-HINGLISH_VOICE = "hi-IN-MadhurNeural"      # Energetic Indian male Hindi/Hinglish creator voice
-FALLBACK_VOICE = "en-IN-PrabhatNeural"     # Fallback Indian English narrator
+GEMINI_TTS_MODELS = [
+    "gemini-2.5-flash-preview-tts",
+    "gemini-3.1-flash-tts-preview",
+]
+GEMINI_VOICE_NAME = os.environ.get("GEMINI_TTS_VOICE", "Fenrir").strip() or "Fenrir"
+HINGLISH_FALLBACK_VOICE = "hi-IN-MadhurNeural"
+ENGLISH_FALLBACK_VOICE = "en-IN-PrabhatNeural"
+
+
+def _get_gemini_keys() -> List[str]:
+    raw = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
+    return [k.strip() for k in re.split(r"[,;\n\s]+", raw) if k.strip()]
 
 
 def prepare_tts_text(scene: ReelScene) -> str:
-    """Prefers natural Devanagari/Hinglish `spoken_tts` when present so hi-IN-MadhurNeural sounds native."""
+    """Prefers natural Devanagari/Hinglish `spoken_tts` when present so pronunciation is crisp."""
     raw = (scene.spoken_tts or scene.narration or "").strip()
-    txt = re.sub(r"\[[^\]]+\]", "", raw)  # strip any stage directions
+    txt = re.sub(r"\[[^\]]+\]", "", raw)
     txt = re.sub(r"[🔥⚡🏏🤯👇🚀💥🎯]", "", txt)
     for pat, repl in CRICKET_PHONETIC_MAP.items():
         txt = re.sub(pat, repl, txt, flags=re.IGNORECASE)
@@ -67,27 +89,182 @@ def _probe_duration(media_path: Path) -> float:
     return max(2.0, float(res.stdout.strip()))
 
 
-async def _synth_scene_mp3(
+def _synth_gemini_native_tts(
     text: str,
     out_mp3: Path,
-    voice: str = HINGLISH_VOICE,
-    rate: str = "+10%",
-    pitch: str = "+2Hz",
-) -> None:
+    mood: str,
+    key_offset: int = 0,
+) -> bool:
+    """Synthesizes ultra-human expressive Hinglish speech via Google Gemini Native Audio TTS."""
+    keys = _get_gemini_keys()
+    if not keys:
+        return False
+
+    mood_cue = {
+        "hype": "high-energy, excited, fast-paced Indian cricket Reels creator",
+        "suspense": "intriguing, dramatic, mysterious Indian cricket storyteller",
+        "triumph": "passionate, goosebumps-inducing Indian sports narrator",
+        "debate": "sharp, conversational, punchy Indian cricket YouTuber/Reels creator",
+    }.get(mood, "energetic, conversational Indian cricket Reels creator")
+
+    prompt = (
+        f"Read the following Hindi/Hinglish cricket line aloud as a {mood_cue}. "
+        "Sound 100% natural, expressive, and human with lively inflection and crisp pacing—never robotic or monotonous. "
+        f"Speak ONLY the line below:\n{text}"
+    )
+
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "temperature": 1.0,
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {
+                        "voiceName": GEMINI_VOICE_NAME,
+                    }
+                }
+            },
+        },
+    }
+
+    # Rotate across available Gemini keys & TTS model IDs
+    for model in GEMINI_TTS_MODELS:
+        for i in range(len(keys)):
+            api_key = keys[(key_offset + i) % len(keys)]
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            try:
+                r = requests.post(url, json=payload, timeout=35)
+                if r.status_code != 200:
+                    continue
+                data = r.json()
+                cands = data.get("candidates") or []
+                if not cands:
+                    continue
+                parts = (cands[0].get("content") or {}).get("parts") or []
+                audio_b64 = ""
+                mime_type = ""
+                for p in parts:
+                    inline = p.get("inlineData") or p.get("inline_data") or {}
+                    if inline.get("data"):
+                        audio_b64 = inline["data"]
+                        mime_type = str(inline.get("mimeType") or inline.get("mime_type") or "")
+                        break
+                if not audio_b64:
+                    continue
+
+                raw_bytes = base64.b64decode(audio_b64)
+                if len(raw_bytes) < 2000:
+                    continue
+
+                raw_file = out_mp3.with_suffix(".raw_audio")
+                raw_file.write_bytes(raw_bytes)
+
+                # Gemini TTS returns 24kHz 16-bit signed LE mono PCM (audio/L16;rate=24000) or wav/mp3
+                if "pcm" in mime_type.lower() or "l16" in mime_type.lower() or not mime_type:
+                    m_rate = re.search(r"rate=(\d+)", mime_type)
+                    rate = m_rate.group(1) if m_rate else "24000"
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y",
+                            "-f", "s16le", "-ar", rate, "-ac", "1",
+                            "-i", str(raw_file),
+                            "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,atempo=1.06",
+                            "-b:a", "192k", str(out_mp3),
+                        ],
+                        check=True,
+                        capture_output=True,
+                    )
+                else:
+                    subprocess.run(
+                        [
+                            "ffmpeg", "-y", "-i", str(raw_file),
+                            "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,atempo=1.06",
+                            "-b:a", "192k", str(out_mp3),
+                        ],
+                        check=True,
+                        capture_output=True,
+                    )
+                raw_file.unlink(missing_ok=True)
+                if out_mp3.exists() and out_mp3.stat().st_size > 2000:
+                    return True
+            except Exception:
+                continue
+    return False
+
+
+def _synth_sarvam_tts(text: str, out_mp3: Path) -> bool:
+    """Optional Tier 2: Sarvam.ai Bulbul v2 native Indian Hinglish voice (if SARVAM_API_KEY is set)."""
+    api_key = os.environ.get("SARVAM_API_KEY", "").strip()
+    if not api_key:
+        return False
+    try:
+        r = requests.post(
+            "https://api.sarvam.ai/text-to-speech",
+            headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
+            json={
+                "inputs": [text[:480]],
+                "target_language_code": "hi-IN",
+                "speaker": os.environ.get("SARVAM_SPEAKER", "abhilash"),
+                "model": "bulbul:v2",
+                "pace": 1.12,
+                "enable_preprocessing": True,
+            },
+            timeout=25,
+        )
+        if r.status_code != 200:
+            return False
+        audios = r.json().get("audios") or []
+        if not audios:
+            return False
+        wav_path = out_mp3.with_suffix(".sarvam.wav")
+        wav_path.write_bytes(base64.b64decode(audios[0]))
+        subprocess.run(["ffmpeg", "-y", "-i", str(wav_path), "-b:a", "192k", str(out_mp3)], check=True, capture_output=True)
+        wav_path.unlink(missing_ok=True)
+        return out_mp3.exists() and out_mp3.stat().st_size > 2000
+    except Exception:
+        return False
+
+
+def _synth_elevenlabs_tts(text: str, out_mp3: Path) -> bool:
+    """Optional Tier 3: ElevenLabs Multilingual v2 (if ELEVENLABS_API_KEY is set)."""
+    api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
+    if not api_key:
+        return False
+    voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "pNInz6obpgDQGcFmaJgB").strip()  # Adam (deep creator male)
+    try:
+        r = requests.post(
+            f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}",
+            headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+            json={
+                "text": text,
+                "model_id": "eleven_multilingual_v2",
+                "voice_settings": {"stability": 0.42, "similarity_boost": 0.78, "style": 0.55},
+            },
+            timeout=25,
+        )
+        if r.status_code != 200 or len(r.content) < 2000:
+            return False
+        out_mp3.write_bytes(r.content)
+        return True
+    except Exception:
+        return False
+
+
+async def _synth_edge_fallback(text: str, out_mp3: Path) -> None:
     import edge_tts  # type: ignore
 
     try:
-        comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
+        comm = edge_tts.Communicate(text=text, voice=HINGLISH_FALLBACK_VOICE, rate="+12%", pitch="+2Hz")
         await comm.save(str(out_mp3))
     except Exception:
-        comm = edge_tts.Communicate(text=text, voice=FALLBACK_VOICE, rate="+8%")
+        comm = edge_tts.Communicate(text=text, voice=ENGLISH_FALLBACK_VOICE, rate="+8%")
         await comm.save(str(out_mp3))
 
 
 def _generate_procedural_bgm(total_sec: float, mood: str, out_wav: Path) -> bool:
     """Synthesizes a subtle, copyright-free mood-matched background music pulse purely via FFmpeg."""
     dur = max(5.0, total_sec + 0.5)
-    # Warm sub-bass + rhythmic pulse chords tuned per mood (zero harsh beeps, heavily low-passed)
     mood_exprs = {
         "suspense": (
             "0.22*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*1.5*t))"
@@ -136,7 +313,7 @@ def _generate_transition_sfx(out_wav: Path) -> bool:
                 "ffmpeg", "-y",
                 "-f", "lavfi",
                 "-i", "aevalsrc='0.35*sin(2*PI*(240+420*t)*t)*exp(-14*t)':s=44100:d=0.18",
-                "-af", "lowpass=f=1200,volume=0.22",
+                "-af", "lowpass=f=1200,volume=0.20",
                 str(out_wav),
             ],
             check=True,
@@ -153,28 +330,56 @@ def produce_mastered_voiceover(
     bgm_mood: str = "debate",
 ) -> Tuple[Path, List[float]]:
     """
-    Synthesizes per-scene Hinglish voiceover clips, mixes subtle mood-matched BGM + scene transition SFX,
-    and returns (mastered_audio_mp3, per_scene_durations).
+    Synthesizes per-scene human-like Hinglish voiceover clips (Gemini Native Audio TTS -> Sarvam -> ElevenLabs -> Edge),
+    mixes subtle mood-matched BGM + scene transition SFX, and returns (mastered_audio_mp3, per_scene_durations).
     """
     work_dir.mkdir(parents=True, exist_ok=True)
     scene_mp3s: List[Path] = []
     durations: List[float] = []
+    engine_used = "edge"
 
-    for scene in scenes:
+    for idx, scene in enumerate(scenes):
         spoken = prepare_tts_text(scene)
         mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
-        asyncio.run(_synth_scene_mp3(spoken, mp3_path, voice=HINGLISH_VOICE))
+
+        ok = False
+        if _synth_gemini_native_tts(spoken, mp3_path, mood=bgm_mood, key_offset=idx):
+            ok = True
+            engine_used = f"gemini-tts ({GEMINI_VOICE_NAME})"
+        elif _synth_sarvam_tts(spoken, mp3_path):
+            ok = True
+            engine_used = "sarvam-bulbul-v2"
+        elif _synth_elevenlabs_tts(spoken, mp3_path):
+            ok = True
+            engine_used = "elevenlabs-v2"
+
+        if not ok:
+            asyncio.run(_synth_edge_fallback(spoken, mp3_path))
+            engine_used = "edge-tts-fallback"
+
         dur = _probe_duration(mp3_path)
         scene_mp3s.append(mp3_path)
         durations.append(round(dur, 2))
 
-    # Concatenate scene clips cleanly
+    print(f"[v2.0 Voiceover] Synthesized {len(scenes)} Hinglish scenes via {engine_used}")
+
+    # Re-encode concat cleanly to uniform 44.1kHz stereo WAV so mixed engines never cause timestamp glitches
     concat_list = work_dir / "vo_concat.txt"
+    norm_wavs: List[Path] = []
+    for i, p in enumerate(scene_mp3s):
+        nw = work_dir / f"vo_norm_{i:02d}.wav"
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(p), "-ar", "44100", "-ac", "2", str(nw)],
+            check=True,
+            capture_output=True,
+        )
+        norm_wavs.append(nw)
+
     concat_list.write_text(
-        "\n".join(f"file '{p.resolve()}'" for p in scene_mp3s) + "\n",
+        "\n".join(f"file '{p.resolve()}'" for p in norm_wavs) + "\n",
         encoding="utf-8",
     )
-    raw_full = work_dir / "vo_raw_full.mp3"
+    raw_full = work_dir / "vo_raw_full.wav"
     vo_clean = work_dir / "vo_clean.wav"
     mastered = work_dir / "vo_mastered.mp3"
 
@@ -202,10 +407,9 @@ def produce_mastered_voiceover(
     if has_bgm:
         try:
             cmd = ["ffmpeg", "-y", "-i", str(vo_clean), "-i", str(bgm_wav)]
-            filter_parts = ["[0:a]volume=1.0[vo]", "[1:a]volume=0.55[bgm]"]
+            filter_parts = ["[0:a]volume=1.0[vo]", "[1:a]volume=0.52[bgm]"]
             mix_inputs = ["[vo]", "[bgm]"]
 
-            # Add subtle transition SFX at each scene cut (scenes 2..N)
             if has_sfx and len(durations) > 1:
                 cursor_ms = 0
                 for cut_idx, d in enumerate(durations[:-1], start=1):
@@ -226,7 +430,6 @@ def produce_mastered_voiceover(
         except Exception:
             pass
 
-    # Fallback if BGM mix failed: encode clean broadcast-mastered voiceover
     subprocess.run(
         ["ffmpeg", "-y", "-i", str(vo_clean), "-b:a", "192k", str(mastered)],
         check=True,
