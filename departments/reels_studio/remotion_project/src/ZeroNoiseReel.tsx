@@ -14,7 +14,14 @@ export interface SceneItem {
   onScreenText: string;
   narration: string;
   animationStyle: string;
+  visualType?: string;
   statBadge: string;
+  playerNameTag?: string;
+  badgeTag?: string;
+  compareLeft?: string;
+  compareRight?: string;
+  compareLeftVal?: string;
+  compareRightVal?: string;
   durationSec: number;
   bgDataUri: string;
   cutoutDataUri: string;
@@ -23,6 +30,8 @@ export interface SceneItem {
 export interface ZeroNoiseReelProps {
   eyebrow: string;
   themeAccent: string;
+  visualTemplate?: "scrapbook_board" | "broadcast_dataviz" | "cinematic_doc" | "stadium_cutout_2d";
+  captionStyle?: "pill_red" | "bold_yellow";
   seoKeywords?: string[];
   pollCta?: string;
   totalFrames: number;
@@ -30,75 +39,138 @@ export interface ZeroNoiseReelProps {
   scenes: SceneItem[];
 }
 
-/**
- * Self-created 2D/3D Broadcast Cricket Motion Stage (Hawk-Eye / Stadium 3D Grid + Animated Ball Arc + Radar).
- * Automatically activates for any scene where no verified real cricket photo was found,
- * so no frame is ever blank or dark.
- */
-const Cricket3DMotionStage: React.FC<{
+const parseNumeric = (val?: string): number => {
+  if (!val) return 0;
+  const cleaned = val.replace(/[^0-9.]/g, "");
+  const n = parseFloat(cleaned);
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** 2D Illustrated Jersey Card — clean zero-junk cricket visual when a player photo isn't verified */
+const IllustratedJerseyCard: React.FC<{
+  name: string;
+  badge: string;
+  accent: string;
+  sceneNumber: number;
+  lightMode?: boolean;
+}> = ({ name, badge, accent, sceneNumber, lightMode = false }) => {
+  const nums = ["45", "18", "07", "77", "93", "33", "63", "17"];
+  const jerseys = ["#1D4ED8", "#DC2626", "#CA8A04", "#0284C7", "#7C3AED"];
+  const num = nums[(sceneNumber - 1) % nums.length];
+  const jColor = jerseys[(sceneNumber - 1) % jerseys.length];
+  const label = (name || "TEAM INDIA").toUpperCase().slice(0, 18);
+
+  return (
+    <div
+      style={{
+        width: 560,
+        height: 580,
+        borderRadius: lightMode ? 12 : 28,
+        background: lightMode
+          ? "linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 100%)"
+          : "linear-gradient(180deg, rgba(15,23,42,0.92) 0%, rgba(7,11,20,0.98) 100%)",
+        border: lightMode ? "none" : `3px solid ${accent}88`,
+        position: "relative",
+        overflow: "hidden",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        boxShadow: lightMode ? "none" : `0 24px 60px rgba(0,0,0,0.7), 0 0 36px ${accent}2E`,
+      }}
+    >
+      <svg viewBox="0 0 420 420" style={{ width: "100%", height: "100%" }}>
+        <defs>
+          <linearGradient id={`jg-${sceneNumber}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={jColor} />
+            <stop offset="100%" stopColor="#0F172A" />
+          </linearGradient>
+        </defs>
+        <circle cx="210" cy="128" r="56" fill={lightMode ? "#1E293B" : "#334155"} />
+        <path
+          d="M 78 420 L 106 238 Q 210 198 314 238 L 342 420 Z"
+          fill={`url(#jg-${sceneNumber})`}
+        />
+        <path
+          d="M 164 222 L 210 260 L 256 222"
+          fill="none"
+          stroke={accent}
+          strokeWidth="10"
+          strokeLinecap="round"
+        />
+        <text
+          x="210"
+          y="335"
+          textAnchor="middle"
+          fill="#FFFFFF"
+          fontFamily="Impact, Arial Black, sans-serif"
+          fontSize="82"
+          fontWeight="900"
+        >
+          {num}
+        </text>
+        <text
+          x="210"
+          y="386"
+          textAnchor="middle"
+          fill={accent}
+          fontFamily="Montserrat, Arial, sans-serif"
+          fontSize="24"
+          fontWeight="900"
+          letterSpacing="3"
+        >
+          {label}
+        </text>
+      </svg>
+      {badge ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 22,
+            right: 22,
+            background: accent,
+            color: "#090D16",
+            fontSize: 24,
+            fontWeight: 900,
+            padding: "8px 18px",
+            borderRadius: 10,
+            letterSpacing: 1.5,
+          }}
+        >
+          {badge}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+/** 3D Perspective Stadium Pitch + Animated Cricket Ball Arc */
+const Stadium3DBackdrop: React.FC<{
   accent: string;
   frame: number;
   durationFrames: number;
   sceneNumber: number;
 }> = ({ accent, frame, durationFrames, sceneNumber }) => {
   const progress = frame / Math.max(1, durationFrames);
-  const gridShift = (frame * 3.2) % 120;
-  const beamAngleA = interpolate(frame, [0, durationFrames], [-22, 18]);
-  const beamAngleB = interpolate(frame, [0, durationFrames], [24, -16]);
-  const ringScale = 0.85 + Math.sin(frame * 0.08) * 0.12;
-  const ringRotate = frame * 0.8;
-
-  // Animated 3D-lit cricket ball arcing along a parabolic Hawk-Eye trajectory
-  const ballT = (progress * 1.15 + (sceneNumber % 3) * 0.12) % 1;
-  const ballX = interpolate(ballT, [0, 1], [120, 960]);
-  const ballY = 920 - Math.sin(ballT * Math.PI) * 440;
-  const ballScale = interpolate(Math.sin(ballT * Math.PI), [0, 1], [0.75, 1.35]);
+  const gridShift = (frame * 3.0) % 120;
+  const ballT = (progress * 1.1 + (sceneNumber % 3) * 0.14) % 1;
+  const ballX = interpolate(ballT, [0, 1], [110, 970]);
+  const ballY = 900 - Math.sin(ballT * Math.PI) * 410;
 
   return (
     <AbsoluteFill
       style={{
-        background: `radial-gradient(circle at 50% 26%, ${accent}2E 0%, #0B1426 48%, #050811 100%)`,
+        background: `radial-gradient(circle at 50% 24%, ${accent}2A 0%, #0B1426 52%, #050811 100%)`,
         overflow: "hidden",
       }}
     >
-      {/* Sweeping Stadium Floodlight Beams */}
-      <div
-        style={{
-          position: "absolute",
-          top: -120,
-          left: 160,
-          width: 260,
-          height: 1150,
-          background: `linear-gradient(180deg, ${accent}44 0%, transparent 85%)`,
-          transformOrigin: "top center",
-          transform: `rotate(${beamAngleA}deg)`,
-          filter: "blur(24px)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: -120,
-          right: 160,
-          width: 260,
-          height: 1150,
-          background: "linear-gradient(180deg, rgba(56,189,248,0.32) 0%, transparent 85%)",
-          transformOrigin: "top center",
-          transform: `rotate(${beamAngleB}deg)`,
-          filter: "blur(24px)",
-        }}
-      />
-
-      {/* 3D Perspective Stadium Pitch Floor */}
       <div
         style={{
           position: "absolute",
           left: -240,
           right: -240,
           bottom: -140,
-          height: 980,
+          height: 920,
           perspective: "820px",
-          pointerEvents: "none",
         }}
       >
         <div
@@ -107,86 +179,202 @@ const Cricket3DMotionStage: React.FC<{
             height: "100%",
             transform: "rotateX(64deg)",
             transformOrigin: "center bottom",
-            backgroundImage: `
-              linear-gradient(to right, ${accent}26 2px, transparent 2px),
-              linear-gradient(to bottom, ${accent}26 2px, transparent 2px)
-            `,
+            backgroundImage: `linear-gradient(to right, ${accent}26 2px, transparent 2px), linear-gradient(to bottom, ${accent}26 2px, transparent 2px)`,
             backgroundSize: "120px 120px",
             backgroundPosition: `0px ${gridShift}px`,
-            maskImage: "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.9) 35%, #000 100%)",
+          }}
+        />
+      </div>
+      <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+        <path
+          d="M 110 900 Q 540 340 970 900"
+          fill="none"
+          stroke={accent}
+          strokeWidth="6"
+          strokeDasharray="16 12"
+          opacity="0.45"
+        />
+        <circle cx={ballX} cy={ballY} r="20" fill={accent} stroke="#FFFFFF" strokeWidth="3" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** Animated VS Comparison Bars (for vs_split / stat_bar scenes) */
+const VsComparisonModule: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const grow = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 14, stiffness: 110 } });
+  const leftName = scene.compareLeft || scene.playerNameTag || "OPTION A";
+  const rightName = scene.compareRight || "OPTION B";
+  const leftValStr = scene.compareLeftVal || scene.statBadge || "85%";
+  const rightValStr = scene.compareRightVal || "62%";
+  const lNum = parseNumeric(leftValStr) || 78;
+  const rNum = parseNumeric(rightValStr) || 62;
+  const maxN = Math.max(lNum, rNum, 1);
+  const lPct = Math.max(22, Math.round((lNum / maxN) * 100));
+  const rPct = Math.max(22, Math.round((rNum / maxN) * 100));
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "36px 40px",
+        borderRadius: 28,
+        background: isLight ? "#FFFFFF" : "rgba(12,19,34,0.88)",
+        border: isLight ? "4px solid #111111" : `3px solid ${accent}66`,
+        boxShadow: isLight ? "0 18px 40px rgba(0,0,0,0.16)" : "0 24px 54px rgba(0,0,0,0.75)",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 28,
+        }}
+      >
+        <div style={{ fontSize: 34, fontWeight: 900, color: isLight ? "#111" : "#FFF" }}>{leftName}</div>
+        <div
+          style={{
+            background: "#DC2626",
+            color: "#FFF",
+            fontSize: 26,
+            fontWeight: 900,
+            padding: "8px 22px",
+            borderRadius: 999,
           }}
         >
-          {/* Glowing 3D Center Cricket Pitch Strip */}
+          VS
+        </div>
+        <div style={{ fontSize: 34, fontWeight: 900, color: isLight ? "#111" : "#FFF" }}>{rightName}</div>
+      </div>
+
+      {/* Left bar */}
+      <div style={{ marginBottom: 24 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+          <span style={{ fontSize: 24, fontWeight: 800, color: isLight ? "#334155" : "#CBD5E1" }}>{leftName}</span>
+          <span style={{ fontSize: 32, fontWeight: 900, color: isLight ? "#DC2626" : accent }}>{leftValStr}</span>
+        </div>
+        <div style={{ height: 34, borderRadius: 12, background: isLight ? "#E2E8F0" : "#1E293B", overflow: "hidden" }}>
           <div
             style={{
-              position: "absolute",
-              left: "50%",
-              top: 0,
-              bottom: 0,
-              width: 220,
-              transform: "translateX(-50%)",
-              background: `linear-gradient(180deg, transparent 0%, ${accent}30 40%, ${accent}55 100%)`,
-              borderLeft: `3px solid ${accent}88`,
-              borderRight: `3px solid ${accent}88`,
+              height: "100%",
+              width: `${lPct * grow}%`,
+              background: `linear-gradient(90deg, ${accent}, #F97316)`,
+              borderRadius: 12,
             }}
           />
         </div>
       </div>
 
-      {/* 2D/3D Broadcast Tactical Radar + Animated Hawk-Eye Trajectory + Glowing Stumps */}
-      <svg
-        width="1080"
-        height="1920"
-        viewBox="0 0 1080 1920"
-        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      {/* Right bar */}
+      <div>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+          <span style={{ fontSize: 24, fontWeight: 800, color: isLight ? "#334155" : "#CBD5E1" }}>{rightName}</span>
+          <span style={{ fontSize: 32, fontWeight: 900, color: "#38BDF8" }}>{rightValStr}</span>
+        </div>
+        <div style={{ height: 34, borderRadius: 12, background: isLight ? "#E2E8F0" : "#1E293B", overflow: "hidden" }}>
+          <div
+            style={{
+              height: "100%",
+              width: `${rPct * grow}%`,
+              background: "linear-gradient(90deg, #0284C7, #38BDF8)",
+              borderRadius: 12,
+            }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** Active-Word Hinglish Caption Bar (pill_red OR bold_yellow) */
+const HinglishCaptions: React.FC<{
+  narration: string;
+  frame: number;
+  durationFrames: number;
+  captionStyle: "pill_red" | "bold_yellow";
+  accent: string;
+}> = ({ narration, frame, durationFrames, captionStyle, accent }) => {
+  const words = narration.split(/\s+/).filter(Boolean);
+  if (!words.length) return null;
+
+  const activeWordIdx = Math.min(
+    words.length - 1,
+    Math.floor((frame / Math.max(1, durationFrames)) * words.length)
+  );
+  const chunkSize = 3;
+  const chunkStart = Math.max(0, activeWordIdx - (activeWordIdx % chunkSize));
+  const visibleWords = words.slice(chunkStart, chunkStart + chunkSize);
+
+  if (captionStyle === "pill_red") {
+    return (
+      <div
+        style={{
+          display: "inline-flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: 14,
+          background: "#FFFFFF",
+          borderRadius: 22,
+          padding: "16px 32px",
+          boxShadow: "0 14px 36px rgba(0,0,0,0.45)",
+          maxWidth: "96%",
+        }}
       >
-        <defs>
-          <radialGradient id="ballGlow" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="35%" stopColor={accent} />
-            <stop offset="100%" stopColor="#991B1B" />
-          </radialGradient>
-          <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor={accent} stopOpacity="0.1" />
-            <stop offset="65%" stopColor={accent} stopOpacity="0.95" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
-          </linearGradient>
-        </defs>
+        {visibleWords.map((w, i) => {
+          const isCurrent = chunkStart + i === activeWordIdx;
+          return (
+            <span
+              key={`${chunkStart}-${i}`}
+              style={{
+                fontSize: 44,
+                fontWeight: 900,
+                color: isCurrent ? "#DC2626" : "#111111",
+                transform: isCurrent ? "scale(1.1)" : "scale(1)",
+              }}
+            >
+              {w}
+            </span>
+          );
+        })}
+      </div>
+    );
+  }
 
-        {/* Rotating Tactical Wagon-Wheel / Radar Rings */}
-        <g transform={`translate(540, 760) scale(${ringScale}) rotate(${ringRotate})`} opacity="0.42">
-          <circle cx="0" cy="0" r="290" fill="none" stroke={accent} strokeWidth="3" strokeDasharray="18 14" />
-          <circle cx="0" cy="0" r="205" fill="none" stroke="#94A3B8" strokeWidth="2" strokeDasharray="8 10" />
-          <circle cx="0" cy="0" r="120" fill="none" stroke={accent} strokeWidth="2.5" />
-          <line x1="-310" y1="0" x2="310" y2="0" stroke={accent} strokeWidth="1.5" opacity="0.5" />
-          <line x1="0" y1="-310" x2="0" y2="310" stroke={accent} strokeWidth="1.5" opacity="0.5" />
-        </g>
-
-        {/* Stylized Glowing Cricket Stumps (Center Hero Emblem) */}
-        <g transform="translate(540, 815)" opacity="0.92">
-          <rect x="-58" y="-165" width="18" height="240" rx="9" fill="#F8FAFC" />
-          <rect x="-9" y="-165" width="18" height="240" rx="9" fill="#F8FAFC" />
-          <rect x="40" y="-165" width="18" height="240" rx="9" fill="#F8FAFC" />
-          <rect x="-60" y="-179" width="54" height="12" rx="6" fill={accent} />
-          <rect x="6" y="-179" width="54" height="12" rx="6" fill={accent} />
-          <ellipse cx="0" cy="84" rx="110" ry="18" fill={accent} opacity="0.32" />
-        </g>
-
-        {/* Hawk-Eye Animated Ball Trajectory Arc */}
-        <path
-          d="M 120 920 Q 540 340 960 920"
-          fill="none"
-          stroke="url(#arcGrad)"
-          strokeWidth="8"
-          strokeDasharray="16 12"
-          opacity="0.72"
-        />
-        <g transform={`translate(${ballX}, ${ballY}) scale(${ballScale})`}>
-          <circle cx="0" cy="0" r="32" fill={accent} opacity="0.28" />
-          <circle cx="0" cy="0" r="19" fill="url(#ballGlow)" stroke="#FFFFFF" strokeWidth="2.5" />
-        </g>
-      </svg>
-    </AbsoluteFill>
+  return (
+    <div
+      style={{
+        display: "inline-flex",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        gap: 16,
+        maxWidth: "96%",
+      }}
+    >
+      {visibleWords.map((w, i) => {
+        const isCurrent = chunkStart + i === activeWordIdx;
+        return (
+          <span
+            key={`${chunkStart}-${i}`}
+            style={{
+              fontSize: 52,
+              fontWeight: 900,
+              color: isCurrent ? (accent === "#EF4444" ? "#FACC15" : accent) : "#FFFFFF",
+              textShadow: "0 6px 0 #000, 0 -3px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 12px 26px rgba(0,0,0,0.9)",
+              transform: isCurrent ? "scale(1.12)" : "scale(1)",
+            }}
+          >
+            {w}
+          </span>
+        );
+      })}
+    </div>
   );
 };
 
@@ -194,201 +382,148 @@ const AnimatedScene: React.FC<{
   scene: SceneItem;
   accent: string;
   eyebrow: string;
+  visualTemplate: "scrapbook_board" | "broadcast_dataviz" | "cinematic_doc" | "stadium_cutout_2d";
+  captionStyle: "pill_red" | "bold_yellow";
   seoKeywords: string[];
   pollCta: string;
   isFirstScene: boolean;
   isLastScene: boolean;
   durationFrames: number;
-}> = ({ scene, accent, eyebrow, seoKeywords, pollCta, isFirstScene, isLastScene, durationFrames }) => {
+}> = ({
+  scene,
+  accent,
+  eyebrow,
+  visualTemplate,
+  captionStyle,
+  seoKeywords,
+  pollCta,
+  isFirstScene,
+  isLastScene,
+  durationFrames,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  // Instant Frame-0 Hook on Scene 1: ZERO black fade-in or hidden text in the first second!
-  const rawEnter = spring({ frame, fps, config: { damping: 14, stiffness: 140 } });
+  // Instant Frame-0 Hook on Scene 1
+  const rawEnter = spring({ frame, fps, config: { damping: 13, stiffness: 140 } });
   const enter = isFirstScene ? 1 : rawEnter;
+  const isScrapbook = visualTemplate === "scrapbook_board";
+  const isDoc = visualTemplate === "cinematic_doc";
 
-  const zoom =
-    scene.animationStyle === "zoom_punch"
-      ? interpolate(frame, [0, 12, durationFrames], [1.14, 1.03, 1.12], { extrapolateRight: "clamp" })
-      : interpolate(frame, [0, durationFrames], [1.02, 1.14], { extrapolateRight: "clamp" });
+  const zoom = interpolate(frame, [0, durationFrames], [1.02, 1.12], { extrapolateRight: "clamp" });
+  const tilt = isScrapbook ? (scene.sceneNumber % 2 === 0 ? 3.2 : -3.2) : 0;
+  const cardScale = isFirstScene ? 1 : interpolate(rawEnter, [0, 1], [0.86, 1]);
+  const stampPop = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 9, stiffness: 180 } });
 
-  const panX =
-    scene.animationStyle === "ken_burns_pan"
-      ? interpolate(frame, [0, durationFrames], [-24, 24], { extrapolateRight: "clamp" })
-      : 0;
+  const showVs =
+    (scene.visualType === "vs_split" || scene.visualType === "stat_bar") &&
+    Boolean(scene.compareLeft || scene.compareRight);
 
-  const words = scene.narration.split(/\s+/).filter(Boolean);
-  const activeWordIdx = Math.min(
-    words.length - 1,
-    Math.floor((frame / Math.max(1, durationFrames)) * words.length)
-  );
-  const chunkStart = Math.max(0, activeWordIdx - (activeWordIdx % 4));
-  const visibleWords = words.slice(chunkStart, chunkStart + 4);
-
-  const slideY = isFirstScene ? 0 : interpolate(rawEnter, [0, 1], [48, 0]);
-  const statScale = isFirstScene
-    ? interpolate(frame, [0, 8], [0.96, 1], { extrapolateRight: "clamp" })
-    : spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 10, stiffness: 150 } });
-
-  const titleFontSize = scene.onScreenText.length > 30 ? 50 : scene.onScreenText.length > 22 ? 56 : 64;
+  const titleFontSize = scene.onScreenText.length > 28 ? 54 : scene.onScreenText.length > 18 ? 62 : 70;
   const kwLine = seoKeywords.filter(Boolean).slice(0, 4).join("  •  ").toUpperCase();
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#070B14", fontFamily: "Montserrat, Arial Black, sans-serif", color: "#fff" }}>
-      {scene.bgDataUri ? (
-        <AbsoluteFill style={{ overflow: "hidden" }}>
-          <Img
-            src={scene.bgDataUri}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              transform: `scale(${zoom}) translateX(${panX}px)`,
-              filter: scene.cutoutDataUri ? "grayscale(65%) blur(6px) brightness(0.38)" : "brightness(0.58) contrast(1.08)",
-            }}
+    <AbsoluteFill
+      style={{
+        backgroundColor: isScrapbook ? "#EFE8DC" : isDoc ? "#050608" : "#070B14",
+        backgroundImage: isScrapbook
+          ? "linear-gradient(to right, rgba(120,108,88,0.14) 2px, transparent 2px), linear-gradient(to bottom, rgba(120,108,88,0.14) 2px, transparent 2px)"
+          : undefined,
+        backgroundSize: isScrapbook ? "86px 86px" : undefined,
+        fontFamily: "Montserrat, Impact, Arial Black, sans-serif",
+        color: isScrapbook ? "#111111" : "#FFFFFF",
+      }}
+    >
+      {/* Background Layer */}
+      {!isScrapbook ? (
+        scene.bgDataUri && !showVs ? (
+          <AbsoluteFill style={{ overflow: "hidden" }}>
+            <Img
+              src={scene.bgDataUri}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                transform: `scale(${zoom})`,
+                filter: isDoc
+                  ? "grayscale(45%) brightness(0.32) contrast(1.15)"
+                  : "blur(10px) brightness(0.32) saturate(1.15)",
+              }}
+            />
+          </AbsoluteFill>
+        ) : (
+          <Stadium3DBackdrop
+            accent={accent}
+            frame={frame}
+            durationFrames={durationFrames}
+            sceneNumber={scene.sceneNumber}
           />
-        </AbsoluteFill>
-      ) : (
-        <Cricket3DMotionStage
-          accent={accent}
-          frame={frame}
-          durationFrames={durationFrames}
-          sceneNumber={scene.sceneNumber}
-        />
-      )}
+        )
+      ) : null}
 
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(circle at 50% 42%, ${accent}38 0%, transparent 56%), linear-gradient(180deg, rgba(7,11,20,0.68) 0%, rgba(7,11,20,0.16) 36%, rgba(7,11,20,0.95) 84%, #070B14 100%)`,
-        }}
-      />
-
-      {/* Top Eyebrow Bar */}
+      {/* Top Brand & Eyebrow Bar */}
       <div
         style={{
           position: "absolute",
-          top: 90,
-          left: 60,
-          right: 60,
+          top: 86,
+          left: 56,
+          right: 56,
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          opacity: enter,
+          zIndex: 8,
         }}
       >
         <div
           style={{
-            background: accent,
-            color: "#090D16",
+            background: isScrapbook ? "#111111" : accent,
+            color: isScrapbook ? "#FACC15" : "#090D16",
             fontWeight: 900,
-            fontSize: 25,
+            fontSize: 24,
             letterSpacing: 2,
-            padding: "11px 24px",
-            borderRadius: 12,
+            padding: "10px 24px",
+            borderRadius: 10,
           }}
         >
           {eyebrow}
         </div>
-        <div style={{ fontSize: 23, fontWeight: 800, color: "#CBD5E1", letterSpacing: 2 }}>
+        <div
+          style={{
+            fontSize: 22,
+            fontWeight: 900,
+            color: isScrapbook ? "#334155" : "#CBD5E1",
+            letterSpacing: 2,
+          }}
+        >
           @ZERONOISECRICKET
         </div>
       </div>
 
-      {/* Optional Cutout Hero */}
-      {scene.cutoutDataUri ? (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 430,
-            height: 980,
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "flex-end",
-            transform: `translateY(${isFirstScene ? 0 : interpolate(rawEnter, [0, 1], [70, 0])}px)`,
-            opacity: enter,
-          }}
-        >
-          <Img
-            src={scene.cutoutDataUri}
-            style={{
-              maxHeight: "100%",
-              maxWidth: "88%",
-              objectFit: "contain",
-              filter: "drop-shadow(0 24px 44px rgba(0,0,0,0.9))",
-            }}
-          />
-        </div>
-      ) : null}
-
-      {/* Stat Badge Pop */}
-      {scene.statBadge ? (
-        <div
-          style={{
-            position: "absolute",
-            top: 225,
-            left: 60,
-            background: "rgba(12,19,34,0.9)",
-            borderLeft: `8px solid ${accent}`,
-            borderRadius: 18,
-            padding: "16px 28px",
-            transform: `scale(${statScale})`,
-            boxShadow: "0 18px 40px rgba(0,0,0,0.65)",
-          }}
-        >
-          <div style={{ fontSize: 58, fontWeight: 900, color: accent, lineHeight: 1 }}>
-            {scene.statBadge}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Main Kinetic Title + On-Screen SEO Keywords + Poll CTA + Word-Highlighted Captions */}
+      {/* Top Punchy Headline (Scrapbook gets Yellow Highlighter Bar!) */}
       <div
         style={{
           position: "absolute",
-          left: 64,
-          right: 64,
-          bottom: 210,
+          top: 190,
+          left: 56,
+          right: 56,
           textAlign: "center",
-          transform: `translateY(${slideY}px)`,
+          zIndex: 8,
           opacity: enter,
         }}
       >
-        {isLastScene && pollCta ? (
-          <div
-            style={{
-              display: "inline-block",
-              marginBottom: 18,
-              padding: "12px 28px",
-              borderRadius: 999,
-              background: accent,
-              color: "#090D16",
-              fontSize: 28,
-              fontWeight: 900,
-              letterSpacing: 2,
-              boxShadow: "0 12px 30px rgba(0,0,0,0.75)",
-            }}
-          >
-            {pollCta}
-          </div>
-        ) : null}
-
         {isFirstScene && kwLine ? (
           <div
             style={{
               display: "inline-block",
-              marginBottom: 16,
-              padding: "8px 20px",
+              marginBottom: 14,
+              padding: "7px 20px",
               borderRadius: 999,
-              background: "rgba(12,19,34,0.84)",
-              border: `1.5px solid ${accent}`,
-              fontSize: 21,
+              background: isScrapbook ? "rgba(17,17,17,0.08)" : "rgba(12,19,34,0.82)",
+              border: `1.5px solid ${isScrapbook ? "#111" : accent}`,
+              fontSize: 20,
               fontWeight: 800,
-              letterSpacing: 2,
-              color: accent,
-              maxWidth: "100%",
-              overflowWrap: "break-word",
+              letterSpacing: 1.8,
+              color: isScrapbook ? "#111" : accent,
             }}
           >
             {kwLine}
@@ -397,49 +532,252 @@ const AnimatedScene: React.FC<{
 
         <div
           style={{
+            display: "inline-block",
             fontSize: titleFontSize,
             fontWeight: 900,
-            lineHeight: 1.08,
+            lineHeight: 1.06,
             textTransform: "uppercase",
-            textShadow: "0 8px 28px rgba(0,0,0,0.92)",
-            marginBottom: 24,
-            wordBreak: "break-word",
-            overflowWrap: "break-word",
+            background: isScrapbook ? "#FACC15" : "transparent",
+            color: isScrapbook ? "#111111" : "#FFFFFF",
+            padding: isScrapbook ? "10px 26px" : "0px",
+            borderRadius: isScrapbook ? 14 : 0,
+            textShadow: isScrapbook ? "none" : "0 8px 28px rgba(0,0,0,0.95)",
+            maxWidth: "100%",
           }}
         >
           {scene.onScreenText}
         </div>
+      </div>
 
-        <div
-          style={{
-            display: "inline-flex",
-            flexWrap: "wrap",
-            justifyContent: "center",
-            gap: 14,
-            background: "rgba(9,13,22,0.84)",
-            border: "1px solid rgba(255,255,255,0.16)",
-            borderRadius: 18,
-            padding: "16px 26px",
-            maxWidth: "100%",
-          }}
-        >
-          {visibleWords.map((w, i) => {
-            const isCurrent = chunkStart + i === activeWordIdx;
-            return (
-              <span
-                key={`${chunkStart}-${i}`}
+      {/* Center Hero Visual Stage */}
+      <div
+        style={{
+          position: "absolute",
+          top: 430,
+          left: 0,
+          right: 0,
+          height: 830,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 6,
+          transform: `scale(${cardScale})`,
+        }}
+      >
+        {showVs ? (
+          <VsComparisonModule
+            scene={scene}
+            accent={accent}
+            frame={frame}
+            fps={fps}
+            isLight={isScrapbook}
+          />
+        ) : isScrapbook ? (
+          /* Polaroid Taped Card for Scrapbook Board */
+          <div
+            style={{
+              width: 660,
+              background: "#FFFFFF",
+              padding: "24px 24px 72px 24px",
+              boxShadow: "0 26px 56px rgba(35,28,18,0.28)",
+              transform: `rotate(${tilt}deg)`,
+              position: "relative",
+            }}
+          >
+            {/* Masking tape */}
+            <div
+              style={{
+                position: "absolute",
+                top: -22,
+                left: "50%",
+                transform: "translateX(-50%) rotate(-2deg)",
+                width: 180,
+                height: 44,
+                background: "rgba(235, 224, 196, 0.9)",
+              }}
+            />
+            <div style={{ width: "100%", height: 590, overflow: "hidden", background: "#DBEAFE" }}>
+              {scene.bgDataUri ? (
+                <Img
+                  src={scene.bgDataUri}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "top center",
+                    transform: `scale(${zoom})`,
+                  }}
+                />
+              ) : (
+                <IllustratedJerseyCard
+                  name={scene.playerNameTag || scene.onScreenText}
+                  badge=""
+                  accent="#FACC15"
+                  sceneNumber={scene.sceneNumber}
+                  lightMode
+                />
+              )}
+            </div>
+            <div
+              style={{
+                position: "absolute",
+                left: 24,
+                right: 24,
+                bottom: 16,
+                textAlign: "center",
+                fontSize: 34,
+                fontWeight: 900,
+                letterSpacing: 2,
+                color: "#111111",
+              }}
+            >
+              {scene.playerNameTag || scene.statBadge || "CRICKET FACT"}
+            </div>
+            {scene.badgeTag ? (
+              <div
                 style={{
-                  fontSize: 38,
+                  position: "absolute",
+                  top: 36,
+                  right: -24,
+                  background: scene.badgeTag.includes("IN") ? "#16A34A" : "#DC2626",
+                  color: "#FFFFFF",
+                  fontSize: 34,
                   fontWeight: 900,
-                  color: isCurrent ? accent : "#F8FAFC",
-                  transform: isCurrent ? "scale(1.08)" : "scale(1)",
+                  padding: "10px 28px",
+                  borderRadius: 10,
+                  border: "4px solid #FFFFFF",
+                  transform: `rotate(8deg) scale(${stampPop})`,
+                  boxShadow: "0 12px 26px rgba(0,0,0,0.35)",
                 }}
               >
-                {w}
-              </span>
-            );
-          })}
-        </div>
+                {scene.badgeTag}
+              </div>
+            ) : null}
+          </div>
+        ) : scene.cutoutDataUri ? (
+          /* Dramatic Cutout Hero */
+          <Img
+            src={scene.cutoutDataUri}
+            style={{
+              maxHeight: 780,
+              maxWidth: 880,
+              objectFit: "contain",
+              filter: `drop-shadow(0 0 28px ${accent}55) drop-shadow(0 28px 46px rgba(0,0,0,0.92))`,
+            }}
+          />
+        ) : scene.bgDataUri ? (
+          /* Gold-Bordered Broadcast / Documentary Frame */
+          <div
+            style={{
+              width: 900,
+              height: 620,
+              borderRadius: 26,
+              overflow: "hidden",
+              border: `6px solid ${accent}`,
+              boxShadow: `0 0 42px ${accent}44, 0 26px 52px rgba(0,0,0,0.85)`,
+              position: "relative",
+            }}
+          >
+            <Img
+              src={scene.bgDataUri}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "top center",
+                transform: `scale(${zoom})`,
+              }}
+            />
+            {scene.badgeTag ? (
+              <div
+                style={{
+                  position: "absolute",
+                  top: 24,
+                  right: 24,
+                  background: "#DC2626",
+                  color: "#FFFFFF",
+                  fontSize: 30,
+                  fontWeight: 900,
+                  padding: "10px 24px",
+                  borderRadius: 12,
+                  transform: `scale(${stampPop})`,
+                }}
+              >
+                {scene.badgeTag}
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          /* Zero-Junk 2D Illustrated Jersey Card */
+          <IllustratedJerseyCard
+            name={scene.playerNameTag || scene.onScreenText}
+            badge={scene.badgeTag || scene.statBadge}
+            accent={accent}
+            sceneNumber={scene.sceneNumber}
+          />
+        )}
+
+        {/* Crisp Stat Badge Pop below hero when present */}
+        {scene.statBadge && !showVs ? (
+          <div
+            style={{
+              marginTop: 26,
+              background: isScrapbook ? "#111111" : "rgba(12,19,34,0.94)",
+              borderLeft: `8px solid ${accent}`,
+              borderRadius: 16,
+              padding: "14px 34px",
+              transform: `scale(${stampPop})`,
+              boxShadow: "0 14px 32px rgba(0,0,0,0.45)",
+            }}
+          >
+            <span style={{ fontSize: 48, fontWeight: 900, color: accent }}>{scene.statBadge}</span>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Bottom Poll CTA (Last Scene) + Active-Word Hinglish Captions */}
+      <div
+        style={{
+          position: "absolute",
+          left: 48,
+          right: 48,
+          bottom: 200,
+          textAlign: "center",
+          zIndex: 9,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 20,
+        }}
+      >
+        {isLastScene && pollCta ? (
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 14,
+              padding: "14px 34px",
+              borderRadius: 999,
+              background: "#DC2626",
+              color: "#FFFFFF",
+              fontSize: 30,
+              fontWeight: 900,
+              letterSpacing: 2,
+              boxShadow: "0 14px 32px rgba(0,0,0,0.55)",
+            }}
+          >
+            <span>👇 {pollCta}</span>
+          </div>
+        ) : null}
+
+        <HinglishCaptions
+          narration={scene.narration}
+          frame={frame}
+          durationFrames={durationFrames}
+          captionStyle={captionStyle}
+          accent={accent}
+        />
       </div>
     </AbsoluteFill>
   );
@@ -448,6 +786,8 @@ const AnimatedScene: React.FC<{
 export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
   eyebrow,
   themeAccent,
+  visualTemplate = "scrapbook_board",
+  captionStyle = "pill_red",
   seoKeywords = [],
   pollCta = "",
   scenes,
@@ -459,7 +799,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
 
   let cursor = 0;
   return (
-    <AbsoluteFill style={{ backgroundColor: "#070B14" }}>
+    <AbsoluteFill style={{ backgroundColor: visualTemplate === "scrapbook_board" ? "#EFE8DC" : "#070B14" }}>
       {scenes.map((scene, idx) => {
         const durFrames = Math.max(45, Math.round(scene.durationSec * (fps || 30)));
         const from = cursor;
@@ -470,6 +810,8 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
               scene={scene}
               accent={themeAccent}
               eyebrow={eyebrow}
+              visualTemplate={visualTemplate}
+              captionStyle={captionStyle}
               seoKeywords={seoKeywords}
               pollCta={pollCta}
               isFirstScene={idx === 0}
@@ -486,7 +828,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
           bottom: 0,
           height: 12,
           width: `${progressPct}%`,
-          background: themeAccent,
+          background: visualTemplate === "scrapbook_board" ? "#DC2626" : themeAccent,
         }}
       />
     </AbsoluteFill>
