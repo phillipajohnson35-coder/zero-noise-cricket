@@ -11,12 +11,16 @@ on:
       - community_replies
       - external_sniper
       - trend_radar
+      - competitor_scout
+      - manage_competitors
       - midweek_pulse
       - weekly_board
       - manual_learn
       - manual_photo
       - brand_desk
       - set_target
+      - reel_insights_learn
+      - creator_ideas
   workflow_dispatch:
     inputs:
       job:
@@ -33,14 +37,18 @@ on:
           - community_replies
           - external_sniper
           - trend_radar
+          - competitor_scout
+          - manage_competitors
           - midweek_pulse
           - weekly_board
           - manual_learn
           - manual_photo
           - brand_desk
           - set_target
+          - reel_insights_learn
+          - creator_ideas
       payload:
-        description: "Optional payload (e.g. CEO target or JSON)"
+        description: "Optional payload (e.g. CEO target, /competitors args, or JSON)"
         required: false
         default: ""
       dry_run:
@@ -93,9 +101,14 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Install FFmpeg (for Reels, Hype & Video /learn)
+      - name: Ensure FFmpeg (fast skip if already installed)
         if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel' || env.JOB_NAME == 'hype_edit' || env.JOB_NAME == 'manual_photo' || env.JOB_NAME == 'manual_learn'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: |
+          if command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; then
+            echo "FFmpeg already pre-installed — skipping apt-get!"
+          else
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
 
       - name: Setup Node.js 20 & Remotion Studio (Reels only)
         if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel'
