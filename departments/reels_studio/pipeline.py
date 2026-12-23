@@ -1,10 +1,10 @@
 """
 Zero Noise Cricket v2.0 — Dept 3D: Reels Studio Pipeline Orchestrator
 Coordinates:
-  Script Studio (3 scripts + /10 Auditor + Caption Writer) ->
+  Script Studio (Insights-driven Topic Hunter + 3 scripts + /10 Auditor + SEO Caption Writer) ->
   Voiceover Artist (phonetics + Edge-TTS + -14 LUFS mastering) ->
   Media & Cutout Scout ->
-  Remotion Studio Render (React spring motion graphics -> 1080x1920 MP4) ->
+  Remotion Studio Render (React spring motion graphics -> 1080x1920 MP4, instant frame-0 hook + SEO keywords) ->
   Cover Designer ->
   Visual QA Gatekeeper (cover + caption)
 """
@@ -73,6 +73,9 @@ def produce_remotion_reel(
         if idx == 0:
             hero_bg = bg
             hero_cutout = cut
+        elif hero_bg is None and bg is not None:
+            hero_bg = bg
+            hero_cutout = cut or make_clean_cutout(bg, work_dir / "hero_fallback_cut.png")
 
         remotion_scenes.append({
             "sceneNumber": scene.scene_number,
@@ -85,12 +88,14 @@ def produce_remotion_reel(
             "cutoutDataUri": _to_data_uri(cut),
         })
 
-    # Write Remotion input props JSON and render silent studio video
+    # Write Remotion input props JSON (including Instagram SEO keywords for on-screen indexing)
     fps = 30
     total_frames = max(90, int(round(sum(s["durationSec"] for s in remotion_scenes) * fps)))
     props = {
         "eyebrow": pkg.cover_eyebrow,
         "themeAccent": pkg.theme_accent,
+        "seoKeywords": pkg.seo_keywords[:4],
+        "pollCta": pkg.poll_cta,
         "totalFrames": total_frames,
         "fps": fps,
         "scenes": remotion_scenes,
@@ -126,5 +131,21 @@ def produce_remotion_reel(
         capture_output=True,
     )
 
+    if hero_bg is None:
+        fallback_query = (pkg.seo_keywords[0] if pkg.seo_keywords else "India cricket team") + " cricket match action"
+        fb_story = ClassifiedStory(
+            category=StoryCategory.STAT_RECORD,
+            badge_label="REEL",
+            context_eyebrow=pkg.cover_eyebrow,
+            raw_headline=pkg.topic,
+            summary_fact=pkg.topic,
+            source_domain="Zero Noise Desk",
+            player_name=fallback_query,
+            jersey_context="cricket jersey match action",
+            action_photo_type=ActionPhotoType.MATCH_ACTION,
+        )
+        hero_bg = download_verified_photo(fb_story, work_dir / "hero_fb")
+        if hero_bg:
+            hero_cutout = make_clean_cutout(hero_bg, work_dir / "hero_fb_cut.png")
     cover_png = render_reel_cover_png(pkg, work_dir / "reel_cover.png", bg_photo=hero_bg, cutout_photo=hero_cutout)
     return final_mp4, cover_png, pkg
