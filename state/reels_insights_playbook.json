@@ -1,0 +1,56 @@
+{
+  "updated_at": "2026-12-23T15:36:02.395460+00:00",
+  "reels_analyzed": 1,
+  "followers_count": 8,
+  "top_reel_sample": [
+    {
+      "id": "18181339081453130",
+      "media_type": "REELS",
+      "timestamp": "2026-12-22T15:49:24+0000",
+      "caption_head": "Do Bhai Dono Tabahi🔥🔥 @vaibhav_sooryavanshi09 × @abhisheksharma_4  . . [Cricket, cricket edits, abhishek sharma, vaibhav suryavanshi, virat ",
+      "likes": 1,
+      "comments": 1,
+      "reach": 0,
+      "views": 0,
+      "saved": 0,
+      "shares": 0,
+      "growth_score": 5.0
+    }
+  ],
+  "winning_topic_patterns": [
+    "Explosive left-handed batting duos and cross-squad pairings (Vaibhav Sooryavanshi x Abhishek Sharma)",
+    "High-hype Indian T20/IPL breakout storylines paired with established stars"
+  ],
+  "winning_hooks": [
+    "Pop-culture/Hindi slang duo hooks ('Do Bhai Dono Tabahi') paired with tagged creator/player handles",
+    "Short, punchy hype openings that frame an instant contrast or partnership"
+  ],
+  "winning_seo_keywords": [
+    "Virat Kohli",
+    "IPL 2027",
+    "Abhishek Sharma",
+    "Vaibhav Sooryavanshi",
+    "Vaibhav Suryavanshi",
+    "cricket edits",
+    "India vs Sri Lanka",
+    "T20 cricket"
+  ],
+  "engagement_triggers": [
+    "Tagging active players (@vaibhav_sooryavanshi09, @abhisheksharma_4) to seed early likes/comments",
+    "Comment-baiting duo/edit framing (1 like, 1 comment on a 0-reach/0-view sample—likely early/unreported telemetry)",
+    "Niche edit hashtags for micro-community discovery"
+  ],
+  "avoid_patterns": [
+    "Truncated/cut-off captions (ending mid-word like 'virat ')",
+    "Over-stuffed bracketed SEO tag dumps without a saveable or shareable payoff",
+    "Relying on zero-reach/zero-view telemetry as statistical proof (n=1, 8 followers)"
+  ],
+  "next_high_potential_topics": [
+    "Abhishek Sharma's 19-ball 48 vs Sri Lanka breakdown: why his elder-brother bond with Vaibhav Sooryavanshi matters",
+    "IPL 2027 Mini Auction winners & losers: Nahid Rana's 15-crore jump and RR's probable Best 12",
+    "Back-to-back champions RCB heading into IPL 2027 (27 March - 30 May): can anyone stop the title defense?",
+    "WPL 2027 opening-week storylines (starting 14 January 2027): MI vs RCB rivalry edits",
+    "Evergreen comparison edit: fastest modern Indian powerplay hitters vs IPL retention valuations"
+  ],
+  "summary": "With only 1 Reel and 8 followers (reporting 0 reach/views and 1 like/comment), there is no statistically significant winner yet, though pairing trending names like Abhishek Sharma and Vaibhav Sooryavanshi is the right instinct. Fix caption truncation and test save/share-driven IPL 2027 and match-recap formats to generate real distribution data."
+}
