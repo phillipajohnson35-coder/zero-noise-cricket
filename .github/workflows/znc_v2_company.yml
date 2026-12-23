@@ -71,6 +71,9 @@ jobs:
     env:
       JOB_NAME: ${{ github.event.action || github.event.inputs.job }}
       GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
+      GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       GEMINI_WEB_BASE_URL: ${{ secrets.GEMINI_WEB_BASE_URL }}
       GEMINI_WEB_API_KEYS: ${{ secrets.GEMINI_WEB_API_KEYS }}
       GEMINI_WEB_MODEL: ${{ vars.GEMINI_WEB_MODEL }}
