@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-23T12:03:51.755425+00:00",
+  "updated_at": "2026-12-23T15:09:27.497874+00:00",
   "trends": [
     {
-      "trend_name": "King of Hearts Crossover",
+      "trend_name": "King Khan x Virat Kohli Crossover",
       "category": "pop_culture",
-      "format_hint": "Reel using dramatic SRK king edits seamlessly blending into Virat Kohli's aggressive or iconic field celebrations.",
-      "cricket_angle": "Comparing Virat Kohli's unmatched aura on the cricket pitch to Shah Rukh Khan's Bollywood royalty status.",
-      "comment_joke_hook": "Bro really thought he could drop a King x King edit and expect us to survive. 🔥👑"
+      "format_hint": "Side-by-side transition Reel matching SRK's 'Daddy Cool' Dubai energy with Virat Kohli's aggressive stadium swagger.",
+      "cricket_angle": "Merging Bollywood royalty (SRK) with Cricket royalty (Virat) as the ultimate 'King' duality.",
+      "comment_joke_hook": "Ek frame mein do hi King hain, baaki sab extra players hain 👑🔥"
     },
     {
-      "trend_name": "League Loyalty vs. Country Debate",
+      "trend_name": "IPL vs PSL Financial Chaos",
       "category": "cricket",
-      "format_hint": "Carousel post breaking down players choosing international duties over lucrative league auctions with polling stickers.",
-      "cricket_angle": "Discussing Marco Jansen's shock IPL exit and the shifting priorities of modern cricketers towards international legacy.",
-      "comment_joke_hook": "Bro chose country over bag. Massive respect, but my fantasy team is crying rn. 😭"
+      "format_hint": "Documentary-style breakdown carousel or POV meme about franchise cricket economics and global dominance.",
+      "cricket_angle": "Reacting to Lalit Modi's warnings and PSL vs IPL financial flexing with tongue-in-cheek stats.",
+      "comment_joke_hook": "Bro, even pocket money in IPL has a bigger auction than some leagues 💀💸"
     },
     {
-      "trend_name": "Gen Z Slang Co-option",
+      "trend_name": "The '67' Meme Confusion",
       "category": "meme",
-      "format_hint": "Meme template or text-on-screen reel poking fun at how cricket boards and old-school pundits try to use Gen Z lingo.",
-      "cricket_angle": "Poking fun at commentators or franchises trying too hard to relate to Gen Z fans using outdated slang.",
-      "comment_joke_hook": "Admin, please stop using Gen Z words, it's giving severe second-hand embarrassment. 💀"
+      "format_hint": "Relatable text-on-screen Reel asking what a bizarre cricket stat or player decision actually means.",
+      "cricket_angle": "Using the viral '67' confusion to describe Pakistan cricket's current priority chaos or baffling team selections.",
+      "comment_joke_hook": "Me trying to understand Pakistan cricket board logic like that 67 meme 🤔📉"
     },
     {
-      "trend_name": "The '67' Mystery Meme",
-      "category": "meme",
-      "format_hint": "POV Reel using the mysterious '67' meme format to describe totally random, hyper-specific cricket situations.",
-      "cricket_angle": "Relating the bizarre '67' trend to inexplicable cricket moments, like a batter getting out on 67 or an unexpected collapse.",
-      "comment_joke_hook": "Still trying to figure out if '67' means Thala for a reason or just another RCB trophy loading. 😭"
-    },
-    {
-      "trend_name": "IPL vs PSL Financial Flex",
+      "trend_name": "League vs Country Loyalty (Marco Jansen Debate)",
       "category": "cricket",
-      "format_hint": "Data-driven comparison carousel or explainer reel breaking down the financial growth and auction dynamics.",
-      "cricket_angle": "Analyzing the continuous debate on financial growth, player salaries, and franchise valuations between IPL and PSL.",
-      "comment_joke_hook": "Bro brought a calculator to a cricket argument. Let's just enjoy the chaos. 📉🍿"
+      "format_hint": "Opinion poll carousel or talking-head video discussing players picking national team over lucrative T20 leagues.",
+      "cricket_angle": "Discussing Marco Jansen prioritizing Proteas over the IPL auction buzz and modern player dilemmas.",
+      "comment_joke_hook": "Respect to the man choosing Test whites over bag of cash 🫡 Respect 📈"
+    },
+    {
+      "trend_name": "Cut The Foolery / In My Hood",
+      "category": "audio_hook",
+      "format_hint": "High-energy meme Reel using the 'Cut The Foolery' audio to call out shocking social media takes or team collapses.",
+      "cricket_angle": "Calling out absurd cricket pundit takes or bizarre umpiring decisions using the dramatic audio shift.",
+      "comment_joke_hook": "Pundits after making the most clown-level match prediction of the century 🤡"
     }
   ]
 }
