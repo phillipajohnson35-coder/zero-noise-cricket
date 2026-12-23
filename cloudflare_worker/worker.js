@@ -1,19 +1,37 @@
 /**
- * Zero Noise Cricket v2.0 — Complete Cloudflare Worker (All 7 Departments, ₹0/month, Never Sleeps)
- * Schedules (UTC -> IST = UTC+5:30):
- *   - Every 2 min                        : breaking_news (dispatched every 6 min)
- *   - Every 10 min                       : optional gemini-web2api-go keep-alive ping (Render free tier)
- *   - Every 20 min                       : community_replies (official Graph API)
+ * Zero Noise Cricket v2.0 — Complete Cloudflare Worker (₹0/month, Never Sleeps)
+ *
+ * PAUSE_AUTO_POSTS = true (default for 2-3 day pause on all news & feed posts):
+ *   - PAUSED : breaking_news, daily_carousel, community_replies, external_sniper
+ *   - ACTIVE : Competitor Outlier Scout (7:15 AM IST), Daily Learning Report (7:30 AM IST),
+ *              Creator Ideas (9:00 AM IST), 5x/day Hinglish Reels Hunter (TG drafts),
+ *              trend_radar, hype_edit (draft), 10-min Render keep-alive ping, and all Telegram commands.
+ *   -> To resume all news & posts, flip PAUSE_AUTO_POSTS = false (or set env var PAUSE_AUTO_POSTS="false") and Deploy.
+ *
+ * Active Schedules (UTC -> IST = UTC+5:30):
+ *   - Every 10 min                       : Render gemini-web2api-go keep-alive ping
  *   - Every 3 hours                      : trend_radar
- *   - 03:30 UTC (9:00 AM IST) Mon-Sat    : daily_reel (Live Explainer)
- *   - 03:30 UTC (9:00 AM IST) Sun        : evergreen_reel (Evergreen Cricket History)
- *   - 07:30 UTC (1:00 PM IST) Daily      : daily_carousel
- *   - 12:30 UTC (6:00 PM IST) Tue/Thu/Sat: hype_edit (Velocity / Beat-Sync / Podcast)
- *   - 07:00 & 15:00 UTC (12:30 & 8:30 PM): external_sniper (In-Niche + Out-of-Niche Memes)
- *   - 14:30 UTC Thu (8:00 PM IST)        : midweek_pulse (Data Analyst -> CEO + Founder)
- *   - 15:30 UTC Sun (9:00 PM IST)        : weekly_board (Analyst -> CEO -> Media Kit + Brand Desk)
- * Telegram Commands: /target, /learn (photo/video/animation/doc), /news, /carousel, /reel, /evergreen, /hype, /sniper, /trends, /audit, /brands, /status
+ *   - 01:45 UTC (7:15 AM IST) Daily      : competitor_scout (scans tracked IG competitors for 2x+ Outliers)
+ *   - 02:00 UTC (7:30 AM IST) Daily      : reel_insights_learn (Guaranteed Daily Learning Report on Telegram)
+ *   - 03:30 UTC (9:00 AM IST) Daily      : creator_ideas (Top 4 Hinglish Reel Ideas -> Telegram)
+ *   - 02:30 UTC (8:00 AM IST) Daily      : evergreen_reel (Hinglish Evergreen Mystery/Story — TG Draft)
+ *   - 05:30 UTC (11:00 AM IST) Daily     : daily_reel (Hinglish Upcoming/IPL Deep Dive — TG Draft)
+ *   - 08:30 UTC (2:00 PM IST) Daily      : evergreen_reel (Hinglish Evergreen Story — TG Draft)
+ *   - 11:30 UTC (5:00 PM IST) Daily      : daily_reel (Hinglish Stats/VS Breakdown — TG Draft)
+ *   - 15:00 UTC (8:30 PM IST) Daily      : daily_reel (Prime-Time Hinglish Analysis — TG Draft)
+ *   - 12:30 UTC (6:00 PM IST) Tue/Thu/Sat: hype_edit (Velocity / Beat-Sync — TG Draft)
+ *   - 14:30 UTC Thu (8:00 PM IST)        : midweek_pulse
+ *   - 15:30 UTC Sun (9:00 PM IST)        : weekly_board
  */
+
+const DEFAULT_PAUSE_AUTO_POSTS = true;
+
+function isAutoPostsPaused(env) {
+  if (env && typeof env.PAUSE_AUTO_POSTS === "string" && env.PAUSE_AUTO_POSTS.trim() !== "") {
+    return env.PAUSE_AUTO_POSTS.trim().toLowerCase() === "true";
+  }
+  return DEFAULT_PAUSE_AUTO_POSTS;
+}
 
 async function dispatchGitHub(env, eventType, clientPayload = {}) {
   const url = `https://api.github.com/repos/${env.GITHUB_REPO}/dispatches`;
@@ -52,28 +70,42 @@ export default {
     const d = now.getUTCDay(); // 0=Sun, 2=Tue, 4=Thu, 6=Sat
     const h = now.getUTCHours();
     const m = now.getUTCMinutes();
+    const postsPaused = isAutoPostsPaused(env);
 
     ctx.waitUntil(
       (async () => {
+        // 1. Keep Render free-tier gemini-web2api-go awake 24/7
         if (m % 10 === 0 && env.GEMINI_WEB_HEALTH_URL) {
           await fetch(env.GEMINI_WEB_HEALTH_URL, { method: "GET" }).catch(() => {});
         }
 
-        if (m % 6 === 0) await dispatchGitHub(env, "breaking_news", { trigger: "cron_6m" });
+        // 2. Auto-publishing news & feed posts (PAUSED while postsPaused === true)
+        if (!postsPaused) {
+          if (m % 6 === 0) await dispatchGitHub(env, "breaking_news", { trigger: "cron_6m" });
+          if (m % 20 === 0) await dispatchGitHub(env, "community_replies", { trigger: "cron_20m" });
+          if (h === 7 && m === 30) await dispatchGitHub(env, "daily_carousel", { trigger: "1pm_ist" });
+          if ((h === 7 || h === 15) && m === 0) await dispatchGitHub(env, "external_sniper", { trigger: "sniper_ist" });
+        }
 
-        if (m % 20 === 0) await dispatchGitHub(env, "community_replies", { trigger: "cron_20m" });
+        // 3. Trend Radar (keeps Reels topics fresh)
         if (m === 0 && h % 3 === 0) await dispatchGitHub(env, "trend_radar", { trigger: "cron_3h" });
-        if (h === 3 && m === 30) {
-          await dispatchGitHub(env, d === 0 ? "evergreen_reel" : "daily_reel", { trigger: "9am_ist" });
-        }
-        if (h === 6 && m === 30) {
-          await dispatchGitHub(env, "daily_reel", { trigger: "12pm_ist" });
-        }
-        if (h === 7 && m === 30) await dispatchGitHub(env, "daily_carousel", { trigger: "1pm_ist" });
+
+        // 3B. Morning Intelligence Stack: Competitor Outliers (7:15 AM) -> Daily Learning Report (7:30 AM) -> Ideas (9:00 AM)
+        if (h === 1 && m === 44) await dispatchGitHub(env, "competitor_scout", { trigger: "715am_ist_outliers" });
+        if (h === 2 && m === 0) await dispatchGitHub(env, "reel_insights_learn", { trigger: "730am_ist_learn" });
+        if (h === 3 && m === 30) await dispatchGitHub(env, "creator_ideas", { trigger: "9am_ist_ideas" });
+
+        // 4. Hinglish Reels Hunter — 5x/day (Telegram drafts only)
+        if (h === 2 && m === 30) await dispatchGitHub(env, "evergreen_reel", { trigger: "8am_ist_reel" });
+        if (h === 5 && m === 30) await dispatchGitHub(env, "daily_reel", { trigger: "11am_ist_reel" });
+        if (h === 8 && m === 30) await dispatchGitHub(env, "evergreen_reel", { trigger: "2pm_ist_reel" });
+        if (h === 11 && m === 30) await dispatchGitHub(env, "daily_reel", { trigger: "5pm_ist_reel" });
+        if (h === 15 && m === 0) await dispatchGitHub(env, "daily_reel", { trigger: "830pm_ist_reel" });
+
+        // 5. Hype Edits (Telegram draft only) & Agency Brain
         if (h === 12 && m === 30 && (d === 2 || d === 4 || d === 6)) {
           await dispatchGitHub(env, "hype_edit", { trigger: "6pm_ist" });
         }
-        if ((h === 7 || h === 15) && m === 0) await dispatchGitHub(env, "external_sniper", { trigger: "sniper_ist" });
         if (d === 4 && h === 14 && m === 30) await dispatchGitHub(env, "midweek_pulse", { trigger: "thu_8pm_ist" });
         if (d === 0 && h === 15 && m === 30) await dispatchGitHub(env, "weekly_board", { trigger: "sun_9pm_ist" });
       })()
@@ -98,19 +130,31 @@ export default {
     }
 
     const text = (msg.text || msg.caption || "").trim();
+    const postsPaused = isAutoPostsPaused(env);
     const commands = {
       "/news": ["breaking_news", "⚡ Triggered Breaking News Scout + Visual QA."],
       "/carousel": ["daily_carousel", "🎠 Triggered Daily Carousel Studio."],
-      "/reel": ["daily_reel", "🎬 Triggered Remotion Live Explainer Reel Studio."],
-      "/evergreen": ["evergreen_reel", "🏛️ Triggered Evergreen Cricket History Reel Studio."],
-      "/hype": ["hype_edit", "🔥 Triggered Velocity Beat-Sync Hype & Podcast Studio."],
-      "/sniper": ["external_sniper", "🎯 Triggered External Engagement Sniper (In-Niche + Viral Memes)."],
+      "/reel": ["daily_reel", "🎬 Triggered Hinglish Viral Reel Studio (TG Draft)."],
+      "/evergreen": ["evergreen_reel", "🏛️ Triggered Hinglish Evergreen Mystery Reel Studio (TG Draft)."],
+      "/hype": ["hype_edit", "🔥 Triggered Velocity Beat-Sync Hype & Podcast Studio (TG Draft)."],
+      "/sniper": ["external_sniper", "🎯 Triggered External Engagement Sniper."],
       "/trends": ["trend_radar", "📡 Triggered Instagram & Meme Trend Radar."],
       "/audit": ["weekly_board", "📊 Triggered Data Analyst -> CEO Board Meeting + Live Media Kit update."],
       "/brands": ["brand_desk", "💼 Triggered Brand Deal Desk outreach pitch generator."],
+      "/learnreels": ["reel_insights_learn", "🧠 Running Daily Learning Report & Reels Insights Playbook update..."],
+      "/ideas": ["creator_ideas", "💡 Creator Assistant is scouting today's top 4 Hinglish Reel ideas..."],
+      "/outliers": ["competitor_scout", "🕵️ Scanning your tracked competitors for 2x+ viral Outlier Reels..."],
     };
 
-    if (text.startsWith("/target")) {
+    if (text.startsWith("/competitors")) {
+      const compPayload = text.replace(/^\/competitors\s*/i, "").trim();
+      ctx.waitUntil(
+        (async () => {
+          await dispatchGitHub(env, "manage_competitors", { payload: compPayload });
+          await replyTelegram(env, chatId, "🕵️ Updating your Competitor Outlier Scout list...");
+        })()
+      );
+    } else if (text.startsWith("/target")) {
       const targetPayload = text.replace(/^\/target\s*/i, "").trim();
       ctx.waitUntil(
         (async () => {
@@ -127,7 +171,7 @@ export default {
           await replyTelegram(env, chatId, "📸 Got your photo! Rendering your card and publishing now...");
         })()
       );
-    } else if (text.startsWith("/learn")) {
+    } else if (text.startsWith("/learn") && !text.startsWith("/learnreels")) {
       const note = text.replace(/^\/learn\s*/i, "").trim();
       const fileId = extractTelegramFileId(msg);
       const learnPayload = JSON.stringify({ file_id: fileId, caption: note });
@@ -138,8 +182,15 @@ export default {
         })()
       );
     } else if (text.startsWith("/status")) {
+      const postState = postsPaused
+        ? "⏸️ News & Feed Auto-Posts PAUSED | 🎬 Hinglish Reels Hunter + Competitor Outlier Scout ACTIVE"
+        : "✅ All 7 Departments ACTIVE (News, Carousels, Hinglish Reels, Competitor Scout, Daily Learning)";
       ctx.waitUntil(
-        replyTelegram(env, chatId, "✅ Zero Noise Cricket v2.0 FULL COMPANY ONLINE: All 7 Departments (News, Carousels, Remotion Reels, Evergreen History, Velocity Hype Edits, Community, CEO/Analyst/Learner & Monetization Desk).")
+        replyTelegram(
+          env,
+          chatId,
+          `Zero Noise Cricket v2.0 ONLINE\n${postState}\n\nCommands: /reel /evergreen /ideas /outliers /competitors /learnreels /status`
+        )
       );
     } else {
       for (const [cmd, [eventType, ack]] of Object.entries(commands)) {
