@@ -34,7 +34,7 @@ from core.schemas import AnalystReport, CEODirectives, ClassifiedStory, CopyPack
 from core.state_store import is_story_duplicate, read_json, record_published_story, story_tokens, write_json
 from departments.agency_brain.ceo_agent import run_ceo_strategy_update
 from departments.agency_brain.daily_learner import learn_from_manual_upload
-from departments.agency_brain.data_analyst import run_data_analyst_report
+from departments.agency_brain.data_analyst import refresh_reel_insights_playbook, run_data_analyst_report
 from departments.agency_brain.monetization_desk import draft_brand_outreach_pitches, update_live_media_kit_page
 from departments.carousel_studio.planner import build_carousel_deck
 from departments.carousel_studio.renderer import render_carousel_deck
@@ -55,6 +55,7 @@ from departments.publishing.publisher import (
     upload_video_to_cloudinary,
 )
 from departments.reels_studio.pipeline import produce_remotion_reel
+from departments.reels_studio.script_studio import generate_creator_assistant_ideas
 from departments.visual_qa.gatekeeper import inspect_before_publish, inspect_carousel_before_publish
 
 
@@ -256,27 +257,41 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
     work_dir = OUT_DIR / f"reel_{uuid.uuid4().hex[:8]}"
     qa_feedback = ""
     final_mp4, final_cover, final_pkg, verdict = None, None, None, None
+    best_fallback = None  # (score, mp4, cover, pkg, verdict)
 
     for attempt in range(1, MAX_QA_RETRIES + 1):
         mp4, cover, pkg = produce_remotion_reel(mode, items, trends, work_dir / f"attempt_{attempt}", qa_feedback=qa_feedback)
         verdict = inspect_carousel_before_publish(cover, pkg.topic, pkg.caption)
+        if best_fallback is None or verdict.overall_score >= best_fallback[0]:
+            best_fallback = (verdict.overall_score, mp4, cover, pkg, verdict)
         if verdict.passed:
             final_mp4, final_cover, final_pkg = mp4, cover, pkg
             break
         qa_feedback = verdict.regeneration_feedback
 
+    qa_warning_note = ""
     if not final_mp4 or not final_cover or not final_pkg:
-        notify_telegram(f"⚠️ [v2.0 REEL QA HELD] ({mode})\nReason: {verdict.regeneration_feedback if verdict else 'Failed'}")
-        return 0
+        if best_fallback is None:
+            notify_telegram(f"⚠️ [v2.0 REEL FAILED] ({mode})\nReason: {verdict.regeneration_feedback if verdict else 'No video rendered'}")
+            return 0
+        _, final_mp4, final_cover, final_pkg, verdict = best_fallback
+        qa_warning_note = f"⚠️ QA Note (Draft delivered for your review): {verdict.regeneration_feedback[:220]}\n"
 
     if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
         return 1
 
-    # Reels auto-publishing DISABLED per Founder rule — send preview + video URL to Telegram for manual review
+    # Reels auto-publishing DISABLED per Founder rule — ALWAYS send rendered MP4 URL + cover to Telegram for manual review
     vid_url = upload_video_to_cloudinary(final_mp4)
+    header = (
+        f"🎬 [v2.0 REEL DRAFT — NOT PUBLISHED] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
+        if not qa_warning_note
+        else f"🎬 [v2.0 REEL DRAFT — QA WARNING] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
+    )
     notify_telegram(
-        f"🎬 [v2.0 REEL DRAFT — NOT PUBLISHED] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10\n"
-        f"Video: {vid_url}\n\nCaption:\n{final_pkg.caption[:600]}",
+        f"{header}\n"
+        f"{qa_warning_note}"
+        f"SEO Keywords: {', '.join(final_pkg.seo_keywords[:5])}\n"
+        f"Video: {vid_url}\n\nCaption:\n{final_pkg.caption[:650]}",
         photo_path=final_cover,
     )
     return 1
@@ -396,7 +411,7 @@ def main() -> None:
         choices=[
             "breaking_news", "daily_carousel", "daily_reel", "evergreen_reel",
             "hype_edit", "community_replies", "external_sniper", "trend_radar",
-            "midweek_pulse", "weekly_board", "manual_learn", "manual_photo", "brand_desk", "set_target",
+            "midweek_pulse", "weekly_board", "manual_learn", "manual_photo", "brand_desk", "set_target", "reel_insights_learn", "creator_ideas",
         ],
     )
     parser.add_argument("--payload", default="")
@@ -457,6 +472,10 @@ def main() -> None:
     elif args.job == "set_target":
         write_json("ceo_targets.json", {"raw_target": args.payload})
         notify_telegram(f"🎯 [v2.0 CEO] Target updated: {args.payload}")
+    elif args.job == "reel_insights_learn":
+        refresh_reel_insights_playbook(force=True, notify=True)
+    elif args.job == "creator_ideas":
+        generate_creator_assistant_ideas(fetch_fresh_cricket_items(max_age_hours=24.0, limit=10), load_active_trends())
 
 
 if __name__ == "__main__":
