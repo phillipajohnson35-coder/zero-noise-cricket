@@ -1,9 +1,8 @@
 """
-Zero Noise Cricket v2.0 — Dept 7A: Corporate Data Analyst & Reel Insights Learner
+Zero Noise Cricket v2.0 — Dept 7A: Corporate Data Analyst & Guaranteed Daily Learning Digest
 Pulls live Instagram Business Insights (including per-Reel views/reach/likes/comments/shares/saves),
-distills winning Reel patterns into state/reels_insights_playbook.json so the Reels Hunter learns
-from every Reel's real performance, compares progress against active CEO targets, and reports
-DIRECTLY to both the CEO Agent (JSON action brief) and the Founder (Telegram digest).
+distills winning Reel patterns into state/reels_insights_playbook.json, syncs Competitor Outliers,
+and ALWAYS sends a crisp Daily Learning Report to Telegram at 7:30 AM IST (never silently exiting).
 """
 
 from __future__ import annotations
@@ -91,7 +90,6 @@ def _fetch_live_ig_metrics(limit: int = 25) -> Dict[str, Any]:
                 shares = ins["shares"]
                 views = ins["views"]
 
-                # Growth score heavily rewards shares, comments, saves (algorithmic distribution & follows)
                 growth_score = round(
                     shares * 5.0 + saved * 4.0 + comments * 4.0 + likes * 1.0 + (reach / 50.0) + (views / 100.0),
                     2,
@@ -117,6 +115,44 @@ def _fetch_live_ig_metrics(limit: int = 25) -> Dict[str, Any]:
     return snapshot
 
 
+def _send_daily_learning_digest(playbook: Dict[str, Any], reels_count: int) -> None:
+    """Guaranteed daily Telegram learning report — NEVER silently skips even when 0 new Reels exist."""
+    outliers = read_json("competitor_outliers.json", {})
+    bps = outliers.get("reangled_blueprints", [])
+    comp_count = outliers.get("competitors_tracked", 0)
+
+    lines = [
+        f"🧠 [DAILY LEARNING REPORT — @ZERONOISECRICKET]",
+        f"Followers: {playbook.get('followers_count', 0):,} | Own Reels Analyzed: {reels_count} | Competitors Tracked: {comp_count}",
+    ]
+    if playbook.get("summary"):
+        lines.append(f"\n📌 What I Learned Today:\n{playbook['summary']}")
+    else:
+        lines.append(
+            "\n📌 Status: 0 published Reels on your account yet — using our 10-Reel viral Hinglish playbook "
+            "(Scrapbook Polaroids, Dramatic Cutouts, Broadcast Data-Viz)."
+        )
+
+    kws = playbook.get("winning_seo_keywords", [])[:5]
+    if kws:
+        lines.append(f"\n🔎 Active SEO Keywords: {', '.join(kws)}")
+
+    next_topics = playbook.get("next_high_potential_topics", [])[:3]
+    if next_topics:
+        lines.append("\n🎯 Top Reel Angles Queued:\n- " + "\n- ".join(next_topics))
+
+    if bps:
+        comp_lines = [
+            f"• {bp.get('original_topic', '')} (inspired by {bp.get('source_handle', '')} {bp.get('outlier_multiplier', '')}x outlier)"
+            for bp in bps[:2]
+        ]
+        lines.append("\n🕵️ Competitor Outlier Picks:\n" + "\n".join(comp_lines))
+    elif comp_count == 0:
+        lines.append("\n💡 Tip: Add competitors via /competitors add @handle to unlock daily outlier tracking.")
+
+    notify_telegram("\n".join(lines)[:3800])
+
+
 def refresh_reel_insights_playbook(force: bool = False, notify: bool = False) -> Dict[str, Any]:
     """Learns from every published Reel's live Instagram Insights (views, reach, likes, comments, shares, saves)
     and saves a structured learning playbook to state/reels_insights_playbook.json for the Reels Hunter."""
@@ -132,33 +168,37 @@ def refresh_reel_insights_playbook(force: bool = False, notify: bool = False) ->
     metrics = _fetch_live_ig_metrics(limit=25)
     reels = metrics.get("recent_reels", [])
     if not reels:
-        # Preserve any existing playbook, or seed sensible growth defaults until Reels data accumulates
-        if cached:
-            return cached
-        seeded = {
+        playbook = cached or {
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "reels_analyzed": 0,
             "followers_count": metrics.get("followers_count", 0),
             "winning_topic_patterns": [
-                "IPL 2027 squad power rankings & strongest XI breakdowns (WHY & HOW with stats)",
-                "Upcoming match key-player matchups with venue & phase-wise numbers",
-                "Iconic evergreen cricket turning points with hidden tactical proof",
+                "Squad Shock & Captaincy Twists ('NO GILL, RAHUL?!') in Scrapbook Polaroid style",
+                "IPL 2027 Playing XI & VS Round-by-Round Stats in Broadcast Data-Viz style",
+                "Comeback / Auction Journeys ('Ban se ₹6 Crore') & Untold Cricket Mysteries in Hinglish",
             ],
             "winning_hooks": [
-                "Open in frame 1 with a bold debate question or shocking stat (zero fade-in)",
-                "Name the exact player, team, and tournament in the first 2 seconds and on-screen text",
+                "Open in frame 0 with a punchy Hinglish shock question or number (zero fade-in)",
+                "Pair clean Polaroid/Cutout covers with red arrows/yellow highlights (zero stray subtitles)",
             ],
-            "winning_seo_keywords": ["Indian Cricket", "IPL 2027", "Virat Kohli", "Jasprit Bumrah", "Cricket Analysis"],
+            "winning_seo_keywords": ["Indian Cricket", "IPL 2027", "Virat Kohli", "Rohit Sharma", "MS Dhoni"],
             "engagement_triggers": [
-                "Ask a polarized 2-option fan question for comments",
-                "Include a shareable stat shock ('Send this to a friend who thinks...')",
-                "Close with a clean reason to follow for daily cricket breakdowns",
+                "Ask a polarized 2-option Hinglish debate ('GILL YA ROHIT? COMMENT MEIN BATAO!')",
+                "Add shareable stats and Part-2 curiosity loops",
             ],
-            "avoid_patterns": ["Vague news recaps without stats", "Slow intros or black fade-ins"],
-            "next_high_potential_topics": [],
+            "avoid_patterns": ["Stiff English TTS", "Random non-cricket stock photos", "Mid-video frame-grab covers"],
+            "next_high_potential_topics": [
+                "IPL 2027 Strongest Playing XI Breakdown (Part 1)",
+                "2011 World Cup Final Double Toss Mystery",
+                "Bumrah vs Arshdeep — Death Overs Mein Asli King Kaun?",
+            ],
         }
-        write_json("reels_insights_playbook.json", seeded)
-        return seeded
+        playbook["followers_count"] = metrics.get("followers_count", playbook.get("followers_count", 0))
+        playbook["updated_at"] = datetime.now(timezone.utc).isoformat()
+        write_json("reels_insights_playbook.json", playbook)
+        if notify:
+            _send_daily_learning_digest(playbook, reels_count=0)
+        return playbook
 
     ranked = sorted(reels, key=lambda r: float(r.get("growth_score", 0)), reverse=True)
     top_reels = ranked[:6]
@@ -171,22 +211,22 @@ def refresh_reel_insights_playbook(force: bool = False, notify: bool = False) ->
         f"{json.dumps(top_reels, indent=2)}\n\n"
         f"LOWER PERFORMING REELS:\n"
         f"{json.dumps(weak_reels, indent=2)}\n\n"
-        "Study every Reel's real performance and extract actionable rules so our next Reels maximize "
-        "LIKES, COMMENTS, SHARES, SAVES, and FOLLOWS:\n"
+        "Study every Reel's real performance and extract actionable Hinglish growth rules:\n"
         "1. Which cricket topics, players, teams, or angles drove the highest shares/comments/reach?\n"
-        "2. Which hooks and caption styles triggered engagement vs. which ones flopped?\n"
-        "3. Which exact Instagram SEO keywords (players, teams, tournaments) should we prioritize?\n"
-        "4. Propose 5 fresh, specific high-potential cricket Reel topics (upcoming IPL 2027 / next matches / evergreen stories) "
-        "tailored directly to what our audience responds to.\n\n"
+        "2. Which hooks and cover styles triggered engagement vs. which ones flopped?\n"
+        "3. Which exact Instagram SEO keywords should we prioritize?\n"
+        "4. Propose 5 fresh, specific high-potential Hinglish cricket Reel topics.\n\n"
         'Return strict JSON: {"winning_topic_patterns": ["..."], "winning_hooks": ["..."], '
         '"winning_seo_keywords": ["Virat Kohli", "IPL 2027", "..."], '
         '"engagement_triggers": ["..."], "avoid_patterns": ["..."], '
         '"next_high_potential_topics": ["topic 1", "topic 2", "topic 3", "topic 4", "topic 5"], '
-        '"summary": "2-sentence plain English takeaway"}'
+        '"summary": "2-sentence plain English/Hinglish takeaway"}'
     )
     try:
         learned = call_json(prompt, role="auditor")
     except Exception:
+        if notify:
+            _send_daily_learning_digest(cached, reels_count=len(reels))
         return cached
 
     playbook = {
@@ -205,19 +245,12 @@ def refresh_reel_insights_playbook(force: bool = False, notify: bool = False) ->
     write_json("reels_insights_playbook.json", playbook)
 
     if notify:
-        top_topics = "\n- ".join(playbook["next_high_potential_topics"][:3]) or "N/A"
-        notify_telegram(
-            f"🧠 [v2.0 REEL INSIGHTS LEARNED] ({len(reels)} Reels analyzed)\n"
-            f"{playbook['summary']}\n\n"
-            f"Top SEO Keywords: {', '.join(playbook['winning_seo_keywords'][:5])}\n"
-            f"Next High-Potential Topics:\n- {top_topics}"
-        )
+        _send_daily_learning_digest(playbook, reels_count=len(reels))
     return playbook
 
 
 def run_data_analyst_report(report_type: Literal["midweek_pulse", "weekly_audit"] = "weekly_audit") -> AnalystReport:
     metrics = _fetch_live_ig_metrics()
-    # Always refresh Reel Insights learning playbook during scheduled analyst runs
     refresh_reel_insights_playbook(force=True, notify=False)
 
     targets = read_json("ceo_targets.json", {"raw_target": "Grow followers & reach steadily every week"})
