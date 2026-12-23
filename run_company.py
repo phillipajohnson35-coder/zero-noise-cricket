@@ -1,19 +1,24 @@
 """
 Zero Noise Cricket v2.0 — Complete Company Orchestrator CLI (All 7 Departments)
 Jobs:
-  - breaking_news     : Dept 1 + 2 + 5 + Publishing
-  - daily_carousel    : Dept 2B (5-7 slides) + 5 + Publishing
-  - daily_reel        : Dept 3 (Live Explainer + Voiceover + Remotion + Cover) + 5 + Publishing
-  - evergreen_reel    : Dept 3 (Evergreen Cricket History Vault) + 5 + Publishing
-  - hype_edit         : Dept 4 (Velocity/Beat-Sync/Mask-Off/Podcast, real audio only) + 5 + Publishing
-  - community_replies : Dept 6A (Official Graph API witty replies + Comment-to-DM)
-  - external_sniper   : Dept 6B (In-niche + Out-of-niche viral meme sniper -> Telegram)
-  - trend_radar       : Dept 1B (Instagram & Indian meme Trend Radar)
-  - midweek_pulse     : Dept 7A + 7B (Thursday pace check -> Data Analyst -> CEO + Founder)
-  - weekly_board      : Dept 7A + 7B + 7D (Sunday Insights -> CEO Directives -> Live Media Kit + Brand Desk)
-  - manual_learn      : Dept 7C (/learn photo/video/cover upload -> versioned design_playbook.json)
-  - brand_desk        : Dept 7D (Manual trigger to draft tailored brand sponsorship pitches)
-  - set_target        : Updates CEO Agent weekly/monthly targets
+  - breaking_news       : Dept 1 + 2 + 5 + Publishing
+  - daily_carousel      : Dept 2B (5-7 slides) + 5 + Publishing
+  - daily_reel          : Dept 3 (Hinglish Explainer + BGM/SFX + 4-Template Remotion + 3-Archetype Cover)
+  - evergreen_reel      : Dept 3 (Hinglish Evergreen Mystery/Story Vault)
+  - hype_edit           : Dept 4 (Velocity/Beat-Sync/Mask-Off/Podcast, real audio only)
+  - community_replies   : Dept 6A (Official Graph API witty replies + Comment-to-DM)
+  - external_sniper     : Dept 6B (In-niche + Out-of-niche viral meme sniper -> Telegram)
+  - trend_radar         : Dept 1B (Instagram & Indian meme Trend Radar)
+  - competitor_scout    : Dept 1C (Official business_discovery Competitor Outlier Scout -> Telegram + Playbook)
+  - manage_competitors  : Dept 1C (Telegram /competitors list|add|remove|clear)
+  - reel_insights_learn : Dept 7A (Guaranteed Daily Telegram Learning Report + Insights Playbook)
+  - creator_ideas       : Dept 3A (/ideas -> Top 4 Hinglish Reel Ideas incl. Competitor Outliers)
+  - midweek_pulse       : Dept 7A + 7B (Thursday pace check -> Data Analyst -> CEO + Founder)
+  - weekly_board        : Dept 7A + 7B + 7D (Sunday Insights -> CEO Directives -> Live Media Kit + Brand Desk)
+  - manual_learn        : Dept 7C (/learn photo/video/cover upload -> versioned design_playbook.json)
+  - manual_photo        : Publishes held breaking news using Founder's Telegram /photo upload
+  - brand_desk          : Dept 7D (Manual trigger to draft tailored brand sponsorship pitches)
+  - set_target          : Updates CEO Agent weekly/monthly targets
 """
 
 from __future__ import annotations
@@ -44,6 +49,7 @@ from departments.design_studio.copy_studio import produce_copy_package
 from departments.design_studio.playwright_renderer import render_story_graphic
 from departments.hype_studio.velocity_engine import produce_hype_or_podcast_reel
 from departments.intelligence.classifier import classify_raw_item
+from departments.intelligence.competitor_scout import manage_competitors_command, scout_competitor_outliers
 from departments.intelligence.news_scout import fetch_fresh_cricket_items
 from departments.intelligence.trend_radar import load_active_trends, refresh_trend_radar
 from departments.publishing.publisher import (
@@ -63,9 +69,7 @@ OUT_DIR = ROOT / "rendered_output"
 MAX_QA_RETRIES = 2
 
 
-
 def _is_pending_photo_request(headline: str, source_url: str = "") -> bool:
-    """Returns True if this story (or same-context headline) already has an active Telegram photo request."""
     pending_file = ROOT / "state" / "pending_photo_requests.json"
     if not pending_file.exists():
         return False
@@ -86,7 +90,6 @@ def _is_pending_photo_request(headline: str, source_url: str = "") -> bool:
 
 
 def _format_live_telegram_post(res: dict, caption: str) -> str:
-    """Formats the post-publish Telegram notification cleanly with IG/FB IDs and full caption."""
     ig_id = res.get("ig_id", "")
     fb_id = res.get("fb_id", "")
     lines = []
@@ -102,7 +105,6 @@ def _format_live_telegram_post(res: dict, caption: str) -> str:
 
 
 def _prune_expired_photo_requests(ttl_seconds: int = 3600) -> None:
-    """Aborts any pending photo request where Founder did not reply within 1 hour."""
     import json as _json, time as _time
     pending_file = ROOT / "state" / "pending_photo_requests.json"
     if not pending_file.exists():
@@ -136,7 +138,6 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
         return 0
 
     trends = load_active_trends()
-    photo_requests_sent = 0
     for raw in fresh_items:
         story = classify_raw_item(raw)
         if story is None:
@@ -146,7 +147,6 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
             print(f"[v2.0 Dedup] Skipping duplicate story context: {story.raw_headline}")
             continue
         if _is_pending_photo_request(dedup_key, source_url=story.source_url):
-            print(f"[v2.0 PhotoWait] Already awaiting Founder photo on Telegram (skipping spam): {story.raw_headline}")
             continue
 
         work_dir = OUT_DIR / f"post_{uuid.uuid4().hex[:8]}"
@@ -180,43 +180,20 @@ def run_breaking_news_cycle(dry_run: bool = False) -> int:
             reason = verdict.regeneration_feedback if verdict else "No matching real cricket photo found"
             print(f"[v2.0 Skipped — No Valid Photo / QA Hold] {story.raw_headline}: {reason}")
             continue
-            # Only ask Founder once per story (and max 1 photo request per run)
-            if photo_requests_sent >= 1 or _is_pending_photo_request(dedup_key, source_url=story.source_url):
-                print(f"[v2.0 PhotoReq Throttled] {story.raw_headline}")
-                continue
-            req_id = f"img_{uuid.uuid4().hex[:6]}"
-            pending_file = ROOT / "state" / "pending_photo_requests.json"
-            pending_file.parent.mkdir(parents=True, exist_ok=True)
-            import time as _time
-            pending = json.loads(pending_file.read_text(encoding="utf-8")) if pending_file.exists() else {}
-            pending[req_id] = {
-                "story": story.model_dump(mode="json"),
-                "copy": copy.model_dump(mode="json") if "copy" in locals() and copy else {},
-                "reason": reason,
-                "created_at": _time.time(),
-                "expires_at": _time.time() + 3600,
-            }
-            pending_file.write_text(json.dumps(pending, indent=2), encoding="utf-8")
-            photo_requests_sent += 1
-            notify_telegram(
-                f"📸 [PHOTO NEEDED — {req_id}]\n"
-                f"Story: {story.raw_headline}\n"
-                f"Reason: {reason}\n\n"
-                f"Reply with a real photo of {story.player_name or story.team_a or 'this story'} "
-                f"captioned: /photo {req_id}\n(If no photo is sent within 1 hour, this story is aborted automatically.)"
-            )
-            continue
 
         if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
             return 1
 
         img_url = upload_to_cloudinary(final_png)
         res = publish_to_instagram_and_facebook(img_url, final_copy.caption)
-        record_published_story(f"{story.raw_headline} | {final_copy.headline} {story.player_name} {story.team_a}".strip(), story.category.value, story.source_url, ig_id=res.get("ig_id", ""), player_name=story.player_name)
-        notify_telegram(
-            _format_live_telegram_post(res, final_copy.caption),
-            photo_path=final_png,
+        record_published_story(
+            f"{story.raw_headline} | {final_copy.headline} {story.player_name} {story.team_a}".strip(),
+            story.category.value,
+            story.source_url,
+            ig_id=res.get("ig_id", ""),
+            player_name=story.player_name,
         )
+        notify_telegram(_format_live_telegram_post(res, final_copy.caption), photo_path=final_png)
         return 1
     return 0
 
@@ -275,23 +252,25 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
             notify_telegram(f"⚠️ [v2.0 REEL FAILED] ({mode})\nReason: {verdict.regeneration_feedback if verdict else 'No video rendered'}")
             return 0
         _, final_mp4, final_cover, final_pkg, verdict = best_fallback
-        qa_warning_note = f"⚠️ QA Note (Draft delivered for your review): {verdict.regeneration_feedback[:220]}\n"
+        qa_warning_note = f"⚠️ QA Note (Draft delivered for your review): {verdict.regeneration_feedback[:200]}\n"
 
     if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
         return 1
 
-    # Reels auto-publishing DISABLED per Founder rule — ALWAYS send rendered MP4 URL + cover to Telegram for manual review
     vid_url = upload_video_to_cloudinary(final_mp4)
     header = (
-        f"🎬 [v2.0 REEL DRAFT — NOT PUBLISHED] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
+        f"🎬 [HINGLISH REEL DRAFT] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
         if not qa_warning_note
-        else f"🎬 [v2.0 REEL DRAFT — QA WARNING] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
+        else f"🎬 [HINGLISH REEL DRAFT — QA NOTE] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
     )
+    insp_line = f"Outlier Inspiration: {final_pkg.competitor_inspiration}\n" if final_pkg.competitor_inspiration else ""
     notify_telegram(
         f"{header}\n"
+        f"Style: {final_pkg.visual_template} | Cover: {final_pkg.cover_template} | BGM: {final_pkg.bgm_mood}\n"
+        f"{insp_line}"
         f"{qa_warning_note}"
-        f"SEO Keywords: {', '.join(final_pkg.seo_keywords[:5])}\n"
-        f"Video: {vid_url}\n\nCaption:\n{final_pkg.caption[:650]}",
+        f"SEO: {', '.join(final_pkg.seo_keywords[:5])}\n"
+        f"Video: {vid_url}\n\nCaption:\n{final_pkg.caption[:600]}",
         photo_path=final_cover,
     )
     return 1
@@ -311,7 +290,6 @@ def run_hype_studio_cycle(dry_run: bool = False) -> int:
     if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
         return 1
 
-    # Hype Reels auto-publishing DISABLED per Founder rule — send preview + video URL to Telegram for manual review
     vid_url = upload_video_to_cloudinary(mp4)
     notify_telegram(
         f"🔥 [v2.0 HYPE REEL DRAFT — NOT PUBLISHED] {pkg.player_name} ({pkg.mode}) | QA: {verdict.overall_score}/10\n"
@@ -322,7 +300,6 @@ def run_hype_studio_cycle(dry_run: bool = False) -> int:
 
 
 def run_manual_photo_cycle(payload_str: str, dry_run: bool = False) -> int:
-    """Publishes a held breaking news story using the Founder's Telegram /photo upload & optional source credit."""
     import re as _re
     import requests as _requests
 
@@ -347,7 +324,6 @@ def run_manual_photo_cycle(payload_str: str, dry_run: bool = False) -> int:
         notify_telegram("⚠️ No pending photo requests found.")
         return 0
 
-    # Match explicit img_XXXXXX if given; otherwise pick the most recent pending request
     m_id = _re.search(r"(img_[a-f0-9]{6})", caption, flags=_re.IGNORECASE)
     req_id = m_id.group(1).lower() if (m_id and m_id.group(1).lower() in pending) else max(
         pending.keys(), key=lambda k: float(pending[k].get("created_at", 0))
@@ -355,18 +331,13 @@ def run_manual_photo_cycle(payload_str: str, dry_run: bool = False) -> int:
     entry = pending[req_id]
     story = ClassifiedStory(**entry["story"])
 
-    # Extract optional custom credit (e.g., "image-source: ANI", "source: BCCI", "credit: Getty")
     m_src = _re.search(r"(?:image[-_ ]?source|source|credit)\s*[:=-]?\s*([A-Za-z0-9 ._&-]{2,40})", caption, flags=_re.IGNORECASE)
     if m_src:
         story.source_domain = m_src.group(1).strip()
 
     copy_data = entry.get("copy") or {}
-    if copy_data:
-        copy = CopyPackage(**copy_data)
-    else:
-        copy = produce_copy_package(story, load_active_trends())
+    copy = CopyPackage(**copy_data) if copy_data else produce_copy_package(story, load_active_trends())
 
-    # Download exact photo from Telegram Bot API
     bot = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     gf = _requests.get(f"https://api.telegram.org/bot{bot}/getFile", params={"file_id": file_id}, timeout=15)
     gf.raise_for_status()
@@ -411,7 +382,9 @@ def main() -> None:
         choices=[
             "breaking_news", "daily_carousel", "daily_reel", "evergreen_reel",
             "hype_edit", "community_replies", "external_sniper", "trend_radar",
-            "midweek_pulse", "weekly_board", "manual_learn", "manual_photo", "brand_desk", "set_target", "reel_insights_learn", "creator_ideas",
+            "competitor_scout", "manage_competitors",
+            "midweek_pulse", "weekly_board", "manual_learn", "manual_photo",
+            "brand_desk", "set_target", "reel_insights_learn", "creator_ideas",
         ],
     )
     parser.add_argument("--payload", default="")
@@ -445,6 +418,10 @@ def main() -> None:
     elif args.job == "trend_radar":
         brief = refresh_trend_radar()
         print(f"[v2.0 TrendRadar] Updated {len(brief.trends)} active trends.")
+    elif args.job == "competitor_scout":
+        scout_competitor_outliers(force=True, notify=True)
+    elif args.job == "manage_competitors":
+        manage_competitors_command(args.payload)
     elif args.job == "midweek_pulse":
         report = run_data_analyst_report("midweek_pulse")
         if report.pace_status == "behind":
