@@ -1,18 +1,17 @@
 """
-Zero Noise Cricket v2.0 — Dept 3A: Reels Script Studio (Hydrogen Creator Assistant + Insights Learner + IG SEO)
+Zero Noise Cricket v2.0 — Dept 3A: Hinglish Viral Reels Script Studio
+(Competitor Outlier Scout + Hydrogen Creator Assistant + IG Insights Learner + 4 Visual Worlds + IG SEO)
 Workers inside this studio:
-  1. Reel Insights Learner Sync (auto-loads state/reels_insights_playbook.json from live IG Insights)
-  2. Live Viral Creator & Fan Buzz Scout (free Reddit r/Cricket, r/IPL & Google News cricket debates —
-     finds what cricket creators & fans are commenting/arguing about RIGHT NOW)
-  3. Autonomous Hydrogen Topic Hunter (invents & discovers original viral topics beyond any hardcoded list:
-     - Part-2 Sequels to our own top-performing Reels
-     - Adaptations of viral cricket creator debates (money/auction/vs comparisons)
-     - Original wildcard cricket debates & upcoming IPL 2027 / next-match deep dives
-     - Evergreen iconic cricket stories with hidden WHY/HOW proof)
-  4. 3-Script Writer (40-55s detailed scripts + 2-sec hook + SEO keywords + low-friction on-screen poll CTA)
-  5. Script Auditor (/10 rubric across 1st-Second Hook, Depth, Stats, SEO Keywords, Like/Comment/Share/Follow)
-  6. Instagram SEO Caption Writer (short keyword-rich caption + 3-5 specific cricket hashtags)
-  7. Creator Assistant Daily Ideas Brief (/ideas -> Meta-AI-style topic suggestions directly to Telegram)
+  1. Competitor Outlier Sync (pulls winning re-angled patterns from state/competitor_outliers.json)
+  2. Reel Insights Learner Sync (auto-loads state/reels_insights_playbook.json from live IG Insights)
+  3. Live Viral Creator & Fan Buzz Scout (free Reddit r/Cricket, r/IPL & Google News cricket debates)
+  4. Autonomous Topic Hunter (prioritizes viral Indian cricket formats: Squad Shocks, Fan-War Debates,
+     Comeback/Auction Journeys, IPL 2027 Playing XI Parts, ICC Ranking Math, Untold History Mysteries)
+  5. 3-Script Hinglish Writer (energetic Roman Hinglish for captions + natural Devanagari/Hinglish spoken_tts
+     for hi-IN-MadhurNeural + auto-matched visual_template, cover_template, caption_style, and bgm_mood)
+  6. Script Auditor (/10 rubric across 0-2s Hook, Hinglish Storytelling, Stats, SEO, Share/Comment Triggers)
+  7. Instagram SEO Caption Writer (short Hinglish/English keyword-rich caption + 3-5 specific hashtags)
+  8. Creator Assistant Daily Ideas Brief (/ideas -> Top 4 ideas including Competitor Outliers to Telegram)
 """
 
 from __future__ import annotations
@@ -28,34 +27,32 @@ from core.key_pool import call_json
 from core.schemas import RawFeedItem, ReelScene, ReelScriptPackage, TrendBrief
 from core.state_store import read_json, write_json
 from departments.agency_brain.data_analyst import refresh_reel_insights_playbook
+from departments.intelligence.competitor_scout import get_competitor_outlier_context, scout_competitor_outliers
 from departments.publishing.publisher import notify_telegram
 
 
 EVERGREEN_CRICKET_HISTORY_VAULT = [
-    ("2001 Eden Gardens Miracle: How VVS Laxman 281 & Rahul Dravid 180 broke Australia's 16-Test streak", "VVS Laxman Rahul Dravid 2001 Test India", ["VVS Laxman", "Rahul Dravid", "Indian Cricket", "Test Cricket"]),
-    ("1983 World Cup: Kapil Dev's 175* vs Zimbabwe — how one knock changed Indian cricket forever", "Kapil Dev 1983 World Cup India", ["Kapil Dev", "1983 World Cup", "Indian Cricket", "ODI"]),
-    ("2007 T20 World Cup Bowl-Out: MS Dhoni's tactical trick that stunned Pakistan", "MS Dhoni 2007 T20 World Cup India", ["MS Dhoni", "India vs Pakistan", "T20 World Cup", "Indian Cricket"]),
-    ("1998 Desert Storm Sharjah: How Sachin Tendulkar dismantled Shane Warne & Australia", "Sachin Tendulkar Sharjah 1998 India", ["Sachin Tendulkar", "Shane Warne", "Indian Cricket", "ODI"]),
-    ("2022 MCG Classic: Virat Kohli's 82* & the exact tactical shift behind the two Haris Rauf sixes", "Virat Kohli 82 MCG India vs Pakistan", ["Virat Kohli", "India vs Pakistan", "T20 World Cup", "Indian Cricket"]),
-    ("2011 World Cup Final: Why MS Dhoni promoted himself ahead of Yuvraj Singh — the Muralitharan matchup", "MS Dhoni 2011 World Cup final six India", ["MS Dhoni", "Yuvraj Singh", "2011 World Cup", "Indian Cricket"]),
-    ("2010 Nagpur Masterclass: Dale Steyn's 7/51 — how reverse swing tore through India's greatest batting line-up", "Dale Steyn bowling celebration South Africa", ["Dale Steyn", "South Africa Cricket", "Indian Cricket", "Test Cricket"]),
-    ("2019 Headingley Miracle: Ben Stokes' 135* — the shot-selection shift that pulled off a 1-wicket heist", "Ben Stokes Headingley 2019 celebration England", ["Ben Stokes", "The Ashes", "England Cricket", "Test Cricket"]),
-    ("2021 Gabba Breach: How an injured India B-team cracked Australia's 32-year fortress", "Rishabh Pant Gabba 2021 India", ["Rishabh Pant", "Border Gavaskar Trophy", "Indian Cricket", "Test Cricket"]),
-    ("1999 Chennai Test: Wasim Akram & Saqlain Mushtaq vs Sachin Tendulkar's agonizing 136", "Sachin Tendulkar 1999 Chennai Test India", ["Sachin Tendulkar", "Wasim Akram", "India vs Pakistan", "Test Cricket"]),
-    ("2007 Durban: Yuvraj Singh's 6 sixes — the swing mechanics and Andrew Flintoff sledge", "Yuvraj Singh 6 sixes 2007 India", ["Yuvraj Singh", "Stuart Broad", "T20 World Cup", "Indian Cricket"]),
-    ("2013 Champions Trophy Final: Why MS Dhoni's gamble giving Ishant Sharma the 18th over worked", "MS Dhoni Ishant Sharma 2013 Champions Trophy", ["MS Dhoni", "Ishant Sharma", "Champions Trophy", "Indian Cricket"]),
-    ("2024 T20 World Cup Final: How Jasprit Bumrah & Hardik Pandya defended 30 off 30 balls vs South Africa", "Jasprit Bumrah Hardik Pandya 2024 T20 World Cup India", ["Jasprit Bumrah", "Hardik Pandya", "T20 World Cup", "Indian Cricket"]),
-    ("2016 IPL Virat Kohli 973 Runs: Why no batter has matched that single-season consistency", "Virat Kohli RCB IPL batting celebration", ["Virat Kohli", "RCB", "IPL", "Indian Cricket"]),
-    ("Why Jasprit Bumrah's unique release point makes him statistically unplayable in death overs", "Jasprit Bumrah bowling action India", ["Jasprit Bumrah", "Indian Cricket", "Cricket Analysis", "T20 Cricket"]),
+    ("2011 World Cup Final Double Toss Mystery: Ek Nahi Do Baar Toss Kyun Hua Tha?!", "MS Dhoni Kumar Sangakkara 2011 World Cup Final India", ["MS Dhoni", "2011 World Cup", "Indian Cricket", "ODI"]),
+    ("2001 Eden Gardens Miracle: VVS Laxman 281 & Dravid 180 Ne Australia Ka 16-Test Streak Kaise Toda!", "VVS Laxman Rahul Dravid 2001 Eden Gardens India", ["VVS Laxman", "Rahul Dravid", "Indian Cricket", "Test Cricket"]),
+    ("2007 T20 World Cup Bowl-Out: MS Dhoni Ka Masterstroke Jisne Pakistan Ko Hila Diya!", "MS Dhoni 2007 T20 World Cup India", ["MS Dhoni", "India vs Pakistan", "T20 World Cup", "Indian Cricket"]),
+    ("1998 Desert Storm Sharjah: Sachin Tendulkar Ne Shane Warne & Australia Ko Kaise Destroy Kiya!", "Sachin Tendulkar Sharjah 1998 India", ["Sachin Tendulkar", "Shane Warne", "Indian Cricket", "ODI"]),
+    ("2022 MCG Classic: Virat Kohli 82* — Haris Rauf Ke Wo Do Chhakke Kaise Aaye?", "Virat Kohli 82 MCG India vs Pakistan", ["Virat Kohli", "India vs Pakistan", "T20 World Cup", "Indian Cricket"]),
+    ("2011 World Cup Final: MS Dhoni Yuvraj Se Pehle Kyun Aaye? Asli Muralitharan Plan!", "MS Dhoni Yuvraj Singh 2011 World Cup India", ["MS Dhoni", "Yuvraj Singh", "2011 World Cup", "Indian Cricket"]),
+    ("2009 IPL Hat-Trick Mystery: Batter Rohit Sharma Ne Mumbai Indians Ke Khilaaf Hat-Trick Kaise Li?!", "Rohit Sharma Deccan Chargers IPL 2009", ["Rohit Sharma", "IPL", "Mumbai Indians", "Indian Cricket"]),
+    ("2021 Gabba Breach: Injured India B-Team Ne Australia Ka 32 Saal Ka Fortress Kaise Toda!", "Rishabh Pant Gabba 2021 India", ["Rishabh Pant", "Border Gavaskar Trophy", "Indian Cricket", "Test Cricket"]),
+    ("2007 Durban: Yuvraj Singh Ke 6 Sixes — Flintoff Ki Sledge Aur Exact Swing Mechanics!", "Yuvraj Singh 6 sixes 2007 India", ["Yuvraj Singh", "Stuart Broad", "T20 World Cup", "Indian Cricket"]),
+    ("2013 Champions Trophy Final: MS Dhoni Ne 18th Over Ishant Sharma Ko Kyun Diya?", "MS Dhoni Ishant Sharma 2013 Champions Trophy", ["MS Dhoni", "Ishant Sharma", "Champions Trophy", "Indian Cricket"]),
+    ("2024 T20 World Cup Final: 30 Balls 30 Runs — Bumrah & Hardik Ne Match Kaise Palta!", "Jasprit Bumrah Hardik Pandya 2024 T20 World Cup India", ["Jasprit Bumrah", "Hardik Pandya", "T20 World Cup", "Indian Cricket"]),
+    ("2016 IPL Virat Kohli 973 Runs: Kya Koi Batter Ye Record Kabhi Tod Payega?", "Virat Kohli RCB IPL batting celebration", ["Virat Kohli", "RCB", "IPL", "Indian Cricket"]),
 ]
 
 UPCOMING_DEEP_DIVE_ANGLES = [
-    ("IPL 2027 Strongest Team Breakdown: Which franchise has the deadliest squad balance, death bowling & powerplay firepower — WHY and HOW", "IPL 2027 strongest team cricket players", ["IPL 2027", "IPL Teams", "Indian Cricket", "T20 Cricket"]),
-    ("IPL 2027 Dark Horse Watch: Which underrated squad can shock the favourites with smart auction picks — stats, WHY and HOW", "IPL cricket team captain celebration", ["IPL 2027", "IPL Auction", "Indian Cricket", "T20 Cricket"]),
-    ("Next Big India Match Preview: Who will be the biggest match-winner based on venue stats, pitch pace & head-to-head matchups — WHY and HOW", "India cricket team batting bowling action", ["Indian Cricket", "Team India", "Match Preview", "Cricket Analysis"]),
-    ("IPL 2027 Opening Pairs Ranked: Which franchise's powerplay duo will destroy bowling attacks — strike rates & matchup stats", "IPL cricket openers batting partnership", ["IPL 2027", "IPL Openers", "Indian Cricket", "T20 Cricket"]),
-    ("IPL 2027 Death-Over Specialists: Which team's overs 16-20 bowling attack can actually defend 180+ on flat Indian pitches — WHY and HOW", "Jasprit Bumrah Arshdeep Singh IPL bowling", ["Jasprit Bumrah", "Arshdeep Singh", "IPL 2027", "Indian Cricket"]),
-    ("Rising Indian Superstars to Watch Next Season: Exact domestic/IPL stats showing WHY they are ready to dominate", "Yashasvi Jaiswal Shubman Gill India cricket", ["Yashasvi Jaiswal", "Shubman Gill", "Indian Cricket", "IPL 2027"]),
+    ("IPL 2027 Strongest Playing XI: Kaun Si Team Sabse Khatarnak Hai? Numbers Dekh Ke Shock Ho Jaoge!", "Virat Kohli Rohit Sharma IPL cricket players", ["IPL 2027", "IPL Teams", "Indian Cricket", "T20 Cricket"]),
+    ("IPL 2027 Dark Horse Watch: Ye Underrated Team Sabko Shock Kar Sakti Hai!", "Shreyas Iyer Shubman Gill IPL cricket", ["IPL 2027", "IPL Auction", "Indian Cricket", "T20 Cricket"]),
+    ("Team India Next Big Series: Kaun Hoga Sabse Bada Match-Winner? Venue & Head-to-Head Proof!", "Virat Kohli Jasprit Bumrah India cricket", ["Indian Cricket", "Team India", "Cricket Analysis", "ODI"]),
+    ("IPL 2027 Deadliest Opening Pairs Ranked: Powerplay Mein Kaun Sabse Zyada Tabahi Machayega?", "Yashasvi Jaiswal Abhishek Sharma IPL batting", ["IPL 2027", "IPL Openers", "Indian Cricket", "T20 Cricket"]),
+    ("Death-Over Kings: Bumrah vs Arshdeep — 16-20 Overs Mein Asli Baadshah Kaun Hai?", "Jasprit Bumrah Arshdeep Singh India bowling", ["Jasprit Bumrah", "Arshdeep Singh", "IPL 2027", "Indian Cricket"]),
+    ("Rohit & Kohli Ke Baad Team India Ka Next Superstar Kaun? Gill vs Jaiswal Real Numbers!", "Shubman Gill Yashasvi Jaiswal India cricket", ["Shubman Gill", "Yashasvi Jaiswal", "Indian Cricket", "Team India"]),
 ]
 
 
@@ -64,7 +61,6 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
     items: List[str] = []
     headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (cricket editorial scout)"}
 
-    # 1. Reddit hot fan discussions (high-comment debates = instant viral Reel topics)
     for sub in ("Cricket", "IPL"):
         try:
             r = requests.get(f"https://www.reddit.com/r/{sub}/hot.json?limit=8", headers=headers, timeout=8)
@@ -79,8 +75,7 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
         except Exception:
             pass
 
-    # 2. Google News viral cricket debates (IPL money, player vs player, records, controversies)
-    for query in ("IPL 2027 auction salary players debate", "Indian cricket viral stat record comparison"):
+    for query in ("IPL 2027 auction salary players debate", "Team India squad captaincy controversy stats"):
         try:
             q_enc = urllib.parse.quote(query)
             r = requests.get(
@@ -102,53 +97,50 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
 
 def _format_insights_context(playbook: Dict[str, Any]) -> str:
     if not playbook:
-        return "No prior Reel insights yet — optimize for debate comments, shareable stats, and clean cricket SEO."
+        return "No prior Reel insights yet — optimize for Hinglish curiosity hooks, debate comments, and clean cricket SEO."
     parts = [
         f"REELS ANALYZED SO FAR: {playbook.get('reels_analyzed', 0)} (Followers: {playbook.get('followers_count', 0)})",
         f"WINNING TOPIC PATTERNS: {'; '.join(playbook.get('winning_topic_patterns', [])[:4]) or 'N/A'}",
         f"WINNING HOOKS: {'; '.join(playbook.get('winning_hooks', [])[:3]) or 'N/A'}",
         f"TOP SEO KEYWORDS: {', '.join(playbook.get('winning_seo_keywords', [])[:6]) or 'N/A'}",
-        f"ENGAGEMENT TRIGGERS (Likes/Comments/Shares/Follows): {'; '.join(playbook.get('engagement_triggers', [])[:3]) or 'N/A'}",
-        f"AVOID THESE FLOP PATTERNS: {'; '.join(playbook.get('avoid_patterns', [])[:3]) or 'N/A'}",
+        f"ENGAGEMENT TRIGGERS: {'; '.join(playbook.get('engagement_triggers', [])[:3]) or 'N/A'}",
+        f"AVOID FLOP PATTERNS: {'; '.join(playbook.get('avoid_patterns', [])[:3]) or 'N/A'}",
     ]
     top_samples = playbook.get("top_reel_sample", [])
     if top_samples:
         sample_lines = [
-            f"  * \"{s.get('caption_head', '')[:85]}\" (views={s.get('views', 0)}, reach={s.get('reach', 0)}, likes={s.get('likes', 0)}, comments={s.get('comments', 0)}, shares={s.get('shares', 0)})"
+            f"  * \"{s.get('caption_head', '')[:85]}\" (views={s.get('views', 0)}, likes={s.get('likes', 0)}, comments={s.get('comments', 0)}, shares={s.get('shares', 0)})"
             for s in top_samples[:3]
         ]
         parts.append("OUR OWN TOP-PERFORMING REELS (eligible for Part-2 sequels!):\n" + "\n".join(sample_lines))
     if playbook.get("next_high_potential_topics"):
-        parts.append(
-            "ANALYST-SUGGESTED HIGH-POTENTIAL TOPICS: "
-            + " | ".join(playbook["next_high_potential_topics"][:4])
-        )
+        parts.append("ANALYST-SUGGESTED TOPICS: " + " | ".join(playbook["next_high_potential_topics"][:4]))
     return "\n".join(parts)
 
 
-def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str) -> tuple[str, List[str], str]:
-    """Uses Gemini 4 Hydrogen + live Reel Insights + viral buzz to autonomously invent/pick a viral evergreen or Part-2 cricket Reel."""
+def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: str) -> tuple[str, List[str], str, str]:
     used: List[str] = read_json("evergreen_history_used.json", [])
     recent_block = "\n".join(f"- {u}" for u in used[-18:]) or "None yet."
 
     prompt = (
-        "You are an elite Instagram Cricket Creator Assistant (like Meta AI Creator Assistant + Cricket Strategist) for @zeronoisecricket.\n"
-        "DO NOT rely on boring recycled lists — INVENT or DISCOVER ONE original, ultra-engaging evergreen or comparison cricket Reel topic "
-        "that makes people LIKE, COMMENT, SHARE with friends, and FOLLOW.\n\n"
-        "Pick the strongest angle among these proven viral formats:\n"
-        "  A) PART-2 SEQUEL to one of our own top-performing Reels (if listed in insights below) with a fresh rivalry/comparison.\n"
-        "  B) HEAD-TO-HEAD PLAYER COMPARISON / DEBATE (e.g., 'Player A vs Player B — who's actually better under pressure / bigger six-hitter?') ending with a 1-letter on-screen poll ('COMMENT A OR B').\n"
-        "  C) HIDDEN EVERGREEN CRICKET MASTERCLASS / UNTOLD TACTICAL STORY (iconic World Cup, IPL, India-Pak, Ashes, or legend moment) explaining exact WHY & HOW with stats.\n\n"
-        f"LEARNED FROM OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
-        f"WHAT CRICKET FANS & CREATORS ARE DEBATING RIGHT NOW:\n{viral_buzz}\n\n"
+        "You are an elite Indian Cricket Reels Strategist for @zeronoisecricket (inspired by 5.8M-view Indian cricket pages).\n"
+        "INVENT or DISCOVER ONE ultra-engaging, viral-ready Hinglish evergreen cricket Reel topic.\n"
+        "Prioritize PROVEN viral formats:\n"
+        "  1) COMPETITOR OUTLIER RE-ANGLE (if a strong outlier pattern is listed below, adapt it fresh with better stats!)\n"
+        "  2) UNTOLD CRICKET MYSTERY / CONSPIRACY (e.g., '2011 WC Final Double Toss', 'Gambhir/Sehwag vs Dhoni', 'Why Pak Players Left IPL', 'Rohit's IPL Hat-Trick')\n"
+        "  3) COMEBACK / UNDERDOG STORY (e.g., 'Ban se ₹6 Crore tak ka safar', 'Dropped to Legend')\n"
+        "  4) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n\n"
+        f"{competitor_ctx}\n\n"
+        f"OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
+        f"LIVE CRICKET FAN DEBATES:\n{viral_buzz}\n\n"
         f"RECENTLY COVERED (DO NOT REPEAT):\n{recent_block}\n\n"
-        'Return strict JSON: {"topic": "clear high-curiosity title", '
-        '"format_type": "part2_sequel|vs_comparison|evergreen_story|money_or_record_debate", '
-        '"visual_subject": "exact cricket player(s) + jersey for real photo search", '
+        'Return strict JSON: {"topic": "punchy curiosity title", '
+        '"format_type": "competitor_reangle|untold_mystery|comeback_story|vs_debate", '
+        '"competitor_inspiration": "@handle or empty string", '
+        '"visual_subject": "exact cricket player(s) + jersey for verified photo search", '
         '"seo_keywords": ["Exact Player", "Team", "Tournament/Format", "Indian Cricket"], '
-        '"poll_cta": "short 3-5 word on-screen poll like COMMENT A OR V or COMMENT YES OR NO", '
-        '"why_it_will_go_viral": "1 sentence on why fans will like/comment/share/follow", '
-        '"key_questions_to_answer": ["Why...", "How...", "Which exact stats prove this..."]}'
+        '"poll_cta": "short 3-5 word Hinglish poll like COMMENT A YA B or COMMENT YES YA NO", '
+        '"key_questions_to_answer": ["Kya hua tha...", "Asli wajah kya thi...", "Kaunse exact stats prove karte hain..."]}'
     )
     try:
         picked = call_json(prompt, role="editorial")
@@ -156,37 +148,36 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str) -> tuple[str, List
         vis = str(picked.get("visual_subject", "")).strip()
         kws = [str(k).strip() for k in picked.get("seo_keywords", []) if str(k).strip()][:5]
         poll_cta = str(picked.get("poll_cta", "")).strip().upper()[:38]
+        comp_insp = str(picked.get("competitor_inspiration", "")).strip()
         qs = picked.get("key_questions_to_answer", [])
         if topic:
             used.append(topic)
             write_json("evergreen_history_used.json", used[-50:])
             q_lines = "\n".join(f"  - {q}" for q in qs[:4]) if isinstance(qs, list) else ""
             brief = (
-                f"Autonomous Viral Cricket Topic ({picked.get('format_type', 'evergreen')}): {topic}\n"
+                f"Viral Hinglish Evergreen Topic ({picked.get('format_type', 'evergreen')}): {topic}\n"
                 f"Primary Visual Subject: {vis}\n"
                 f"Mandatory Instagram SEO Keywords: {', '.join(kws)}\n"
                 f"On-Screen Poll CTA: {poll_cta}\n"
-                f"Viral Growth Trigger: {picked.get('why_it_will_go_viral', '')}\n"
                 f"Questions the script MUST clearly explain with stats:\n{q_lines}"
             )
-            return brief, kws, poll_cta
+            return brief, kws, poll_cta, comp_insp
     except Exception:
         pass
 
-    # Deterministic fallback from curated vault
     used_set = set(used)
     for topic, query, kws in EVERGREEN_CRICKET_HISTORY_VAULT:
         if topic not in used_set:
             used.append(topic)
             write_json("evergreen_history_used.json", used[-50:])
             return (
-                f"Evergreen Cricket History Topic: {topic}\n"
+                f"Evergreen Cricket Mystery Topic: {topic}\n"
                 f"Primary Visual Subject: {query}\n"
                 f"Mandatory Instagram SEO Keywords: {', '.join(kws)}"
-            ), kws, "COMMENT YOUR TAKE BELOW"
+            ), kws, "COMMENT MEIN BATAO!", ""
     topic, query, kws = EVERGREEN_CRICKET_HISTORY_VAULT[0]
     write_json("evergreen_history_used.json", [topic])
-    return f"Evergreen Cricket History Topic: {topic}\nPrimary Visual Subject: {query}", kws, "COMMENT YOUR TAKE BELOW"
+    return f"Evergreen Cricket Mystery Topic: {topic}\nPrimary Visual Subject: {query}", kws, "COMMENT MEIN BATAO!", ""
 
 
 def _pick_upcoming_topic(
@@ -194,34 +185,35 @@ def _pick_upcoming_topic(
     trends: TrendBrief,
     insights_ctx: str,
     viral_buzz: str,
-) -> tuple[str, List[str], str]:
-    """Uses Gemini 4 Hydrogen (#1 priority) + live Reel Insights + live viral creator buzz to self-discover the hottest topic."""
+    competitor_ctx: str,
+) -> tuple[str, List[str], str, str]:
     used_upcoming: List[str] = read_json("upcoming_reels_used.json", [])
     headlines = "\n".join(f"- {i.title}: {i.summary[:160]}" for i in live_items[:10]) or "No live RSS items."
     trend_txt = "\n".join(f"- {t.trend_name}: {t.cricket_angle}" for t in trends.trends[:4]) or "None."
     recent_block = "\n".join(f"- {u}" for u in used_upcoming[-18:]) or "None yet."
 
     prompt = (
-        "You are an elite Instagram Cricket Creator Assistant (like Meta AI Creator Assistant) for @zeronoisecricket.\n"
-        "INVENT or DISCOVER ONE original, high-retention cricket Reel topic engineered to maximize LIKES, COMMENTS, SHARES, and FOLLOWS — "
-        "NOT a boring news summary, and NOT limited to generic templates.\n\n"
-        "Choose the highest-virality angle right now across these 4 engines:\n"
-        "  1) PART-2 SEQUEL / WINNING FORMAT REPEAT: Build on what already got high views/shares on our page (from Insights below).\n"
-        "  2) VIRAL COMPETITOR / FAN BUZZ ADAPTATION: Spot a hot debate fans are arguing about right now (e.g., 'Will Vaibhav Suryavanshi get big IPL money?', 'Abhishek vs Jaiswal — who's deadlier?', auction steals, selection controversies) and turn it into a sharp stats-backed Reel.\n"
-        "  3) UPCOMING IPL 2027 / NEXT MATCH DEEP DIVE: Which IPL 2027 team is strongest / dark horse, OR who will dominate the next big match with exact venue/matchup stats — WHY and HOW.\n"
-        "  4) ORIGINAL PROVOCATIVE CRICKET QUESTION: A fresh money, contract, record, or tactical question with big numbers on screen + a 1-letter on-screen poll ('COMMENT A OR B' / 'COMMENT YES OR NO').\n\n"
-        f"LEARNED FROM OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
-        f"LIVE VIRAL CRICKET BUZZ (Reddit & Cricket Debates RIGHT NOW):\n{viral_buzz}\n\n"
-        f"CURRENT CRICKET CONTEXT (upcoming fixtures & squad updates):\n{headlines}\n\n"
+        "You are an elite Indian Cricket Reels Strategist for @zeronoisecricket.\n"
+        "INVENT or DISCOVER ONE ultra-clickable Hinglish cricket Reel topic engineered for massive comments, shares, and follows.\n"
+        "Choose the #1 highest-virality angle across these 5 engines:\n"
+        "  1) COMPETITOR OUTLIER RE-ANGLE (highest priority if a strong outlier pattern is listed below!)\n"
+        "  2) SQUAD SHOCK / CAPTAINCY TWIST (e.g., 'No Gill, Rahul?!', 'New Captain Twist', '4 Bade Surprises')\n"
+        "  3) IPL 2027 PLAYING XI / AUCTION / SALARY DEBATE (e.g., 'RCB Playing XI Part 1', '₹6 Crore Comeback')\n"
+        "  4) ICC RANKING / RECORD CHASE MATH (e.g., 'Kohli #2 se #1 Kaise Banenge? Exact Points Math!')\n"
+        "  5) FAN-WAR DEBATE / VS COMPARISON ('IPL vs PSL', 'Gill vs Jaiswal', 'RCB vs CSK') with round-by-round proof.\n\n"
+        f"{competitor_ctx}\n\n"
+        f"OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
+        f"LIVE VIRAL CRICKET BUZZ (Reddit & Debates RIGHT NOW):\n{viral_buzz}\n\n"
+        f"CURRENT CRICKET NEWS & SQUAD CONTEXT:\n{headlines}\n\n"
         f"ACTIVE TRENDS:\n{trend_txt}\n\n"
         f"RECENTLY COVERED TOPICS (DO NOT REPEAT):\n{recent_block}\n\n"
-        'Return strict JSON: {"topic": "clear specific high-curiosity question/title", '
-        '"format_type": "part2_sequel|viral_buzz_adaptation|upcoming_deep_dive|original_debate", '
-        '"visual_subject": "exact cricket player(s) or team + jersey for real photo search", '
+        'Return strict JSON: {"topic": "clear high-curiosity title", '
+        '"format_type": "competitor_reangle|squad_shock|ipl2027_xi|ranking_math|vs_debate", '
+        '"competitor_inspiration": "@handle or empty string", '
+        '"visual_subject": "exact cricket player(s) + jersey for verified photo search", '
         '"seo_keywords": ["Exact Player", "Exact Team", "IPL 2027", "Indian Cricket"], '
-        '"poll_cta": "short 3-5 word on-screen poll like COMMENT A OR B or COMMENT YES OR NO", '
-        '"why_it_will_go_viral": "1 sentence on why fans will like/comment/share/follow", '
-        '"key_questions_to_answer": ["Why...", "How...", "Which exact stats prove this..."]}'
+        '"poll_cta": "short 3-5 word Hinglish poll like COMMENT A YA B or GILL YA ROHIT?", '
+        '"key_questions_to_answer": ["Kya hua...", "Exact stats / math kya hai...", "Verdict kya hai..."]}'
     )
     try:
         picked = call_json(prompt, role="editorial")
@@ -229,25 +221,24 @@ def _pick_upcoming_topic(
         vis = str(picked.get("visual_subject", "")).strip()
         kws = [str(k).strip() for k in picked.get("seo_keywords", []) if str(k).strip()][:5]
         poll_cta = str(picked.get("poll_cta", "")).strip().upper()[:38]
+        comp_insp = str(picked.get("competitor_inspiration", "")).strip()
         qs = picked.get("key_questions_to_answer", [])
         if topic:
             used_upcoming.append(topic)
             write_json("upcoming_reels_used.json", used_upcoming[-50:])
             q_lines = "\n".join(f"  - {q}" for q in qs[:4]) if isinstance(qs, list) else ""
             brief = (
-                f"Autonomous Viral Cricket Topic ({picked.get('format_type', 'upcoming')}): {topic}\n"
+                f"Viral Hinglish Cricket Topic ({picked.get('format_type', 'upcoming')}): {topic}\n"
                 f"Primary Visual Subject: {vis}\n"
                 f"Mandatory Instagram SEO Keywords: {', '.join(kws)}\n"
                 f"On-Screen Poll CTA: {poll_cta}\n"
-                f"Viral Growth Trigger: {picked.get('why_it_will_go_viral', '')}\n"
                 f"Questions the script MUST clearly explain with stats:\n{q_lines}\n"
                 f"Live Context:\n{headlines[:800]}"
             )
-            return brief, kws, poll_cta
+            return brief, kws, poll_cta, comp_insp
     except Exception:
         pass
 
-    # Deterministic fallback rotation from UPCOMING_DEEP_DIVE_ANGLES
     used_set = set(used_upcoming)
     for topic, query, kws in UPCOMING_DEEP_DIVE_ANGLES:
         if topic not in used_set:
@@ -258,9 +249,9 @@ def _pick_upcoming_topic(
                 f"Primary Visual Subject: {query}\n"
                 f"Mandatory Instagram SEO Keywords: {', '.join(kws)}\n"
                 f"Live Context:\n{headlines[:600]}"
-            ), kws, "COMMENT YOUR PICK BELOW"
+            ), kws, "COMMENT MEIN BATAO!", ""
     topic, query, kws = UPCOMING_DEEP_DIVE_ANGLES[0]
-    return f"Upcoming Cricket Deep-Dive Topic: {topic}\nPrimary Visual Subject: {query}", kws, "COMMENT YOUR PICK BELOW"
+    return f"Upcoming Cricket Deep-Dive Topic: {topic}\nPrimary Visual Subject: {query}", kws, "COMMENT MEIN BATAO!", ""
 
 
 def _draft_three_scripts(
@@ -277,34 +268,46 @@ def _draft_three_scripts(
     kw_str = ", ".join(seo_keywords) if seo_keywords else "Exact player name, team name, tournament/format"
 
     prompt = (
-        "You are the Lead Cricket Analyst & Viral Reel Scriptwriter for @zeronoisecricket.\n"
+        "You are the Lead Viral Hinglish Cricket Reel Scriptwriter for @zeronoisecricket.\n"
         f"MODE: {mode}\nTOPIC BRIEF:\n{topic_brief}\n\n"
-        f"MANDATORY INSTAGRAM SEO KEYWORDS (must appear naturally in Scene 1 & key on_screen_text): {kw_str}\n"
-        f"TARGET ON-SCREEN POLL CTA (for final scene): {poll_cta or 'COMMENT A OR B'}\n\n"
+        f"MANDATORY INSTAGRAM SEO KEYWORDS: {kw_str}\n"
+        f"TARGET ON-SCREEN POLL CTA: {poll_cta or 'COMMENT MEIN BATAO!'}\n\n"
         f"LEARNED FROM OUR INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
-        f"ACTIVE TRENDS (optional hook spice):\n{trend_txt}\n{fb}\n"
-        "Write 3 DISTINCT, DEEPLY DETAILED 40-to-55 second English Instagram Reel scripts (6 to 7 scenes each) that leave ZERO confusion:\n"
-        "  1) Tactical 'WHY & HOW' Breakdown (explains exact mechanism, matchup, contract value, or squad balance with numbers)\n"
-        "  2) Stats-First Prediction / Head-to-Head Proof (backs every claim with concrete strike rates, economy, averages, or auction/venue data)\n"
-        "  3) Bold Fan Debate Hook + Deep Proof (opens with a provocative question/comparison to ignite comments & shares, then proves it with stats)\n\n"
-        "STRICT RULES:\n"
-        "- Clear, punchy, broadcast-grade Indian sports English (works cleanly with en-IN-PrabhatNeural TTS; zero stage directions like '[pause]' or emojis inside narration).\n"
-        "- NEVER be vague or shallow — explain the exact WHY and HOW in every script.\n"
-        "- FIRST-SECOND HOOK: Scene 1 MUST grab attention in under 2 seconds with a bold question or shocking stat AND include at least one exact SEO keyword (player, team, or tournament) in `on_screen_text`.\n"
-        "- Structure across 6-7 scenes: Instant 2-sec Hook -> Context/Setup -> Proof #1 (HOW + stat) -> Proof #2 (WHY + stat) -> X-Factor/Counter-point -> Clear Verdict + Low-Friction On-Screen Poll CTA (e.g., 'Comment A or B', share with a friend, follow @zeronoisecricket).\n"
-        "- Every scene chooses one animation_style from: "
-        "zoom_punch, ken_burns_pan, stat_counter_pop, scoreboard_slide, cutout_reveal, split_compare, kinetic_quote, timeline_flash.\n"
-        "- on_screen_text: max 6 punchy words ALL CAPS (keep keywords readable and never cut off).\n"
-        "- stat_badge: short crisp stat pill (e.g., 'SR 168.4', '₹18 CR?', 'ECON 6.42', '281 RUNS') whenever a number is cited.\n"
-        "- player_query: exact real cricketer name + jersey/format for real cricket photo search (NEVER a city, temple, or generic stadium).\n\n"
+        f"ACTIVE TRENDS:\n{trend_txt}\n{fb}\n"
+        "Write 3 DISTINCT, ULTRA-ENGAGING 40-to-55 second **HINGLISH** Instagram Reel scripts (6 to 7 scenes each):\n"
+        "  1) Scrapbook Mystery / Shock Breakdown (best for squad shocks, untold stories, fan-war twists -> visual_template='scrapbook_board', cover_template='scrapbook_polaroid')\n"
+        "  2) Broadcast Data-Viz / VS Round-by-Round Proof (best for comparisons, rankings, IPL stats -> visual_template='broadcast_dataviz', cover_template='dramatic_cutout' or 'broadcast_gold')\n"
+        "  3) Dramatic Comeback / Cinematic Documentary (best for auction journeys, iconic matches, rivalries -> visual_template='cinematic_doc' or 'stadium_cutout_2d', cover_template='dramatic_cutout')\n\n"
+        "STRICT HINGLISH & MOTION RULES:\n"
+        "- LANGUAGE: Natural, conversational, high-energy Indian **HINGLISH** (like @cricketofyy, @onlyinfonofan, @cricketcore10). Example: '2011 World Cup Final mein ek nahi, DO baar toss hua tha! Aur asli wajah sunke aap chaunk jaoge.'\n"
+        "- DUAL TEXT FOR PERFECT VOICEOVER: For EVERY scene, provide:\n"
+        "    * `narration`: Clean Roman Hinglish (used for on-screen word-by-word captions, zero emojis, zero stage directions).\n"
+        "    * `spoken_tts`: The EXACT same sentence written in natural Devanagari Hindi + crisp English cricket terms (e.g., '2011 वर्ल्ड कप फाइनल में एक नहीं, दो बार टॉस हुआ था! और असली वजह सुनके आप चौंक जाओगे।') so hi-IN-MadhurNeural pronounces it with 100% authentic Indian creator energy!\n"
+        "- 0-2 SECOND HOOK: Scene 1 MUST start mid-action with a shocking question, controversy, or big number. NEVER say 'Hello dosto' or 'Aaj hum baat karenge'.\n"
+        "- COVER COPY: `cover_headline` must be 3-6 PUNCHY words (e.g., 'NO GILL, RAHUL?!' or 'BAN SE ₹6 CRORE' or 'KYUN JALTE HAIN?!'), `cover_highlight` is the 1-3 word shock phrase to highlight in yellow/red, `cover_stamp` is a 1-2 word badge (e.g., 'CAPTAIN', 'BANNED', 'OUT', 'SHOCKING'), `cover_stat_pill` is a short stat pill (e.g., 'GILL 172* • KOHLI 107*' or 'LAST 24 HOURS').\n"
+        "- PER-SCENE VISUAL FIELDS:\n"
+        "    * `visual_type`: choose from photo_polaroid, photo_cutout, photo_frame, vs_split, stat_bar, timeline, ball_tiles, jersey_2d, poll_end.\n"
+        "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
+        "    * `badge_tag`: optional punchy stamp/ribbon (e.g., 'CAPTAIN', 'OUT', 'IN', 'ROUND 1', 'GADBAD #1').\n"
+        "    * When `visual_type` is `vs_split` or `stat_bar`, populate `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val` (e.g., 'KOHLI', 'GILL', '818', '781').\n"
+        "    * `player_query`: exact real cricketer full name + jersey (e.g., 'Virat Kohli India ODI jersey') — NEVER a city, temple, or generic object.\n"
+        "- FINAL SCENE: Must end with a spicy debate question + `visual_type='poll_end'` + follow nudge for @zeronoisecricket.\n\n"
         'Return strict JSON: {"scripts": [{"angle": "...", "topic": "...", '
+        '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d", '
+        '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
+        '"caption_style": "pill_red|bold_yellow", '
+        '"bgm_mood": "hype|suspense|debate|triumph", '
         '"seo_keywords": ["Virat Kohli", "Indian Cricket", "IPL 2027"], '
-        '"poll_cta": "COMMENT A OR B", '
-        '"cover_headline": "3-6 WORDS ALL CAPS", "cover_highlight": "1-2 WORDS", '
-        '"cover_eyebrow": "CRICKET HISTORY|IPL 2027 ANALYSIS|MATCH PREVIEW|TACTICAL DEEP DIVE|FAN DEBATE", '
-        '"theme_accent": "#F5B800|#00E5FF|#EF4444", "trend_used": "", '
-        '"scenes": [{"scene_number": 1, "narration": "...", "on_screen_text": "...", '
-        '"animation_style": "zoom_punch", "stat_badge": "", "player_query": "...", "jersey_context": "..."}]}]}'
+        '"poll_cta": "COMMENT MEIN BATAO!", '
+        '"cover_headline": "3-6 WORDS ALL CAPS", "cover_highlight": "1-3 WORDS", '
+        '"cover_eyebrow": "CRICKET MYSTERY|IPL 2027|SQUAD SHOCK|FAN DEBATE|COMEBACK STORY", '
+        '"cover_stamp": "CAPTAIN|OUT|SHOCKING|BANNED", "cover_stat_pill": "short stat pill or empty", '
+        '"theme_accent": "#F5B800|#EF4444|#00E5FF", "trend_used": "", '
+        '"scenes": [{"scene_number": 1, "narration": "Roman Hinglish...", "spoken_tts": "Devanagari Hinglish...", '
+        '"on_screen_text": "MAX 6 WORDS ALL CAPS", "animation_style": "zoom_punch", '
+        '"visual_type": "photo_polaroid", "stat_badge": "", "player_name_tag": "VIRAT KOHLI", '
+        '"badge_tag": "CAPTAIN", "compare_left": "", "compare_right": "", "compare_left_val": "", "compare_right_val": "", '
+        '"player_query": "Virat Kohli India jersey", "jersey_context": "India blue jersey"}]}]}'
     )
     data = call_json(prompt, role="editorial")
     scripts = data.get("scripts", [])[:3]
@@ -315,16 +318,16 @@ def _draft_three_scripts(
 
 def _audit_three_scripts(scripts: List[dict], insights_ctx: str) -> tuple[int, float]:
     prompt = (
-        "You are the Senior Script Auditor for @zeronoisecricket.\n"
-        f"WHAT WORKS ON OUR PAGE (IG INSIGHTS):\n{insights_ctx}\n\n"
-        "Rate each of the 3 Reel scripts out of 10 across:\n"
-        "  - First-Second Hook Strength (instant scroll-stopper)\n"
-        "  - Analytical Depth (clearly explains WHY and HOW with zero fluff)\n"
-        "  - Factual Cricket & Stats Accuracy\n"
-        "  - Instagram SEO Keyword Alignment (exact player/team/tournament in on_screen_text)\n"
-        "  - Like, Comment (on-screen poll), Share & Follow Growth Potential\n"
-        f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:8500]}\n\n"
-        'Return strict JSON: {"winner_index": 0, "scores": [8.4, 9.2, 7.8], "rationale": "..."}'
+        "You are the Senior Viral Cricket Reel Auditor for @zeronoisecricket.\n"
+        f"WHAT WORKS ON OUR PAGE:\n{insights_ctx}\n\n"
+        "Rate each of the 3 Hinglish Reel scripts out of 10 across:\n"
+        "  - 0-2 Second Curiosity Hook (would an Indian cricket fan stop scrolling instantly?)\n"
+        "  - Natural Hinglish Flow & Storytelling Energy (zero stiff textbook English)\n"
+        "  - Concrete Cricket Stats & Proof (no vague fluff)\n"
+        "  - Visual Variety (great mix of Polaroids, VS splits, stat bars, stamps, poll)\n"
+        "  - Comment/Share/Follow Virality\n"
+        f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:9000]}\n\n"
+        'Return strict JSON: {"winner_index": 0, "scores": [8.6, 9.3, 8.1], "rationale": "..."}'
     )
     audit = call_json(prompt, role="auditor")
     idx = max(0, min(int(audit.get("winner_index", 0)), len(scripts) - 1))
@@ -342,23 +345,58 @@ def _audit_three_scripts(scripts: List[dict], insights_ctx: str) -> tuple[int, f
 
 
 def _write_reel_caption(script_obj: dict, seo_keywords: List[str], poll_cta: str, mode: str, trends: TrendBrief) -> dict:
-    """Dedicated Instagram SEO Reel Caption Writer (short keyword-rich caption + 3-5 specific cricket hashtags)."""
     trend_names = ", ".join(t.trend_name for t in trends.trends[:3]) or "None"
     kw_str = ", ".join(seo_keywords[:5]) or "Exact player, team, tournament"
     prompt = (
-        "You are the Dedicated Instagram SEO & Growth Caption Writer for @zeronoisecricket.\n"
+        "You are the Instagram SEO & Growth Caption Writer for @zeronoisecricket.\n"
         f"MODE: {mode}\nTOPIC: {script_obj.get('topic')}\nCOVER: {script_obj.get('cover_headline')}\n"
-        f"MANDATORY SEO KEYWORDS (MUST name these exact players, teams, or tournament naturally in the caption): {kw_str}\n"
+        f"MANDATORY SEO KEYWORDS: {kw_str}\n"
         f"ON-SCREEN POLL CTA: {poll_cta}\n"
         f"ACTIVE TRENDS: {trend_names}\n\n"
-        "Write a SHORT, keyword-rich Instagram Reels caption designed for Instagram SEO categorization & engagement:\n"
-        "- Line 1: Bold hook naming the exact player(s), team(s), and tournament/format naturally.\n"
-        "- Line 2: 1 concise sentence summarizing the exact WHY/HOW stat takeaway.\n"
-        "- Line 3: Direct low-friction comment poll (matching the on-screen poll CTA) + nudge to share & follow @zeronoisecricket.\n"
-        "- Hashtags: STRICTLY 3 to 5 specific cricket hashtags matching the exact players, teams, and tournament (NEVER spam 8-15 generic tags).\n"
-        'Return strict JSON: {"caption": "...", "hashtags": ["#ViratKohli", "#IndianCricket", "#IPL2027", "#CricketAnalysis"]}'
+        "Write a SHORT, punchy Hinglish + English Instagram Reels caption:\n"
+        "- Line 1: Bold Hinglish hook naming the exact player(s), team(s), and tournament naturally.\n"
+        "- Line 2: 1 short sentence with the key stat/twist.\n"
+        "- Line 3: Direct low-friction comment poll matching the Reel + follow @zeronoisecricket.\n"
+        "- Hashtags: STRICTLY 3 to 5 specific cricket hashtags (never spam 10+ generic tags).\n"
+        'Return strict JSON: {"caption": "...", "hashtags": ["#ViratKohli", "#IndianCricket", "#IPL2027", "#CricketReels"]}'
     )
     return call_json(prompt, role="editorial")
+
+
+def _safe_scene(raw: dict, idx: int) -> ReelScene:
+    valid_anim = {
+        "zoom_punch", "ken_burns_pan", "stat_counter_pop", "scoreboard_slide",
+        "cutout_reveal", "split_compare", "kinetic_quote", "timeline_flash",
+    }
+    valid_vis = {
+        "photo_polaroid", "photo_cutout", "photo_frame", "vs_split",
+        "stat_bar", "timeline", "ball_tiles", "jersey_2d", "poll_end",
+    }
+    anim = str(raw.get("animation_style", "zoom_punch")).strip()
+    if anim not in valid_anim:
+        anim = "zoom_punch"
+    vis = str(raw.get("visual_type", "photo_polaroid")).strip()
+    if vis not in valid_vis:
+        vis = "photo_polaroid"
+    narr = str(raw.get("narration", "")).strip() or "Cricket fans ke liye ek bada twist!"
+    ost = str(raw.get("on_screen_text", "")).strip() or "BIG CRICKET TWIST"
+    return ReelScene(
+        scene_number=int(raw.get("scene_number", idx + 1) or (idx + 1)),
+        narration=narr[:315],
+        spoken_tts=str(raw.get("spoken_tts", "")).strip()[:360],
+        on_screen_text=ost[:70],
+        animation_style=anim,  # type: ignore
+        visual_type=vis,  # type: ignore
+        stat_badge=str(raw.get("stat_badge", "")).strip()[:28],
+        player_name_tag=str(raw.get("player_name_tag", "")).strip().upper()[:28],
+        badge_tag=str(raw.get("badge_tag", "")).strip().upper()[:22],
+        compare_left=str(raw.get("compare_left", "")).strip().upper()[:24],
+        compare_right=str(raw.get("compare_right", "")).strip().upper()[:24],
+        compare_left_val=str(raw.get("compare_left_val", "")).strip()[:16],
+        compare_right_val=str(raw.get("compare_right_val", "")).strip()[:16],
+        player_query=str(raw.get("player_query", "")).strip()[:90],
+        jersey_context=str(raw.get("jersey_context", "")).strip()[:60],
+    )
 
 
 def produce_reel_script_package(
@@ -367,20 +405,27 @@ def produce_reel_script_package(
     trends: TrendBrief,
     qa_feedback: str = "",
 ) -> ReelScriptPackage:
-    # 1. Auto-sync learned Instagram Reels insights (cached 12h so zero redundant API load)
+    # 1. Auto-sync learned Instagram Reels insights (cached 12h)
     try:
         insights_playbook = refresh_reel_insights_playbook(force=False, notify=False)
     except Exception:
         insights_playbook = read_json("reels_insights_playbook.json", {})
     insights_ctx = _format_insights_context(insights_playbook)
 
-    # 2. Live scout of what cricket creators & fans are debating right now
+    # 2. Auto-sync Competitor Outlier Scout (cached 12h)
+    try:
+        scout_competitor_outliers(force=False, notify=False)
+    except Exception:
+        pass
+    competitor_ctx = get_competitor_outlier_context()
+
+    # 3. Live scout of what cricket fans are debating right now
     viral_buzz = _scout_viral_creator_buzz(max_items=12)
 
     if mode == "evergreen_history":
-        topic_brief, picked_kws, picked_poll = _pick_evergreen_topic(insights_ctx, viral_buzz)
+        topic_brief, picked_kws, picked_poll, comp_insp = _pick_evergreen_topic(insights_ctx, viral_buzz, competitor_ctx)
     else:
-        topic_brief, picked_kws, picked_poll = _pick_upcoming_topic(live_items, trends, insights_ctx, viral_buzz)
+        topic_brief, picked_kws, picked_poll, comp_insp = _pick_upcoming_topic(live_items, trends, insights_ctx, viral_buzz, competitor_ctx)
 
     scripts = _draft_three_scripts(mode, topic_brief, picked_kws, picked_poll, insights_ctx, trends, qa_feedback=qa_feedback)
     win_idx, win_score = _audit_three_scripts(scripts, insights_ctx)
@@ -388,22 +433,43 @@ def produce_reel_script_package(
 
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
-    poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "COMMENT YOUR PICK").strip().upper()[:38]
+    poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "COMMENT MEIN BATAO!").strip().upper()[:38]
 
     cap_data = _write_reel_caption(chosen, seo_keywords, poll_cta, mode, trends)
-    # Enforce 3-5 specific cricket hashtags for clean Instagram SEO
     hashtags = [str(h).strip() for h in cap_data.get("hashtags", []) if str(h).strip()][:5]
     raw_cap = str(cap_data.get("caption", "")).strip()
     full_cap = f"{raw_cap}\n\n{' '.join(hashtags)}" if hashtags and not any(h in raw_cap for h in hashtags[:2]) else raw_cap
 
-    scenes = [ReelScene(**s) for s in chosen.get("scenes", [])[:8]]
+    vis_tpl = str(chosen.get("visual_template", "scrapbook_board")).strip()
+    if vis_tpl not in {"scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d"}:
+        vis_tpl = "scrapbook_board"
+    cov_tpl = str(chosen.get("cover_template", "scrapbook_polaroid")).strip()
+    if cov_tpl not in {"scrapbook_polaroid", "dramatic_cutout", "broadcast_gold"}:
+        cov_tpl = "scrapbook_polaroid"
+    cap_style = str(chosen.get("caption_style", "pill_red")).strip()
+    if cap_style not in {"pill_red", "bold_yellow"}:
+        cap_style = "pill_red"
+    bgm_mood = str(chosen.get("bgm_mood", "debate")).strip()
+    if bgm_mood not in {"hype", "suspense", "debate", "triumph"}:
+        bgm_mood = "debate"
+
+    raw_scenes = chosen.get("scenes", [])[:8]
+    scenes = [_safe_scene(s, i) for i, s in enumerate(raw_scenes)]
+
     return ReelScriptPackage(
         mode=mode,
-        topic=str(chosen.get("topic", "Cricket Deep Dive")),
-        cover_headline=str(chosen.get("cover_headline", "CRICKET MASTERCLASS")).upper(),
-        cover_highlight=str(chosen.get("cover_highlight", "")).upper(),
-        cover_eyebrow=str(chosen.get("cover_eyebrow", "CRICKET HISTORY" if mode == "evergreen_history" else "TACTICAL DEEP DIVE")).upper(),
+        topic=str(chosen.get("topic", "Cricket Deep Dive"))[:138],
+        cover_headline=str(chosen.get("cover_headline", "CRICKET MASTERCLASS")).upper()[:70],
+        cover_highlight=str(chosen.get("cover_highlight", "")).upper()[:40],
+        cover_eyebrow=str(chosen.get("cover_eyebrow", "CRICKET MYSTERY" if mode == "evergreen_history" else "CRICKET DEEP DIVE")).upper()[:36],
+        cover_stamp=str(chosen.get("cover_stamp", "")).upper()[:24],
+        cover_stat_pill=str(chosen.get("cover_stat_pill", "")).upper()[:38],
         theme_accent=str(chosen.get("theme_accent", "#F5B800")),
+        visual_template=vis_tpl,  # type: ignore
+        cover_template=cov_tpl,  # type: ignore
+        caption_style=cap_style,  # type: ignore
+        bgm_mood=bgm_mood,  # type: ignore
+        competitor_inspiration=comp_insp,
         scenes=scenes,
         caption=full_cap,
         hashtags=hashtags,
@@ -415,43 +481,45 @@ def produce_reel_script_package(
 
 
 def generate_creator_assistant_ideas(live_items: List[RawFeedItem], trends: TrendBrief) -> List[Dict[str, Any]]:
-    """Meta-AI-Creator-Assistant-style daily brief: Hydrogen invents 4 fresh, ready-to-make Reel ideas
-    (Part-2 sequel + Viral Creator adaptation + Upcoming IPL/Match deep dive + Original debate)
-    and sends them straight to Telegram."""
+    """Daily Creator Assistant Brief: 4 fresh Hinglish Reel ideas combining Competitor Outliers,
+    our own IG Insights, Reddit buzz, and upcoming cricket fixtures -> Telegram."""
     try:
         insights_playbook = refresh_reel_insights_playbook(force=False, notify=False)
     except Exception:
         insights_playbook = read_json("reels_insights_playbook.json", {})
     insights_ctx = _format_insights_context(insights_playbook)
+    competitor_ctx = get_competitor_outlier_context()
     viral_buzz = _scout_viral_creator_buzz(max_items=12)
     headlines = "\n".join(f"- {i.title}" for i in live_items[:8]) or "None."
 
     prompt = (
-        "You are the personal AI Creator Assistant for @zeronoisecricket (just like Meta AI Creator Assistant).\n"
-        "Generate 4 HIGH-POTENTIAL, READY-TO-POST Instagram Reel ideas for today — each engineered to maximize "
-        "LIKES, COMMENTS, SHARES, and FOLLOWS:\n"
-        "  Idea 1: PART-2 SEQUEL / WINNING FORMAT REPEAT based on our top-performing Reels in Insights.\n"
-        "  Idea 2: VIRAL COMPETITOR / FAN DEBATE ADAPTATION from today's hot cricket buzz (e.g., player money/contract question, vs comparison, auction steal).\n"
-        "  Idea 3: UPCOMING IPL 2027 OR NEXT MATCH DEEP DIVE (exact WHY & HOW with stats).\n"
-        "  Idea 4: ORIGINAL WILDCARD / EVERGREEN HOOK that cricket fans will immediately share with friends.\n\n"
+        "You are the personal Hinglish Cricket Creator Assistant for @zeronoisecricket.\n"
+        "Generate 4 HIGH-VIRALITY, READY-TO-MAKE Hinglish Instagram Reel ideas for today:\n"
+        "  Idea 1: COMPETITOR OUTLIER RE-ANGLE (or Part-2 sequel if no competitors added yet).\n"
+        "  Idea 2: SQUAD SHOCK / FAN-WAR DEBATE ('Kyun...?', 'No X?!') for Scrapbook Polaroid style.\n"
+        "  Idea 3: IPL 2027 PLAYING XI / RANKING MATH / VS ROUNDS for Broadcast Data-Viz style.\n"
+        "  Idea 4: COMEBACK / UNTOLD CRICKET MYSTERY ('Ban se ₹6 Cr' / 'Double Toss' style).\n\n"
+        f"{competitor_ctx}\n\n"
         f"OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
         f"LIVE VIRAL CRICKET BUZZ:\n{viral_buzz}\n\n"
         f"LATEST CRICKET HEADLINES:\n{headlines}\n\n"
         'Return strict JSON: {"ideas": [{"title": "...", "why_it_works": "1 crisp sentence", '
-        '"two_sec_hook": "exact 2-second opening text hook", "on_screen_poll": "e.g. Comment A or B", '
-        '"seo_keywords": ["Player", "Team", "IPL 2027"]}]}'
+        '"two_sec_hook": "exact 2-second Hinglish hook", "visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d", '
+        '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
+        '"on_screen_poll": "e.g. Comment A ya B", "seo_keywords": ["Player", "Team", "IPL 2027"]}]}'
     )
     data = call_json(prompt, role="editorial")
     ideas = data.get("ideas", [])[:4]
     write_json("creator_assistant_ideas.json", {"ideas": ideas})
 
     if ideas:
-        lines = ["💡 [HYDROGEN CREATOR ASSISTANT — TODAY'S TOP 4 REEL IDEAS]\n"]
+        lines = ["💡 [CREATOR ASSISTANT — TODAY'S TOP 4 HINGLISH REEL IDEAS]\n"]
         for i, idea in enumerate(ideas, 1):
             kws = ", ".join(idea.get("seo_keywords", [])[:4])
             lines.append(
                 f"{i}. {idea.get('title', '')}\n"
                 f"   Hook (0-2s): \"{idea.get('two_sec_hook', '')}\"\n"
+                f"   Style: {idea.get('visual_template', 'scrapbook_board')} + {idea.get('cover_template', 'scrapbook_polaroid')}\n"
                 f"   Poll: {idea.get('on_screen_poll', '')} | SEO: {kws}\n"
                 f"   Why: {idea.get('why_it_works', '')}"
             )
