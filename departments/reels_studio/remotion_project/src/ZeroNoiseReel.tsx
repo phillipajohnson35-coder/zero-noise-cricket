@@ -319,7 +319,7 @@ const HinglishCaptions: React.FC<{
           display: "inline-flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: 14,
+          gap: 22,
           background: "#FFFFFF",
           borderRadius: 22,
           padding: "16px 32px",
@@ -336,7 +336,7 @@ const HinglishCaptions: React.FC<{
                 fontSize: 44,
                 fontWeight: 900,
                 color: isCurrent ? "#DC2626" : "#111111",
-                transform: isCurrent ? "scale(1.1)" : "scale(1)",
+                transform: isCurrent ? "scale(1.05)" : "scale(1)", padding: "0 4px",
               }}
             >
               {w}
@@ -353,7 +353,7 @@ const HinglishCaptions: React.FC<{
         display: "inline-flex",
         flexWrap: "wrap",
         justifyContent: "center",
-        gap: 16,
+        gap: 24,
         maxWidth: "96%",
       }}
     >
@@ -363,11 +363,11 @@ const HinglishCaptions: React.FC<{
           <span
             key={`${chunkStart}-${i}`}
             style={{
-              fontSize: 52,
+              fontSize: 48,
               fontWeight: 900,
               color: isCurrent ? (accent === "#EF4444" ? "#FACC15" : accent) : "#FFFFFF",
               textShadow: "0 6px 0 #000, 0 -3px 0 #000, 3px 0 0 #000, -3px 0 0 #000, 0 12px 26px rgba(0,0,0,0.9)",
-              transform: isCurrent ? "scale(1.12)" : "scale(1)",
+              transform: isCurrent ? "scale(1.06)" : "scale(1)", padding: "0 4px",
             }}
           >
             {w}
@@ -756,7 +756,7 @@ const AnimatedScene: React.FC<{
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: 14,
+              gap: 22,
               padding: "14px 34px",
               borderRadius: 999,
               background: "#DC2626",
