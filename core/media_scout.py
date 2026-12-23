@@ -1,13 +1,13 @@
 """
-Zero Noise Cricket v2.0 — Context-Locked Real Media & Cutout Scout (Zero-Junk Edition)
-Strict rules:
-  1. Real cricket photographs ONLY (zero AI-generated, anime/cartoon, lifestyle/stock, or city/temple fallbacks).
-  2. In strict_cricket_only=True mode (used for all Reels & Reel Covers):
-     - ONLY accepts images hosted on verified cricket/sports/major Indian news domains.
-     - Rejects random lifestyle, garden, tech, meme, or stock websites outright.
-     - Runs optional Vision cricket-relevance verification so a non-cricket photo NEVER enters a Reel.
-     - Returns None cleanly if no verified cricket photo exists so Remotion renders a purposeful 2D/3D cricket stage.
-  3. Clean rembg player cutout generator for hero milestone posters & dramatic covers.
+Zero Noise Cricket v2.0 — Context-Locked Real Media & Cutout Scout (Zero-Junk + Official Portrait Edition)
+Priority order for real cricketer photos (100% ₹0/month, zero CAPTCHA on GitHub Actions):
+  1. Source article og:image / twitter:image (for breaking news stories)
+  2. Official Wikipedia Cricketer Portrait API (`en.wikipedia.org/w/api.php` -> `originalimage`) —
+     zero bot-blocks on GitHub Actions IPs, verifies the Wikipedia page is actually about a cricketer,
+     and fetches crisp real photos of Virat Kohli, Marco Jansen, Rohit Sharma, MS Dhoni, etc.
+  3. Google Images + Bing Images filtered strictly to verified cricket/sports/IPL franchise domains
+     (ESPNcricinfo/hscicdn, Cricbuzz, BCCI, IPLT20, all 10 IPL franchise sites, major sports news).
+  4. Vision cricket-relevance sanity gate + clean rembg player cutout generator.
 """
 
 from __future__ import annotations
@@ -29,11 +29,12 @@ USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
 )
+WIKI_USER_AGENT = "ZeroNoiseCricketBot/2.0 (https://github.com/phillipajohnson35-coder/zero-noise-cricket)"
 
 BANNED_DOMAINS = (
     "shutterstock.com", "gettyimages.com", "alamy.com", "istockphoto.com",
     "dreamstime.com", "123rf.com", "vecteezy.com", "freepik.com",
-    "pinterest.com", "pinimg.com", "tiktok.com", "wikimedia.org", "wikipedia.org",
+    "pinterest.com", "pinimg.com", "tiktok.com",
     "wikia.nocookie.net", "fandom.com", "imdb.com", "themoviedb.org",
     "rottentomatoes.com", "wallpaperaccess.com", "wallpapercave.com",
     "wallhaven.cc", "alphacoders.com", "peakpx.com", "hdqwalls.com",
@@ -42,7 +43,7 @@ BANNED_DOMAINS = (
     "giphy.com", "unsplash.com", "pexels.com", "pixabay.com",
     "amazon.com", "amazon.in", "flipkart.com", "ebay.com", "etsy.com",
     "walmart.com", "target.com", "homedepot.com", "ikea.com",
-    # Block tourism / landmark / travel hosts (prevents Golden Temple for Punjab Kings, etc.)
+    # Block tourism / landmark / travel hosts
     "tripadvisor.com", "holidify.com", "makemytrip.com", "thrillophilia.com",
     "tourmyindia.com", "lonelyplanet.com", "booking.com", "expedia.com",
     "britannica.com", "incredibleindia.org", "yatra.com", "cleartrip.com",
@@ -63,15 +64,22 @@ BANNED_URL_KEYWORDS = (
 )
 
 TRUSTED_NEWS_HOSTS = (
-    "espncdn.com", "espncricinfo.com", "cricinfo.com", "cricbuzz.com",
-    "bcci.tv", "iplt20.com", "icc-cricket.com", "sportskeeda.com",
-    "crictracker.com", "wisden.com", "cricket.com.au", "skysports.com",
-    "insidesport.in", "revsportz.in", "khelnow.com", "cricketaddictor.com",
-    "aninews.in", "ndtvimg.com", "ndtv.com", "hindustantimes.com",
-    "indianexpress.com", "indiatoday.in", "indiatimes.com", "timesofindia",
-    "news18.com", "thehindu.com", "th-i.thgim.com", "freepressjournal.in",
-    "bbc.co.uk", "bbci.co.uk", "firstpost.com", "livemint.com", "dnaindia.com",
-    "mykhel.com", "onecricket.com", "sportstar.thehindu.com", "zeenews.india.com",
+    "hscicdn.com", "espncdn.com", "espncricinfo.com", "cricinfo.com",
+    "cricbuzz.com", "bcci.tv", "iplt20.com", "icc-cricket.com",
+    "upload.wikimedia.org",
+    # Official IPL Franchise Sites
+    "royalchallengers.com", "chennaisuperkings.com", "mumbaiindians.com",
+    "punjabkingsipl.in", "kkr.in", "rajasthanroyals.com", "delhicapitals.in",
+    "gujarattitansipl.com", "lucknowsupergiants.in", "sunrisershyderabad.in",
+    # Major Cricket & Sports News
+    "sportskeeda.com", "crictracker.com", "wisden.com", "cricket.com.au",
+    "skysports.com", "insidesport.in", "revsportz.in", "khelnow.com",
+    "cricketaddictor.com", "aninews.in", "ndtvimg.com", "ndtv.com",
+    "hindustantimes.com", "indianexpress.com", "indiatoday.in", "indiatimes.com",
+    "timesofindia", "news18.com", "thehindu.com", "th-i.thgim.com",
+    "freepressjournal.in", "bbc.co.uk", "bbci.co.uk", "firstpost.com",
+    "livemint.com", "dnaindia.com", "mykhel.com", "onecricket.com",
+    "sportstar.thehindu.com", "zeenews.india.com",
 )
 
 
@@ -94,6 +102,86 @@ def _host_priority(u: str) -> int:
         if host in low:
             return idx
     return 999
+
+
+def _extract_player_core_name(raw_query: str) -> str:
+    """Extracts a clean player name from queries like 'Virat Kohli India ODI jersey' -> 'Virat Kohli'."""
+    if not raw_query:
+        return ""
+    stop_words = {
+        "cricketer", "cricket", "india", "indian", "ipl", "odi", "t20", "test",
+        "jersey", "blue", "red", "yellow", "match", "action", "photo", "portrait",
+        "batting", "bowling", "celebration", "rcb", "csk", "mi", "pbks", "kkr",
+        "rr", "dc", "gt", "lsg", "srh", "2025", "2026", "2027", "world", "cup",
+        "team", "squad", "captain", "player", "players", "vs", "playing", "xi",
+    }
+    tokens = [t.strip(",.?!()") for t in raw_query.split()]
+    kept = []
+    for t in tokens:
+        if not t:
+            continue
+        if t.lower() in stop_words:
+            if len(kept) >= 2:
+                break
+            continue
+        kept.append(t)
+        if len(kept) >= 3:
+            break
+    return " ".join(kept).strip()
+
+
+def fetch_wikipedia_cricketer_portrait_urls(player_query: str) -> List[str]:
+    """Queries Wikipedia's official API (zero CAPTCHA/bot-block on GitHub Actions!) to fetch the
+    real verified high-res portrait of a cricketer like Virat Kohli or Marco Jansen."""
+    name = _extract_player_core_name(player_query)
+    if not name or len(name) < 4:
+        return []
+    headers = {"User-Agent": WIKI_USER_AGENT}
+    urls: List[str] = []
+    try:
+        # 1. Search Wikipedia specifically for '<player> cricketer'
+        sr = requests.get(
+            "https://en.wikipedia.org/w/api.php",
+            params={
+                "action": "query",
+                "list": "search",
+                "srsearch": f"{name} cricketer",
+                "srlimit": 3,
+                "format": "json",
+            },
+            headers=headers,
+            timeout=10,
+        )
+        if sr.status_code != 200:
+            return []
+        hits = sr.json().get("query", {}).get("search", []) or []
+        for hit in hits:
+            title = str(hit.get("title", "")).strip()
+            snippet = str(hit.get("snippet", "")).lower()
+            if not title:
+                continue
+            # Ensure the matched Wikipedia page is actually about cricket
+            if not any(k in snippet or k in title.lower() for k in ("cricket", "ipl", "bowler", "batter", "batsman", "wicket")):
+                continue
+            # Fetch page summary + originalimage via Wikipedia REST API
+            enc_title = urllib.parse.quote(title.replace(" ", "_"))
+            summ = requests.get(
+                f"https://en.wikipedia.org/api/rest_v1/page/summary/{enc_title}",
+                headers=headers,
+                timeout=10,
+            )
+            if summ.status_code != 200:
+                continue
+            sd = summ.json()
+            for key in ("originalimage", "thumbnail"):
+                src = (sd.get(key) or {}).get("source", "")
+                if src and _is_valid_image_url(src, strict_cricket_only=True) and src not in urls:
+                    urls.append(src)
+            if urls:
+                break
+    except Exception:
+        pass
+    return urls[:3]
 
 
 def extract_article_og_image(source_url: str, strict_cricket_only: bool = False) -> List[str]:
@@ -149,9 +237,10 @@ def build_action_queries(story: ClassifiedStory, qa_hint: str = "") -> List[str]
             f"{spk} cricketer speaking {team}",
         ])
     elif player:
+        core_name = _extract_player_core_name(player) or player
         queries.extend([
-            f"{player} cricketer {jersey} match photo{hint_suffix}".strip(),
-            f"{player} India IPL cricketer portrait jersey".strip(),
+            f"{core_name} cricketer {jersey} photo{hint_suffix}".strip(),
+            f"{core_name} cricket player IPL India",
         ])
     else:
         clean_hl = re.sub(r"\s*[-|]\s*[A-Za-z0-9 .]+$", "", story.raw_headline or "").strip()
@@ -174,7 +263,7 @@ def build_action_queries(story: ClassifiedStory, qa_hint: str = "") -> List[str]
     return deduped
 
 
-def search_google_image_urls(query: str, max_urls: int = 14, strict_cricket_only: bool = False) -> List[str]:
+def search_google_image_urls(query: str, max_urls: int = 16, strict_cricket_only: bool = False) -> List[str]:
     """Scrapes high-res image URLs from Google Images search results."""
     url = f"https://www.google.com/search?tbm=isch&udm=2&q={urllib.parse.quote_plus(query)}&hl=en&gl=in"
     headers = {
@@ -207,7 +296,7 @@ def search_google_image_urls(query: str, max_urls: int = 14, strict_cricket_only
         return []
 
 
-def search_bing_image_urls(query: str, max_urls: int = 14, strict_cricket_only: bool = False) -> List[str]:
+def search_bing_image_urls(query: str, max_urls: int = 16, strict_cricket_only: bool = False) -> List[str]:
     url = f"https://www.bing.com/images/search?q={urllib.parse.quote_plus(query)}&form=HDRSC2&first=1"
     try:
         resp = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=12)
@@ -230,23 +319,22 @@ def search_bing_image_urls(query: str, max_urls: int = 14, strict_cricket_only: 
         return []
 
 
-def _is_color_and_high_res(img: Image.Image, min_w: int = 560, min_h: int = 360) -> Tuple[bool, str]:
+def _is_color_and_high_res(img: Image.Image, min_w: int = 420, min_h: int = 320) -> Tuple[bool, str]:
     w, h = img.size
     if w < min_w or h < min_h:
         return False, f"too_small ({w}x{h})"
     ratio = w / max(1, h)
-    if ratio < 0.50 or ratio > 2.45:
+    if ratio < 0.45 or ratio > 2.5:
         return False, f"bad_aspect ({ratio:.2f})"
     hsv = img.convert("RGB").resize((120, 120)).convert("HSV")
     avg_sat = ImageStat.Stat(hsv).mean[1]
-    if avg_sat < 14.0:
+    if avg_sat < 12.0:
         return False, f"grayscale_or_archival (sat={avg_sat:.1f})"
     return True, "ok"
 
 
 def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "") -> bool:
-    """Fast Vision sanity gate: confirms the downloaded image is actually a real cricket photo (not a random portrait/plant/monitor/meme).
-    Gracefully returns True if Vision APIs are rate-limited (since strict_cricket_only already enforces trusted sports domains)."""
+    """Fast Vision sanity gate: confirms the downloaded image is actually a real cricket photo."""
     try:
         from core.key_pool import call_json
 
@@ -255,7 +343,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "") -
             f"EXPECTED CRICKET SUBJECT: {subject_hint or 'cricket player or match'}\n"
             "Return strict JSON: {\"is_cricket_photo\": true/false, \"reason\": \"short 5-word reason\"}\n"
             "Set is_cricket_photo=false if it is a random non-cricket person, stock model, plant, monitor, bridge, "
-            "building, temple, cartoon/meme, or completely unrelated to cricket."
+            "building, temple, cartoon/meme, or AI-generated illustration."
         )
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
@@ -274,8 +362,9 @@ def _try_download_candidates(
     vision_checks = 0
     for u in urls:
         try:
-            r = requests.get(u, headers={"User-Agent": USER_AGENT}, timeout=10)
-            if r.status_code != 200 or len(r.content) < 22_000:
+            hdrs = {"User-Agent": WIKI_USER_AGENT if "wikimedia.org" in u else USER_AGENT}
+            r = requests.get(u, headers=hdrs, timeout=12)
+            if r.status_code != 200 or len(r.content) < 15_000:
                 continue
             img = Image.open(io.BytesIO(r.content))
             ok, _ = _is_color_and_high_res(img)
@@ -302,27 +391,34 @@ def download_verified_photo(
     strict_cricket_only: bool = False,
     verify_vision: bool = False,
 ) -> Optional[Path]:
-    """Downloads the best high-res real cricket photo: article og:image -> Google Images -> Bing Images.
-    When strict_cricket_only=True, ONLY trusted cricket/sports/news hosts are allowed (zero random web junk)."""
+    """Downloads the best high-res real cricket photo:
+    article og:image -> Wikipedia Cricketer Portrait API -> Bing Images -> Google Images."""
     out_dir.mkdir(parents=True, exist_ok=True)
     subject_hint = story.player_name or story.team_a or story.raw_headline
 
-    # 1. First try the source article's own primary news photo (skip if qa_hint asked to replace it)
+    # 1. Source article og:image (skip if qa_hint asked to replace it)
     if not qa_hint.strip() and story.source_url:
         og_urls = extract_article_og_image(story.source_url, strict_cricket_only=strict_cricket_only)
         got = _try_download_candidates(og_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint)
         if got:
             return got
 
-    # 2. Search Google Images first, then Bing Images, starting with cricket-anchored queries
-    queries = build_action_queries(story, qa_hint=qa_hint)
-    for q in queries:
-        google_urls = search_google_image_urls(q, max_urls=14, strict_cricket_only=strict_cricket_only)
-        got = _try_download_candidates(google_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint)
+    # 2. Official Wikipedia Cricketer Portrait API (zero bot-blocks on GitHub Actions IPs!)
+    if story.player_name.strip():
+        wiki_urls = fetch_wikipedia_cricketer_portrait_urls(story.player_name)
+        got = _try_download_candidates(wiki_urls, out_dir, verify_vision=False, subject_hint=subject_hint)
         if got:
             return got
-        bing_urls = search_bing_image_urls(q, max_urls=14, strict_cricket_only=strict_cricket_only)
+
+    # 3. Bing Images (more reliable on GitHub Actions IPs) + Google Images on trusted cricket hosts
+    queries = build_action_queries(story, qa_hint=qa_hint)
+    for q in queries:
+        bing_urls = search_bing_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
         got = _try_download_candidates(bing_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint)
+        if got:
+            return got
+        google_urls = search_google_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
+        got = _try_download_candidates(google_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint)
         if got:
             return got
     return None
@@ -347,7 +443,6 @@ def make_clean_cutout(photo_path: Path, out_path: Path, rim_color: Tuple[int, in
         if non_empty / max(1, cut_img.width * cut_img.height) < 0.14:
             return None
 
-        # Subtle soft rim light instead of thick white sticker border
         pad = 10
         canvas = Image.new("RGBA", (cut_img.width + pad * 2, cut_img.height + pad * 2), (0, 0, 0, 0))
         mask = alpha.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(3))
