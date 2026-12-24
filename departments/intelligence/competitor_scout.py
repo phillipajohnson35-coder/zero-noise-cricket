@@ -254,24 +254,34 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
     reangled_ideas: List[Dict[str, Any]] = []
     if top_raw:
         prompt = (
-            "You are the Viral Cricket Reels Strategist for @zeronoisecricket.\n"
+            "You are the Viral Cricket Reels Creative Director & Motion-Design Strategist for @zeronoisecricket.\n"
             "Below are REAL COMPETITOR OUTLIER REELS that just outperformed their own channel medians by 2x-10x+:\n"
             f"{json.dumps(top_raw, indent=2)}\n\n"
-            "Analyze WHY each outlier popped (hook curiosity gap, fan debate, squad shock, auction/money angle, or untold story) "
-            "and invent 4 ORIGINAL, FRESH Hinglish Reel blueprints for @zeronoisecricket (NEVER copy word-for-word — "
-            "adapt the winning formula with sharper stats, deeper storytelling, or today's fresher angle).\n\n"
+            "Deeply reverse-engineer WHY each outlier went viral — not just its hook, but its FULL creative execution: "
+            "topic framing, script pacing, scene-by-scene visual structure, motion graphics treatment, and animation rhythm. "
+            "Then invent 4 ORIGINAL, FRESH Hinglish Reel blueprints for @zeronoisecricket (NEVER copy word-for-word — "
+            "take inspiration from their winning topic, script structure, scenes, motion graphics, and animations with sharper live stats).\n\n"
             'Return strict JSON: {"blueprints": [{"source_handle": "@...", "outlier_multiplier": 3.4, '
             '"original_topic": "fresh Hinglish/English viral cricket topic", '
             '"why_it_popped": "1 short sentence", '
             '"two_sec_hinglish_hook": "punchy 2-second Hinglish hook", '
+            '"script_pacing": "e.g. 22s punchy 4-beat rapid-fire: Shock Hook -> Numeric Stat Proof -> Twist -> Debate Poll", '
+            '"scene_blueprint": ["vs_split", "stat_bar", "photo_cutout", "poll_end"], '
+            '"motion_graphics_style": "e.g. Kinetic numeric stat bars + floating player cutouts + red-stamp pop-ins + Ken Burns zoom", '
+            '"animation_styles": ["zoom_punch", "slam_in", "slide_reveal", "zoom_punch"], '
             '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d", '
             '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
+            '"bgm_mood": "hype|suspense|debate|triumph", '
             '"poll_cta": "short 3-5 word Hinglish poll like COMMENT A YA B", '
             '"seo_keywords": ["Player", "Team", "IPL 2027"]}]}'
         )
         try:
             ai = call_json(prompt, role="editorial")
-            reangled_ideas = ai.get("blueprints", [])[:4]
+            if isinstance(ai, list):
+                reangled_ideas = [x for x in ai if isinstance(x, dict)][:4]
+            elif isinstance(ai, dict):
+                raw_bp = ai.get("blueprints", [])
+                reangled_ideas = [x for x in raw_bp if isinstance(x, dict)][:4] if isinstance(raw_bp, list) else []
         except Exception:
             pass
 
@@ -300,10 +310,13 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
         if reangled_ideas:
             lines.append("\n💡 ORIGINAL HINGLISH ANGLES FOR @ZERONOISECRICKET:")
             for idx, bp in enumerate(reangled_ideas[:3], 1):
+                scenes_txt = " -> ".join(bp.get("scene_blueprint") or [])
                 lines.append(
                     f"{idx}. {bp.get('original_topic', '')}\n"
                     f"   Hook: \"{bp.get('two_sec_hinglish_hook', '')}\"\n"
-                    f"   Template: {bp.get('visual_template', 'scrapbook_board')} | Cover: {bp.get('cover_template', 'scrapbook_polaroid')}"
+                    f"   Pacing: {bp.get('script_pacing', '15-30s tight punchy')}\n"
+                    f"   Scenes & Motion: {scenes_txt or bp.get('visual_template', 'broadcast_dataviz')} | {bp.get('motion_graphics_style', '')[:90]}\n"
+                    f"   Template: {bp.get('visual_template', 'broadcast_dataviz')} | Cover: {bp.get('cover_template', 'broadcast_gold')}"
                 )
         if errors:
             lines.append(f"\n⚠️ Skipped (private/personal or rate limit): {', '.join(errors[:3])}")
@@ -313,17 +326,23 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
 
 
 def get_competitor_outlier_context() -> str:
-    """Formats cached competitor outlier blueprints for injection into Script Studio & Daily Reports."""
+    """Formats cached competitor outlier blueprints (topic, script pacing, scenes, motion graphics, animations) for Script Studio."""
     data = read_json(OUTLIERS_FILE, {})
     bps = data.get("reangled_blueprints", [])
     if not bps:
         return "No competitor outliers scanned yet (add handles via Telegram /competitors add @handle)."
-    lines = ["PROVEN COMPETITOR OUTLIER PATTERNS (RE-ANGLED FRESH FOR US):"]
+    lines = ["PROVEN COMPETITOR OUTLIER CREATIVE BLUEPRINTS (TAKE INSPIRATION FOR TOPIC, SCRIPT PACING, SCENES, MOTION GRAPHICS & ANIMATIONS):"]
     for bp in bps[:4]:
+        scenes_seq = " -> ".join(bp.get("scene_blueprint") or []) or "vs_split -> stat_bar -> photo_polaroid -> poll_end"
+        anims_seq = ", ".join(bp.get("animation_styles") or []) or "zoom_punch, slam_in, slide_reveal"
         lines.append(
             f"- [{bp.get('source_handle', '')} {bp.get('outlier_multiplier', '')}x outlier] "
             f"Topic: {bp.get('original_topic', '')} | Hook: {bp.get('two_sec_hinglish_hook', '')} "
-            f"| Style: {bp.get('visual_template', 'scrapbook_board')} + {bp.get('cover_template', 'scrapbook_polaroid')} "
+            f"| Script Pacing: {bp.get('script_pacing', '20-28s tight 4-5 beat proof')} "
+            f"| Scene Sequence: {scenes_seq} "
+            f"| Motion Graphics: {bp.get('motion_graphics_style', 'Kinetic stat bars + Ken Burns photo cards')} "
+            f"| Animations: {anims_seq} "
+            f"| Theme: {bp.get('visual_template', 'broadcast_dataviz')} + {bp.get('cover_template', 'broadcast_gold')} (BGM: {bp.get('bgm_mood', 'debate')}) "
             f"| Why: {bp.get('why_it_popped', '')}"
         )
     return "\n".join(lines)
