@@ -258,20 +258,49 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
         return 1
 
     vid_url = upload_video_to_cloudinary(final_mp4)
+    cover_url = upload_to_cloudinary(final_cover)
+    draft_id = uuid.uuid4().hex[:8]
+    drafts = read_json("pending_reel_drafts.json", {})
+    if not isinstance(drafts, dict):
+        drafts = {}
+    drafts[draft_id] = {
+        "draft_id": draft_id,
+        "topic": final_pkg.topic,
+        "headline": final_pkg.cover_headline,
+        "mode": mode,
+        "video_url": vid_url,
+        "cover_url": cover_url,
+        "caption": final_pkg.caption,
+        "status": "pending",
+    }
+    # Keep latest 25 drafts to keep state compact
+    if len(drafts) > 25:
+        for old_k in list(drafts.keys())[:-25]:
+            drafts.pop(old_k, None)
+    write_json("pending_reel_drafts.json", drafts)
+
     header = (
         f"🎬 [HINGLISH REEL DRAFT] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
         if not qa_warning_note
         else f"🎬 [HINGLISH REEL DRAFT — QA NOTE] {final_pkg.cover_headline} ({mode}) | QA: {verdict.overall_score}/10"
     )
     insp_line = f"Outlier Inspiration: {final_pkg.competitor_inspiration}\n" if final_pkg.competitor_inspiration else ""
+    buttons = {
+        "inline_keyboard": [
+            [
+                {"text": "✅ Approve & Post Now", "callback_data": f"approve_reel:{draft_id}"},
+                {"text": "❌ Reject", "callback_data": f"reject_reel:{draft_id}"},
+            ]
+        ]
+    }
     notify_telegram(
         f"{header}\n"
         f"Style: {final_pkg.visual_template} | Cover: {final_pkg.cover_template} | BGM: {final_pkg.bgm_mood}\n"
         f"{insp_line}"
         f"{qa_warning_note}"
-        f"SEO: {', '.join(final_pkg.seo_keywords[:5])}\n"
-        f"Video: {vid_url}\n\nCaption:\n{final_pkg.caption[:600]}",
+        f"Video: {vid_url}\n\n{final_pkg.caption[:620]}",
         photo_path=final_cover,
+        reply_markup=buttons,
     )
     return 1
 
@@ -291,11 +320,78 @@ def run_hype_studio_cycle(dry_run: bool = False) -> int:
         return 1
 
     vid_url = upload_video_to_cloudinary(mp4)
+    cover_url = upload_to_cloudinary(cover)
+    draft_id = uuid.uuid4().hex[:8]
+    drafts = read_json("pending_reel_drafts.json", {})
+    if not isinstance(drafts, dict):
+        drafts = {}
+    drafts[draft_id] = {
+        "draft_id": draft_id,
+        "topic": f"{pkg.player_name} {pkg.cover_headline}",
+        "headline": pkg.cover_headline,
+        "mode": pkg.mode,
+        "video_url": vid_url,
+        "cover_url": cover_url,
+        "caption": pkg.caption,
+        "status": "pending",
+    }
+    write_json("pending_reel_drafts.json", drafts)
+    buttons = {
+        "inline_keyboard": [
+            [
+                {"text": "✅ Approve & Post Now", "callback_data": f"approve_reel:{draft_id}"},
+                {"text": "❌ Reject", "callback_data": f"reject_reel:{draft_id}"},
+            ]
+        ]
+    }
     notify_telegram(
-        f"🔥 [v2.0 HYPE REEL DRAFT — NOT PUBLISHED] {pkg.player_name} ({pkg.mode}) | QA: {verdict.overall_score}/10\n"
-        f"Video: {vid_url}\n\nCaption:\n{pkg.caption[:600]}",
+        f"🔥 [v2.0 HYPE REEL DRAFT] {pkg.player_name} ({pkg.mode}) | QA: {verdict.overall_score}/10\n"
+        f"Video: {vid_url}\n\n{pkg.caption[:620]}",
         photo_path=cover,
+        reply_markup=buttons,
     )
+    return 1
+
+
+def run_approve_reel_cycle(draft_id: str, dry_run: bool = False) -> int:
+    draft_id = (draft_id or "").strip()
+    drafts = read_json("pending_reel_drafts.json", {})
+    if not isinstance(drafts, dict) or draft_id not in drafts:
+        notify_telegram(f"⚠️ Draft `{draft_id}` not found or already expired.")
+        return 0
+    draft = drafts[draft_id]
+    if draft.get("status") == "published":
+        notify_telegram(f"ℹ️ Reel `{draft.get('headline', draft_id)}` was already published.")
+        return 0
+    if dry_run:
+        return 1
+    res = publish_reel_to_instagram_and_facebook(
+        video_url=draft["video_url"],
+        cover_url=draft.get("cover_url", ""),
+        caption=draft["caption"],
+    )
+    draft["status"] = "published"
+    draft["ig_id"] = res.get("ig_id", "")
+    draft["fb_id"] = res.get("fb_id", "")
+    write_json("pending_reel_drafts.json", drafts)
+    record_published_story(draft.get("topic", draft_id), "reel", ig_id=res.get("ig_id", ""))
+    notify_telegram(
+        f"✅ [REEL PUBLISHED LIVE WITH COVER!]\n"
+        f"Title: {draft.get('headline', '')}\n"
+        f"Instagram ID: {res.get('ig_id') or 'N/A'} | Facebook ID: {res.get('fb_id') or 'N/A'}"
+    )
+    return 1
+
+
+def run_reject_reel_cycle(draft_id: str) -> int:
+    draft_id = (draft_id or "").strip()
+    drafts = read_json("pending_reel_drafts.json", {})
+    if isinstance(drafts, dict) and draft_id in drafts:
+        drafts[draft_id]["status"] = "rejected"
+        write_json("pending_reel_drafts.json", drafts)
+        notify_telegram(f"❌ Rejected Reel draft: {drafts[draft_id].get('headline', draft_id)} — will NOT be uploaded.")
+    else:
+        notify_telegram(f"❌ Draft `{draft_id}` rejected.")
     return 1
 
 
@@ -385,6 +481,7 @@ def main() -> None:
             "competitor_scout", "manage_competitors",
             "midweek_pulse", "weekly_board", "manual_learn", "manual_photo",
             "brand_desk", "set_target", "reel_insights_learn", "creator_ideas",
+            "approve_reel", "reject_reel",
         ],
     )
     parser.add_argument("--payload", default="")
@@ -453,6 +550,14 @@ def main() -> None:
         refresh_reel_insights_playbook(force=True, notify=True)
     elif args.job == "creator_ideas":
         generate_creator_assistant_ideas(fetch_fresh_cricket_items(max_age_hours=24.0, limit=10), load_active_trends())
+    elif args.job == "approve_reel":
+        try:
+            run_approve_reel_cycle(args.payload, dry_run=args.dry_run)
+        except Exception as exc:
+            notify_telegram(f"⚠️ [REEL PUBLISH FAILED] {type(exc).__name__}: {str(exc)[:300]}")
+            raise
+    elif args.job == "reject_reel":
+        run_reject_reel_cycle(args.payload)
 
 
 if __name__ == "__main__":
