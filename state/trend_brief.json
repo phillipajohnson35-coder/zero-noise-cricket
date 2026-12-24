@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-24T18:00:54.091994+00:00",
+  "updated_at": "2026-12-24T21:00:42.066313+00:00",
   "trends": [
     {
-      "trend_name": "IPL vs PSL Financial Reality Check",
+      "trend_name": "PSL vs IPL Financial Flex",
       "category": "cricket",
-      "format_hint": "Side-by-side comparison meme or green screen breakdown reel highlighting salary gaps and expert quotes from Mushtaq Ahmed.",
-      "cricket_angle": "Focuses on the massive economic divide, player priorities, and why everyone wants a piece of the IPL pie.",
-      "comment_joke_hook": "Bro compared pocket money to Reliance Industries 💀"
+      "format_hint": "Side-by-side comparison meme or expectation vs reality reel",
+      "cricket_angle": "Using the recent PSL vs IPL owner controversies and Mitchell Marsh choosing PSL over IPL to highlight the massive valuation gap.",
+      "comment_joke_hook": "Bro chose EMI over full payment package 💀"
     },
     {
-      "trend_name": "Mitchell Marsh PSL Choice Honesty",
+      "trend_name": "Vaibhav Sooryavanshi Google Search Hype",
       "category": "cricket",
-      "format_hint": "POV meme using a clip of someone choosing the heavier bag of cash with an audio saying 'I had to do it'.",
-      "cricket_angle": "Mocking or understanding foreign players picking leagues purely based on the bag while Ricky Ponting worries about CA contracts.",
-      "comment_joke_hook": "Bro said 'It's not about passion, it's about the math' 😭"
+      "format_hint": "Fast-paced editing reel showing the rise of Gen-Z prodigies in Indian cricket",
+      "cricket_angle": "Capitalizing on the teen sensation being among the most searched Indian cricketers on Google in 2026.",
+      "comment_joke_hook": "Bro is searching his own name on Google during study time"
     },
     {
-      "trend_name": "Ben Stokes Meets MS Dhoni For The First Time",
+      "trend_name": "Ricky Ponting Contract Drama",
       "category": "cricket",
-      "format_hint": "Storytelling carousel or text-on-screen reel breaking down Stokes being starstruck and confused during an IPL ad shoot.",
-      "cricket_angle": "Capturing the surreal aura of MS Dhoni through the eyes of elite international test captains like Ben Stokes.",
-      "comment_joke_hook": "Even Test cricket legends turn into fanboys in front of Thala"
+      "format_hint": "POV carousel or reaction meme format",
+      "cricket_angle": "Focusing on Ponting questioning Cricket Australia contracts amidst the lucrative T20 league ecosystem.",
+      "comment_joke_hook": "Punter calculating total auction purse in his sleep"
     },
     {
-      "trend_name": "Vaibhav Sooryavanshi Google Search Boom",
-      "category": "cricket",
-      "format_hint": "Rapid-cut edit of young prodigies dominating internet searches alongside veterans like Virat Kohli.",
-      "cricket_angle": "Highlighting the teenage sensation breaking into most-searched lists and taking Indian cricket by storm.",
-      "comment_joke_hook": "Bro is searching his own name to check his net worth at age 15 🔥"
+      "trend_name": "The 'My Wife And I...' Explanation Meme",
+      "category": "pop_culture",
+      "format_hint": "Text-on-screen reel using Mitchell Marsh's lifestyle reasoning for league choice",
+      "cricket_angle": "Parodying players giving overly polite, PR-trained reasons for chasing big money in franchise leagues.",
+      "comment_joke_hook": "My bank account and I mutually decided to ignore loyalty"
     },
     {
-      "trend_name": "ECB and NOC Conspiracy Theories",
-      "category": "cricket",
-      "format_hint": "Conspiracy board meme template tracking why players get denied NOCs while IPL grabs all headlines.",
-      "cricket_angle": "Translating administrative drama and PSL owner rants into pure Indian Premier League supremacy memes.",
-      "comment_joke_hook": "Every time someone cries about IPL dominance, MS Dhoni hits a helicopter shot in background"
+      "trend_name": "2026 Viral Moments Recap",
+      "category": "meme",
+      "format_hint": "Photo dump carousel with chaotic crop of random internet news",
+      "cricket_angle": "Blending bizarre internet freakouts and viral news with crazy cricket Twitter moments from 2026.",
+      "comment_joke_hook": "Average day in Indian cricket Twitter timeline"
     }
   ]
 }
