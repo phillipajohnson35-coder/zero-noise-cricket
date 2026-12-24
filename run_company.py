@@ -237,8 +237,11 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
     best_fallback = None  # (score, mp4, cover, pkg, verdict)
 
     for attempt in range(1, MAX_QA_RETRIES + 1):
+        print(f"[REEL] Starting attempt {attempt} ({mode})...", flush=True)
         mp4, cover, pkg = produce_remotion_reel(mode, items, trends, work_dir / f"attempt_{attempt}", qa_feedback=qa_feedback)
+        print(f"[REEL] Running Vision QA on cover for attempt {attempt}...", flush=True)
         verdict = inspect_carousel_before_publish(cover, pkg.topic, pkg.caption)
+        print(f"[REEL] Vision QA result: {verdict.overall_score}/10 (passed={verdict.passed})", flush=True)
         if best_fallback is None or verdict.overall_score >= best_fallback[0]:
             best_fallback = (verdict.overall_score, mp4, cover, pkg, verdict)
         if verdict.passed:
@@ -257,8 +260,10 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
     if dry_run or os.environ.get("DRY_RUN", "").lower() == "true":
         return 1
 
+    print("[REEL] Uploading video & cover to Cloudinary...", flush=True)
     vid_url = upload_video_to_cloudinary(final_mp4)
     cover_url = upload_to_cloudinary(final_cover)
+    print("[REEL] Uploaded cleanly — delivering draft to Telegram with Approve/Reject buttons...", flush=True)
     draft_id = uuid.uuid4().hex[:8]
     drafts = read_json("pending_reel_drafts.json", {})
     if not isinstance(drafts, dict):
