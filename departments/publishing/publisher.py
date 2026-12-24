@@ -101,6 +101,22 @@ def publish_to_instagram_and_facebook(image_url: str, caption: str) -> Dict[str,
     return result
 
 
+def _prepare_telegram_photo(photo_path: Path) -> Path:
+    """Compresses oversized PNGs to a crisp JPEG (< 2MB) so Telegram sendPhoto never rejects or times out."""
+    try:
+        if photo_path.stat().st_size <= 2_500_000 and photo_path.suffix.lower() in (".jpg", ".jpeg"):
+            return photo_path
+        from PIL import Image
+        jpg_path = photo_path.with_name(f"{photo_path.stem}_tg.jpg")
+        with Image.open(photo_path) as im:
+            im.convert("RGB").save(jpg_path, format="JPEG", quality=88, optimize=True)
+        if jpg_path.exists() and jpg_path.stat().st_size > 10_000:
+            return jpg_path
+    except Exception:
+        pass
+    return photo_path
+
+
 def notify_telegram(
     text: str,
     photo_path: Optional[Path] = None,
@@ -109,30 +125,48 @@ def notify_telegram(
     bot = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
     if not bot or not chat_id:
+        print("[Telegram] Skipped: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID missing", flush=True)
         return
-    try:
-        if photo_path and photo_path.exists():
-            data = {"chat_id": chat_id, "caption": text[:1000]}
+
+    sent_photo = False
+    if photo_path and photo_path.exists():
+        try:
+            upload_path = _prepare_telegram_photo(photo_path)
+            # Keep caption safely <= 940 chars so multi-byte emojis never breach Telegram's 1024 UTF-16 limit
+            data = {"chat_id": chat_id, "caption": text[:940]}
             if reply_markup:
                 data["reply_markup"] = json.dumps(reply_markup)
-            with photo_path.open("rb") as f:
-                requests.post(
+            with upload_path.open("rb") as f:
+                resp = requests.post(
                     f"https://api.telegram.org/bot{bot}/sendPhoto",
                     data=data,
                     files={"photo": f},
-                    timeout=20,
+                    timeout=35,
                 )
-        else:
+            if resp.status_code == 200:
+                print("[Telegram] sendPhoto delivered OK", flush=True)
+                sent_photo = True
+            else:
+                print(f"[Telegram] sendPhoto failed ({resp.status_code}): {resp.text[:300]} -> falling back to sendMessage", flush=True)
+        except Exception as e:
+            print(f"[Telegram] sendPhoto exception: {e} -> falling back to sendMessage", flush=True)
+
+    if not sent_photo:
+        try:
             payload = {"chat_id": chat_id, "text": text[:4000]}
             if reply_markup:
                 payload["reply_markup"] = reply_markup
-            requests.post(
+            resp = requests.post(
                 f"https://api.telegram.org/bot{bot}/sendMessage",
                 json=payload,
-                timeout=15,
+                timeout=25,
             )
-    except Exception:
-        pass
+            if resp.status_code == 200:
+                print("[Telegram] sendMessage delivered OK", flush=True)
+            else:
+                print(f"[Telegram] sendMessage failed ({resp.status_code}): {resp.text[:300]}", flush=True)
+        except Exception as e:
+            print(f"[Telegram] sendMessage exception: {e}", flush=True)
 
 
 def publish_carousel_to_instagram_and_facebook(image_urls: list[str], caption: str) -> Dict[str, str]:
