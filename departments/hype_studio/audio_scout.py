@@ -74,30 +74,48 @@ def fetch_real_mood_audio(mood: str, work_dir: Path) -> Tuple[Optional[Path], st
         + [q for q in fallback_pool if q not in recent_set][:6]
     )
 
-    for idx, query in enumerate(candidates):
+    # Broad SoundCloud-friendly fallback terms (SoundCloud never triggers GitHub Actions YouTube bot-checks)
+    broad_sc_terms = [
+        "phonk beat instrumental",
+        "epic cinematic orchestral trailer",
+        "dark motivation ambient instrumental",
+        "indian hip hop instrumental beat",
+    ]
+    all_queries = candidates + broad_sc_terms
+
+    for idx, query in enumerate(all_queries):
         out_tpl = str(work_dir / f"track_{idx}.%(ext)s")
-        try:
-            subprocess.run(
-                [
-                    "yt-dlp",
-                    "--no-playlist",
-                    "-f", "bestaudio/best",
-                    "-x", "--audio-format", "mp3",
-                    "--match-filter", "duration >= 20 & duration <= 300",
-                    "-o", out_tpl,
-                    f"ytsearch1:{query}",
-                ],
-                check=True,
-                capture_output=True,
-                timeout=45,
-            )
-            mp3 = work_dir / f"track_{idx}.mp3"
-            if mp3.exists() and mp3.stat().st_size > 40_000:
-                recent.append(query)
-                write_json("hype_song_cooldown.json", recent[-40:])
-                return mp3, query
-        except Exception:
-            continue
+        # Try SoundCloud first (reliable on cloud runners), then YouTube with android/tv_embedded client
+        attempts = [
+            [
+                "yt-dlp", "--no-playlist", "-f", "bestaudio/best",
+                "-x", "--audio-format", "mp3",
+                "--match-filter", "duration >= 18 & duration <= 360",
+                "-o", out_tpl,
+                f"scsearch2:{query}",
+            ],
+            [
+                "yt-dlp", "--no-playlist",
+                "--extractor-args", "youtube:player_client=android,tv_embedded",
+                "--geo-bypass",
+                "-f", "bestaudio/best",
+                "-x", "--audio-format", "mp3",
+                "--match-filter", "duration >= 18 & duration <= 360",
+                "-o", out_tpl,
+                f"ytsearch2:{query}",
+            ],
+        ]
+        for cmd in attempts:
+            try:
+                subprocess.run(cmd, check=True, capture_output=True, timeout=45)
+                mp3 = work_dir / f"track_{idx}.mp3"
+                if mp3.exists() and mp3.stat().st_size > 35_000:
+                    recent.append(query)
+                    write_json("hype_song_cooldown.json", recent[-40:])
+                    print(f"[Hype Audio] Downloaded real mood track: {query}", flush=True)
+                    return mp3, query
+            except Exception:
+                continue
 
     return None, ""
 
