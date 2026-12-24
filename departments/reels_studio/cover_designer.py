@@ -252,6 +252,7 @@ def _build_dramatic_cutout_cover(
     bg_photo: Optional[Path],
     cutout_photo: Optional[Path],
     player_label: str,
+    extra_cutouts: Optional[List[Path]] = None,
 ) -> str:
     line1, line2 = _split_headline(pkg.cover_headline, pkg.cover_highlight)
     accent = pkg.theme_accent or "#EF4444"
@@ -261,11 +262,30 @@ def _build_dramatic_cutout_cover(
     stat_pill = (pkg.cover_stat_pill or pkg.cover_eyebrow or "").upper()[:36]
     name_bar = (player_label or (pkg.seo_keywords[0] if pkg.seo_keywords else "CRICKET")).upper()[:26]
 
-    hero_html = (
-        f'<div class="cutout"><img src="{cut_uri}" alt="hero" /></div>'
-        if cut_uri
-        else f'<div class="cutout">{_jersey_polaroid_svg(name_bar, "18", "#B91C1C", "#FACC15")}</div>'
-    )
+    cut_list = [p for p in ([cutout_photo] if cutout_photo else []) + (extra_cutouts or []) if p and p.exists()]
+    # Deduplicate cutouts by hash
+    uniq_cuts = []
+    seen_ch = set()
+    for cp in cut_list:
+        h = hashlib.md5(cp.read_bytes()).hexdigest()
+        if h not in seen_ch:
+            seen_ch.add(h)
+            uniq_cuts.append(_uri(cp))
+
+    if len(uniq_cuts) >= 2:
+        hero_html = (
+            '<div class="dual-cutouts">'
+            f'  <img class="cut-left" src="{uniq_cuts[0]}" alt="p1" />'
+            '  <div class="vs-orb">VS</div>'
+            f'  <img class="cut-right" src="{uniq_cuts[1]}" alt="p2" />'
+            '</div>'
+        )
+    elif len(uniq_cuts) == 1:
+        hero_html = f'<div class="cutout"><img src="{uniq_cuts[0]}" alt="hero" /></div>'
+    elif cut_uri:
+        hero_html = f'<div class="cutout"><img src="{cut_uri}" alt="hero" /></div>'
+    else:
+        hero_html = f'<div class="cutout">{_jersey_polaroid_svg(name_bar, "18", "#B91C1C", "#FACC15")}</div>' 
 
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
@@ -317,7 +337,24 @@ def _build_dramatic_cutout_cover(
   }}
   .cutout img {{
     max-width: 100%; max-height: 100%; object-fit: contain;
-    filter: drop-shadow(0 0 28px {accent}66) drop-shadow(0 28px 48px rgba(0,0,0,0.95));
+    filter: drop-shadow(6px 0 0 #FFFFFF) drop-shadow(-6px 0 0 #FFFFFF) drop-shadow(0 6px 0 #FFFFFF) drop-shadow(0 -6px 0 #FFFFFF) drop-shadow(4px 4px 0 #FFFFFF) drop-shadow(-4px -4px 0 #FFFFFF) drop-shadow(4px -4px 0 #FFFFFF) drop-shadow(-4px 4px 0 #FFFFFF) drop-shadow(0 26px 46px rgba(0,0,0,0.94));
+  }}
+  .dual-cutouts {{
+    position: absolute; left: 24px; right: 24px; bottom: 210px; height: 960px; z-index: 5;
+    display: flex; align-items: flex-end; justify-content: space-between;
+  }}
+  .dual-cutouts img {{
+    width: 52%; max-height: 940px; object-fit: contain; object-position: bottom center;
+    filter: drop-shadow(6px 0 0 #FFFFFF) drop-shadow(-6px 0 0 #FFFFFF) drop-shadow(0 6px 0 #FFFFFF) drop-shadow(0 -6px 0 #FFFFFF) drop-shadow(4px 4px 0 #FFFFFF) drop-shadow(-4px -4px 0 #FFFFFF) drop-shadow(4px -4px 0 #FFFFFF) drop-shadow(-4px 4px 0 #FFFFFF) drop-shadow(0 26px 46px rgba(0,0,0,0.94));
+  }}
+  .dual-cutouts .cut-left {{ transform: translateX(18px); }}
+  .dual-cutouts .cut-right {{ transform: translateX(-18px); }}
+  .vs-orb {{
+    position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 9;
+    width: 124px; height: 124px; border-radius: 50%; background: #DC2626;
+    border: 8px solid #FFFFFF; color: #FFFFFF; font-size: 46px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.85);
   }}
   .name-ribbon {{
     position: absolute; left: 50%; transform: translateX(-50%); bottom: 250px; z-index: 8;
@@ -439,6 +476,7 @@ def build_reel_cover_html(
     cutout_photo: Optional[Path] = None,
     extra_photos: Optional[List[Path]] = None,
     photo_labels: Optional[List[str]] = None,
+    extra_cutouts: Optional[List[Path]] = None,
 ) -> str:
     photos: List[Path] = []
     aligned_labels: List[str] = []
@@ -477,7 +515,7 @@ def build_reel_cover_html(
         return _build_scrapbook_polaroid_cover(pkg, photos=photos, player_labels=player_labels)
     if pkg.cover_template == "broadcast_gold":
         return _build_broadcast_gold_cover(pkg, bg_photo=bg_photo, player_label=primary_label)
-    return _build_dramatic_cutout_cover(pkg, bg_photo=bg_photo, cutout_photo=cutout_photo, player_label=primary_label)
+    return _build_dramatic_cutout_cover(pkg, bg_photo=bg_photo, cutout_photo=cutout_photo, player_label=primary_label, extra_cutouts=extra_cutouts)
 
 
 def render_reel_cover_png(
@@ -487,6 +525,7 @@ def render_reel_cover_png(
     cutout_photo: Optional[Path] = None,
     extra_photos: Optional[List[Path]] = None,
     photo_labels: Optional[List[str]] = None,
+    extra_cutouts: Optional[List[Path]] = None,
 ) -> Path:
     html_str = build_reel_cover_html(
         pkg,
@@ -494,6 +533,7 @@ def render_reel_cover_png(
         cutout_photo=cutout_photo,
         extra_photos=extra_photos,
         photo_labels=photo_labels,
+        extra_cutouts=extra_cutouts,
     )
     out_png.parent.mkdir(parents=True, exist_ok=True)
     out_png.with_suffix(".html").write_text(html_str, encoding="utf-8")

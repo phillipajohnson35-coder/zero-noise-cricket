@@ -224,7 +224,16 @@ def produce_remotion_reel(
                 hero_cutout = make_clean_cutout(hero_bg, work_dir / "hero_fb_cut.png")
                 break
 
-    print(f"[REEL] Rendering cover PNG ({pkg.cover_template})...", flush=True)
+    # Always generate clean player-only cutouts (up to 2 distinct players) for crisp white-bordered covers
+    extra_cutouts: List[Path] = []
+    for c_idx, vp in enumerate(verified_photos[:2]):
+        cp = make_clean_cutout(vp, work_dir / f"cover_cut_{c_idx}.png")
+        if cp and cp.exists():
+            extra_cutouts.append(cp)
+    if hero_cutout is None and extra_cutouts:
+        hero_cutout = extra_cutouts[0]
+
+    print(f"[REEL] Rendering cover PNG ({pkg.cover_template}) with {len(extra_cutouts)} player cutouts...", flush=True)
     cover_png = render_reel_cover_png(
         pkg,
         work_dir / "reel_cover.png",
@@ -232,6 +241,7 @@ def produce_remotion_reel(
         cutout_photo=hero_cutout,
         extra_photos=verified_photos[:3],
         photo_labels=verified_photo_labels[:3],
+        extra_cutouts=extra_cutouts,
     )
     print(f"[REEL] Cover rendered -> {cover_png.name}", flush=True)
     return final_mp4, cover_png, pkg

@@ -427,7 +427,13 @@ def _draft_three_scripts(
         f"COMPETITOR OUTLIER CREATIVE INSPIRATION (ADAPT TOPIC, SCRIPT PACING, SCENES, MOTION GRAPHICS & ANIMATIONS — NEVER COPY):\n{competitor_ctx or 'None active.'}\n\n"
         f"LIVE VERIFIED FACT & STATS DOSSIER (AUTHORITATIVE — TODAY IS {_today_ist_str()}):\n{fact_dossier or 'No live dossier fetched.'}\n\n"
         f"ACTIVE TRENDS:\n{trend_txt}\n{fb}\n"
-        "PACING & LENGTH GOAL (QUALITY FIRST): First try to craft each script so it lands cleanly in **15 to 30 seconds** (4 to 5 ultra-punchy scenes, ~10-14 words per scene, ~55-85 spoken words total) with zero fluff. However, quality and complete verified proof ALWAYS come first—if a deep stat battle or story genuinely needs 5-6 scenes (~32-40s) to be truly great, take the extra seconds rather than cutting substance.\n"
+        "3-HOOK FORMULA + DEPTH-FIRST PACING (MANDATORY!):\n"
+        "  * HOOK 1 (Visual): Frame-0 impact visual (vs_split, scoreboard, or photo_cutout).\n"
+        "  * HOOK 2 (Text): 3-5 word curiosity-gap on-screen text readable in 0.8s on mute.\n"
+        "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
+        "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
+        "  * DEPTH OVER SHORTNESS: Fit in 20-30s ONLY when the story is still richly detailed with 4-6 real spoken numbers. Otherwise take 32-42s (5-6 packed scenes) — NEVER sacrifice depth or real stats just to be short! STRICTLY BAN empty bridges like 'Chaliye stats dekhte hain'.\n"
+        f"RECENTLY COVERED TOPICS (DO NOT REPEAT SIMILAR MATCHUPS — ROTATE TO A FRESH OUTLIER ANGLE!): {_load_recent_topics()[-8:]}\n"
         "Write 3 DISTINCT, ULTRA-ENGAGING **HINGLISH** Instagram Reel scripts using 3 DIFFERENT visual themes (do NOT default everything to scrapbook_board!):\n"
         "  1) Scrapbook Mystery / Shock Breakdown (best for squad shocks, untold stories, fan-war twists -> visual_template='scrapbook_board', cover_template='scrapbook_polaroid')\n"
         "  2) Broadcast Data-Viz / VS Round-by-Round Proof (best for comparisons, rankings, IPL stats -> visual_template='broadcast_dataviz', cover_template='dramatic_cutout' or 'broadcast_gold')\n"
@@ -440,7 +446,7 @@ def _draft_three_scripts(
         "- 0-2 SECOND HOOK: Scene 1 MUST start mid-action with a shocking question, controversy, or big number. NEVER say 'Hello dosto' or 'Aaj hum baat karenge'.\n"
         "- COVER COPY: `cover_headline` must be 3-6 PUNCHY words (e.g., 'NO GILL, RAHUL?!' or 'BAN SE ₹6 CRORE' or 'KYUN JALTE HAIN?!'), `cover_highlight` is the 1-3 word shock phrase to highlight in yellow/red, `cover_stamp` is a 1-2 word badge (e.g., 'CAPTAIN', 'BANNED', 'OUT', 'SHOCKING'), `cover_stat_pill` is a short stat pill (e.g., 'GILL 172* • KOHLI 107*' or 'LAST 24 HOURS').\n"
         "- PER-SCENE VISUAL FIELDS:\n"
-        "    * `visual_type`: choose from photo_polaroid, photo_cutout, photo_frame, vs_split, stat_bar, timeline, ball_tiles, jersey_2d, poll_end.\n"
+        "    * `visual_type`: ROTATE across rich graphics — DO NOT rely only on `stat_bar`! Choose from: `scoreboard` (giant animated hero stat counter + breakdown pills), `timeline` (3-node glowing career/match timeline), `trophy_grid` (Tale-of-the-Tape stat matrix), `vs_split` (dual-photo face-off), `stat_bar` (ONLY for 2 numeric values), `photo_cutout` (white-bordered player cutout), `photo_polaroid`, `poll_end`.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
         "    * `badge_tag`: optional punchy stamp/ribbon (e.g., 'CAPTAIN', 'OUT', 'IN', 'ROUND 1', 'GADBAD #1').\n"
         "    * When `visual_type` is `vs_split` or `stat_bar`, populate `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val` (e.g., 'KOHLI', 'GILL', '818', '781').\n"
@@ -452,7 +458,7 @@ def _draft_three_scripts(
         "- TIGHT 4-TO-6 BEAT STORY STRUCTURE (aim for 4-5 crisp scenes / 15-30s when complete, up to 6 scenes if deeper proof is needed): Scene 1 = Shocking verified fact/question hook; Scene 2 = Exact real context (who, which match/series/news); Scene 3 = Concrete Stat Proof #1 (with exact tournament/year); Scene 4 = The Twist or Comparison Player #2 (real second cricketer/team); Scene 5 = The Clear Payoff/Verdict that actually ANSWERS Scene 1's hook; Scene 6 = Matched Debate Poll.\n"
         "- MATCHED POLL CTA RULE: `poll_cta` and the final scene MUST ONLY name players or teams who were ACTUALLY discussed in Scenes 1-5. NEVER introduce a random unmentioned person in the final scene!\n"
         "- MULTI-PLAYER VISUAL VARIETY: Across the 6 scenes, feature at least 2-3 DISTINCT cricketers (or vary `player_query` with specific match/jersey contexts like 'Virat Kohli RCB IPL batting', 'Rajat Patidar RCB captain', 'Shreyas Iyer PBKS IPL') so the Reel and Cover never repeat the exact same portrait 3-4 times.\n"
-        "- FINAL SCENE: Must end with a spicy debate question matching the story + `visual_type='poll_end'` + follow nudge for @zeronoisecricket.\n\n"
+        "- MANDATORY SMART CONCLUSION & COMMENT-MAGNET ENDING (NEVER END EMPTY OR BIASED!): NEVER end with a lazy flat question like 'Asli king kaun hai? Comment karke batao' AND NEVER force a cheap controversial/biased opinion just to pick one side! Instead, your penultimate & final scenes MUST: (1) SYNTHESIZE both sides/key facts cleanly into a satisfying takeaway (e.g., 'Ek taraf Dhoni ki record playoff consistency hai, doosri taraf Rohit ka finals mein ruthless conversion rate — dono alag philosophies ke masters hain'), and (2) HAND THE MIC to the viewer with a specific, irresistible scenario question that makes them feel they MUST comment their take (e.g., 'Agar ek must-win final mein team ko jeetana ho, toh aap apni team ka captain kisko banaoge — aur kyun? Comment mein likho aur aise daily cricket breakdowns ke liye follow karo @zeronoisecricket!') (`visual_type='poll_end'`).\n\n"
         'Return strict JSON: {"scripts": [{"angle": "...", "topic": "...", '
         '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d", '
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
@@ -490,7 +496,7 @@ def _audit_three_scripts(scripts: List[dict], insights_ctx: str, fact_dossier: s
         f"WHAT WORKS ON OUR PAGE:\n{insights_ctx}\n\n"
         "Rate each of the 3 Hinglish Reel scripts out of 10 across:\n"
         "  - Factual Accuracy vs Live Dossier (HEAVILY PENALIZE < 4/10 if any career stat is outdated or contradicts the dossier!)\n"
-        "  - Real Storytelling & Zero Filler (HEAVILY PENALIZE < 4/10 if scenes use vague hype filler without naming real matches, numbers, and a clear payoff!)\n"
+        "  - Real Storytelling, Depth & Comment-Magnet Conclusion (HEAVILY PENALIZE < 4/10 if scenes use vague hype filler, lack concrete verified stats, force a lazy biased take, OR end with a flat generic question instead of synthesizing the key contrast into a specific scenario that compels viewers to comment!)\n"
         "  - CTA Consistency (HEAVILY PENALIZE if the final poll names a player/person never mentioned in Scenes 1-5!)\n"
         "  - 0-2 Second Curiosity Hook & Natural Hinglish Flow\n"
         "  - Visual Variety (at least 2-3 distinct players/visuals, not the same photo repeated)\n"
@@ -538,6 +544,32 @@ THEME_PAIRS = [
     ("stadium_cutout_2d", "dramatic_cutout"),
     ("scrapbook_board", "scrapbook_polaroid"),
 ]
+
+
+
+def _load_recent_topics() -> List[str]:
+    try:
+        from core.state_store import read_json
+        hist = read_json("used_reel_topics.json", [])
+        if isinstance(hist, list):
+            return [str(x) for x in hist[-10:] if isinstance(x, str)]
+    except Exception:
+        pass
+    return []
+
+
+def _record_used_topic(topic: str) -> None:
+    try:
+        from core.state_store import read_json, write_json
+        hist = read_json("used_reel_topics.json", [])
+        if not isinstance(hist, list):
+            hist = []
+        clean = (topic or "").strip()[:90]
+        if clean:
+            hist.append(clean)
+            write_json("used_reel_topics.json", hist[-20:])
+    except Exception:
+        pass
 
 
 def _load_recent_themes() -> List[str]:
@@ -619,7 +651,8 @@ def _safe_scene(raw: dict, idx: int) -> ReelScene:
     }
     valid_vis = {
         "photo_polaroid", "photo_cutout", "photo_frame", "vs_split",
-        "stat_bar", "timeline", "ball_tiles", "jersey_2d", "poll_end",
+        "stat_bar", "scoreboard", "timeline", "trophy_grid",
+        "ball_tiles", "jersey_2d", "poll_end",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -708,6 +741,7 @@ def produce_reel_script_package(
     req_cov = str(chosen.get("cover_template", "broadcast_gold")).strip()
     vis_tpl, cov_tpl = _pick_rotated_theme(req_vis, req_cov, str(chosen.get("topic", "")), recent_themes)
     _record_used_theme(vis_tpl)
+    _record_used_topic(str(chosen.get("topic", "")))
     print(f"[REEL] Theme selected: {vis_tpl} + {cov_tpl} (recent: {recent_themes[-2:]})", flush=True)
     cap_style = str(chosen.get("caption_style", "pill_red")).strip()
     if cap_style not in {"pill_red", "bold_yellow"}:
