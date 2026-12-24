@@ -284,12 +284,40 @@ class ReelScriptPackage(BaseModel):
 
 class HypeEditPackage(BaseModel):
     mode: Literal["hype_velocity", "podcast_interview"] = "hype_velocity"
+    edit_archetype: Literal[
+        "pressure_innings",
+        "commentary_drop",
+        "contrast_comeback",
+        "emotional_montage",
+        "shots_compilation",
+    ] = "pressure_innings"
+    cover_style: Literal[
+        "text_behind_neon",
+        "gta_mission_passed",
+        "gta_red_triptych",
+        "venom_metallic",
+        "dominance_bw_strips",
+        "comic_panels",
+    ] = "text_behind_neon"
+    audio_treatment: Literal["bass_boost", "slowed_reverb", "clean_mix", "contrast_switch"] = "bass_boost"
     player_name: str = Field(..., min_length=3, max_length=60)
-    mood: Literal["cold_attitude", "triumph_roar", "clutch_ice", "emotional_legacy", "podcast_real_talk"] = "cold_attitude"
-    cover_headline: str = Field(..., min_length=4, max_length=56)
+    mood: Literal[
+        "cold_attitude",
+        "triumph_roar",
+        "clutch_ice",
+        "emotional_legacy",
+        "punjabi_banger",
+        "retro_perfection",
+        "podcast_real_talk",
+    ] = "cold_attitude"
+    cover_headline: str = Field(..., min_length=3, max_length=56)
     cover_subline: str = ""
-    clip_queries: List[str] = Field(..., min_length=1, max_length=5)
-    caption: str = Field(..., min_length=40, max_length=1800)
+    center_title: str = ""
+    hook_context_lines: List[str] = Field(default_factory=list)
+    stat_lines: List[str] = Field(default_factory=list)
+    clip_queries: List[str] = Field(..., min_length=1, max_length=6)
+    caption: str = Field(..., min_length=30, max_length=1800)
+    seo_keywords: List[str] = Field(default_factory=list)
     hashtags: List[str] = Field(default_factory=list)
 
 
