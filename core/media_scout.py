@@ -339,11 +339,14 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "") -
         from core.key_pool import call_json
 
         prompt = (
-            "Inspect this image strictly for a cricket media channel.\n"
-            f"EXPECTED CRICKET SUBJECT: {subject_hint or 'cricket player or match'}\n"
+            "Inspect this image STRICTLY for an Indian cricket media channel.\n"
+            f"EXPECTED SUBJECT: {subject_hint or 'cricket player or cricket match'}\n"
             "Return strict JSON: {\"is_cricket_photo\": true/false, \"reason\": \"short 5-word reason\"}\n"
-            "Set is_cricket_photo=false if it is a random non-cricket person, stock model, plant, monitor, bridge, "
-            "building, temple, cartoon/meme, or AI-generated illustration."
+            "Set is_cricket_photo=false IMMEDIATELY if:\n"
+            "  - It is a singer, pop star, actor, actress, politician, or random non-cricket celebrity (e.g. Lady Gaga, Hollywood/Bollywood star).\n"
+            "  - EXPECTED SUBJECT is a stadium/venue (e.g. Barabati, Wankhede, MCG) but the image shows a human face/portrait instead of a cricket stadium.\n"
+            "  - It is a stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration.\n"
+            "Only set is_cricket_photo=true if it genuinely matches the expected cricket player, cricket commentator, or cricket stadium/match."
         )
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
@@ -358,9 +361,12 @@ def _try_download_candidates(
     out_dir: Path,
     verify_vision: bool = False,
     subject_hint: str = "",
+    exclude_urls: Optional[set] = None,
 ) -> Optional[Path]:
     vision_checks = 0
     for u in urls:
+        if exclude_urls is not None and u in exclude_urls:
+            continue
         try:
             hdrs = {"User-Agent": WIKI_USER_AGENT if "wikimedia.org" in u else USER_AGENT}
             r = requests.get(u, headers=hdrs, timeout=12)
@@ -378,6 +384,8 @@ def _try_download_candidates(
                 if not verify_cricket_photo_with_vision(dest, subject_hint=subject_hint):
                     dest.unlink(missing_ok=True)
                     continue
+            if exclude_urls is not None:
+                exclude_urls.add(u)
             return dest
         except Exception:
             continue
@@ -390,8 +398,9 @@ def download_verified_photo(
     qa_hint: str = "",
     strict_cricket_only: bool = False,
     verify_vision: bool = False,
+    exclude_urls: Optional[set] = None,
 ) -> Optional[Path]:
-    """Downloads the best high-res real cricket photo:
+    """Downloads the best high-res real cricket photo (deduping URLs across scenes via exclude_urls):
     article og:image -> Wikipedia Cricketer Portrait API -> Bing Images -> Google Images."""
     out_dir.mkdir(parents=True, exist_ok=True)
     subject_hint = story.player_name or story.team_a or story.raw_headline
@@ -399,14 +408,19 @@ def download_verified_photo(
     # 1. Source article og:image (skip if qa_hint asked to replace it)
     if not qa_hint.strip() and story.source_url:
         og_urls = extract_article_og_image(story.source_url, strict_cricket_only=strict_cricket_only)
-        got = _try_download_candidates(og_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint)
+        got = _try_download_candidates(
+            og_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+        )
         if got:
             return got
 
     # 2. Official Wikipedia Cricketer Portrait API (zero bot-blocks on GitHub Actions IPs!)
-    if story.player_name.strip():
+    venue_words = ("stadium", "ground", "venue", "barabati", "wankhede", "chinnaswamy", "chepauk", "eden gardens", "narendra modi")
+    if story.player_name.strip() and not any(vw in story.player_name.lower() for vw in venue_words):
         wiki_urls = fetch_wikipedia_cricketer_portrait_urls(story.player_name)
-        got = _try_download_candidates(wiki_urls, out_dir, verify_vision=False, subject_hint=subject_hint)
+        got = _try_download_candidates(
+            wiki_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+        )
         if got:
             return got
 
@@ -414,11 +428,15 @@ def download_verified_photo(
     queries = build_action_queries(story, qa_hint=qa_hint)
     for q in queries:
         bing_urls = search_bing_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
-        got = _try_download_candidates(bing_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint)
+        got = _try_download_candidates(
+            bing_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+        )
         if got:
             return got
         google_urls = search_google_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
-        got = _try_download_candidates(google_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint)
+        got = _try_download_candidates(
+            google_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+        )
         if got:
             return got
     return None
