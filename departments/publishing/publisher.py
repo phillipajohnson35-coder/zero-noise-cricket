@@ -7,6 +7,7 @@ and sends concise live/failure notifications to Telegram.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import time
 from pathlib import Path
@@ -100,24 +101,34 @@ def publish_to_instagram_and_facebook(image_url: str, caption: str) -> Dict[str,
     return result
 
 
-def notify_telegram(text: str, photo_path: Optional[Path] = None) -> None:
+def notify_telegram(
+    text: str,
+    photo_path: Optional[Path] = None,
+    reply_markup: Optional[Dict] = None,
+) -> None:
     bot = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "")
     if not bot or not chat_id:
         return
     try:
         if photo_path and photo_path.exists():
+            data = {"chat_id": chat_id, "caption": text[:1000]}
+            if reply_markup:
+                data["reply_markup"] = json.dumps(reply_markup)
             with photo_path.open("rb") as f:
                 requests.post(
                     f"https://api.telegram.org/bot{bot}/sendPhoto",
-                    data={"chat_id": chat_id, "caption": text[:1000]},
+                    data=data,
                     files={"photo": f},
                     timeout=20,
                 )
         else:
+            payload = {"chat_id": chat_id, "text": text[:4000]}
+            if reply_markup:
+                payload["reply_markup"] = reply_markup
             requests.post(
                 f"https://api.telegram.org/bot{bot}/sendMessage",
-                json={"chat_id": chat_id, "text": text[:4000]},
+                json=payload,
                 timeout=15,
             )
     except Exception:
