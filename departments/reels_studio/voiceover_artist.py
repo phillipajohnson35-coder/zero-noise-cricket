@@ -101,15 +101,16 @@ def _synth_gemini_native_tts(
         return False
 
     mood_cue = {
-        "hype": "high-energy, excited, fast-paced Indian cricket Reels creator",
-        "suspense": "intriguing, dramatic, mysterious Indian cricket storyteller",
-        "triumph": "passionate, goosebumps-inducing Indian sports narrator",
-        "debate": "sharp, conversational, punchy Indian cricket YouTuber/Reels creator",
-    }.get(mood, "energetic, conversational Indian cricket Reels creator")
+        "hype": "high-energy, punchy young Indian male cricket Reels creator",
+        "suspense": "engaging, dramatic young Indian male cricket storyteller",
+        "triumph": "passionate, confident young Indian male sports narrator",
+        "debate": "sharp, conversational young Indian male cricket YouTuber",
+    }.get(mood, "energetic, conversational young Indian male cricket Reels creator")
 
     prompt = (
-        f"Read the following Hindi/Hinglish cricket line aloud as a {mood_cue}. "
-        "Sound 100% natural, expressive, and human with lively inflection and crisp pacing—never robotic or monotonous. "
+        f"Speak as a consistent, natural {mood_cue} with a clear, confident male voice. "
+        "Keep the exact same male narrator voice and tone on every line—NEVER switch to a female voice or change speaker. "
+        "Deliver crisp, lively Hinglish pacing with natural human emphasis—never robotic or monotonous. "
         f"Speak ONLY the line below:\n{text}"
     )
 

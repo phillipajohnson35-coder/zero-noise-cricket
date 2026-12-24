@@ -12,6 +12,7 @@ Coordinates:
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import subprocess
 from pathlib import Path
@@ -54,6 +55,8 @@ def produce_remotion_reel(
     # Always try to fetch a real verified cricketer photo whenever a player is named!
     remotion_scenes = []
     verified_photos: List[Path] = []
+    used_photo_urls: set = set()
+    used_photo_hashes: set = set()
     hero_bg: Optional[Path] = None
     hero_cutout: Optional[Path] = None
 
@@ -78,10 +81,14 @@ def produce_remotion_reel(
                 pseudo,
                 work_dir / f"s{scene.scene_number}",
                 strict_cricket_only=True,
-                verify_vision=(idx < 3),
+                verify_vision=True,
+                exclude_urls=used_photo_urls,
             )
-            if bg:
-                verified_photos.append(bg)
+            if bg and bg.exists():
+                fhash = hashlib.md5(bg.read_bytes()).hexdigest()
+                if fhash not in used_photo_hashes:
+                    used_photo_hashes.add(fhash)
+                    verified_photos.append(bg)
                 if idx == 0 or scene.visual_type == "photo_cutout" or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 

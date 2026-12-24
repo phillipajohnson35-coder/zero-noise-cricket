@@ -16,7 +16,9 @@ Workers inside this studio:
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import json
+import re
 import urllib.parse
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Literal
@@ -254,6 +256,153 @@ def _pick_upcoming_topic(
     return f"Upcoming Cricket Deep-Dive Topic: {topic}\nPrimary Visual Subject: {query}", kws, "COMMENT MEIN BATAO!", ""
 
 
+
+
+def _today_ist_str() -> str:
+    return datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %B %Y")
+
+
+def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) -> str:
+    """Fetches LIVE, UP-TO-DATE cricket facts, career stats, and recent news for the chosen topic
+    from Wikipedia (live updated cricketer bios/records) + Google News India RSS (₹0, zero API key).
+    Prevents outdated training-memory stats (like quoting 82 centuries when a player has 88!)."""
+    today_str = _today_ist_str()
+    headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (https://github.com/phillipajohnson35-coder/zero-noise-cricket)"}
+    facts: List[str] = [f"TODAY'S LIVE DATE: {today_str} (NEVER use outdated 2024/2025 totals if newer numbers appear below!)"]
+
+    # Extract concise topic headline from brief
+    first_line = (topic_brief.splitlines()[0] if topic_brief else "").split(":", 1)[-1].strip()
+    search_terms: List[str] = []
+    if first_line:
+        search_terms.append(first_line[:90])
+    for kw in (seo_keywords or [])[:3]:
+        clean = kw.strip()
+        if clean and clean.lower() not in ("indian cricket", "cricket analysis", "cricket reels", "t20 cricket", "odi", "test cricket"):
+            search_terms.append(f"{clean} cricket latest stats news")
+
+    # 1. Authoritative Cricket Stats, Schedules & Records via Cricbuzz, ESPNcricinfo, CREX, ICC & CricTracker
+    seen_titles: set = set()
+    news_hits: List[str] = []
+    cricket_sites_filter = "(site:espncricinfo.com OR site:cricbuzz.com OR site:crex.live OR site:icc-cricket.com OR site:crictracker.com)"
+
+    targeted_queries: List[str] = []
+    if first_line:
+        targeted_queries.append(f"{first_line[:75]} {cricket_sites_filter}")
+        targeted_queries.append(f"{first_line[:75]} stats records upcoming matches")
+    for kw in (seo_keywords or [])[:2]:
+        clean = kw.strip()
+        if clean and clean.lower() not in ("indian cricket", "cricket analysis", "cricket reels", "t20 cricket", "odi", "test cricket"):
+            targeted_queries.append(f"{clean} stats records schedule {cricket_sites_filter}")
+
+    for q in targeted_queries[:4]:
+        try:
+            q_enc = urllib.parse.quote(q)
+            r = requests.get(
+                f"https://news.google.com/rss/search?q={q_enc}&hl=en-IN&gl=IN&ceid=IN:en",
+                headers=headers,
+                timeout=8,
+            )
+            if r.status_code == 200:
+                root = ET.fromstring(r.text)
+                for it in root.findall(".//item")[:4]:
+                    t = (it.findtext("title") or "").strip()
+                    pub = (it.findtext("pubDate") or "").strip()[:16]
+                    src = (it.findtext("source") or "").strip()
+                    desc_raw = (it.findtext("description") or "").strip()
+                    desc = re.sub(r"<[^>]+>", " ", desc_raw)
+                    desc = re.sub(r"\s+", " ", desc).strip()[:180]
+                    if t and t.lower() not in seen_titles:
+                        seen_titles.add(t.lower())
+                        tag = f"{src} | {pub}" if src else pub
+                        news_hits.append(f"- [{tag}] {t} — {desc}")
+        except Exception:
+            pass
+
+    # 1B. Direct ESPNcricinfo India Cricket RSS feed (live matches, squads, records, upcoming series)
+    for feed_url in (
+        "https://www.espncricinfo.com/rss/content/story/feeds/6.xml",
+        "https://www.espncricinfo.com/rss/content/story/feeds/0.xml",
+    ):
+        try:
+            r = requests.get(feed_url, headers=headers, timeout=7)
+            if r.status_code == 200:
+                root = ET.fromstring(r.text)
+                kw_lowers = [k.lower() for k in (seo_keywords or []) if len(k) >= 3]
+                for it in root.findall(".//item")[:10]:
+                    t = (it.findtext("title") or "").strip()
+                    desc = re.sub(r"<[^>]+>", " ", (it.findtext("description") or "").strip())
+                    desc = re.sub(r"\s+", " ", desc).strip()[:160]
+                    combined = f"{t} {desc}".lower()
+                    if t and t.lower() not in seen_titles and (not kw_lowers or any(k in combined for k in kw_lowers)):
+                        seen_titles.add(t.lower())
+                        news_hits.append(f"- [ESPNcricinfo Live] {t} — {desc}")
+                        if len(news_hits) >= 12:
+                            break
+        except Exception:
+            pass
+
+    if news_hits:
+        facts.append("LIVE VERIFIED CRICKET DATA (ESPNCRICINFO / CRICBUZZ / CREX / ICC):\n" + "\n".join(news_hits[:12]))
+
+    # 2. Live Wikipedia extracts for named players/teams (up-to-date centuries, runs, records)
+    wiki_hits: List[str] = []
+    wiki_checked: set = set()
+    for kw in (seo_keywords or [])[:3]:
+        clean = kw.strip()
+        if not clean or clean.lower() in wiki_checked:
+            continue
+        if clean.lower() in ("indian cricket", "ipl 2027", "ipl", "cricket analysis", "t20 cricket", "odi", "test cricket"):
+            continue
+        wiki_checked.add(clean.lower())
+        try:
+            sr = requests.get(
+                "https://en.wikipedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "list": "search",
+                    "srsearch": f"{clean} cricketer",
+                    "srlimit": 2,
+                    "format": "json",
+                },
+                headers=headers,
+                timeout=7,
+            )
+            if sr.status_code != 200:
+                continue
+            hits = (sr.json().get("query") or {}).get("search") or []
+            if not hits:
+                continue
+            title = hits[0].get("title", "")
+            if not title:
+                continue
+            ex = requests.get(
+                "https://en.wikipedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "prop": "extracts",
+                    "exintro": 1,
+                    "explaintext": 1,
+                    "titles": title,
+                    "format": "json",
+                },
+                headers=headers,
+                timeout=7,
+            )
+            if ex.status_code == 200:
+                pages = (ex.json().get("query") or {}).get("pages") or {}
+                for page in pages.values():
+                    extract = re.sub(r"\s+", " ", str(page.get("extract", ""))).strip()
+                    if extract and any(w in extract.lower() for w in ("cricket", "batter", "batsman", "bowler", "ipl", "wickets", "centuries")):
+                        wiki_hits.append(f"- {title}: {extract[:520]}")
+                        break
+        except Exception:
+            pass
+    if wiki_hits:
+        facts.append("LIVE WIKIPEDIA CRICKETER STATS & BIO EXTRACTS:\n" + "\n".join(wiki_hits[:3]))
+
+    return "\n\n".join(facts)
+
+
 def _draft_three_scripts(
     mode: Literal["live_explainer", "evergreen_history"],
     topic_brief: str,
@@ -261,6 +410,7 @@ def _draft_three_scripts(
     poll_cta: str,
     insights_ctx: str,
     trends: TrendBrief,
+    fact_dossier: str = "",
     qa_feedback: str = "",
 ) -> List[dict]:
     trend_txt = "\n".join(f"- {t.trend_name}: {t.cricket_angle}" for t in trends.trends[:4]) or "None active."
@@ -273,6 +423,7 @@ def _draft_three_scripts(
         f"MANDATORY INSTAGRAM SEO KEYWORDS: {kw_str}\n"
         f"TARGET ON-SCREEN POLL CTA: {poll_cta or 'COMMENT MEIN BATAO!'}\n\n"
         f"LEARNED FROM OUR INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
+        f"LIVE VERIFIED FACT & STATS DOSSIER (AUTHORITATIVE — TODAY IS {_today_ist_str()}):\n{fact_dossier or 'No live dossier fetched.'}\n\n"
         f"ACTIVE TRENDS:\n{trend_txt}\n{fb}\n"
         "Write 3 DISTINCT, ULTRA-ENGAGING 40-to-55 second **HINGLISH** Instagram Reel scripts (6 to 7 scenes each):\n"
         "  1) Scrapbook Mystery / Shock Breakdown (best for squad shocks, untold stories, fan-war twists -> visual_template='scrapbook_board', cover_template='scrapbook_polaroid')\n"
@@ -291,7 +442,14 @@ def _draft_three_scripts(
         "    * `badge_tag`: optional punchy stamp/ribbon (e.g., 'CAPTAIN', 'OUT', 'IN', 'ROUND 1', 'GADBAD #1').\n"
         "    * When `visual_type` is `vs_split` or `stat_bar`, populate `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val` (e.g., 'KOHLI', 'GILL', '818', '781').\n"
         "    * `player_query`: exact real cricketer full name + jersey (e.g., 'Virat Kohli India ODI jersey') — NEVER a city, temple, or generic object.\n"
-        "- FINAL SCENE: Must end with a spicy debate question + `visual_type='poll_end'` + follow nudge for @zeronoisecricket.\n\n"
+        "- MANDATORY FACTUAL ACCURACY (ZERO OUTDATED STATS!): Today is " + _today_ist_str() + ". ALWAYS pull career centuries, runs, wickets, match scores, dates, teams, and quotes from the LIVE VERIFIED FACT & STATS DOSSIER above. NEVER guess an outdated career total from memory (e.g., never say '82 hundreds' if the player's current tally is higher!). If an exact career total is NOT verified in the dossier, talk about the verified match/series/news facts instead of guessing a number.\n"
+        "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler like 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai'.\n"
+        "- TOURNAMENT & RECENCY ACCURACY: NEVER claim a player starred in a recent tournament (like the last 2 T20 World Cups) unless verified in the dossier! Only compare players in formats/tournaments where BOTH actually played and have real verified numbers.\n"
+        "- DO YOUR OWN CRICKET MATH (RECORDS, GAPS & UPCOMING PROBABILITIES): Using the verified numbers gathered from ESPNcricinfo, Cricbuzz, CREX, ICC, and Wikipedia above, actively CALCULATE exact gaps, milestones, and realistic upcoming probabilities yourself! Examples: (a) Gap-to-record math (e.g., '88 centuries ho chuke hain, Sachin ke 100 ke liye exact 12 aur chahiye'), (b) Upcoming match/schedule pace math (how many matches/innings are left in the next series/IPL and what rate is needed to break the record), or (c) Head-to-head / venue win probability logic. Always verify your arithmetic cleanly and speak the exact calculation out loud!\n"
+        "- 6-BEAT STORY STRUCTURE: Scene 1 = Shocking verified fact/question hook; Scene 2 = Exact real context (who, which match/series/news); Scene 3 = Concrete Stat Proof #1 (with exact tournament/year); Scene 4 = The Twist or Comparison Player #2 (real second cricketer/team); Scene 5 = The Clear Payoff/Verdict that actually ANSWERS Scene 1's hook; Scene 6 = Matched Debate Poll.\n"
+        "- MATCHED POLL CTA RULE: `poll_cta` and the final scene MUST ONLY name players or teams who were ACTUALLY discussed in Scenes 1-5. NEVER introduce a random unmentioned person in the final scene!\n"
+        "- MULTI-PLAYER VISUAL VARIETY: Across the 6 scenes, feature at least 2-3 DISTINCT cricketers (or vary `player_query` with specific match/jersey contexts like 'Virat Kohli RCB IPL batting', 'Rajat Patidar RCB captain', 'Shreyas Iyer PBKS IPL') so the Reel and Cover never repeat the exact same portrait 3-4 times.\n"
+        "- FINAL SCENE: Must end with a spicy debate question matching the story + `visual_type='poll_end'` + follow nudge for @zeronoisecricket.\n\n"
         'Return strict JSON: {"scripts": [{"angle": "...", "topic": "...", '
         '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d", '
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
@@ -316,16 +474,17 @@ def _draft_three_scripts(
     return scripts
 
 
-def _audit_three_scripts(scripts: List[dict], insights_ctx: str) -> tuple[int, float]:
+def _audit_three_scripts(scripts: List[dict], insights_ctx: str, fact_dossier: str = "") -> tuple[int, float]:
     prompt = (
-        "You are the Senior Viral Cricket Reel Auditor for @zeronoisecricket.\n"
+        "You are the Senior Viral Cricket Reel Auditor & Fact-Checker for @zeronoisecricket.\n"
+        f"LIVE VERIFIED FACT DOSSIER (TODAY IS {_today_ist_str()}):\n{fact_dossier[:3000]}\n\n"
         f"WHAT WORKS ON OUR PAGE:\n{insights_ctx}\n\n"
         "Rate each of the 3 Hinglish Reel scripts out of 10 across:\n"
-        "  - 0-2 Second Curiosity Hook (would an Indian cricket fan stop scrolling instantly?)\n"
-        "  - Natural Hinglish Flow & Storytelling Energy (zero stiff textbook English)\n"
-        "  - Concrete Cricket Stats & Proof (no vague fluff)\n"
-        "  - Visual Variety (great mix of Polaroids, VS splits, stat bars, stamps, poll)\n"
-        "  - Comment/Share/Follow Virality\n"
+        "  - Factual Accuracy vs Live Dossier (HEAVILY PENALIZE < 4/10 if any career stat is outdated or contradicts the dossier!)\n"
+        "  - Real Storytelling & Zero Filler (HEAVILY PENALIZE < 4/10 if scenes use vague hype filler without naming real matches, numbers, and a clear payoff!)\n"
+        "  - CTA Consistency (HEAVILY PENALIZE if the final poll names a player/person never mentioned in Scenes 1-5!)\n"
+        "  - 0-2 Second Curiosity Hook & Natural Hinglish Flow\n"
+        "  - Visual Variety (at least 2-3 distinct players/visuals, not the same photo repeated)\n"
         f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:9000]}\n\n"
         'Return strict JSON: {"winner_index": 0, "scores": [8.6, 9.3, 8.1], "rationale": "..."}'
     )
@@ -427,8 +586,12 @@ def produce_reel_script_package(
     else:
         topic_brief, picked_kws, picked_poll, comp_insp = _pick_upcoming_topic(live_items, trends, insights_ctx, viral_buzz, competitor_ctx)
 
-    scripts = _draft_three_scripts(mode, topic_brief, picked_kws, picked_poll, insights_ctx, trends, qa_feedback=qa_feedback)
-    win_idx, win_score = _audit_three_scripts(scripts, insights_ctx)
+    fact_dossier = _fetch_live_topic_fact_dossier(topic_brief, picked_kws)
+    scripts = _draft_three_scripts(
+        mode, topic_brief, picked_kws, picked_poll, insights_ctx, trends,
+        fact_dossier=fact_dossier, qa_feedback=qa_feedback,
+    )
+    win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
     chosen = scripts[win_idx]
 
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
@@ -438,7 +601,17 @@ def produce_reel_script_package(
     cap_data = _write_reel_caption(chosen, seo_keywords, poll_cta, mode, trends)
     hashtags = [str(h).strip() for h in cap_data.get("hashtags", []) if str(h).strip()][:5]
     raw_cap = str(cap_data.get("caption", "")).strip()
-    full_cap = f"{raw_cap}\n\n{' '.join(hashtags)}" if hashtags and not any(h in raw_cap for h in hashtags[:2]) else raw_cap
+    # Strip any trailing hashtags from raw_cap so we enforce exact order: Caption -> SEO -> Hashtags
+    cap_lines = [ln for ln in raw_cap.splitlines() if not (ln.strip().startswith("#") and len(ln.strip().split()) <= 8)]
+    clean_cap = "\n".join(cap_lines).strip() or raw_cap
+    seo_block = f"SEO: {', '.join(seo_keywords[:5])}" if seo_keywords else ""
+    hash_block = " ".join(hashtags) if hashtags else ""
+    parts_cap = [clean_cap]
+    if seo_block:
+        parts_cap.append(seo_block)
+    if hash_block:
+        parts_cap.append(hash_block)
+    full_cap = "\n\n".join(parts_cap)
 
     vis_tpl = str(chosen.get("visual_template", "scrapbook_board")).strip()
     if vis_tpl not in {"scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d"}:

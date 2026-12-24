@@ -16,6 +16,7 @@ and NEVER include stray subtitle fragments.
 from __future__ import annotations
 
 import base64
+import hashlib
 import html
 import re
 from pathlib import Path
@@ -79,19 +80,100 @@ def _build_scrapbook_polaroid_cover(
 ) -> str:
     line1, line2 = _split_headline(pkg.cover_headline, pkg.cover_highlight)
     stamp = (pkg.cover_stamp or "TWIST").upper()[:16]
-    labels = [lbl.upper()[:18] for lbl in player_labels if lbl.strip()]
-    while len(labels) < 3:
-        fallback = pkg.seo_keywords[len(labels)] if len(labels) < len(pkg.seo_keywords) else f"PLAYER {len(labels) + 1}"
-        labels.append(fallback.upper()[:18])
+    stat_pill = (pkg.cover_stat_pill or "").upper()[:36]
 
-    uris = [_uri(p) for p in photos[:3]]
+    # Deduplicate labels preserving order
+    labels: List[str] = []
+    seen_lbl: set = set()
+    for lbl in player_labels:
+        clean = lbl.strip().upper()[:18]
+        if clean and clean not in seen_lbl:
+            seen_lbl.add(clean)
+            labels.append(clean)
+    for kw in (pkg.seo_keywords or []):
+        clean = kw.strip().upper()[:18]
+        if clean and clean not in seen_lbl and len(labels) < 3:
+            seen_lbl.add(clean)
+            labels.append(clean)
+    while len(labels) < 3:
+        labels.append(f"PLAYER {len(labels) + 1}")
+
+    uris = [_uri(p) for p in photos[:3] if p and p.exists()]
+    uris = [u for u in uris if u]
+    unique_count = len(uris)
+
     colors = ["#1D4ED8", "#DC2626", "#0284C7"]
-    nums = ["45", "18", "77"]
+    nums = ["18", "45", "07"]
 
     def _card_img(idx: int) -> str:
         if idx < len(uris) and uris[idx]:
             return f'<img src="{uris[idx]}" alt="player" />'
         return _jersey_polaroid_svg(labels[idx], nums[idx], colors[idx])
+
+    if unique_count >= 3:
+        cards_html = f"""
+  <div class="polaroid p-left">
+    <div class="tape"></div>
+    <div class="photo-box">{_card_img(1)}</div>
+    <div class="p-label">{html.escape(labels[1])}</div>
+  </div>
+
+  <div class="polaroid p-right">
+    <div class="tape"></div>
+    <div class="photo-box">{_card_img(2)}</div>
+    <div class="p-label">{html.escape(labels[2])}</div>
+  </div>
+
+  <div class="polaroid p-center">
+    <div class="tape"></div>
+    <div class="twist-pill">{html.escape(stamp)}</div>
+    <div class="photo-box">{_card_img(0)}</div>
+    <div class="p-label">{html.escape(labels[0])}</div>
+  </div>
+
+  <svg class="doodle-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <path d="M 240 1070 Q 250 1185 320 1245" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 294 1248 L 326 1248 L 315 1218" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 850 1075 Q 845 1175 768 1235" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 792 1240 L 762 1238 L 774 1208" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="678" cy="990" rx="115" ry="44" fill="none" stroke="#DC2626" stroke-width="9" transform="rotate(-3 678 990)"/>
+    <path d="M 945 1135 Q 920 1020 804 992" fill="none" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 824 975 L 798 991 L 820 1012" fill="none" stroke="#DC2626" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>"""
+    elif unique_count == 2:
+        cards_html = f"""
+  <div class="polaroid" style="width:470px; top:680px; left:52px; transform:rotate(-4.5deg); z-index:4; padding:18px 18px 60px 18px;">
+    <div class="tape"></div>
+    <div class="photo-box" style="height:490px;">{_card_img(0)}</div>
+    <div class="p-label" style="background:#FACC15; padding:5px 10px; border-radius:4px;">{html.escape(labels[0])}</div>
+  </div>
+  <div class="polaroid" style="width:470px; top:735px; right:52px; transform:rotate(4.5deg); z-index:5; padding:18px 18px 60px 18px;">
+    <div class="tape"></div>
+    <div class="twist-pill">{html.escape(stamp)}</div>
+    <div class="photo-box" style="height:490px;">{_card_img(1)}</div>
+    <div class="p-label" style="background:#FACC15; padding:5px 10px; border-radius:4px;">{html.escape(labels[1])}</div>
+  </div>
+  <div style="position:absolute; top:940px; left:50%; transform:translateX(-50%); z-index:9; width:108px; height:108px; border-radius:50%; background:#DC2626; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:48px; font-weight:900; border:6px solid #FFFFFF; box-shadow:0 12px 26px rgba(0,0,0,0.35);">VS</div>"""
+    else:
+        pill_html = (
+            f'<div style="position:absolute; top:1440px; left:50%; transform:translateX(-50%); z-index:9; '
+            f'background:#111111; color:#FACC15; font-family:Montserrat,sans-serif; font-size:32px; font-weight:900; '
+            f'padding:14px 36px; border-radius:14px; letter-spacing:2px; box-shadow:0 12px 26px rgba(0,0,0,0.28);">'
+            f'{html.escape(stat_pill)}</div>'
+        ) if stat_pill else ""
+        cards_html = f"""
+  <div class="polaroid" style="width:680px; top:660px; left:50%; transform:translateX(-50%) rotate(-2deg); z-index:5; padding:24px 24px 76px 24px;">
+    <div class="tape" style="width:200px; height:48px; top:-26px;"></div>
+    <div class="twist-pill" style="top:32px; right:32px; font-size:32px; padding:10px 24px;">{html.escape(stamp)}</div>
+    <div class="photo-box" style="height:640px;">{_card_img(0)}</div>
+    <div class="p-label" style="background:#FACC15; padding:8px 16px; border-radius:6px; font-size:36px; bottom:14px;">{html.escape(labels[0])}</div>
+  </div>
+  {pill_html}
+  <svg class="doodle-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="755" cy="726" rx="132" ry="48" fill="none" stroke="#DC2626" stroke-width="10" transform="rotate(-3 755 726)"/>
+    <path d="M 970 910 Q 950 770 890 735" fill="none" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/>
+    <path d="M 910 718 L 884 734 L 906 756" fill="none" stroke="#DC2626" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>"""
 
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
@@ -160,38 +242,7 @@ def _build_scrapbook_polaroid_cover(
     <div class="hl-top">{html.escape(line1)}</div>
     {f'<div class="hl-hi">{html.escape(line2)}</div>' if line2 else ''}
   </div>
-
-  <div class="polaroid p-left">
-    <div class="tape"></div>
-    <div class="photo-box">{_card_img(1)}</div>
-    <div class="p-label">{html.escape(labels[1])}</div>
-  </div>
-
-  <div class="polaroid p-right">
-    <div class="tape"></div>
-    <div class="photo-box">{_card_img(2)}</div>
-    <div class="p-label">{html.escape(labels[2])}</div>
-  </div>
-
-  <div class="polaroid p-center">
-    <div class="tape"></div>
-    <div class="twist-pill">{html.escape(stamp)}</div>
-    <div class="photo-box">{_card_img(0)}</div>
-    <div class="p-label">{html.escape(labels[0])}</div>
-  </div>
-
-  <svg class="doodle-svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
-    <!-- Curved hand-drawn red arrows from left & right Polaroids into center Polaroid -->
-    <path d="M 240 1070 Q 250 1185 320 1245" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round"/>
-    <path d="M 294 1248 L 326 1248 L 315 1218" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 850 1075 Q 845 1175 768 1235" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round"/>
-    <path d="M 792 1240 L 762 1238 L 774 1208" fill="none" stroke="#DC2626" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Hand-drawn red circle around twist badge -->
-    <ellipse cx="678" cy="990" rx="115" ry="44" fill="none" stroke="#DC2626" stroke-width="9" transform="rotate(-3 678 990)"/>
-    <path d="M 945 1135 Q 920 1020 804 992" fill="none" stroke="#DC2626" stroke-width="10" stroke-linecap="round"/>
-    <path d="M 824 975 L 798 991 L 820 1012" fill="none" stroke="#DC2626" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-
+  {cards_html}
   <div class="brand">@ZERONOISECRICKET</div>
 </body></html>"""
 
@@ -389,9 +440,13 @@ def build_reel_cover_html(
     extra_photos: Optional[List[Path]] = None,
 ) -> str:
     photos: List[Path] = []
+    seen_hashes: set = set()
     for p in ([bg_photo] if bg_photo else []) + (extra_photos or []):
-        if p and p.exists() and p not in photos:
-            photos.append(p)
+        if p and p.exists():
+            h = hashlib.md5(p.read_bytes()).hexdigest()
+            if h not in seen_hashes:
+                seen_hashes.add(h)
+                photos.append(p)
     player_labels = [
         s.player_name_tag or s.player_query.split()[0]
         for s in pkg.scenes
