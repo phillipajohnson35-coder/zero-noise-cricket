@@ -25,6 +25,8 @@ export interface SceneItem {
   durationSec: number;
   bgDataUri: string;
   cutoutDataUri: string;
+  leftPhotoDataUri?: string;
+  rightPhotoDataUri?: string;
 }
 
 export interface ZeroNoiseReelProps {
@@ -255,13 +257,114 @@ const VsComparisonModule: React.FC<{
   const grow = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 14, stiffness: 110 } });
   const leftName = scene.compareLeft || scene.playerNameTag || "OPTION A";
   const rightName = scene.compareRight || "OPTION B";
-  const leftValStr = scene.compareLeftVal || scene.statBadge || "85%";
-  const rightValStr = scene.compareRightVal || "62%";
-  const lNum = parseNumeric(leftValStr) || 78;
-  const rNum = parseNumeric(rightValStr) || 62;
-  const maxN = Math.max(lNum, rNum, 1);
-  const lPct = Math.max(22, Math.round((lNum / maxN) * 100));
-  const rPct = Math.max(22, Math.round((rNum / maxN) * 100));
+  const leftValStr = (scene.compareLeftVal || scene.statBadge || "").trim();
+  const rightValStr = (scene.compareRightVal || "").trim();
+  const rawL = parseNumeric(leftValStr);
+  const rawR = parseNumeric(rightValStr);
+  const hasNumeric = rawL > 0 && rawR > 0;
+  const maxN = Math.max(rawL, rawR, 1);
+  const lPct = Math.max(22, Math.round((rawL / maxN) * 100));
+  const rPct = Math.max(22, Math.round((rawR / maxN) * 100));
+
+  if (!hasNumeric) {
+    const kbZoom = interpolate(frame, [0, Math.max(60, fps * 6)], [1.0, 1.09], { extrapolateRight: "clamp" });
+    return (
+      <div
+        style={{
+          width: 940,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 24,
+          position: "relative",
+        }}
+      >
+        {[
+          { label: leftName, sub: leftValStr || "CONTENDER 1", photo: scene.leftPhotoDataUri, tiltDeg: -2.5, pillBg: accent, pillFg: "#111111" },
+          { label: rightName, sub: rightValStr || "CONTENDER 2", photo: scene.rightPhotoDataUri, tiltDeg: 2.5, pillBg: "#0284C7", pillFg: "#FFFFFF" },
+        ].map((side, idxSide) => (
+          <div
+            key={idxSide}
+            style={{
+              flex: 1,
+              background: isLight ? "#FFFFFF" : "rgba(15,23,42,0.92)",
+              borderRadius: 22,
+              padding: "18px 18px 24px",
+              border: isLight ? "4px solid #111111" : `3px solid ${idxSide === 0 ? accent : "#38BDF8"}88`,
+              boxShadow: isLight ? "0 20px 44px rgba(0,0,0,0.18)" : "0 24px 56px rgba(0,0,0,0.75)",
+              transform: `rotate(${isLight ? side.tiltDeg : 0}deg) scale(${0.92 + 0.08 * grow})`,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <div style={{ width: "100%", height: 420, borderRadius: 14, overflow: "hidden", background: isLight ? "#DBEAFE" : "#0F172A", marginBottom: 16 }}>
+              {side.photo ? (
+                <Img
+                  src={side.photo}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "top center",
+                    transform: `scale(${kbZoom})`,
+                  }}
+                />
+              ) : (
+                <IllustratedJerseyCard
+                  name={side.label}
+                  badge=""
+                  accent={idxSide === 0 ? accent : "#38BDF8"}
+                  sceneNumber={scene.sceneNumber + idxSide}
+                  lightMode={isLight}
+                />
+              )}
+            </div>
+            <div style={{ fontSize: 30, fontWeight: 900, color: isLight ? "#111111" : "#FFFFFF", letterSpacing: 1, textAlign: "center" }}>
+              {side.label}
+            </div>
+            <div
+              style={{
+                marginTop: 10,
+                background: side.pillBg,
+                color: side.pillFg,
+                fontSize: 22,
+                fontWeight: 900,
+                padding: "7px 20px",
+                borderRadius: 999,
+                letterSpacing: 1,
+                textAlign: "center",
+              }}
+            >
+              {side.sub}
+            </div>
+          </div>
+        ))}
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            top: "42%",
+            transform: `translate(-50%, -50%) scale(${0.7 + 0.35 * grow})`,
+            width: 96,
+            height: 96,
+            borderRadius: "50%",
+            background: "#DC2626",
+            border: "6px solid #FFFFFF",
+            color: "#FFFFFF",
+            fontSize: 34,
+            fontWeight: 900,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: "0 14px 32px rgba(220,38,38,0.55)",
+          }}
+        >
+          VS
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
@@ -454,7 +557,8 @@ const AnimatedScene: React.FC<{
   const isScrapbook = visualTemplate === "scrapbook_board";
   const isDoc = visualTemplate === "cinematic_doc";
 
-  const zoom = interpolate(frame, [0, durationFrames], [1.02, 1.12], { extrapolateRight: "clamp" });
+  const zoom = interpolate(frame, [0, durationFrames], [1.02, 1.14], { extrapolateRight: "clamp" });
+  const panX = interpolate(frame, [0, durationFrames], [scene.sceneNumber % 2 === 0 ? -12 : 12, scene.sceneNumber % 2 === 0 ? 12 : -12], { extrapolateRight: "clamp" });
   const tilt = isScrapbook ? (scene.sceneNumber % 2 === 0 ? 3.2 : -3.2) : 0;
   const cardScale = isFirstScene ? 1 : interpolate(rawEnter, [0, 1], [0.86, 1]);
   const stampPop = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 9, stiffness: 180 } });
@@ -650,7 +754,7 @@ const AnimatedScene: React.FC<{
                     height: "100%",
                     objectFit: "cover",
                     objectPosition: "top center",
-                    transform: `scale(${zoom})`,
+                    transform: `scale(${zoom}) translateX(${panX}px)`,
                   }}
                 />
               ) : (
