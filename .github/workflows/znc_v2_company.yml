@@ -21,6 +21,8 @@ on:
       - set_target
       - reel_insights_learn
       - creator_ideas
+      - approve_reel
+      - reject_reel
   workflow_dispatch:
     inputs:
       job:
@@ -43,6 +45,8 @@ on:
           - weekly_board
           - manual_learn
           - manual_photo
+          - approve_reel
+          - reject_reel
           - brand_desk
           - set_target
           - reel_insights_learn
