@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-24T12:00:57.699064+00:00",
+  "updated_at": "2026-12-24T18:00:54.091994+00:00",
   "trends": [
     {
-      "trend_name": "The '67' Mystery Meme",
-      "category": "meme",
-      "format_hint": "Quick POV reel using the number '67' completely out of context for everyday cricket struggles",
-      "cricket_angle": "Relating the cryptic '67' meme to classic cricket stats, like a batter's strike rate in a test match or RCB's lowest total.",
-      "comment_joke_hook": "Bro really thought he could defend 67 against prime AB de Villiers 💀"
-    },
-    {
-      "trend_name": "IPL vs. PSL Salary Gap Drama",
+      "trend_name": "IPL vs PSL Financial Reality Check",
       "category": "cricket",
-      "format_hint": "Side-by-side comparison meme or a talking-head breakdown reel on the massive financial divide",
-      "cricket_angle": "Highlighting quotes from PSL franchise owners about big-money battles and English players choosing IPL/PSL, sparking fan wars.",
-      "comment_joke_hook": "Bro checking bank balance after seeing IPL contract vs PSL contract 😭"
+      "format_hint": "Side-by-side comparison meme or green screen breakdown reel highlighting salary gaps and expert quotes from Mushtaq Ahmed.",
+      "cricket_angle": "Focuses on the massive economic divide, player priorities, and why everyone wants a piece of the IPL pie.",
+      "comment_joke_hook": "Bro compared pocket money to Reliance Industries 💀"
     },
     {
-      "trend_name": "Vaibhav Sooryavanshi Hype",
+      "trend_name": "Mitchell Marsh PSL Choice Honesty",
       "category": "cricket",
-      "format_hint": "Carousel post ranking the most searched Indian cricketers in 2026, putting wonderkid Vaibhav Sooryavanshi in the spotlight",
-      "cricket_angle": "Focusing on the meteoric rise of teenage sensation Vaibhav Sooryavanshi making it to the top searched lists alongside Virat Kohli.",
-      "comment_joke_hook": "Bro was doing homework yesterday and breaking records in IPL today 📈"
+      "format_hint": "POV meme using a clip of someone choosing the heavier bag of cash with an audio saying 'I had to do it'.",
+      "cricket_angle": "Mocking or understanding foreign players picking leagues purely based on the bag while Ricky Ponting worries about CA contracts.",
+      "comment_joke_hook": "Bro said 'It's not about passion, it's about the math' 😭"
     },
     {
-      "trend_name": "Ben Stokes x MS Dhoni Ad Shoot Culture Shock",
-      "category": "pop_culture",
-      "format_hint": "Story time or expectation vs reality reel recreating Ben Stokes' shock during his first IPL ad shoot with MS Dhoni",
-      "cricket_angle": "Leveraging Ben Stokes' viral reaction to the absolute chaos and madness of shooting an IPL commercial with Thala MS Dhoni.",
-      "comment_joke_hook": "Stokes realized IPL ad shoots are harder than bowling a spell in 40-degree heat 😂"
-    },
-    {
-      "trend_name": "Ricky Ponting & Aussie Contract Dilemma",
+      "trend_name": "Ben Stokes Meets MS Dhoni For The First Time",
       "category": "cricket",
-      "format_hint": "Opinion-based tweet-style graphic or a hot-take debate reel",
-      "cricket_angle": "Discussing Ricky Ponting questioning Cricket Australia contracts as Aussie stars chase lucrative PSL and IPL deals.",
-      "comment_joke_hook": "Ponting calculating how many IPL retention slots an Aussie player is worth 🧮"
+      "format_hint": "Storytelling carousel or text-on-screen reel breaking down Stokes being starstruck and confused during an IPL ad shoot.",
+      "cricket_angle": "Capturing the surreal aura of MS Dhoni through the eyes of elite international test captains like Ben Stokes.",
+      "comment_joke_hook": "Even Test cricket legends turn into fanboys in front of Thala"
+    },
+    {
+      "trend_name": "Vaibhav Sooryavanshi Google Search Boom",
+      "category": "cricket",
+      "format_hint": "Rapid-cut edit of young prodigies dominating internet searches alongside veterans like Virat Kohli.",
+      "cricket_angle": "Highlighting the teenage sensation breaking into most-searched lists and taking Indian cricket by storm.",
+      "comment_joke_hook": "Bro is searching his own name to check his net worth at age 15 🔥"
+    },
+    {
+      "trend_name": "ECB and NOC Conspiracy Theories",
+      "category": "cricket",
+      "format_hint": "Conspiracy board meme template tracking why players get denied NOCs while IPL grabs all headlines.",
+      "cricket_angle": "Translating administrative drama and PSL owner rants into pure Indian Premier League supremacy memes.",
+      "comment_joke_hook": "Every time someone cries about IPL dominance, MS Dhoni hits a helicopter shot in background"
     }
   ]
 }
