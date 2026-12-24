@@ -94,6 +94,7 @@ def _synth_gemini_native_tts(
     out_mp3: Path,
     mood: str,
     key_offset: int = 0,
+    locked_model: Optional[List[str]] = None,
 ) -> bool:
     """Synthesizes ultra-human expressive Hinglish speech via Google Gemini Native Audio TTS."""
     keys = _get_gemini_keys()
@@ -108,17 +109,17 @@ def _synth_gemini_native_tts(
     }.get(mood, "energetic, conversational young Indian male cricket Reels creator")
 
     prompt = (
-        f"Speak as a consistent, natural {mood_cue} with a clear, confident male voice. "
-        "Keep the exact same male narrator voice and tone on every line—NEVER switch to a female voice or change speaker. "
-        "Deliver crisp, lively Hinglish pacing with natural human emphasis—never robotic or monotonous. "
-        f"Speak ONLY the line below:\n{text}"
+        f"You are a steady, confident young Indian male sports presenter ({mood_cue}) with a clear baritone male voice. "
+        "Maintain the exact same baritone male timbre, pace, and studio mic tone on every line. "
+        "Deliver crisp, punchy Hinglish cricket commentary with natural human emphasis. "
+        f"Read ONLY the exact text below aloud:\n{text}"
     )
 
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
-            "temperature": 1.0,
+            "temperature": 0.25,
             "speechConfig": {
                 "voiceConfig": {
                     "prebuiltVoiceConfig": {
@@ -129,8 +130,12 @@ def _synth_gemini_native_tts(
         },
     }
 
-    # Rotate across available Gemini keys & TTS model IDs
-    for model in GEMINI_TTS_MODELS:
+    # Prefer locked model from Scene 1 so timbre stays 100% consistent across all scenes
+    models_to_try = list(GEMINI_TTS_MODELS)
+    if locked_model and locked_model[0] in models_to_try:
+        models_to_try = [locked_model[0]] + [m for m in models_to_try if m != locked_model[0]]
+
+    for model in models_to_try:
         for i in range(len(keys)):
             api_key = keys[(key_offset + i) % len(keys)]
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
@@ -188,6 +193,8 @@ def _synth_gemini_native_tts(
                     )
                 raw_file.unlink(missing_ok=True)
                 if out_mp3.exists() and out_mp3.stat().st_size > 2000:
+                    if locked_model is not None and not locked_model:
+                        locked_model.append(model)
                     return True
             except Exception:
                 continue
@@ -295,7 +302,7 @@ def _generate_procedural_bgm(total_sec: float, mood: str, out_wav: Path) -> bool
                 "ffmpeg", "-y",
                 "-f", "lavfi",
                 "-i", f"aevalsrc='{expr}':s=44100:d={dur:.2f}",
-                "-af", f"lowpass=f=480,highpass=f=38,afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.5, dur - 1.2):.2f}:d=1.2,volume=0.14",
+                "-af", f"lowpass=f=480,highpass=f=38,afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.5, dur - 1.2):.2f}:d=1.2,volume=0.22",
                 str(out_wav),
             ],
             check=True,
@@ -339,12 +346,13 @@ def produce_mastered_voiceover(
     durations: List[float] = []
     engine_used = "edge"
 
+    locked_model: List[str] = []
     for idx, scene in enumerate(scenes):
         spoken = prepare_tts_text(scene)
         mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
 
         ok = False
-        if _synth_gemini_native_tts(spoken, mp3_path, mood=bgm_mood, key_offset=idx):
+        if _synth_gemini_native_tts(spoken, mp3_path, mood=bgm_mood, key_offset=0, locked_model=locked_model):
             ok = True
             engine_used = f"gemini-tts ({GEMINI_VOICE_NAME})"
         elif _synth_sarvam_tts(spoken, mp3_path):
@@ -358,23 +366,33 @@ def produce_mastered_voiceover(
             asyncio.run(_synth_edge_fallback(spoken, mp3_path))
             engine_used = "edge-tts-fallback"
 
-        dur = _probe_duration(mp3_path)
         scene_mp3s.append(mp3_path)
-        durations.append(round(dur, 2))
 
-    print(f"[v2.0 Voiceover] Synthesized {len(scenes)} Hinglish scenes via {engine_used}")
+    print(f"[REEL] Voiceover synthesized {len(scenes)} Hinglish scenes via {engine_used}", flush=True)
 
-    # Re-encode concat cleanly to uniform 44.1kHz stereo WAV so mixed engines never cause timestamp glitches
+    # Normalize to 44.1kHz stereo WAV + trim dead silence cleanly with crisp 0.12s breath pad
     concat_list = work_dir / "vo_concat.txt"
     norm_wavs: List[Path] = []
     for i, p in enumerate(scene_mp3s):
         nw = work_dir / f"vo_norm_{i:02d}.wav"
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", str(p), "-ar", "44100", "-ac", "2", str(nw)],
-            check=True,
-            capture_output=True,
-        )
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(p),
+                    "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-42dB:stop_periods=-1:stop_silence=0.14:stop_threshold=-42dB,apad=pad_dur=0.12",
+                    "-ar", "44100", "-ac", "2", str(nw),
+                ],
+                check=True,
+                capture_output=True,
+            )
+        except Exception:
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(p), "-ar", "44100", "-ac", "2", str(nw)],
+                check=True,
+                capture_output=True,
+            )
         norm_wavs.append(nw)
+        durations.append(round(_probe_duration(nw), 2))
 
     concat_list.write_text(
         "\n".join(f"file '{p.resolve()}'" for p in norm_wavs) + "\n",
@@ -408,7 +426,7 @@ def produce_mastered_voiceover(
     if has_bgm:
         try:
             cmd = ["ffmpeg", "-y", "-i", str(vo_clean), "-i", str(bgm_wav)]
-            filter_parts = ["[0:a]volume=1.0[vo]", "[1:a]volume=0.52[bgm]"]
+            filter_parts = ["[0:a]volume=1.0[vo]", "[1:a]volume=0.68[bgm]"]
             mix_inputs = ["[vo]", "[bgm]"]
 
             if has_sfx and len(durations) > 1:

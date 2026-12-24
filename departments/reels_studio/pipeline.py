@@ -52,19 +52,39 @@ def produce_remotion_reel(
     for scene, dur in zip(pkg.scenes, scene_durations):
         scene.duration_sec = max(2.2, dur)
 
+    def _clean_player_label(tag: str, query: str) -> str:
+        t = (tag or "").strip()
+        if t and " VS " not in f" {t.upper()} " and " OR " not in f" {t.upper()} ":
+            return t.upper()[:22]
+        q_words = [w for w in (query or "").split() if w.lower() not in {"india", "ipl", "cricket", "jersey", "odi", "test", "t20", "batting", "bowling", "match", "action", "portrait"}]
+        if q_words:
+            return " ".join(q_words[:2]).upper()[:22]
+        return (t or "CRICKET").upper()[:22]
+
+    def _find_cached_photo(name_hint: str, cache: dict) -> Optional[Path]:
+        low = (name_hint or "").lower()
+        for tok, path in cache.items():
+            if len(tok) >= 4 and tok in low:
+                return path
+        return None
+
     # Always try to fetch a real verified cricketer photo whenever a player is named!
     remotion_scenes = []
     verified_photos: List[Path] = []
+    verified_photo_labels: List[str] = []
+    player_photo_cache: dict = {}
     used_photo_urls: set = set()
     used_photo_hashes: set = set()
     hero_bg: Optional[Path] = None
     hero_cutout: Optional[Path] = None
 
+    print(f"[REEL] Scouting verified cricketer photos for {len(pkg.scenes)} scenes...", flush=True)
     for idx, scene in enumerate(pkg.scenes):
         bg: Optional[Path] = None
         cut: Optional[Path] = None
 
         query_name = (scene.player_query or scene.player_name_tag or "").strip()
+        clean_lbl = _clean_player_label(scene.player_name_tag, scene.player_query)
         if query_name and query_name.upper() not in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
             pseudo = ClassifiedStory(
                 category=StoryCategory.STAT_RECORD,
@@ -89,6 +109,10 @@ def produce_remotion_reel(
                 if fhash not in used_photo_hashes:
                     used_photo_hashes.add(fhash)
                     verified_photos.append(bg)
+                    verified_photo_labels.append(clean_lbl)
+                for tok in clean_lbl.lower().split():
+                    if len(tok) >= 4:
+                        player_photo_cache.setdefault(tok, bg)
                 if idx == 0 or scene.visual_type == "photo_cutout" or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
@@ -115,7 +139,24 @@ def produce_remotion_reel(
             "durationSec": scene.duration_sec,
             "bgDataUri": _to_data_uri(bg),
             "cutoutDataUri": _to_data_uri(cut),
+            "leftPhotoDataUri": "",
+            "rightPhotoDataUri": "",
         })
+
+    # Second pass: prevent unnecessary jersey silhouettes when we ALREADY verified that player's photo in another scene,
+    # and attach real side-by-side photos for VS comparison cards!
+    for sc in remotion_scenes:
+        if not sc["bgDataUri"]:
+            cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
+            if cached:
+                sc["bgDataUri"] = _to_data_uri(cached)
+        if sc["compareLeft"] or sc["compareRight"]:
+            lp = _find_cached_photo(sc["compareLeft"], player_photo_cache)
+            rp = _find_cached_photo(sc["compareRight"], player_photo_cache)
+            if lp:
+                sc["leftPhotoDataUri"] = _to_data_uri(lp)
+            if rp:
+                sc["rightPhotoDataUri"] = _to_data_uri(rp)
 
     # Write Remotion input props JSON
     fps = 30
@@ -149,7 +190,7 @@ def produce_remotion_reel(
         check=True,
     )
 
-    # Mux Hinglish voiceover + BGM + SFX cleanly onto Remotion video
+    print("[REEL] Remotion render complete — muxing mastered audio via FFmpeg...", flush=True)
     subprocess.run(
         [
             "ffmpeg", "-y",
@@ -179,14 +220,18 @@ def produce_remotion_reel(
             hero_bg = download_verified_photo(fb_story, work_dir / "hero_fb", strict_cricket_only=True, verify_vision=True)
             if hero_bg:
                 verified_photos.insert(0, hero_bg)
+                verified_photo_labels.insert(0, kw.upper()[:22])
                 hero_cutout = make_clean_cutout(hero_bg, work_dir / "hero_fb_cut.png")
                 break
 
+    print(f"[REEL] Rendering cover PNG ({pkg.cover_template})...", flush=True)
     cover_png = render_reel_cover_png(
         pkg,
         work_dir / "reel_cover.png",
         bg_photo=hero_bg,
         cutout_photo=hero_cutout,
         extra_photos=verified_photos[:3],
+        photo_labels=verified_photo_labels[:3],
     )
+    print(f"[REEL] Cover rendered -> {cover_png.name}", flush=True)
     return final_mp4, cover_png, pkg

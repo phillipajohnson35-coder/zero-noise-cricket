@@ -145,7 +145,7 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
         '"key_questions_to_answer": ["Kya hua tha...", "Asli wajah kya thi...", "Kaunse exact stats prove karte hain..."]}'
     )
     try:
-        picked = call_json(prompt, role="editorial")
+        picked = _as_dict(call_json(prompt, role="editorial"))
         topic = str(picked.get("topic", "")).strip()
         vis = str(picked.get("visual_subject", "")).strip()
         kws = [str(k).strip() for k in picked.get("seo_keywords", []) if str(k).strip()][:5]
@@ -218,7 +218,7 @@ def _pick_upcoming_topic(
         '"key_questions_to_answer": ["Kya hua...", "Exact stats / math kya hai...", "Verdict kya hai..."]}'
     )
     try:
-        picked = call_json(prompt, role="editorial")
+        picked = _as_dict(call_json(prompt, role="editorial"))
         topic = str(picked.get("topic", "")).strip()
         vis = str(picked.get("visual_subject", "")).strip()
         kws = [str(k).strip() for k in picked.get("seo_keywords", []) if str(k).strip()][:5]
@@ -412,6 +412,7 @@ def _draft_three_scripts(
     trends: TrendBrief,
     fact_dossier: str = "",
     qa_feedback: str = "",
+    competitor_ctx: str = "",
 ) -> List[dict]:
     trend_txt = "\n".join(f"- {t.trend_name}: {t.cricket_angle}" for t in trends.trends[:4]) or "None active."
     fb = f"\nVISUAL QA FIX INSTRUCTION (MUST OBEY): {qa_feedback}\n" if qa_feedback else ""
@@ -423,9 +424,11 @@ def _draft_three_scripts(
         f"MANDATORY INSTAGRAM SEO KEYWORDS: {kw_str}\n"
         f"TARGET ON-SCREEN POLL CTA: {poll_cta or 'COMMENT MEIN BATAO!'}\n\n"
         f"LEARNED FROM OUR INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
+        f"COMPETITOR OUTLIER CREATIVE INSPIRATION (ADAPT TOPIC, SCRIPT PACING, SCENES, MOTION GRAPHICS & ANIMATIONS — NEVER COPY):\n{competitor_ctx or 'None active.'}\n\n"
         f"LIVE VERIFIED FACT & STATS DOSSIER (AUTHORITATIVE — TODAY IS {_today_ist_str()}):\n{fact_dossier or 'No live dossier fetched.'}\n\n"
         f"ACTIVE TRENDS:\n{trend_txt}\n{fb}\n"
-        "Write 3 DISTINCT, ULTRA-ENGAGING 40-to-55 second **HINGLISH** Instagram Reel scripts (6 to 7 scenes each):\n"
+        "PACING & LENGTH GOAL (QUALITY FIRST): First try to craft each script so it lands cleanly in **15 to 30 seconds** (4 to 5 ultra-punchy scenes, ~10-14 words per scene, ~55-85 spoken words total) with zero fluff. However, quality and complete verified proof ALWAYS come first—if a deep stat battle or story genuinely needs 5-6 scenes (~32-40s) to be truly great, take the extra seconds rather than cutting substance.\n"
+        "Write 3 DISTINCT, ULTRA-ENGAGING **HINGLISH** Instagram Reel scripts using 3 DIFFERENT visual themes (do NOT default everything to scrapbook_board!):\n"
         "  1) Scrapbook Mystery / Shock Breakdown (best for squad shocks, untold stories, fan-war twists -> visual_template='scrapbook_board', cover_template='scrapbook_polaroid')\n"
         "  2) Broadcast Data-Viz / VS Round-by-Round Proof (best for comparisons, rankings, IPL stats -> visual_template='broadcast_dataviz', cover_template='dramatic_cutout' or 'broadcast_gold')\n"
         "  3) Dramatic Comeback / Cinematic Documentary (best for auction journeys, iconic matches, rivalries -> visual_template='cinematic_doc' or 'stadium_cutout_2d', cover_template='dramatic_cutout')\n\n"
@@ -446,7 +449,7 @@ def _draft_three_scripts(
         "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler like 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai'.\n"
         "- TOURNAMENT & RECENCY ACCURACY: NEVER claim a player starred in a recent tournament (like the last 2 T20 World Cups) unless verified in the dossier! Only compare players in formats/tournaments where BOTH actually played and have real verified numbers.\n"
         "- DO YOUR OWN CRICKET MATH (RECORDS, GAPS & UPCOMING PROBABILITIES): Using the verified numbers gathered from ESPNcricinfo, Cricbuzz, CREX, ICC, and Wikipedia above, actively CALCULATE exact gaps, milestones, and realistic upcoming probabilities yourself! Examples: (a) Gap-to-record math (e.g., '88 centuries ho chuke hain, Sachin ke 100 ke liye exact 12 aur chahiye'), (b) Upcoming match/schedule pace math (how many matches/innings are left in the next series/IPL and what rate is needed to break the record), or (c) Head-to-head / venue win probability logic. Always verify your arithmetic cleanly and speak the exact calculation out loud!\n"
-        "- 6-BEAT STORY STRUCTURE: Scene 1 = Shocking verified fact/question hook; Scene 2 = Exact real context (who, which match/series/news); Scene 3 = Concrete Stat Proof #1 (with exact tournament/year); Scene 4 = The Twist or Comparison Player #2 (real second cricketer/team); Scene 5 = The Clear Payoff/Verdict that actually ANSWERS Scene 1's hook; Scene 6 = Matched Debate Poll.\n"
+        "- TIGHT 4-TO-6 BEAT STORY STRUCTURE (aim for 4-5 crisp scenes / 15-30s when complete, up to 6 scenes if deeper proof is needed): Scene 1 = Shocking verified fact/question hook; Scene 2 = Exact real context (who, which match/series/news); Scene 3 = Concrete Stat Proof #1 (with exact tournament/year); Scene 4 = The Twist or Comparison Player #2 (real second cricketer/team); Scene 5 = The Clear Payoff/Verdict that actually ANSWERS Scene 1's hook; Scene 6 = Matched Debate Poll.\n"
         "- MATCHED POLL CTA RULE: `poll_cta` and the final scene MUST ONLY name players or teams who were ACTUALLY discussed in Scenes 1-5. NEVER introduce a random unmentioned person in the final scene!\n"
         "- MULTI-PLAYER VISUAL VARIETY: Across the 6 scenes, feature at least 2-3 DISTINCT cricketers (or vary `player_query` with specific match/jersey contexts like 'Virat Kohli RCB IPL batting', 'Rajat Patidar RCB captain', 'Shreyas Iyer PBKS IPL') so the Reel and Cover never repeat the exact same portrait 3-4 times.\n"
         "- FINAL SCENE: Must end with a spicy debate question matching the story + `visual_type='poll_end'` + follow nudge for @zeronoisecricket.\n\n"
@@ -468,7 +471,13 @@ def _draft_three_scripts(
         '"player_query": "Virat Kohli India jersey", "jersey_context": "India blue jersey"}]}]}'
     )
     data = call_json(prompt, role="editorial")
-    scripts = data.get("scripts", [])[:3]
+    if isinstance(data, list):
+        scripts = [x for x in data if isinstance(x, dict)][:3]
+    elif isinstance(data, dict):
+        raw_s = data.get("scripts", [])
+        scripts = [x for x in raw_s if isinstance(x, dict)][:3] if isinstance(raw_s, list) else []
+    else:
+        scripts = []
     if not scripts:
         raise ValueError("Reel Scriptwriter returned zero scripts")
     return scripts
@@ -488,7 +497,7 @@ def _audit_three_scripts(scripts: List[dict], insights_ctx: str, fact_dossier: s
         f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:9000]}\n\n"
         'Return strict JSON: {"winner_index": 0, "scores": [8.6, 9.3, 8.1], "rationale": "..."}'
     )
-    audit = call_json(prompt, role="auditor")
+    audit = _as_dict(call_json(prompt, role="auditor"))
     idx = max(0, min(int(audit.get("winner_index", 0)), len(scripts) - 1))
     scores = audit.get("scores", [8.5] * len(scripts))
     raw_s = scores[idx] if isinstance(scores, list) and idx < len(scores) else 8.5
@@ -519,7 +528,88 @@ def _write_reel_caption(script_obj: dict, seo_keywords: List[str], poll_cta: str
         "- Hashtags: STRICTLY 3 to 5 specific cricket hashtags (never spam 10+ generic tags).\n"
         'Return strict JSON: {"caption": "...", "hashtags": ["#ViratKohli", "#IndianCricket", "#IPL2027", "#CricketReels"]}'
     )
-    return call_json(prompt, role="editorial")
+    return _as_dict(call_json(prompt, role="editorial"))
+
+
+
+THEME_PAIRS = [
+    ("broadcast_dataviz", "broadcast_gold"),
+    ("cinematic_doc", "dramatic_cutout"),
+    ("stadium_cutout_2d", "dramatic_cutout"),
+    ("scrapbook_board", "scrapbook_polaroid"),
+]
+
+
+def _load_recent_themes() -> List[str]:
+    try:
+        from core.state_store import read_json
+        hist = read_json("reel_theme_history.json", [])
+        if isinstance(hist, list):
+            return [str(x) for x in hist[-4:] if isinstance(x, str)]
+    except Exception:
+        pass
+    return []
+
+
+def _record_used_theme(vis_tpl: str) -> None:
+    try:
+        from core.state_store import read_json, write_json
+        hist = read_json("reel_theme_history.json", [])
+        if not isinstance(hist, list):
+            hist = []
+        hist.append(vis_tpl)
+        write_json("reel_theme_history.json", hist[-12:])
+    except Exception:
+        pass
+
+
+def _pick_rotated_theme(requested_vis: str, requested_cov: str, topic: str, recent: List[str]) -> Tuple[str, str]:
+    valid_vis = {"scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d"}
+    valid_cov = {"scrapbook_polaroid", "dramatic_cutout", "broadcast_gold"}
+    vis = requested_vis if requested_vis in valid_vis else "broadcast_dataviz"
+    cov = requested_cov if requested_cov in valid_cov else "broadcast_gold"
+    last_used = recent[-1] if recent else ""
+    last_two = set(recent[-2:]) if recent else set()
+
+    # If the model repeated the immediately previous visual template, rotate cleanly!
+    if vis == last_used or (len(recent) >= 2 and vis in last_two):
+        t_low = (topic or "").lower()
+        if any(k in t_low for k in (" vs ", "ya ", "compare", "stat", "record", "goat", "average", "strike rate")):
+            preferred_order = [
+                ("broadcast_dataviz", "broadcast_gold"),
+                ("stadium_cutout_2d", "dramatic_cutout"),
+                ("cinematic_doc", "dramatic_cutout"),
+                ("scrapbook_board", "scrapbook_polaroid"),
+            ]
+        elif any(k in t_low for k in ("comeback", "journey", "history", "final", "world cup", "legend", "century")):
+            preferred_order = [
+                ("cinematic_doc", "dramatic_cutout"),
+                ("broadcast_dataviz", "broadcast_gold"),
+                ("stadium_cutout_2d", "dramatic_cutout"),
+                ("scrapbook_board", "scrapbook_polaroid"),
+            ]
+        else:
+            preferred_order = [
+                ("stadium_cutout_2d", "dramatic_cutout"),
+                ("broadcast_dataviz", "broadcast_gold"),
+                ("cinematic_doc", "dramatic_cutout"),
+                ("scrapbook_board", "scrapbook_polaroid"),
+            ]
+        for cand_v, cand_c in preferred_order:
+            if cand_v not in last_two:
+                return cand_v, cand_c
+        for cand_v, cand_c in preferred_order:
+            if cand_v != last_used:
+                return cand_v, cand_c
+    return vis, cov
+
+
+def _as_dict(obj: Any) -> dict:
+    if isinstance(obj, dict):
+        return obj
+    if isinstance(obj, list) and obj and isinstance(obj[0], dict):
+        return obj[0]
+    return {}
 
 
 def _safe_scene(raw: dict, idx: int) -> ReelScene:
@@ -589,7 +679,7 @@ def produce_reel_script_package(
     fact_dossier = _fetch_live_topic_fact_dossier(topic_brief, picked_kws)
     scripts = _draft_three_scripts(
         mode, topic_brief, picked_kws, picked_poll, insights_ctx, trends,
-        fact_dossier=fact_dossier, qa_feedback=qa_feedback,
+        fact_dossier=fact_dossier, qa_feedback=qa_feedback, competitor_ctx=competitor_ctx,
     )
     win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
     chosen = scripts[win_idx]
@@ -613,12 +703,12 @@ def produce_reel_script_package(
         parts_cap.append(hash_block)
     full_cap = "\n\n".join(parts_cap)
 
-    vis_tpl = str(chosen.get("visual_template", "scrapbook_board")).strip()
-    if vis_tpl not in {"scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d"}:
-        vis_tpl = "scrapbook_board"
-    cov_tpl = str(chosen.get("cover_template", "scrapbook_polaroid")).strip()
-    if cov_tpl not in {"scrapbook_polaroid", "dramatic_cutout", "broadcast_gold"}:
-        cov_tpl = "scrapbook_polaroid"
+    recent_themes = _load_recent_themes()
+    req_vis = str(chosen.get("visual_template", "broadcast_dataviz")).strip()
+    req_cov = str(chosen.get("cover_template", "broadcast_gold")).strip()
+    vis_tpl, cov_tpl = _pick_rotated_theme(req_vis, req_cov, str(chosen.get("topic", "")), recent_themes)
+    _record_used_theme(vis_tpl)
+    print(f"[REEL] Theme selected: {vis_tpl} + {cov_tpl} (recent: {recent_themes[-2:]})", flush=True)
     cap_style = str(chosen.get("caption_style", "pill_red")).strip()
     if cap_style not in {"pill_red", "bold_yellow"}:
         cap_style = "pill_red"
@@ -681,7 +771,8 @@ def generate_creator_assistant_ideas(live_items: List[RawFeedItem], trends: Tren
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
         '"on_screen_poll": "e.g. Comment A ya B", "seo_keywords": ["Player", "Team", "IPL 2027"]}]}'
     )
-    data = call_json(prompt, role="editorial")
+    raw_data = call_json(prompt, role="editorial")
+    data = {"ideas": raw_data} if isinstance(raw_data, list) else _as_dict(raw_data)
     ideas = data.get("ideas", [])[:4]
     write_json("creator_assistant_ideas.json", {"ideas": ideas})
 

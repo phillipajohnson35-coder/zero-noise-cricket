@@ -438,20 +438,39 @@ def build_reel_cover_html(
     bg_photo: Optional[Path],
     cutout_photo: Optional[Path] = None,
     extra_photos: Optional[List[Path]] = None,
+    photo_labels: Optional[List[str]] = None,
 ) -> str:
     photos: List[Path] = []
+    aligned_labels: List[str] = []
     seen_hashes: set = set()
-    for p in ([bg_photo] if bg_photo else []) + (extra_photos or []):
+
+    raw_pairs: List[tuple] = []
+    if extra_photos and photo_labels and len(extra_photos) == len(photo_labels):
+        raw_pairs.extend(zip(extra_photos, photo_labels))
+        if bg_photo:
+            raw_pairs.insert(0, (bg_photo, photo_labels[0] if photo_labels else ""))
+    else:
+        for p in ([bg_photo] if bg_photo else []) + (extra_photos or []):
+            raw_pairs.append((p, ""))
+
+    fallback_labels = [
+        s.player_name_tag or " ".join(s.player_query.split()[:2])
+        for s in pkg.scenes
+        if (s.player_name_tag or s.player_query) and " VS " not in f" {(s.player_name_tag or '').upper()} "
+    ]
+
+    for p, lbl in raw_pairs:
         if p and p.exists():
             h = hashlib.md5(p.read_bytes()).hexdigest()
             if h not in seen_hashes:
                 seen_hashes.add(h)
                 photos.append(p)
-    player_labels = [
-        s.player_name_tag or s.player_query.split()[0]
-        for s in pkg.scenes
-        if (s.player_name_tag or s.player_query)
-    ]
+                clean_lbl = (lbl or "").strip()
+                if not clean_lbl or " VS " in f" {clean_lbl.upper()} ":
+                    clean_lbl = fallback_labels[len(aligned_labels)] if len(aligned_labels) < len(fallback_labels) else (pkg.seo_keywords[0] if pkg.seo_keywords else "CRICKET")
+                aligned_labels.append(clean_lbl.upper()[:22])
+
+    player_labels = aligned_labels or fallback_labels
     primary_label = player_labels[0] if player_labels else (pkg.seo_keywords[0] if pkg.seo_keywords else "CRICKET")
 
     if pkg.cover_template == "scrapbook_polaroid":
@@ -467,8 +486,15 @@ def render_reel_cover_png(
     bg_photo: Optional[Path],
     cutout_photo: Optional[Path] = None,
     extra_photos: Optional[List[Path]] = None,
+    photo_labels: Optional[List[str]] = None,
 ) -> Path:
-    html_str = build_reel_cover_html(pkg, bg_photo=bg_photo, cutout_photo=cutout_photo, extra_photos=extra_photos)
+    html_str = build_reel_cover_html(
+        pkg,
+        bg_photo=bg_photo,
+        cutout_photo=cutout_photo,
+        extra_photos=extra_photos,
+        photo_labels=photo_labels,
+    )
     out_png.parent.mkdir(parents=True, exist_ok=True)
     out_png.with_suffix(".html").write_text(html_str, encoding="utf-8")
 
