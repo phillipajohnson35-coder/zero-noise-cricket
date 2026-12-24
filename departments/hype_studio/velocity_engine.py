@@ -358,7 +358,7 @@ def produce_hype_or_podcast_reel(
 
     verified_clips = download_verified_clips(pkg.clip_queries, pkg.player_name, pkg.mode, work_dir, max_clips=3)
     if not verified_clips:
-        raise RuntimeError(f"No Vision-verified highlight/interview clip found for {pkg.player_name}")
+        print(f"[Hype Studio v2.5] Video hosts blocked/empty for {pkg.player_name} — activating Kinetic Multi-Photo Action Engine!", flush=True)
 
     # Fetch 2-3 verified player photos + rembg cutout for Mask-Off drop & 6 Viral Cover Posters
     extra_photos: List[Path] = []
@@ -384,7 +384,7 @@ def produce_hype_or_podcast_reel(
 
     final_mp4 = work_dir / "hype_final.mp4"
 
-    if pkg.mode == "podcast_interview":
+    if pkg.mode == "podcast_interview" and verified_clips:
         subprocess.run(
             [
                 "ffmpeg", "-y",
@@ -411,13 +411,29 @@ def produce_hype_or_podcast_reel(
             treatment=pkg.audio_treatment,
             duration_sec=target_dur,
             buildup_sec=buildup_sec,
-            clip_audio_src=verified_clips[0],
-            commentary_intro=(pkg.edit_archetype == "commentary_drop"),
+            clip_audio_src=verified_clips[0] if verified_clips else None,
+            commentary_intro=(pkg.edit_archetype == "commentary_drop" and bool(verified_clips)),
         )
         beats = detect_beat_timestamps(mastered_audio, max_duration=target_dur)
-        banks = _load_clip_frame_banks(verified_clips)
+        banks = _load_clip_frame_banks(verified_clips) if verified_clips else []
+
+        # Zero-Failure Kinetic Multi-Photo Fallback: synthesize smooth 30fps pan/zoom motion banks from verified action photos!
+        if not banks and extra_photos:
+            for p_idx, ph in enumerate(extra_photos):
+                img_bgr = cv2.imread(str(ph))
+                if img_bgr is None:
+                    continue
+                ih, iw = img_bgr.shape[:2]
+                photo_bank: List[np.ndarray] = []
+                for k in range(75):
+                    t = k / 74.0
+                    z = 1.0 + 0.18 * t
+                    sx = int((t - 0.5) * 44 * (1 if p_idx % 2 == 0 else -1))
+                    photo_bank.append(_fit_9x16(img_bgr, zoom=z, shake_x=sx, shake_y=0))
+                if photo_bank:
+                    banks.append(photo_bank)
         if not banks:
-            raise RuntimeError("Downloaded highlight clips had too few frames for velocity edit")
+            raise RuntimeError(f"No verified video clips or action photos found for {pkg.player_name}")
 
         cutout_img = Image.open(hero_cutout).convert("RGBA") if hero_cutout and hero_cutout.exists() else None
         total_out_frames = int(target_dur * FPS)
