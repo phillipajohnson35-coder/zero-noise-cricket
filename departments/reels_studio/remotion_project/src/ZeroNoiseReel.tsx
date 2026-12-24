@@ -440,6 +440,224 @@ const VsComparisonModule: React.FC<{
   );
 };
 
+
+/** Animated Big-Number Scoreboard Counter Card (visualType === "scoreboard") */
+const ScoreboardCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const pop = spring({ frame: Math.max(0, frame - 2), fps, config: { damping: 12, stiffness: 130 } });
+  const badgeStr = (scene.statBadge || scene.compareLeftVal || "100%").toUpperCase();
+  const numVal = parseNumeric(badgeStr);
+  const animatedVal = numVal > 0 ? Math.round(numVal * Math.min(1, pop)) : 0;
+  const displayStat = numVal > 0 ? badgeStr.replace(String(Math.round(numVal)), String(animatedVal)) : badgeStr;
+  const subChips = [
+    scene.playerNameTag || "",
+    scene.badgeTag || "",
+    scene.compareRightVal || "",
+  ].filter(Boolean);
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "44px 42px",
+        borderRadius: 30,
+        background: isLight ? "#FFFFFF" : "linear-gradient(145deg, rgba(15,23,42,0.95), rgba(7,11,20,0.98))",
+        border: isLight ? "5px solid #111111" : `3px solid ${accent}`,
+        boxShadow: isLight ? "0 20px 44px rgba(0,0,0,0.18)" : `0 26px 60px rgba(0,0,0,0.8), 0 0 40px ${accent}33`,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        transform: `scale(${0.9 + 0.1 * pop})`,
+      }}
+    >
+      <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 4, color: isLight ? "#DC2626" : accent, marginBottom: 14 }}>
+        {scene.playerNameTag || "OFFICIAL STAT"}
+      </div>
+      <div
+        style={{
+          fontSize: displayStat.length > 10 ? 96 : 132,
+          fontWeight: 900,
+          lineHeight: 1.0,
+          color: isLight ? "#111111" : "#FFFFFF",
+          textShadow: isLight ? "none" : `0 8px 28px ${accent}55`,
+          textAlign: "center",
+        }}
+      >
+        {displayStat}
+      </div>
+      <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center", marginTop: 28 }}>
+        {(subChips.length ? subChips : [scene.onScreenText]).slice(0, 3).map((ch, idxC) => (
+          <div
+            key={idxC}
+            style={{
+              background: idxC === 0 ? "#DC2626" : isLight ? "#111111" : "rgba(255,255,255,0.12)",
+              color: "#FFFFFF",
+              fontSize: 24,
+              fontWeight: 900,
+              padding: "10px 24px",
+              borderRadius: 999,
+              letterSpacing: 1.5,
+            }}
+          >
+            {ch.toUpperCase().slice(0, 22)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/** Glowing 3-Node Career / Match Timeline Card (visualType === "timeline") */
+const TimelineMilestoneCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const prog = spring({ frame: Math.max(0, frame - 3), fps, config: { damping: 14, stiffness: 95 } });
+  const nodes = [
+    { tag: "PHASE 1", label: (scene.compareLeft || scene.playerNameTag || "START").toUpperCase().slice(0, 18) },
+    { tag: "KEY STAT", label: (scene.statBadge || scene.compareLeftVal || "PEAK").toUpperCase().slice(0, 18) },
+    { tag: "IMPACT", label: (scene.compareRight || scene.badgeTag || "LEGACY").toUpperCase().slice(0, 18) },
+  ];
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "40px 36px",
+        borderRadius: 28,
+        background: isLight ? "#FFFFFF" : "rgba(12,19,34,0.92)",
+        border: isLight ? "4px solid #111111" : `3px solid ${accent}88`,
+        boxShadow: isLight ? "0 18px 40px rgba(0,0,0,0.16)" : "0 24px 56px rgba(0,0,0,0.78)",
+      }}
+    >
+      <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 4, color: isLight ? "#DC2626" : accent, textAlign: "center", marginBottom: 34 }}>
+        MATCH TIMELINE • {scene.playerNameTag || "BREAKDOWN"}
+      </div>
+      <div style={{ position: "relative", display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 16px" }}>
+        <div style={{ position: "absolute", left: 48, right: 48, top: 32, height: 8, background: isLight ? "#E2E8F0" : "#1E293B", borderRadius: 8 }} />
+        <div
+          style={{
+            position: "absolute",
+            left: 48,
+            top: 32,
+            height: 8,
+            width: `${Math.round(84 * Math.min(1, prog))}%`,
+            background: `linear-gradient(90deg, ${accent}, #DC2626)`,
+            borderRadius: 8,
+          }}
+        />
+        {nodes.map((nd, idxN) => (
+          <div key={idxN} style={{ zIndex: 2, display: "flex", flexDirection: "column", alignItems: "center", width: 260 }}>
+            <div
+              style={{
+                width: 68,
+                height: 68,
+                borderRadius: "50%",
+                background: idxN === 1 ? "#DC2626" : accent,
+                border: "5px solid #FFFFFF",
+                color: idxN === 1 ? "#FFFFFF" : "#111111",
+                fontSize: 28,
+                fontWeight: 900,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: "0 10px 24px rgba(0,0,0,0.4)",
+                transform: `scale(${0.75 + 0.25 * Math.min(1, prog)})`,
+              }}
+            >
+              0{idxN + 1}
+            </div>
+            <div style={{ marginTop: 14, fontSize: 18, fontWeight: 800, letterSpacing: 2, color: isLight ? "#64748B" : "#94A3B8" }}>
+              {nd.tag}
+            </div>
+            <div style={{ marginTop: 6, fontSize: 26, fontWeight: 900, color: isLight ? "#111111" : "#FFFFFF", textAlign: "center" }}>
+              {nd.label}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/** Broadcast Tale-of-the-Tape Trophy Matrix (visualType === "trophy_grid") */
+const TrophyMatrixCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const pop = spring({ frame: Math.max(0, frame - 2), fps, config: { damping: 13, stiffness: 120 } });
+  const leftName = (scene.compareLeft || scene.playerNameTag || "PLAYER 1").toUpperCase();
+  const rightName = (scene.compareRight || "PLAYER 2").toUpperCase();
+  const lVal = (scene.compareLeftVal || scene.statBadge || "ELITE").toUpperCase();
+  const rVal = (scene.compareRightVal || scene.badgeTag || "PROVEN").toUpperCase();
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "36px 38px",
+        borderRadius: 28,
+        background: isLight ? "#FFFFFF" : "rgba(12,19,34,0.94)",
+        border: isLight ? "5px solid #111111" : `3px solid ${accent}`,
+        boxShadow: isLight ? "0 18px 40px rgba(0,0,0,0.18)" : "0 24px 56px rgba(0,0,0,0.8)",
+        transform: `scale(${0.92 + 0.08 * pop})`,
+      }}
+    >
+      <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: 4, color: "#DC2626", textAlign: "center", marginBottom: 24 }}>
+        TALE OF THE TAPE
+      </div>
+      <div style={{ display: "flex", gap: 20, justifyContent: "space-between", alignItems: "stretch" }}>
+        {[
+          { name: leftName, val: lVal, bg: accent, fg: "#111111" },
+          { name: rightName, val: rVal, bg: "#0284C7", fg: "#FFFFFF" },
+        ].map((col, idxCol) => (
+          <div
+            key={idxCol}
+            style={{
+              flex: 1,
+              background: isLight ? "#F8FAFC" : "rgba(255,255,255,0.06)",
+              borderRadius: 20,
+              padding: "28px 20px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              border: isLight ? "3px solid #CBD5E1" : "2px solid rgba(255,255,255,0.15)",
+            }}
+          >
+            <div style={{ fontSize: 28, fontWeight: 900, color: isLight ? "#111111" : "#FFFFFF", textAlign: "center" }}>
+              {col.name}
+            </div>
+            <div
+              style={{
+                marginTop: 18,
+                background: col.bg,
+                color: col.fg,
+                fontSize: 42,
+                fontWeight: 900,
+                padding: "14px 28px",
+                borderRadius: 16,
+                textAlign: "center",
+              }}
+            >
+              {col.val}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /** Active-Word Hinglish Caption Bar (pill_red OR bold_yellow) */
 const HinglishCaptions: React.FC<{
   narration: string;
@@ -713,7 +931,13 @@ const AnimatedScene: React.FC<{
           transform: `scale(${cardScale})`,
         }}
       >
-        {showVs ? (
+        {scene.visualType === "scoreboard" ? (
+          <ScoreboardCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : scene.visualType === "timeline" ? (
+          <TimelineMilestoneCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : scene.visualType === "trophy_grid" ? (
+          <TrophyMatrixCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : showVs ? (
           <VsComparisonModule
             scene={scene}
             accent={accent}
@@ -811,7 +1035,7 @@ const AnimatedScene: React.FC<{
               maxHeight: 780,
               maxWidth: 880,
               objectFit: "contain",
-              filter: `drop-shadow(0 0 28px ${accent}55) drop-shadow(0 28px 46px rgba(0,0,0,0.92))`,
+              filter: "drop-shadow(5px 0 0 #FFFFFF) drop-shadow(-5px 0 0 #FFFFFF) drop-shadow(0 5px 0 #FFFFFF) drop-shadow(0 -5px 0 #FFFFFF) drop-shadow(0 24px 44px rgba(0,0,0,0.92))",
             }}
           />
         ) : scene.bgDataUri ? (
