@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-24T09:10:31.318506+00:00",
+  "updated_at": "2026-12-24T12:00:57.699064+00:00",
   "trends": [
     {
-      "trend_name": "PSL vs IPL Pay Gap & Poaching Chaos",
-      "category": "cricket",
-      "format_hint": "Side-by-side comparison meme or a POV reel mocking the drama over foreign player salaries.",
-      "cricket_angle": "Use the massive financial divide and franchise owner rants to clown on the current Pakistan Super League vs IPL contract drama.",
-      "comment_joke_hook": "Bro budget nahi tha toh pehle batana tha na 😂"
-    },
-    {
-      "trend_name": "Virat Kohli & Young Gen Talent Valuation",
-      "category": "cricket",
-      "format_hint": "A high-energy appreciation carousel highlighting priceless players like Kohli and young prodigies.",
-      "cricket_angle": "Hook onto the headlines praising Kohli and Vaibhav Sooryavanshi's unmatched value compared to struggling international setups.",
-      "comment_joke_hook": "Some players have a price tag, King Kohli has a lifestyle 🐐🔥"
-    },
-    {
-      "trend_name": "Cricket Chaos 2026 Retro/Year-Ender Vibe",
-      "category": "pop_culture",
-      "format_hint": "Fast-paced Reel using trending chaotic background audio and 'Things that broke the internet' text overlay.",
-      "cricket_angle": "Summarize the wild cricket controversies, walkouts, and auction madness into a chaotic 10-second recap.",
-      "comment_joke_hook": "Scriptwriters couldn't write a better script than actual cricket drama 💀"
-    },
-    {
-      "trend_name": "Ponting & CA Contract Dilemma",
-      "category": "cricket",
-      "format_hint": "Point-of-view (POV) Reel showing a coach sweating over players choosing league cash over national duty.",
-      "cricket_angle": "Tackle Ricky Ponting questioning Cricket Australia contracts amidst lucrative IPL and global league offers.",
-      "comment_joke_hook": "Loyalty to the country vs bag of cash: Australian edition 💰🇦🇺"
-    },
-    {
-      "trend_name": "Service Tax on IPL Player Fees",
+      "trend_name": "The '67' Mystery Meme",
       "category": "meme",
-      "format_hint": "Relatable corporate/tax-meme template ('Nirmala Sitharaman entering the dressing room').",
-      "cricket_angle": "React to the CESTAT Bangalore ruling on IPL player fees not being taxable as Business Auxiliary Service.",
-      "comment_joke_hook": "CA students after reading this ruling: 'Now I can finally understand cricket economics' 📈"
+      "format_hint": "Quick POV reel using the number '67' completely out of context for everyday cricket struggles",
+      "cricket_angle": "Relating the cryptic '67' meme to classic cricket stats, like a batter's strike rate in a test match or RCB's lowest total.",
+      "comment_joke_hook": "Bro really thought he could defend 67 against prime AB de Villiers 💀"
+    },
+    {
+      "trend_name": "IPL vs. PSL Salary Gap Drama",
+      "category": "cricket",
+      "format_hint": "Side-by-side comparison meme or a talking-head breakdown reel on the massive financial divide",
+      "cricket_angle": "Highlighting quotes from PSL franchise owners about big-money battles and English players choosing IPL/PSL, sparking fan wars.",
+      "comment_joke_hook": "Bro checking bank balance after seeing IPL contract vs PSL contract 😭"
+    },
+    {
+      "trend_name": "Vaibhav Sooryavanshi Hype",
+      "category": "cricket",
+      "format_hint": "Carousel post ranking the most searched Indian cricketers in 2026, putting wonderkid Vaibhav Sooryavanshi in the spotlight",
+      "cricket_angle": "Focusing on the meteoric rise of teenage sensation Vaibhav Sooryavanshi making it to the top searched lists alongside Virat Kohli.",
+      "comment_joke_hook": "Bro was doing homework yesterday and breaking records in IPL today 📈"
+    },
+    {
+      "trend_name": "Ben Stokes x MS Dhoni Ad Shoot Culture Shock",
+      "category": "pop_culture",
+      "format_hint": "Story time or expectation vs reality reel recreating Ben Stokes' shock during his first IPL ad shoot with MS Dhoni",
+      "cricket_angle": "Leveraging Ben Stokes' viral reaction to the absolute chaos and madness of shooting an IPL commercial with Thala MS Dhoni.",
+      "comment_joke_hook": "Stokes realized IPL ad shoots are harder than bowling a spell in 40-degree heat 😂"
+    },
+    {
+      "trend_name": "Ricky Ponting & Aussie Contract Dilemma",
+      "category": "cricket",
+      "format_hint": "Opinion-based tweet-style graphic or a hot-take debate reel",
+      "cricket_angle": "Discussing Ricky Ponting questioning Cricket Australia contracts as Aussie stars chase lucrative PSL and IPL deals.",
+      "comment_joke_hook": "Ponting calculating how many IPL retention slots an Aussie player is worth 🧮"
     }
   ]
 }
