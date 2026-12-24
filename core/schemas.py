@@ -241,7 +241,8 @@ class ReelScene(BaseModel):
     ] = "zoom_punch"
     visual_type: Literal[
         "photo_polaroid", "photo_cutout", "photo_frame", "vs_split",
-        "stat_bar", "timeline", "ball_tiles", "jersey_2d", "poll_end"
+        "stat_bar", "scoreboard", "timeline", "trophy_grid",
+        "ball_tiles", "jersey_2d", "poll_end"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
