@@ -54,10 +54,54 @@ const IllustratedJerseyCard: React.FC<{
   sceneNumber: number;
   lightMode?: boolean;
 }> = ({ name, badge, accent, sceneNumber, lightMode = false }) => {
-  const nums = ["45", "18", "07", "77", "93", "33", "63", "17"];
-  const jerseys = ["#1D4ED8", "#DC2626", "#CA8A04", "#0284C7", "#7C3AED"];
-  const num = nums[(sceneNumber - 1) % nums.length];
-  const jColor = jerseys[(sceneNumber - 1) % jerseys.length];
+  const upperName = (playerName || "CRICKET").toUpperCase();
+  const JERSEY_MAP: Record<string, { num: string; color: string }> = {
+    KOHLI: { num: "18", color: "#DC2626" },
+    ROHIT: { num: "45", color: "#1D4ED8" },
+    DHONI: { num: "07", color: "#CA8A04" },
+    BUMRAH: { num: "93", color: "#1D4ED8" },
+    GILL: { num: "77", color: "#1E3A8A" },
+    HARDIK: { num: "33", color: "#1D4ED8" },
+    PANDYA: { num: "33", color: "#1D4ED8" },
+    SURYAKUMAR: { num: "63", color: "#1D4ED8" },
+    PANT: { num: "17", color: "#0284C7" },
+    JADEJA: { num: "08", color: "#CA8A04" },
+    SHREYAS: { num: "96", color: "#DC2626" },
+    IYER: { num: "96", color: "#DC2626" },
+    RAHUL: { num: "01", color: "#2563EB" },
+    JAISWAL: { num: "64", color: "#DB2777" },
+    SAMSON: { num: "09", color: "#DB2777" },
+    ARSHDEEP: { num: "02", color: "#DC2626" },
+    SIRAJ: { num: "73", color: "#1E3A8A" },
+    ABHISHEK: { num: "04", color: "#EA580C" },
+    RINKU: { num: "35", color: "#6D28D9" },
+    SACHIN: { num: "10", color: "#1D4ED8" },
+    TENDULKAR: { num: "10", color: "#1D4ED8" },
+    YUVRAJ: { num: "12", color: "#1D4ED8" },
+    GAMBHIR: { num: "05", color: "#1D4ED8" },
+    SHAMI: { num: "11", color: "#1D4ED8" },
+    KULDEEP: { num: "23", color: "#2563EB" },
+    AXAR: { num: "20", color: "#2563EB" },
+    JANSEN: { num: "70", color: "#DC2626" },
+    CUMMINS: { num: "30", color: "#EA580C" },
+    HEAD: { num: "62", color: "#EA580C" },
+    PATIDAR: { num: "97", color: "#DC2626" },
+    RASHID: { num: "19", color: "#1E3A8A" },
+    NARINE: { num: "74", color: "#6D28D9" },
+    STARC: { num: "56", color: "#2563EB" },
+    HAZLEWOOD: { num: "38", color: "#DC2626" },
+  };
+  let matched = null as { num: string; color: string } | null;
+  for (const key of Object.keys(JERSEY_MAP)) {
+    if (upperName.includes(key)) {
+      matched = JERSEY_MAP[key];
+      break;
+    }
+  }
+  const fallbackNums = ["18", "45", "07", "77", "93", "33", "63", "17"];
+  const fallbackColors = ["#1D4ED8", "#DC2626", "#CA8A04", "#0284C7", "#1E3A8A"];
+  const num = matched ? matched.num : fallbackNums[(sceneNumber - 1) % fallbackNums.length];
+  const jColor = matched ? matched.color : fallbackColors[(sceneNumber - 1) % fallbackColors.length];
   const label = (name || "TEAM INDIA").toUpperCase().slice(0, 18);
 
   return (
