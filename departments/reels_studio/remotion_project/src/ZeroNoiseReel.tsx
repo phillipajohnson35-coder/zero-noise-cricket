@@ -54,7 +54,7 @@ const IllustratedJerseyCard: React.FC<{
   sceneNumber: number;
   lightMode?: boolean;
 }> = ({ name, badge, accent, sceneNumber, lightMode = false }) => {
-  const upperName = (playerName || "CRICKET").toUpperCase();
+  const upperName = (name || "CRICKET").toUpperCase();
   const JERSEY_MAP: Record<string, { num: string; color: string }> = {
     KOHLI: { num: "18", color: "#DC2626" },
     ROHIT: { num: "45", color: "#1D4ED8" },
