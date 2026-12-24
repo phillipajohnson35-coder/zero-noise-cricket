@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-21T08:42:38.387238+00:00",
-  "report_type": "weekly_audit",
-  "followers_count": 8,
-  "avg_reach_per_post": 10.1,
-  "engagement_rate_pct": 7.43,
-  "target_summary": "Target: grow followers and reach steadily every week; current followers=8, avg_reach=10.1, eng_rate=7.43%; recent posts show almost all images have reach=0 and no saves/shares.",
+  "generated_at": "2026-12-24T14:31:31.493848+00:00",
+  "report_type": "midweek_pulse",
+  "followers_count": 9,
+  "avg_reach_per_post": 49.2,
+  "engagement_rate_pct": 6.01,
+  "target_summary": "Reel views target achieved (1,413 views on Reel 18663101053018807 vs. >1,000 goal); follower target behind (9/20 followers, 11 net new needed by Dec 31, 2026).",
   "pace_status": "behind",
-  "top_format": "VIDEO",
-  "bottleneck": "The lone video with reach 109 is the only reach driver; images have reach=0 and no saves/shares, so follows/saves/shares are not growing. #1 bottleneck is lack of video-led, interactive, shareable content.",
+  "top_format": "REELS",
+  "bottleneck": "Reach-to-follower conversion and FEED distribution failure: the single breakout Reel drove 1,413 views, 47 likes, 2 saves, and 1 share via Kohli/Rohit IPL 2027 debate framing, but yielded near-zero follower conversion, while 10 recent FEED posts stalled at 0–2 reach and 1.0–1.04 growth_score.",
   "ceo_action_items": [
-    "Switch content mix to 70% short video (cricket news/highlights) and 30% static teaser images; post at least 3 videos per week.",
-    "Reinvest the only reach-driving video: boost it, replicate its hook/format, and add a follow CTA; use it as the template for daily 15-30s clips.",
-    "Add interactive hooks to every post: ask a cricket question, run a poll, or prompt 'guess the player'; include explicit CTA to follow and share.",
-    "Run a weekly cricket recap series with consistent posting time, and kill any image with reach=0 or likes but no reach."
+    "Pause high-volume FEED news/text posts immediately and reallocate 100% of publishing slots to REELS centered on high-tension Indian cricket debates (e.g., Kohli vs. Rohit, IPL 2027 matchups).",
+    "Add explicit verbal and on-screen follow/save CTAs tied to ongoing series arcs (e.g., 'Follow for Part 2 / IPL 2027 tracker') to convert 1,000+ view spikes into net followers.",
+    "Pair every breakout Reel with a pinned follow-up comment and Story share within 15 minutes of posting to capture debate replies (currently only 1 comment on the top Reel).",
+    "Repurpose the highest-signal recent news hooks (e.g., India Women's 378 chase, BCCI 1,188 replacement pool) into short debate Reels instead of static FEED cards."
   ],
-  "founder_digest": "Followers stuck at 8; avg reach only 10.1.\nOnly one video reached 109; all images had reach 0.\nSaves/shares are zero; engagement is not compounding.\nBottleneck is lack of video-led, interactive, shareable content.\nCEO must pivot to video-first, add CTAs, and scale the one viral format."
+  "founder_digest": "@zeronoisecricket midweek_pulse (Dec 24): Views goal is cleared—Reel 18663101053018807 hit 1,413 views, 1,226 reach, 47 likes, 2 saves, and 1 share on a Kohli vs. Rohit IPL 2027 debate.\nFollowers are behind at 9/20 (need +11 in 7 days), with avg_reach dragged down to 49.2 by 10 FEED posts sitting at 0–2 reach.\n#1 bottleneck: zero follower conversion from viral debate reach plus dead FEED distribution.\nNext move: freeze low-reach FEED posts, ship daily debate Reels with hard follow/save CTAs, and convert Reel commenters into subscribers."
 }

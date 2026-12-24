@@ -1,8 +1,21 @@
 {
-  "updated_at": "2026-12-24T02:02:57.008351+00:00",
-  "reels_analyzed": 1,
-  "followers_count": 8,
+  "updated_at": "2026-12-24T14:31:23.505498+00:00",
+  "reels_analyzed": 2,
+  "followers_count": 9,
   "top_reel_sample": [
+    {
+      "id": "18663101053018807",
+      "media_type": "REELS",
+      "timestamp": "2026-12-24T09:12:52+0000",
+      "caption_head": "Virat Kohli aur Rohit Sharma ke beech IPL 2027 tak asli GOAT chase master kaun hai? Stats aur loyalty ka yeh clash Indian Cricket ke sabse b",
+      "likes": 47,
+      "comments": 1,
+      "reach": 1226,
+      "views": 1413,
+      "saved": 2,
+      "shares": 1,
+      "growth_score": 102.65
+    },
     {
       "id": "18181339081453130",
       "media_type": "REELS",
@@ -10,57 +23,51 @@
       "caption_head": "Do Bhai Dono Tabahi🔥🔥 @vaibhav_sooryavanshi09 × @abhisheksharma_4  . . [Cricket, cricket edits, abhishek sharma, vaibhav suryavanshi, virat ",
       "likes": 1,
       "comments": 1,
-      "reach": 0,
-      "views": 0,
+      "reach": 1,
+      "views": 1,
       "saved": 0,
       "shares": 0,
-      "growth_score": 5.0
+      "growth_score": 5.03
     }
   ],
   "winning_topic_patterns": [
-    "Dual-player comparison edits ('Do Bhai, Dono Tabahi') — pairing two star cricketers in one Reel doubled the tagging surface and pulled the only comment; this head-to-head format is our proven baseline and should be repeated 3x per week",
-    "Emotion-first Hinglish rhyme captions (2-line punchy phrase + fire emoji) instead of descriptive captions — the rhyme 'Do Bhai Dono Tabahi' is the single strongest hook signal we have",
-    "Creator-collab tagging (@vaibhav_sooryavanshi09 × @abhisheksharma_4) — tagging 2+ cricket pages/fans in the caption is our only reliable reach multiplier right now; always tag 3 accounts minimum",
-    "Nostalgia + 'never forget' angles (classic finishes, iconic shots) because they trigger shares in cricket DM groups, which is where an 8-follower account can actually get discovered",
-    "Stat-driven micro-arguments (Bumrah vs Shami, Kohli vs Babar, Rohit's T20I average) — comparison topics generate comment debates, and comments are weighted heavily for small accounts"
+    "Mega-superstar vs mega-superstar debates: Virat Kohli vs Rohit Sharma drove 1,226 reach (136x current 9-follower base) and 1,413 views vs just 1 reach on a hype edit",
+    "Forward-looking IPL 2027 storylines paired with legacy titles ('GOAT chase master') trigger saves (2) and shares (1) far better than nostalgia or generic hype",
+    "Stats + emotion/loyalty clashes ('Stats aur loyalty ka yeh clash') position the page as analytical cricket storytelling rather than a generic fan-edit account"
   ],
   "winning_hooks": [
-    "'Do Bhai, Dono Tabahi 🔥🔥' — rhyming Hinglish comparison hook, works as first-frame text overlay",
-    "'Kaun Legend? Comment mein batao 👇' — direct question hook that converts a like into a comment",
-    "'Ye Shot Aaj Bhi Bhoola Nahi Jayega 😳' — nostalgia hook for classic-ball edits",
-    "'Sirf 1 Naam Missing Hai 🤯' — curiosity gap hook, drives saves and rewatch",
-    "'IPL 2027 Mein Ye Hoga Asli Match 🏏' — future/auction hook that keeps cricket fans watching through the season cycle"
+    "Open with a direct, polarizing question in Hinglish naming both superstars in the first 10 words (e.g., 'Virat Kohli aur Rohit Sharma ke beech... asli GOAT chase master kaun hai?')",
+    "Anchor the hook with a concrete timeframe + high-stakes label ('IPL 2027 tak', 'asli GOAT', 'sabse bada clash') instead of vague hype phrases like 'Do Bhai Dono Tabahi'",
+    "Note: Cover style data is missing from the input payload—test high-contrast split-screen face-off covers (Player A vs Player B + 3-4 word Hinglish debate text) and track retention separately"
   ],
   "winning_seo_keywords": [
-    "cricket edits",
-    "cricket reels",
     "Virat Kohli",
-    "Jasprit Bumrah",
     "Rohit Sharma",
     "IPL 2027",
-    "IPL 2026",
-    "Indian Cricket Team"
+    "Indian Cricket",
+    "GOAT chase master",
+    "cricket stats",
+    "chase master",
+    "Virat vs Rohit"
   ],
   "engagement_triggers": [
-    "Ask exactly one binary question in the caption ('Kohli ya Babar?') — binary choices get 3-5x more comments than open questions",
-    "Tag 3 accounts (2 creators + 1 fan page) in the caption, not just the Reel, so both get a notification and both audiences see it",
-    "Put the hook as big bold text in the FIRST frame (0-1 sec) — 80% of viewers decide in under a second",
-    "Design a text cover (thumbnail) with 4-6 words max so the profile grid reads like a cricket comic strip",
-    "Keep Reels 7-15 seconds and loop seamlessly — loop rate is the strongest reach driver for tiny accounts"
+    "Binary fan-base debates (Kohli fans vs Rohit fans) that force viewers to pick a side and comment/share",
+    "Data-backed comparisons ('stats aur loyalty') that reward saving the Reel for future arguments (2 saves vs 0)",
+    "Natural sentence-integrated keywords in the opening caption line rather than bracketed tag dumps at the end",
+    "Mid-afternoon IST posting window (Reel 1 posted at 09:12 UTC / ~2:42 PM IST vastly outperformed the 15:49 UTC / ~9:19 PM IST slot—keep testing 2 PM to 6 PM IST as sample size grows)"
   ],
   "avoid_patterns": [
-    "Keyword-stuffed caption dumps with no line breaks or punctuation — it reads as spam and kills watch-through",
-    "Generic single-player clips with no text hook or opinion — zero reason to share or comment",
-    "Posting without a designed cover/thumbnail, which makes the profile grid look inactive to new visitors",
-    "Only 1 Reel posted — with 8 followers, volume (4-5 Reels/week) matters more than perfection until we have data",
-    "Relying on hashtags alone for reach; hashtags are secondary to hook, watch-time and shares"
+    "Generic hype captions with zero question or curiosity gap ('Do Bhai Dono Tabahi🔥🔥')",
+    "Bracketed keyword/hashtag stuffing in captions ('[Cricket, cricket edits, abhishek sharma, ...]')—signals low-effort spam and hurts early Reels distribution",
+    "Tagging unrelated mega-stars in keyword lists (mentioning 'virat' in a Vaibhav Suryavanshi × Abhishek Sharma post) without featuring them in the core storyline",
+    "Over-relying on low-context duo edits for a 9-follower account before building algorithmic trust with searchable debates and clear narratives"
   ],
   "next_high_potential_topics": [
-    "'Bumrah vs Shami: Kaun Better T20 Bowler? 🔥' — 12-sec stat battle with both players' best figures on screen, ending with 'Comment your pick'",
-    "'IPL 2027 Mega Auction: Har Team Ki Sabse Bari Zaroorat 🏏' — 8 fast team cards (SRH, CSK, MI, RCB, KKR, RC, PBKS, GT, LSG, DC), save-worthy format",
-    "'India vs Pakistan: 5 Sabse Tense Moments 😱' — nostalgia rivalry edit, highest share potential in Indian cricket DMs",
-    "'Rohit Sharma Ke 5 Underrated Shots Jo Koi Nahi Batata 🏸' — technique/nostalgia angle with slow-mo text labels, drives saves from cricket fans",
-    "'Gully Cricket Se IPL Tak: Ek Sapne Ki Kahani 🥲' — emotional 15-sec story arc with trending audio, the format that most reliably converts strangers into followers"
+    "MS Dhoni vs Rohit Sharma: IPL captaincy mein asli masterstroke king kaun hai? Stats vs trophies ka honest breakdown (2008–IPL 2027 legacy)",
+    "Jasprit Bumrah vs Pat Cummins: All-format pressure situations mein world cricket ka asli match-winner kaun hai? Death overs data",
+    "IPL 2027 Mega Auction se pehle: Kya Abhishek Sharma aur Vaibhav Suryavanshi India ke next biggest T20 opening jodi ban sakte hain? Powerplay numbers check",
+    "Hardik Pandya vs Ben Stokes: World Cup aur IPL knockouts ke under asli clutch all-rounder kaun hai? Pressure index comparison",
+    "Virat Kohli ka Chase Average vs Sachin Tendulkar ka Era Factor: Indian Cricket ka sabse toughest debate—stats aur conditions ke saath"
   ],
-  "summary": "Hamara sirf 1 Reel data hai (1 like, 1 comment, 0 reach), isliye abhi ke sabse strong signals hain: Hinglish rhyme hook + do-player comparison edit + 2 creators ko tag karna — isi formula ko repeat karke hafte mein 4-5 Reels daalo. Agla focus hook text pehle second mein, 7-15 second length, aur ek binary comment question hona chahiye, taaki shares aur comments se reach 0 se upar jaaye."
+  "summary": "Aapke 2-Reel sample mein sirf 1 clear winner hai: Virat vs Rohit ka data-backed Hinglish debate (1,226 reach, 1,413 views, 47 likes) ne generic hype edit (1 reach, 1 view) ko completely crush kar diya. Zero-noise growth ke liye spammy bracketed tags aur hype-only captions band karo, aur har Reel mein ek bold superstar vs superstar sawaal, IPL 2027/stats angle, aur natural SEO keywords daalo—then 5–10 Reels ke baad posting time aur cover style ko double-check karo."
 }
