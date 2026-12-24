@@ -257,12 +257,74 @@ def publish_reel_to_instagram_and_facebook(video_url: str, cover_url: str, capti
         result["ig_id"] = p.json().get("id", "")
 
     if token and fb_page_id:
-        fb = requests.post(
-            f"https://graph.facebook.com/v21.0/{fb_page_id}/videos",
-            data={"file_url": video_url, "description": caption, "access_token": token},
-            timeout=60,
-        )
-        if fb.status_code == 200:
-            result["fb_id"] = fb.json().get("id", "")
+        # 1. Exchange User/System token for the Page Access Token (required for Facebook Page Reels/Videos)
+        page_token = token
+        try:
+            pt_r = requests.get(
+                f"https://graph.facebook.com/v21.0/{fb_page_id}",
+                params={"fields": "access_token", "access_token": token},
+                timeout=15,
+            )
+            if pt_r.status_code == 200 and pt_r.json().get("access_token"):
+                page_token = pt_r.json()["access_token"]
+        except Exception as exc:
+            print(f"[FB Cross-Post] Page token lookup note: {exc}", flush=True)
+
+        # 2. Try native Facebook Video Reels 3-step API (start -> rupload file_url -> finish)
+        fb_posted = False
+        try:
+            start_r = requests.post(
+                f"https://graph.facebook.com/v21.0/{fb_page_id}/video_reels",
+                data={"upload_phase": "start", "access_token": page_token},
+                timeout=25,
+            )
+            if start_r.status_code == 200 and start_r.json().get("video_id"):
+                fb_vid_id = start_r.json()["video_id"]
+                up_url = start_r.json().get("upload_url") or f"https://rupload.facebook.com/video-upload/v21.0/{fb_vid_id}"
+                up_r = requests.post(
+                    up_url,
+                    headers={"Authorization": f"OAuth {page_token}", "file_url": video_url},
+                    timeout=90,
+                )
+                if up_r.status_code == 200:
+                    fin_r = requests.post(
+                        f"https://graph.facebook.com/v21.0/{fb_page_id}/video_reels",
+                        data={
+                            "upload_phase": "finish",
+                            "video_id": fb_vid_id,
+                            "video_state": "PUBLISHED",
+                            "description": caption,
+                            "access_token": page_token,
+                        },
+                        timeout=45,
+                    )
+                    if fin_r.status_code == 200 and fin_r.json().get("success", True):
+                        result["fb_id"] = str(fb_vid_id)
+                        fb_posted = True
+                        print(f"[FB Cross-Post] Published native Facebook Reel ID: {fb_vid_id}", flush=True)
+                    else:
+                        print(f"[FB Cross-Post] video_reels finish failed ({fin_r.status_code}): {fin_r.text[:220]}", flush=True)
+                else:
+                    print(f"[FB Cross-Post] video_reels upload failed ({up_r.status_code}): {up_r.text[:220]}", flush=True)
+            else:
+                print(f"[FB Cross-Post] video_reels start failed ({start_r.status_code}): {start_r.text[:220]}", flush=True)
+        except Exception as exc:
+            print(f"[FB Cross-Post] video_reels exception: {exc}", flush=True)
+
+        # 3. Fallback to standard Page /videos endpoint using Page Access Token
+        if not fb_posted:
+            try:
+                fb = requests.post(
+                    f"https://graph.facebook.com/v21.0/{fb_page_id}/videos",
+                    data={"file_url": video_url, "description": caption, "access_token": page_token},
+                    timeout=60,
+                )
+                if fb.status_code == 200:
+                    result["fb_id"] = str(fb.json().get("id", ""))
+                    print(f"[FB Cross-Post] Published via /videos fallback ID: {result['fb_id']}", flush=True)
+                else:
+                    print(f"[FB Cross-Post] /videos fallback failed ({fb.status_code}): {fb.text[:240]}", flush=True)
+            except Exception as exc:
+                print(f"[FB Cross-Post] /videos fallback exception: {exc}", flush=True)
 
     return result
