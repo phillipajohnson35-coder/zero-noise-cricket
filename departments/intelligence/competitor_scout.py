@@ -4,7 +4,7 @@ Uses Meta's official Instagram Graph API `business_discovery` endpoint (zero scr
 to track competitor cricket Reel accounts managed via Telegram (/competitors add @handle):
   1. Checks total saved competitors and scans HALF of the list per run (max cap: 15 accounts/run)
      in continuous round-robin rotation every 12 hours so every run scans distinct accounts.
-  2. Fetches ONLY the latest 3-10 Reels per account for the freshest topics and sharpest blueprints.
+  2. Fetches ONLY the latest 2-4 Reels per account for the freshest topics and sharpest blueprints.
   3. Calculates Engagement Score = likes + (5 * comments) and each account's median.
   4. Flags true Outliers (>= 2.0x median, or >= 1.4x breakout fallback).
   5. Reverse-engineers ALL 11 viral dimensions (topic selection, hooks, pacing, scene flow,
@@ -34,8 +34,8 @@ COMPETITORS_FILE = "competitors.json"
 OUTLIERS_FILE = "competitor_outliers.json"
 HANDLE_RE = re.compile(r"@?([A-Za-z0-9._]{2,30})")
 MAX_ACCOUNTS_PER_RUN = 15
-LATEST_REELS_MIN = 3
-LATEST_REELS_MAX = 10
+LATEST_REELS_MIN = 2
+LATEST_REELS_MAX = 4
 
 
 def _clean_handle(raw: str) -> str:
@@ -180,8 +180,8 @@ def manage_competitors_command(payload: str) -> List[str]:
 
 
 def _fetch_competitor_reels(handle: str, ig_id: str, token: str, max_reels: int = LATEST_REELS_MAX) -> Dict[str, Any]:
-    """Fetches a public Business/Creator account's latest 3-10 Reels via Meta's official business_discovery API."""
-    # Request only the latest 10 media items so we stay strictly within the freshest 3-10 Reels
+    """Fetches a public Business/Creator account's latest 2-4 Reels via Meta's official business_discovery API."""
+    # Request only the latest 4 media items so we stay strictly within the freshest 2-4 Reels
     media_fetch_limit = max(LATEST_REELS_MIN, min(LATEST_REELS_MAX, max_reels))
     fields = (
         f"business_discovery.username({handle})"
@@ -248,7 +248,7 @@ def _fetch_competitor_reels(handle: str, ig_id: str, token: str, max_reels: int 
 def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict[str, Any]:
     """
     Scans the next round-robin half-batch (max 15 accounts) of saved competitors every 12h,
-    checks only their latest 3-10 Reels, finds 2.0x+ Outlier Reels, and distills 4 original
+    checks only their latest 2-4 Reels, finds 2.0x+ Outlier Reels, and distills 4 original
     11-dimension faceless Hinglish blueprints for @zeronoisecricket.
     """
     cached = read_json(OUTLIERS_FILE, {})
@@ -304,7 +304,7 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
     if top_raw:
         prompt = (
             "You are the Viral Cricket Reels Creative Director & Motion-Design Strategist for @zeronoisecricket (a FACELESS Hinglish cricket channel).\n"
-            "Below are REAL COMPETITOR OUTLIER REELS from their latest 3-10 Reels that just outperformed their channel medians by 2x-10x+:\n"
+            "Below are REAL COMPETITOR OUTLIER REELS from their latest 2-4 Reels that just outperformed their channel medians by 2x-10x+:\n"
             f"{json.dumps(top_raw, indent=2)}\n\n"
             "Deeply reverse-engineer ALL 11 creative dimensions of WHY each outlier went viral:\n"
             "  1. Topic selection (what fresh angle / curiosity gap / rivalry triggered clicks)\n"
@@ -370,7 +370,7 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
     if notify:
         lines = [
             f"🕵️ [COMPETITOR OUTLIER SCOUT] Batch {scanned_count}/{batch_size} scanned "
-            f"(Total tracked: {len(handles)} | Next 12h batch starts at #{next_cursor + 1} | Latest 3-10 Reels/page)\n"
+            f"(Total tracked: {len(handles)} | Next 12h batch starts at #{next_cursor + 1} | Latest 2-4 Reels/page)\n"
         ]
         if top_raw:
             lines.append("🔥 TOP OUTLIER REELS DETECTED:")
@@ -381,7 +381,7 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
                     f"  {o.get('permalink', '')}"
                 )
         else:
-            lines.append("No 2x+ outlier spikes detected in this batch's latest 3-10 Reels yet.")
+            lines.append("No 2x+ outlier spikes detected in this batch's latest 2-4 Reels yet.")
         if reangled_ideas:
             lines.append("\n💡 ORIGINAL HINGLISH RECREATIONS FOR @ZERONOISECRICKET:")
             for idx, bp in enumerate(reangled_ideas[:3], 1):
