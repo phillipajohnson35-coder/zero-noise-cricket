@@ -1,10 +1,10 @@
 """
 Zero Noise Cricket v2.0 — Dept 3D: Hinglish Reels Studio Pipeline Orchestrator
 Coordinates:
-  Script Studio (Competitor Outliers + Insights + Hinglish 3-Script Writer + /10 Auditor + SEO Caption) ->
-  Voiceover Artist (Gemini Native Audio Hinglish + Procedural BGM + Scene-Cut SFX + -14 LUFS) ->
+  Script Studio (Competitor Outliers + Insights + 5 Viral Hinglish Archetypes + /10 Auditor + SEO Caption) ->
+  Voiceover Artist (Gemini Native Audio Hinglish + Archetype Pacing + Procedural BGM + Scene-Cut SFX + -14 LUFS) ->
   Strict Cricket-Only Media & Cutout Scout (Wikipedia Cricketer Portraits + Trusted Sports Hosts) ->
-  Remotion 4-Template Motion Studio ->
+  Remotion Procedural Motion Graphics Studio (18+ Modular Widgets + Chapter Tracker) ->
   3-Archetype High-CTR Cover Designer ->
   Visual QA Gatekeeper (cover + caption)
 """
@@ -45,9 +45,13 @@ def produce_remotion_reel(
     work_dir.mkdir(parents=True, exist_ok=True)
     pkg = produce_reel_script_package(mode, live_items, trends, qa_feedback=qa_feedback)
 
-    # Dedicated Human-Like Hinglish Voiceover Artist + procedural BGM + transition SFX
+    # Dedicated Human-Like Hinglish Voiceover Artist + archetype pacing + procedural BGM + transition SFX
     vo_mp3, scene_durations = produce_mastered_voiceover(
-        pkg.scenes, work_dir, bgm_mood=pkg.bgm_mood
+        pkg.scenes,
+        work_dir,
+        bgm_mood=pkg.bgm_mood,
+        voice_pacing=pkg.voice_pacing,
+        script_archetype=pkg.script_archetype,
     )
     for scene, dur in zip(pkg.scenes, scene_durations):
         scene.duration_sec = max(2.2, dur)
@@ -78,7 +82,13 @@ def produce_remotion_reel(
     hero_bg: Optional[Path] = None
     hero_cutout: Optional[Path] = None
 
-    print(f"[REEL] Scouting verified cricketer photos for {len(pkg.scenes)} scenes...", flush=True)
+    print(
+        f"[REEL] Scouting verified cricketer photos for {len(pkg.scenes)} scenes "
+        f"(archetype={pkg.script_archetype}, seed={pkg.motion_seed})...",
+        flush=True,
+    )
+    cutout_friendly_types = {"photo_cutout", "podium_cutout_bars", "pixel_mystery_reveal"}
+
     for idx, scene in enumerate(pkg.scenes):
         bg: Optional[Path] = None
         cut: Optional[Path] = None
@@ -113,7 +123,7 @@ def produce_remotion_reel(
                 for tok in clean_lbl.lower().split():
                     if len(tok) >= 4:
                         player_photo_cache.setdefault(tok, bg)
-                if idx == 0 or scene.visual_type == "photo_cutout" or pkg.cover_template == "dramatic_cutout":
+                if idx == 0 or scene.visual_type in cutout_friendly_types or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
         if idx == 0 and bg:
@@ -136,6 +146,14 @@ def produce_remotion_reel(
             "compareRight": scene.compare_right,
             "compareLeftVal": scene.compare_left_val,
             "compareRightVal": scene.compare_right_val,
+            "visualItems": scene.visual_items,
+            "stampText": scene.stamp_text,
+            "gridCount": scene.grid_count,
+            "thresholdLabel": scene.threshold_label,
+            "roundLabel": scene.round_label,
+            "roundWinner": scene.round_winner,
+            "revealLocked": scene.reveal_locked,
+            "chapterIndex": scene.chapter_index,
             "durationSec": scene.duration_sec,
             "bgDataUri": _to_data_uri(bg),
             "cutoutDataUri": _to_data_uri(cut),
@@ -144,7 +162,7 @@ def produce_remotion_reel(
         })
 
     # Second pass: prevent unnecessary jersey silhouettes when we ALREADY verified that player's photo in another scene,
-    # and attach real side-by-side photos for VS comparison cards!
+    # and attach real side-by-side photos for VS / Round Battle comparison cards!
     for sc in remotion_scenes:
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
@@ -166,6 +184,9 @@ def produce_remotion_reel(
         "themeAccent": pkg.theme_accent,
         "visualTemplate": pkg.visual_template,
         "captionStyle": pkg.caption_style,
+        "scriptArchetype": pkg.script_archetype,
+        "chapterTabs": pkg.chapter_tabs[:3],
+        "motionSeed": pkg.motion_seed,
         "seoKeywords": pkg.seo_keywords[:4],
         "pollCta": pkg.poll_cta,
         "totalFrames": total_frames,

@@ -17,11 +17,12 @@ Workers inside this studio:
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
-from typing import Any, Dict, List, Literal
+from typing import Any, Dict, List, Literal, Tuple
 
 import requests
 
@@ -434,6 +435,15 @@ def _draft_three_scripts(
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
         "  * DEPTH OVER SHORTNESS: Fit in 20-30s ONLY when the story is still richly detailed with 4-6 real spoken numbers. Otherwise take 32-42s (5-6 packed scenes) — NEVER sacrifice depth or real stats just to be short! STRICTLY BAN empty bridges like 'Chaliye stats dekhte hain'.\n"
         f"RECENTLY COVERED TOPICS (DO NOT REPEAT SIMILAR MATCHUPS — ROTATE TO A FRESH OUTLIER ANGLE!): {_load_recent_topics()[-8:]}\n"
+        "5 VIRAL STORYTELLING ARCHETYPES (PICK 3 DIFFERENT ONES ACROSS YOUR 3 SCRIPTS — NEVER MAKE ALL 3 GENERIC!):\n"
+        "  A) `four_vs_one_mystery`: 4 Legends Combined vs 1 Pixelated Mystery Legend (Scene 2-3 = `combined_grid_2x2` summing 4 legends, Scene 4 = `pixel_mystery_reveal` unblurring the 1 legend, voice_pacing='metronomic_ladder').\n"
+        "  B) `stat_ladder_reveal`: 'Agar aap...' Cumulative Stat Ladder narrowing down clue-by-clue to 1 shocking name (uses `checklist_card`, `leaderboard_circle`, `locked_reveal_card`, voice_pacing='metronomic_ladder').\n"
+        "  C) `deadpan_sarcasm`: Reverse-psychology / ironic deadpan tribute ('Ye toh bilkul average player tha... bas 3 world records tod diye', uses `stamp_polaroid`, `scoreboard`, `dot_matrix_counter`, voice_pacing='documentary_slow').\n"
+        "  D) `over_by_over_story`: Ball-by-ball / auction-by-auction chronological storytime (uses `timeline`, `bidding_bar_break`, `balance_scale`, voice_pacing='high_energy').\n"
+        "  E) `strawman_flip`: 'Log bolte hain X... par asli numbers dekho' / Round-by-Round technical breakdown (uses `round_battle_card`, `podium_cutout_bars`, `trophy_grid`, voice_pacing='documentary_slow' or 'balanced').\n"
+        "NATURAL INDIAN GEN-Z HINGLISH SLANG & CADENCE (FACELESS CREATOR VOICE):\n"
+        "  * Speak like a sharp, street-smart Indian cricket creator — naturally weave in words like 'Toh bhai', 'yaar', 'akela', 'hatthe le lena', 'lapetna', 'thoka hai', 'shatir', 'kifayati', 'khaatma', 'badla poora', and occasional hype phrases like 'fattne wali hai' when the moment genuinely earns it. STRICTLY ZERO abusive words or direct gaalis.\n"
+        "  * In `spoken_tts`, place '...' right before a big stat reveal or twist so the voiceover pauses naturally for suspense!\n"
         "Write 3 DISTINCT, ULTRA-ENGAGING **HINGLISH** Instagram Reel scripts using 3 DIFFERENT visual themes (do NOT default everything to scrapbook_board!):\n"
         "  1) Scrapbook Mystery / Shock Breakdown (best for squad shocks, untold stories, fan-war twists -> visual_template='scrapbook_board', cover_template='scrapbook_polaroid')\n"
         "  2) Broadcast Data-Viz / VS Round-by-Round Proof (best for comparisons, rankings, IPL stats -> visual_template='broadcast_dataviz', cover_template='dramatic_cutout' or 'broadcast_gold')\n"
@@ -446,7 +456,21 @@ def _draft_three_scripts(
         "- 0-2 SECOND HOOK: Scene 1 MUST start mid-action with a shocking question, controversy, or big number. NEVER say 'Hello dosto' or 'Aaj hum baat karenge'.\n"
         "- COVER COPY: `cover_headline` must be 3-6 PUNCHY words (e.g., 'NO GILL, RAHUL?!' or 'BAN SE ₹6 CRORE' or 'KYUN JALTE HAIN?!'), `cover_highlight` is the 1-3 word shock phrase to highlight in yellow/red, `cover_stamp` is a 1-2 word badge (e.g., 'CAPTAIN', 'BANNED', 'OUT', 'SHOCKING'), `cover_stat_pill` is a short stat pill (e.g., 'GILL 172* • KOHLI 107*' or 'LAST 24 HOURS').\n"
         "- PER-SCENE VISUAL FIELDS:\n"
-        "    * `visual_type`: ROTATE across rich graphics — DO NOT rely only on `stat_bar`! Choose from: `scoreboard` (giant animated hero stat counter + breakdown pills), `timeline` (3-node glowing career/match timeline), `trophy_grid` (Tale-of-the-Tape stat matrix), `vs_split` (dual-photo face-off), `stat_bar` (ONLY for 2 numeric values), `photo_cutout` (white-bordered player cutout), `photo_polaroid`, `poll_end`.\n"
+        "    * `visual_type`: ROTATE across rich faceless motion graphics every scene (NEVER repeat the same visual_type back-to-back, and NEVER rely only on `stat_bar`!). Choose from:\n"
+        "        - `locked_reveal_card` (3D flipping locked mystery card -> reveal + confetti; set `reveal_locked`: true)\n"
+        "        - `round_battle_card` (5-round live R1/R2/R3 battle scoreboard; set `round_label`, `round_winner`: 'left'|'right'|'tie', `compare_left/right` + vals)\n"
+        "        - `dot_matrix_counter` (animated grid of balls/ducks/sixes; set `grid_count`: 6..36 + `stat_badge`)\n"
+        "        - `bidding_bar_break` (rising column smashing dashed record line; set `threshold_label` e.g. 'OLD RECORD: 24.75 CR', `stat_badge`, optional `stamp_text`)\n"
+        "        - `stamp_polaroid` (taped Polaroid + diagonal rubber-stamp slam + red SVG circle/arrow; set `stamp_text` e.g. 'BROKEN!')\n"
+        "        - `checklist_card` (animated notebook checklist with popping green ticks; set `visual_items`: 3-5 short clues)\n"
+        "        - `leaderboard_circle` (4-row ranked leaderboard with animated red circle around #1; set `visual_items`: 4 ranked rows like '1. KOHLI — 54')\n"
+        "        - `balance_scale` (animated SVG seesaw tilting toward heavier side; set `compare_left/right` + vals)\n"
+        "        - `combined_grid_2x2` (4 Legends Combined 2x2 grid vs 1; set `visual_items`: 4 items like 'SACHIN 49' + `stat_badge`: total)\n"
+        "        - `pixel_mystery_reveal` (blurred mystery face unblurs mid-scene with spotlight + confetti; set `player_query` + `stat_badge`)\n"
+        "        - `podium_cutout_bars` (3 rising vertical podium bars #2/#1/#3; set `visual_items`: 3 items like 'KOHLI 973', 'GILL 890', 'BUTTLER 863')\n"
+        "        - `comment_bubble_poll` (final scene: floating fan debate bubbles + comment bar; set `visual_items`: 2-3 short fan takes)\n"
+        "        - Plus classic widgets: `scoreboard`, `timeline`, `trophy_grid`, `vs_split`, `stat_bar`, `photo_cutout`, `photo_polaroid`, `poll_end`.\n"
+        "    * `chapter_tabs` (top-level per script): 3 ultra-short chapter tabs shown on the bottom progress bar (e.g. ['01 RECORD', '02 ASLI SACH', '03 VERDICT']), and set each scene's `chapter_index` to 0, 1, or 2.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
         "    * `badge_tag`: optional punchy stamp/ribbon (e.g., 'CAPTAIN', 'OUT', 'IN', 'ROUND 1', 'GADBAD #1').\n"
         "    * When `visual_type` is `vs_split` or `stat_bar`, populate `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val` (e.g., 'KOHLI', 'GILL', '818', '781').\n"
@@ -464,6 +488,9 @@ def _draft_three_scripts(
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
         '"caption_style": "pill_red|bold_yellow", '
         '"bgm_mood": "hype|suspense|debate|triumph", '
+        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|standard_explainer", '
+        '"voice_pacing": "documentary_slow|metronomic_ladder|high_energy|balanced", '
+        '"chapter_tabs": ["01 HOOK", "02 REAL STATS", "03 VERDICT"], '
         '"seo_keywords": ["Virat Kohli", "Indian Cricket", "IPL 2027"], '
         '"poll_cta": "COMMENT MEIN BATAO!", '
         '"cover_headline": "3-6 WORDS ALL CAPS", "cover_highlight": "1-3 WORDS", '
@@ -474,6 +501,7 @@ def _draft_three_scripts(
         '"on_screen_text": "MAX 6 WORDS ALL CAPS", "animation_style": "zoom_punch", '
         '"visual_type": "photo_polaroid", "stat_badge": "", "player_name_tag": "VIRAT KOHLI", '
         '"badge_tag": "CAPTAIN", "compare_left": "", "compare_right": "", "compare_left_val": "", "compare_right_val": "", '
+        '"visual_items": [], "stamp_text": "", "grid_count": 0, "threshold_label": "", "round_label": "", "round_winner": "", "reveal_locked": false, "chapter_index": 0, '
         '"player_query": "Virat Kohli India jersey", "jersey_context": "India blue jersey"}]}]}'
     )
     data = call_json(prompt, role="editorial")
@@ -644,7 +672,7 @@ def _as_dict(obj: Any) -> dict:
     return {}
 
 
-def _safe_scene(raw: dict, idx: int) -> ReelScene:
+def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     valid_anim = {
         "zoom_punch", "ken_burns_pan", "stat_counter_pop", "scoreboard_slide",
         "cutout_reveal", "split_compare", "kinetic_quote", "timeline_flash",
@@ -653,6 +681,10 @@ def _safe_scene(raw: dict, idx: int) -> ReelScene:
         "photo_polaroid", "photo_cutout", "photo_frame", "vs_split",
         "stat_bar", "scoreboard", "timeline", "trophy_grid",
         "ball_tiles", "jersey_2d", "poll_end",
+        "locked_reveal_card", "round_battle_card", "dot_matrix_counter",
+        "bidding_bar_break", "stamp_polaroid", "checklist_card",
+        "leaderboard_circle", "balance_scale", "combined_grid_2x2",
+        "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -662,6 +694,22 @@ def _safe_scene(raw: dict, idx: int) -> ReelScene:
         vis = "photo_polaroid"
     narr = str(raw.get("narration", "")).strip() or "Cricket fans ke liye ek bada twist!"
     ost = str(raw.get("on_screen_text", "")).strip() or "BIG CRICKET TWIST"
+    raw_items = raw.get("visual_items", [])
+    vis_items = [str(x).strip()[:44] for x in raw_items if str(x).strip()][:6] if isinstance(raw_items, list) else []
+    try:
+        grid_count = max(0, min(40, int(raw.get("grid_count", 0) or 0)))
+    except (TypeError, ValueError):
+        grid_count = 0
+    rw = str(raw.get("round_winner", "")).strip().lower()
+    if rw not in {"", "left", "right", "tie"}:
+        rw = ""
+    default_ch = 0 if idx == 0 else (2 if idx >= max(1, total_scenes - 2) else 1)
+    try:
+        ch_idx = int(raw.get("chapter_index", default_ch))
+        if ch_idx not in (0, 1, 2):
+            ch_idx = default_ch
+    except (TypeError, ValueError):
+        ch_idx = default_ch
     return ReelScene(
         scene_number=int(raw.get("scene_number", idx + 1) or (idx + 1)),
         narration=narr[:315],
@@ -678,7 +726,76 @@ def _safe_scene(raw: dict, idx: int) -> ReelScene:
         compare_right_val=str(raw.get("compare_right_val", "")).strip()[:16],
         player_query=str(raw.get("player_query", "")).strip()[:90],
         jersey_context=str(raw.get("jersey_context", "")).strip()[:60],
+        visual_items=vis_items,
+        stamp_text=str(raw.get("stamp_text", "")).strip().upper()[:24],
+        grid_count=grid_count,
+        threshold_label=str(raw.get("threshold_label", "")).strip().upper()[:32],
+        round_label=str(raw.get("round_label", "")).strip().upper()[:32],
+        round_winner=rw,  # type: ignore
+        reveal_locked=bool(raw.get("reveal_locked", False)),
+        chapter_index=ch_idx,
     )
+
+
+
+def _ensure_min_scenes(
+    scenes: List[ReelScene],
+    topic: str,
+    poll_cta: str,
+    seo_keywords: List[str],
+) -> List[ReelScene]:
+    """Guarantees at least 4 well-formed scenes so Pydantic validation never crashes if the LLM returns 3."""
+    result = list(scenes)[:8]
+    primary_kw = (seo_keywords[0] if seo_keywords else "CRICKET").strip()
+    if not result:
+        result.append(
+            ReelScene(
+                scene_number=1,
+                narration=f"Toh bhai, {topic} ke peeche ka asli number sunke aap chaunk jaoge!",
+                spoken_tts=f"तो भाई, {topic} के पीछे का असली नंबर सुनके आप चौंक जाओगे!",
+                on_screen_text="ASLI CRICKET TWIST",
+                visual_type="scoreboard",
+                player_name_tag=primary_kw.upper()[:28],
+                player_query=f"{primary_kw} cricket jersey",
+                chapter_index=0,
+            )
+        )
+    while len(result) < 4:
+        next_num = len(result) + 1
+        last = result[-1]
+        if next_num < 4:
+            result.append(
+                ReelScene(
+                    scene_number=next_num,
+                    narration="Aur sabse bada difference sirf hype mein nahi, asli pressure numbers aur consistency mein dikhta hai.",
+                    spoken_tts="और सबसे बड़ा डिफरेंस सिर्फ हाइप में नहीं... असली प्रेशर नंबर्स और कंसिस्टेंसी में दिखता है।",
+                    on_screen_text="PRESSURE NUMBERS MATTER",
+                    visual_type="scoreboard",
+                    stat_badge=last.stat_badge or "KEY STAT",
+                    player_name_tag=last.player_name_tag or primary_kw.upper()[:28],
+                    player_query=last.player_query or f"{primary_kw} cricket jersey",
+                    chapter_index=1,
+                )
+            )
+        else:
+            cta_clean = poll_cta or "COMMENT MEIN BATAO!"
+            result.append(
+                ReelScene(
+                    scene_number=next_num,
+                    narration=f"Dono sides ke apne strong points hain — agar aap captain hote toh kisko choose karte? Comment mein likho aur follow karo @zeronoisecricket!",
+                    spoken_tts="दोनों साइड्स के अपने स्ट्रॉन्ग पॉइंट्स हैं... अगर आप कैप्टन होते तो किसको चूज़ करते? कमेंट में लिखो और फॉलो करो ज़ीरो नॉइज़ क्रिकेट!",
+                    on_screen_text=cta_clean[:40],
+                    visual_type="comment_bubble_poll",
+                    player_name_tag=last.player_name_tag or primary_kw.upper()[:28],
+                    compare_left=last.compare_left,
+                    compare_right=last.compare_right,
+                    player_query=last.player_query or f"{primary_kw} cricket jersey",
+                    chapter_index=2,
+                )
+            )
+    for i, sc in enumerate(result, start=1):
+        sc.scene_number = i
+    return result
 
 
 def produce_reel_script_package(
@@ -716,6 +833,11 @@ def produce_reel_script_package(
     )
     win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
     chosen = scripts[win_idx]
+    if len(chosen.get('scenes') or []) < 4:
+        for cand in scripts:
+            if len(cand.get('scenes') or []) >= 4:
+                chosen = cand
+                break
 
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
@@ -751,7 +873,37 @@ def produce_reel_script_package(
         bgm_mood = "debate"
 
     raw_scenes = chosen.get("scenes", [])[:8]
-    scenes = [_safe_scene(s, i) for i, s in enumerate(raw_scenes)]
+    scenes = [_safe_scene(s, i, total_scenes=max(4, len(raw_scenes))) for i, s in enumerate(raw_scenes)]
+    scenes = _ensure_min_scenes(scenes, str(chosen.get("topic", "Cricket Deep Dive")), poll_cta, seo_keywords)
+
+    valid_archetypes = {
+        "standard_explainer", "four_vs_one_mystery", "stat_ladder_reveal",
+        "deadpan_sarcasm", "over_by_over_story", "strawman_flip",
+    }
+    script_archetype = str(chosen.get("script_archetype", "standard_explainer")).strip()
+    if script_archetype not in valid_archetypes:
+        script_archetype = "standard_explainer"
+
+    default_pacing_map = {
+        "deadpan_sarcasm": "documentary_slow",
+        "strawman_flip": "documentary_slow",
+        "four_vs_one_mystery": "metronomic_ladder",
+        "stat_ladder_reveal": "metronomic_ladder",
+        "over_by_over_story": "high_energy",
+        "standard_explainer": "balanced",
+    }
+    valid_pacings = {"documentary_slow", "metronomic_ladder", "high_energy", "balanced"}
+    voice_pacing = str(chosen.get("voice_pacing", "")).strip()
+    if voice_pacing not in valid_pacings:
+        voice_pacing = default_pacing_map.get(script_archetype, "balanced")
+
+    raw_tabs = chosen.get("chapter_tabs", [])
+    chapter_tabs = [str(t).strip().upper()[:18] for t in raw_tabs if str(t).strip()][:3] if isinstance(raw_tabs, list) else []
+    if len(chapter_tabs) < 3:
+        chapter_tabs = ["01 HOOK", "02 REAL STATS", "03 VERDICT"]
+
+    seed_basis = f"{chosen.get('topic', '')}|{datetime.now(timezone.utc).isoformat()}"
+    motion_seed = int(hashlib.md5(seed_basis.encode("utf-8")).hexdigest()[:6], 16) % 999999
 
     return ReelScriptPackage(
         mode=mode,
@@ -766,6 +918,10 @@ def produce_reel_script_package(
         cover_template=cov_tpl,  # type: ignore
         caption_style=cap_style,  # type: ignore
         bgm_mood=bgm_mood,  # type: ignore
+        script_archetype=script_archetype,  # type: ignore
+        voice_pacing=voice_pacing,  # type: ignore
+        chapter_tabs=chapter_tabs,
+        motion_seed=motion_seed,
         competitor_inspiration=comp_insp,
         scenes=scenes,
         caption=full_cap,

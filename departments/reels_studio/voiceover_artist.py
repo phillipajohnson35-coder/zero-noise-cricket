@@ -3,8 +3,7 @@ Zero Noise Cricket v2.0 — Dept 3B: Human-Like Hinglish Voiceover Artist & Audi
 4-Tier Expressive Hinglish Voice Engine (₹0/month, Zero Credit Card):
   Tier 1 (PRIMARY — Already connected via GEMINI_API_KEYS!):
     Google Gemini Native Audio TTS (`gemini-2.5-flash-preview-tts` / `gemini-3.1-flash-tts-preview`)
-    using expressive voice `Fenrir` with natural Indian cricket Reels creator style direction
-    and `temperature: 1.0`. Produces genuinely human, non-robotic Hinglish storytelling!
+    using locked male creator voice `Fenrir` with archetype-driven pacing & natural Hinglish delivery.
   Tier 2 (Optional — if SARVAM_API_KEY is set in GitHub Secrets):
     Sarvam.ai Bulbul v2 (Indian-built Hinglish voice engine, ₹1000 free credits, zero card).
   Tier 3 (Optional — if ELEVENLABS_API_KEY is set in GitHub Secrets):
@@ -24,7 +23,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import requests
 
@@ -60,6 +59,37 @@ GEMINI_VOICE_NAME = os.environ.get("GEMINI_TTS_VOICE", "Fenrir").strip() or "Fen
 HINGLISH_FALLBACK_VOICE = "hi-IN-MadhurNeural"
 ENGLISH_FALLBACK_VOICE = "en-IN-PrabhatNeural"
 
+PACING_PROFILES: Dict[str, Dict[str, object]] = {
+    "documentary_slow": {
+        "atempo": 1.01,
+        "edge_rate": "+4%",
+        "sarvam_pace": 1.04,
+        "pad_sec": 0.18,
+        "style_cue": "calm, deadpan, intriguing young Indian male cricket storyteller with measured pauses before big twists",
+    },
+    "metronomic_ladder": {
+        "atempo": 1.05,
+        "edge_rate": "+10%",
+        "sarvam_pace": 1.10,
+        "pad_sec": 0.22,
+        "style_cue": "sharp, rhythmic young Indian male cricket quiz & stats creator building suspense step by step",
+    },
+    "high_energy": {
+        "atempo": 1.10,
+        "edge_rate": "+15%",
+        "sarvam_pace": 1.16,
+        "pad_sec": 0.10,
+        "style_cue": "high-energy, punchy young Indian male cricket Reels creator delivering rapid-fire hype and stats",
+    },
+    "balanced": {
+        "atempo": 1.06,
+        "edge_rate": "+12%",
+        "sarvam_pace": 1.12,
+        "pad_sec": 0.12,
+        "style_cue": "confident, conversational young Indian male cricket YouTuber with natural street-smart Hinglish emphasis",
+    },
+}
+
 
 def _get_gemini_keys() -> List[str]:
     raw = os.environ.get("GEMINI_API_KEYS", "") or os.environ.get("GEMINI_API_KEY", "")
@@ -70,7 +100,7 @@ def prepare_tts_text(scene: ReelScene) -> str:
     """Prefers natural Devanagari/Hinglish `spoken_tts` when present so pronunciation is crisp."""
     raw = (scene.spoken_tts or scene.narration or "").strip()
     txt = re.sub(r"\[[^\]]+\]", "", raw)
-    txt = re.sub(r"[🔥⚡🏏🤯👇🚀💥🎯]", "", txt)
+    txt = re.sub(r"[🔥⚡🏏🤯👇🚀💥🎯🔒]", "", txt)
     for pat, repl in CRICKET_PHONETIC_MAP.items():
         txt = re.sub(pat, repl, txt, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", txt).strip()
@@ -93,6 +123,8 @@ def _synth_gemini_native_tts(
     text: str,
     out_mp3: Path,
     mood: str,
+    voice_pacing: str = "balanced",
+    script_archetype: str = "standard_explainer",
     key_offset: int = 0,
     locked_model: Optional[List[str]] = None,
 ) -> bool:
@@ -101,17 +133,29 @@ def _synth_gemini_native_tts(
     if not keys:
         return False
 
+    profile = PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])
+    atempo = float(profile["atempo"])
+    pacing_cue = str(profile["style_cue"])
+
+    archetype_hint = {
+        "deadpan_sarcasm": "Use subtle dry irony and deliberate pause before the punchline.",
+        "four_vs_one_mystery": "Build mystery like a viral cricket trivia countdown before the big reveal.",
+        "stat_ladder_reveal": "Deliver each stat clue cleanly like a tight ladder leading to one unforgettable name.",
+        "over_by_over_story": "Narrate like live tension unfolding ball-by-ball with vivid storytelling energy.",
+        "strawman_flip": "State the popular myth calmly, then flip it with crisp authority on the real numbers.",
+    }.get(script_archetype, "Deliver crisp, punchy Hinglish cricket storytelling with natural human emphasis.")
+
     mood_cue = {
-        "hype": "high-energy, punchy young Indian male cricket Reels creator",
-        "suspense": "engaging, dramatic young Indian male cricket storyteller",
-        "triumph": "passionate, confident young Indian male sports narrator",
-        "debate": "sharp, conversational young Indian male cricket YouTuber",
-    }.get(mood, "energetic, conversational young Indian male cricket Reels creator")
+        "hype": "high-energy, punchy",
+        "suspense": "intriguing, dramatic",
+        "triumph": "passionate, confident",
+        "debate": "sharp, conversational",
+    }.get(mood, "energetic, conversational")
 
     prompt = (
-        f"You are a steady, confident young Indian male sports presenter ({mood_cue}) with a clear baritone male voice. "
-        "Maintain the exact same baritone male timbre, pace, and studio mic tone on every line. "
-        "Deliver crisp, punchy Hinglish cricket commentary with natural human emphasis. "
+        f"You are a steady, confident young Indian male sports presenter ({mood_cue}; {pacing_cue}) with a clear baritone male voice. "
+        "Maintain the exact same baritone male timbre and studio mic tone on every line. "
+        f"{archetype_hint} Respect '...' as a brief natural pause for dramatic effect. "
         f"Read ONLY the exact text below aloud:\n{text}"
     )
 
@@ -166,7 +210,7 @@ def _synth_gemini_native_tts(
                 raw_file = out_mp3.with_suffix(".raw_audio")
                 raw_file.write_bytes(raw_bytes)
 
-                # Gemini TTS returns 24kHz 16-bit signed LE mono PCM (audio/L16;rate=24000) or wav/mp3
+                af_chain = f"silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,atempo={atempo:.2f}"
                 if "pcm" in mime_type.lower() or "l16" in mime_type.lower() or not mime_type:
                     m_rate = re.search(r"rate=(\d+)", mime_type)
                     rate = m_rate.group(1) if m_rate else "24000"
@@ -175,7 +219,7 @@ def _synth_gemini_native_tts(
                             "ffmpeg", "-y",
                             "-f", "s16le", "-ar", rate, "-ac", "1",
                             "-i", str(raw_file),
-                            "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,atempo=1.06",
+                            "-af", af_chain,
                             "-b:a", "192k", str(out_mp3),
                         ],
                         check=True,
@@ -185,7 +229,7 @@ def _synth_gemini_native_tts(
                     subprocess.run(
                         [
                             "ffmpeg", "-y", "-i", str(raw_file),
-                            "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,atempo=1.06",
+                            "-af", af_chain,
                             "-b:a", "192k", str(out_mp3),
                         ],
                         check=True,
@@ -201,11 +245,12 @@ def _synth_gemini_native_tts(
     return False
 
 
-def _synth_sarvam_tts(text: str, out_mp3: Path) -> bool:
+def _synth_sarvam_tts(text: str, out_mp3: Path, voice_pacing: str = "balanced") -> bool:
     """Optional Tier 2: Sarvam.ai Bulbul v2 native Indian Hinglish voice (if SARVAM_API_KEY is set)."""
     api_key = os.environ.get("SARVAM_API_KEY", "").strip()
     if not api_key:
         return False
+    pace = float(PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])["sarvam_pace"])
     try:
         r = requests.post(
             "https://api.sarvam.ai/text-to-speech",
@@ -215,7 +260,7 @@ def _synth_sarvam_tts(text: str, out_mp3: Path) -> bool:
                 "target_language_code": "hi-IN",
                 "speaker": os.environ.get("SARVAM_SPEAKER", "abhilash"),
                 "model": "bulbul:v2",
-                "pace": 1.12,
+                "pace": pace,
                 "enable_preprocessing": True,
             },
             timeout=25,
@@ -259,11 +304,12 @@ def _synth_elevenlabs_tts(text: str, out_mp3: Path) -> bool:
         return False
 
 
-async def _synth_edge_fallback(text: str, out_mp3: Path) -> None:
+async def _synth_edge_fallback(text: str, out_mp3: Path, voice_pacing: str = "balanced") -> None:
     import edge_tts  # type: ignore
 
+    rate_str = str(PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])["edge_rate"])
     try:
-        comm = edge_tts.Communicate(text=text, voice=HINGLISH_FALLBACK_VOICE, rate="+12%", pitch="+2Hz")
+        comm = edge_tts.Communicate(text=text, voice=HINGLISH_FALLBACK_VOICE, rate=rate_str, pitch="+2Hz")
         await comm.save(str(out_mp3))
     except Exception:
         comm = edge_tts.Communicate(text=text, voice=ENGLISH_FALLBACK_VOICE, rate="+8%")
@@ -336,15 +382,21 @@ def produce_mastered_voiceover(
     scenes: List[ReelScene],
     work_dir: Path,
     bgm_mood: str = "debate",
+    voice_pacing: str = "balanced",
+    script_archetype: str = "standard_explainer",
 ) -> Tuple[Path, List[float]]:
     """
     Synthesizes per-scene human-like Hinglish voiceover clips (Gemini Native Audio TTS -> Sarvam -> ElevenLabs -> Edge),
-    mixes subtle mood-matched BGM + scene transition SFX, and returns (mastered_audio_mp3, per_scene_durations).
+    applies archetype-driven pacing & dramatic reveal breath pads, mixes subtle mood-matched BGM + scene transition SFX,
+    and returns (mastered_audio_mp3, per_scene_durations).
     """
     work_dir.mkdir(parents=True, exist_ok=True)
     scene_mp3s: List[Path] = []
     durations: List[float] = []
     engine_used = "edge"
+
+    profile = PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])
+    base_pad_sec = float(profile["pad_sec"])
 
     locked_model: List[str] = []
     for idx, scene in enumerate(scenes):
@@ -352,10 +404,18 @@ def produce_mastered_voiceover(
         mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
 
         ok = False
-        if _synth_gemini_native_tts(spoken, mp3_path, mood=bgm_mood, key_offset=0, locked_model=locked_model):
+        if _synth_gemini_native_tts(
+            spoken,
+            mp3_path,
+            mood=bgm_mood,
+            voice_pacing=voice_pacing,
+            script_archetype=script_archetype,
+            key_offset=0,
+            locked_model=locked_model,
+        ):
             ok = True
             engine_used = f"gemini-tts ({GEMINI_VOICE_NAME})"
-        elif _synth_sarvam_tts(spoken, mp3_path):
+        elif _synth_sarvam_tts(spoken, mp3_path, voice_pacing=voice_pacing):
             ok = True
             engine_used = "sarvam-bulbul-v2"
         elif _synth_elevenlabs_tts(spoken, mp3_path):
@@ -363,23 +423,36 @@ def produce_mastered_voiceover(
             engine_used = "elevenlabs-v2"
 
         if not ok:
-            asyncio.run(_synth_edge_fallback(spoken, mp3_path))
+            asyncio.run(_synth_edge_fallback(spoken, mp3_path, voice_pacing=voice_pacing))
             engine_used = "edge-tts-fallback"
 
         scene_mp3s.append(mp3_path)
 
-    print(f"[REEL] Voiceover synthesized {len(scenes)} Hinglish scenes via {engine_used}", flush=True)
+    print(
+        f"[REEL] Voiceover synthesized {len(scenes)} Hinglish scenes via {engine_used} "
+        f"(pacing={voice_pacing}, archetype={script_archetype})",
+        flush=True,
+    )
 
-    # Normalize to 44.1kHz stereo WAV + trim dead silence cleanly with crisp 0.12s breath pad
+    # Normalize to 44.1kHz stereo WAV + trim dead silence cleanly with archetype-aware breath pad
     concat_list = work_dir / "vo_concat.txt"
     norm_wavs: List[Path] = []
-    for i, p in enumerate(scene_mp3s):
+    for i, (scene, p) in enumerate(zip(scenes, scene_mp3s)):
         nw = work_dir / f"vo_norm_{i:02d}.wav"
+        # Add slightly longer suspense beat before a locked/mystery reveal scene
+        next_is_reveal = (i + 1 < len(scenes)) and (
+            scenes[i + 1].visual_type in ("locked_reveal_card", "pixel_mystery_reveal")
+            or scenes[i + 1].reveal_locked
+        )
+        pad_dur = 0.28 if next_is_reveal else base_pad_sec
         try:
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-i", str(p),
-                    "-af", "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-42dB:stop_periods=-1:stop_silence=0.14:stop_threshold=-42dB,apad=pad_dur=0.12",
+                    "-af", (
+                        "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-42dB"
+                        f":stop_periods=-1:stop_silence=0.14:stop_threshold=-42dB,apad=pad_dur={pad_dur:.2f}"
+                    ),
                     "-ar", "44100", "-ac", "2", str(nw),
                 ],
                 check=True,
