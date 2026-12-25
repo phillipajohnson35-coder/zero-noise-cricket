@@ -127,6 +127,7 @@ def _synth_gemini_native_tts(
     script_archetype: str = "standard_explainer",
     key_offset: int = 0,
     locked_model: Optional[List[str]] = None,
+    tts_state: Optional[Dict[str, object]] = None,
 ) -> bool:
     """Synthesizes ultra-human expressive Hinglish speech via Google Gemini Native Audio TTS."""
     keys = _get_gemini_keys()
@@ -174,17 +175,38 @@ def _synth_gemini_native_tts(
         },
     }
 
+    state = tts_state if isinstance(tts_state, dict) else {}
+    if state.get("gemini_disabled"):
+        return False
+    dead_models = state.setdefault("dead_models", set())
+    dead_keys = state.setdefault("dead_keys", set())
+
     # Prefer locked model from Scene 1 so timbre stays 100% consistent across all scenes
-    models_to_try = list(GEMINI_TTS_MODELS)
+    models_to_try = [m for m in GEMINI_TTS_MODELS if m not in dead_models]
     if locked_model and locked_model[0] in models_to_try:
         models_to_try = [locked_model[0]] + [m for m in models_to_try if m != locked_model[0]]
 
+    attempts = 0
+    max_attempts = 4
     for model in models_to_try:
         for i in range(len(keys)):
+            if attempts >= max_attempts:
+                break
             api_key = keys[(key_offset + i) % len(keys)]
+            if api_key in dead_keys:
+                continue
+            attempts += 1
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
             try:
-                r = requests.post(url, json=payload, timeout=35)
+                r = requests.post(url, json=payload, timeout=(8, 18))
+                if r.status_code in (400, 404):
+                    dead_models.add(model)
+                    print(f"[REEL] Gemini TTS model {model} returned HTTP {r.status_code} — skipping model", flush=True)
+                    break
+                if r.status_code in (401, 403, 429):
+                    dead_keys.add(api_key)
+                    print(f"[REEL] Gemini TTS key #{(key_offset + i) % len(keys) + 1} hit HTTP {r.status_code} — skipping key", flush=True)
+                    continue
                 if r.status_code != 200:
                     continue
                 data = r.json()
@@ -240,8 +262,12 @@ def _synth_gemini_native_tts(
                     if locked_model is not None and not locked_model:
                         locked_model.append(model)
                     return True
-            except Exception:
+            except Exception as exc:
+                print(f"[REEL] Gemini TTS timeout/error on {model}: {str(exc)[:80]}", flush=True)
                 continue
+    # Circuit-breaker: if Gemini TTS failed across all allowed attempts, disable it for remaining scenes
+    state["gemini_disabled"] = True
+    print("[REEL] Gemini TTS unavailable/rate-limited — switching remaining scenes directly to fast fallback", flush=True)
     return False
 
 
@@ -399,9 +425,11 @@ def produce_mastered_voiceover(
     base_pad_sec = float(profile["pad_sec"])
 
     locked_model: List[str] = []
+    tts_state: Dict[str, object] = {}
     for idx, scene in enumerate(scenes):
         spoken = prepare_tts_text(scene)
         mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
+        print(f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)}...", flush=True)
 
         ok = False
         if _synth_gemini_native_tts(
@@ -412,6 +440,7 @@ def produce_mastered_voiceover(
             script_archetype=script_archetype,
             key_offset=0,
             locked_model=locked_model,
+            tts_state=tts_state,
         ):
             ok = True
             engine_used = f"gemini-tts ({GEMINI_VOICE_NAME})"
