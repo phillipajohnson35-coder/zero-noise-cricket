@@ -59,6 +59,28 @@ const parseNumeric = (val?: string): number => {
   return Number.isFinite(n) ? n : 0;
 };
 
+/** Prevents apples-to-oranges bar charts (e.g. 88 TONS vs NO.1 RANK or 100 WKTS vs 8000 RUNS) */
+const hasCompatibleBarUnits = (leftStr: string, rightStr: string): boolean => {
+  const lNum = parseNumeric(leftStr);
+  const rNum = parseNumeric(rightStr);
+  if (lNum <= 0 || rNum <= 0) return false;
+  const lUp = leftStr.toUpperCase();
+  const rUp = rightStr.toUpperCase();
+  const incompatibleGroups = [
+    ["RANK", "NO.1", "#1", "#2", "#3"],
+    ["WKT", "WICKET"],
+    ["RUN", "TON", "100S", "CENTUR"],
+    ["ECON", "AVG", "SR", "STRIKE"],
+  ];
+  const groupOf = (s: string) => incompatibleGroups.findIndex((g) => g.some((tok) => s.includes(tok)));
+  const gL = groupOf(lUp);
+  const gR = groupOf(rUp);
+  if (gL !== -1 && gR !== -1 && gL !== gR) return false;
+  if (gL === 0 || gR === 0) return false; // Never plot a Rank on a progress bar!
+  const ratio = Math.max(lNum, rNum) / Math.max(0.01, Math.min(lNum, rNum));
+  return ratio <= 20;
+};
+
 /** Deterministic pseudo-random helper for on-the-spot procedural motion graphics per Reel */
 const seededRand = (seed: number, salt: number): number => {
   const x = Math.sin((seed + 17) * 12.9898 + (salt + 31) * 78.233) * 43758.5453;
@@ -1021,8 +1043,20 @@ const BalanceScaleCard: React.FC<{
         alignItems: "center",
       }}
     >
-      <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 4, color: accent, marginBottom: 12 }}>
-        ⚖️ THE REAL WEIGHT
+      <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+        {scene.leftPhotoDataUri ? (
+          <div style={{ width: 92, height: 92, borderRadius: "50%", overflow: "hidden", border: `4px solid ${accent}` }}>
+            <Img src={scene.leftPhotoDataUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
+          </div>
+        ) : <div style={{ width: 92 }} />}
+        <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 4, color: accent }}>
+          ⚖️ THE REAL WEIGHT
+        </div>
+        {scene.rightPhotoDataUri ? (
+          <div style={{ width: 92, height: 92, borderRadius: "50%", overflow: "hidden", border: "4px solid #38BDF8" }}>
+            <Img src={scene.rightPhotoDataUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
+          </div>
+        ) : <div style={{ width: 92 }} />}
       </div>
       <svg viewBox="0 0 800 380" style={{ width: "100%", height: 380 }}>
         <polygon points="400,200 355,340 445,340" fill={isLight ? "#111111" : "#334155"} />
@@ -1368,7 +1402,7 @@ const VsComparisonModule: React.FC<{
   const rightValStr = (scene.compareRightVal || "").trim();
   const rawL = parseNumeric(leftValStr);
   const rawR = parseNumeric(rightValStr);
-  const hasNumeric = rawL > 0 && rawR > 0;
+  const hasNumeric = hasCompatibleBarUnits(leftValStr, rightValStr);
   const maxN = Math.max(rawL, rawR, 1);
   const lPct = Math.max(22, Math.round((rawL / maxN) * 100));
   const rPct = Math.max(22, Math.round((rawR / maxN) * 100));
@@ -1492,7 +1526,14 @@ const VsComparisonModule: React.FC<{
           marginBottom: 28,
         }}
       >
-        <div style={{ fontSize: 34, fontWeight: 900, color: isLight ? "#111" : "#FFF" }}>{leftName}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          {scene.leftPhotoDataUri ? (
+            <div style={{ width: 78, height: 78, borderRadius: "50%", overflow: "hidden", border: `4px solid ${accent}`, flexShrink: 0 }}>
+              <Img src={scene.leftPhotoDataUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
+            </div>
+          ) : null}
+          <div style={{ fontSize: 30, fontWeight: 900, color: isLight ? "#111" : "#FFF" }}>{leftName}</div>
+        </div>
         <div
           style={{
             background: "#DC2626",
@@ -1505,7 +1546,14 @@ const VsComparisonModule: React.FC<{
         >
           VS
         </div>
-        <div style={{ fontSize: 34, fontWeight: 900, color: isLight ? "#111" : "#FFF" }}>{rightName}</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ fontSize: 30, fontWeight: 900, color: isLight ? "#111" : "#FFF", textAlign: "right" }}>{rightName}</div>
+          {scene.rightPhotoDataUri ? (
+            <div style={{ width: 78, height: 78, borderRadius: "50%", overflow: "hidden", border: "4px solid #38BDF8", flexShrink: 0 }}>
+              <Img src={scene.rightPhotoDataUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
+            </div>
+          ) : null}
+        </div>
       </div>
 
       {/* Left bar */}
@@ -1581,6 +1629,11 @@ const ScoreboardCard: React.FC<{
         transform: `scale(${0.9 + 0.1 * pop})`,
       }}
     >
+      {scene.bgDataUri ? (
+        <div style={{ width: 148, height: 148, borderRadius: "50%", overflow: "hidden", border: `5px solid ${accent}`, marginBottom: 18, boxShadow: "0 12px 28px rgba(0,0,0,0.5)" }}>
+          <Img src={scene.bgDataUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
+        </div>
+      ) : null}
       <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 4, color: isLight ? "#DC2626" : accent, marginBottom: 14 }}>
         {scene.playerNameTag || "OFFICIAL STAT"}
       </div>
@@ -2116,7 +2169,7 @@ const AnimatedScene: React.FC<{
           alignItems: "center",
           justifyContent: "center",
           zIndex: 6,
-          transform: `translateY(${enterTranslateY}px) rotate(${enterRotate}deg) scale(${cardScale})`,
+          transform: `translateY(${enterTranslateY + Math.sin(frame / 16) * 6}px) rotate(${enterRotate}deg) scale(${cardScale})`,
         }}
       >
         {vType === "locked_reveal_card" ? (
