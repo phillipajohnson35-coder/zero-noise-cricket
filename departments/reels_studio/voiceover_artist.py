@@ -141,11 +141,6 @@ def _synth_gemini_native_tts(
     if not keys:
         return False
 
-    # Differentiate voice pacing cleanly between Breaking News vs Evergreen History
-    if reel_mode == "live_explainer" and voice_pacing in ("documentary_slow", "balanced"):
-        voice_pacing = "breaking_news"
-    elif reel_mode == "evergreen_history" and voice_pacing == "breaking_news":
-        voice_pacing = "documentary_slow"
     profile = PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])
     atempo = float(profile["atempo"])
     pacing_cue = str(profile["style_cue"])
@@ -434,6 +429,11 @@ def produce_mastered_voiceover(
     durations: List[float] = []
     engine_used = "edge"
 
+    # Differentiate voice pacing cleanly between Breaking News vs Evergreen History
+    if reel_mode == "live_explainer" and voice_pacing in ("documentary_slow", "balanced"):
+        voice_pacing = "breaking_news"
+    elif reel_mode == "evergreen_history" and voice_pacing == "breaking_news":
+        voice_pacing = "documentary_slow"
     profile = PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])
     base_pad_sec = float(profile["pad_sec"])
 
