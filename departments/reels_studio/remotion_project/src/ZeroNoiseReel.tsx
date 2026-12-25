@@ -40,6 +40,7 @@ export interface SceneItem {
 export interface ZeroNoiseReelProps {
   eyebrow: string;
   themeAccent: string;
+  reelMode?: string;
   visualTemplate?: "scrapbook_board" | "broadcast_dataviz" | "cinematic_doc" | "stadium_cutout_2d";
   captionStyle?: "pill_red" | "bold_yellow";
   scriptArchetype?: string;
@@ -336,17 +337,19 @@ const Stadium3DBackdrop: React.FC<{
           }}
         />
       </div>
-      <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-        <path
-          d="M 110 900 Q 540 340 970 900"
-          fill="none"
-          stroke={accent}
-          strokeWidth="6"
-          strokeDasharray="16 12"
-          opacity="0.45"
-        />
-        <circle cx={ballX} cy={ballY} r="20" fill={accent} stroke="#FFFFFF" strokeWidth="3" />
-      </svg>
+      {/* Clean subtle stadium floodlight halo (removed stray orbiting dot) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 120,
+          left: "50%",
+          width: 780,
+          height: 360,
+          transform: "translateX(-50%)",
+          background: `radial-gradient(ellipse at center, ${accent}20 0%, transparent 72%)`,
+          pointerEvents: "none",
+        }}
+      />
     </AbsoluteFill>
   );
 };
@@ -711,7 +714,7 @@ const BiddingBarBreak: React.FC<{
       {/* Rising Column */}
       <div
         style={{
-          width: 280,
+          width: 390,
           height: barHeight,
           borderRadius: "24px 24px 0 0",
           background: smashed
@@ -721,15 +724,17 @@ const BiddingBarBreak: React.FC<{
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "flex-start",
-          paddingTop: 22,
+          padding: "22px 20px 14px",
+          textAlign: "center",
+          boxSizing: "border-box",
           boxShadow: smashed ? "0 0 42px rgba(34,197,94,0.55)" : "0 14px 32px rgba(0,0,0,0.4)",
           zIndex: 2,
         }}
       >
-        <div style={{ fontSize: 48, fontWeight: 900, color: "#090D16" }}>
+        <div style={{ fontSize: 38, fontWeight: 900, color: "#090D16", lineHeight: 1.08, wordBreak: "break-word" }}>
           {scene.statBadge || scene.compareLeftVal || "NEW HIGH"}
         </div>
-        <div style={{ fontSize: 22, fontWeight: 900, color: "#090D16", marginTop: 6 }}>
+        <div style={{ fontSize: 21, fontWeight: 900, color: "#090D16", marginTop: 8, opacity: 0.88 }}>
           {scene.playerNameTag || "RECORD BREAKER"}
         </div>
       </div>
@@ -1534,18 +1539,23 @@ const VsComparisonModule: React.FC<{
           ) : null}
           <div style={{ fontSize: 30, fontWeight: 900, color: isLight ? "#111" : "#FFF" }}>{leftName}</div>
         </div>
-        <div
-          style={{
-            background: "#DC2626",
-            color: "#FFF",
-            fontSize: 26,
-            fontWeight: 900,
-            padding: "8px 22px",
-            borderRadius: 999,
-          }}
-        >
-          VS
-        </div>
+        {(() => {
+          const isProgression = /\b(OLD|NEW|BEFORE|AFTER|PREV|CURRENT|2024|2025|2026|2027)\b/i.test(`${leftName} ${rightName}`);
+          return (
+            <div
+              style={{
+                background: isProgression ? "#16A34A" : "#DC2626",
+                color: "#FFF",
+                fontSize: 26,
+                fontWeight: 900,
+                padding: "8px 22px",
+                borderRadius: 999,
+              }}
+            >
+              {isProgression ? "→" : "VS"}
+            </div>
+          );
+        })()}
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <div style={{ fontSize: 30, fontWeight: 900, color: isLight ? "#111" : "#FFF", textAlign: "right" }}>{rightName}</div>
           {scene.rightPhotoDataUri ? (
@@ -1969,6 +1979,7 @@ const AnimatedScene: React.FC<{
   isFirstScene: boolean;
   isLastScene: boolean;
   durationFrames: number;
+  reelMode?: string;
 }> = ({
   scene,
   accent,
@@ -1982,7 +1993,9 @@ const AnimatedScene: React.FC<{
   isFirstScene,
   isLastScene,
   durationFrames,
+  reelMode,
 }) => {
+  const isLiveNews = (reelMode || "live_explainer") === "live_explainer";
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -2083,16 +2096,22 @@ const AnimatedScene: React.FC<{
       >
         <div
           style={{
-            background: isScrapbook ? "#111111" : accent,
-            color: isScrapbook ? "#FACC15" : "#090D16",
+            display: "flex",
+            alignItems: "center",
+            gap: 10,
+            background: isLiveNews ? "#DC2626" : isScrapbook ? "#111111" : "#1E293B",
+            color: isLiveNews ? "#FFFFFF" : "#FACC15",
+            border: isLiveNews ? "2px solid #FCA5A5" : "2px solid #FACC15",
             fontWeight: 900,
-            fontSize: 24,
+            fontSize: 23,
             letterSpacing: 2,
-            padding: "10px 24px",
+            padding: "10px 22px",
             borderRadius: 10,
           }}
         >
-          {eyebrow}
+          <span>{isLiveNews ? "● LIVE" : "★ ARCHIVE"}</span>
+          <span style={{ opacity: 0.45 }}>|</span>
+          <span>{eyebrow}</span>
         </div>
         <div
           style={{
@@ -2430,6 +2449,7 @@ const AnimatedScene: React.FC<{
 export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
   eyebrow,
   themeAccent,
+  reelMode,
   visualTemplate = "scrapbook_board",
   captionStyle = "pill_red",
   chapterTabs = [],
@@ -2460,6 +2480,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
               captionStyle={captionStyle}
               chapterTabs={chapterTabs}
               motionSeed={motionSeed}
+              reelMode={reelMode}
               seoKeywords={seoKeywords}
               pollCta={pollCta}
               isFirstScene={idx === 0}
