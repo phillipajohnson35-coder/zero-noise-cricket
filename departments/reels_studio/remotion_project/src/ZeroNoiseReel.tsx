@@ -693,18 +693,28 @@ const BiddingBarBreak: React.FC<{
           borderTop: "5px dashed #EF4444",
           display: "flex",
           justifyContent: "flex-end",
+          zIndex: 6,
+          pointerEvents: "none",
         }}
       >
         <span
           style={{
-            marginTop: -42,
+            position: "relative",
+            zIndex: 8,
+            marginTop: -48,
             background: "#EF4444",
             color: "#FFFFFF",
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: 900,
-            padding: "6px 18px",
+            padding: "6px 16px",
             borderRadius: 8,
-            letterSpacing: 1.5,
+            letterSpacing: 1.2,
+            border: "2px solid #FFFFFF",
+            boxShadow: "0 6px 18px rgba(0,0,0,0.5)",
+            maxWidth: 340,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
           }}
         >
           {scene.thresholdLabel || "PREVIOUS RECORD LINE"}
@@ -1417,12 +1427,15 @@ const VsComparisonModule: React.FC<{
     return (
       <div
         style={{
-          width: 940,
+          width: 880,
+          maxWidth: "100%",
+          boxSizing: "border-box",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 24,
+          alignItems: "stretch",
+          justifyContent: "center",
+          gap: 18,
           position: "relative",
+          margin: "0 auto",
         }}
       >
         {[
@@ -1433,6 +1446,9 @@ const VsComparisonModule: React.FC<{
             key={idxSide}
             style={{
               flex: 1,
+              minWidth: 0,
+              boxSizing: "border-box",
+              overflow: "hidden",
               background: isLight ? "#FFFFFF" : "rgba(15,23,42,0.92)",
               borderRadius: 22,
               padding: "18px 18px 24px",
