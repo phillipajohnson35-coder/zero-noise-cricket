@@ -77,7 +77,8 @@ _MINOR_REJECT_RE = re.compile(
 _SEO_FLUFF_RE = re.compile(
     r"\b(when and where to watch|how to watch|live streaming|live telecast|"
     r"dream11|fantasy xi|fantasy tips|playing 11 prediction|probable xi|"
-    r"pitch report|weather forecast|tickets booking|match preview|to face .+ in .+ odi)\b",
+    r"pitch report|weather forecast|tickets booking|match preview|to face .+ in .+ odi|"
+    r"auction tracker|squad tracker|full squad list|updated squad|retained players list|points table tracker)\b",
     re.IGNORECASE,
 )
 
@@ -96,15 +97,23 @@ def _is_relevant_tier(title: str, desc: str) -> bool:
 
 
 def _url_looks_stale(url: str, now: datetime) -> bool:
-    """Rejects republished old articles whose URL path contains a past year or month > 1 month old."""
+    """Rejects republished old articles whose URL path contains a date > 2 days old (stops 10-day-old re-stamped RSS items)."""
     m = re.search(r"/(202[0-9])/(\d{1,2})(?:/(\d{1,2}))?/", url or "")
     if not m:
         return False
     y, mo = int(m.group(1)), int(m.group(2))
+    d = int(m.group(3)) if m.group(3) else None
+    if d is not None:
+        try:
+            url_dt = datetime(y, mo, d, tzinfo=timezone.utc)
+            if (now - url_dt).total_seconds() > 48 * 3600:
+                return True
+        except Exception:
+            pass
     if y < now.year - 1:
         return True
     months_diff = (now.year - y) * 12 + (now.month - mo)
-    return months_diff > 1
+    return months_diff > 0
 
 
 def _strip_html(text: str) -> str:
