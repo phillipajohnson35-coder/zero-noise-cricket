@@ -487,6 +487,8 @@ def _draft_three_scripts(
         "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
         "  * TIGHT VIRAL PACING (28-38s SWEET SPOT — NEVER 60s+): Keep EVERY scene's `narration` to 11-17 crisp Hinglish words (~3.5-5.0s spoken) across 5-6 punchy scenes so no card ever drags for 10+ seconds!\n"
+        "  * ZERO PLACEHOLDER NAMES: NEVER invent fake names like 'FRANCHISE A', 'FRANCHISE B', 'TEAM C', 'OPTION 1', or 'PLAYER X'! Use ONLY real IPL teams/players (e.g., RCB, MI, CSK, PBKS) or skip the podium chart.\n"
+        "  * EXACT 1-TO-1 CTA PARITY: `on_screen_text`, `poll_cta`, and the spoken question in the final scene MUST use the EXACT same 2 short words (e.g. if headline says 'SPEND YA SAVE?', button MUST say 'COMMENT SPEND YA SAVE', NEVER 'COMMENT 1 / 2'!).\n"
         "  * NEVER PUT ABSTRACT CONCEPTS IN `vs_split` OR `podium_cutout_bars`: `vs_split` is ONLY for 2 real cricketers (NEVER 'DOMESTIC GRIND vs SHORTCUTS'!). For a player/expert quote (like Parthiv Patel), use `stamp_polaroid` or `stat_callout` with that person's real name. On `podium_cutout_bars`, list 3 concrete numbers/milestones, never vague phrases like 'PRESSURE HANDLING'.\n"
         "  * REAL CRICKETER NAMES ONLY IN `player_name_tag` & `player_query`: NEVER put a team, board, or group name ('PUNJAB KINGS', 'PBKS FANS', 'RCB', 'BCCI', 'MANAGEMENT') in `player_name_tag` or `player_query`! Always name a real cricketer featured in the story (e.g., 'Marco Jansen', 'Shreyas Iyer', 'Virat Kohli') so real player photos load instead of generic silhouettes.\n"
         "  * EXACT CTA ALIGNMENT: The final scene's spoken question MUST match the exact 2 options inside `poll_cta` (never ask 'which player?' if the button says 'COMMENT 7 CRORE YA PASS' — instead ask 'Spend 7 crore now ya save for mega buy? Comment SPEND ya SAVE!').\n"
@@ -857,6 +859,64 @@ def _ensure_min_scenes(
     return result
 
 
+
+def _classify_and_verify_topic_freshness(topic: str, summary: str, mode: str) -> Tuple[bool, str]:
+    """
+    Classifies a candidate topic as `evergreen` or `news_event`.
+    If it is `news_event`, verifies the exact event date via LLM/today's UTC+IST date.
+    Rejects ANY news/event topic that is more than 2 days (48 hours) old (e.g., an auction from Dec 16 on Dec 25).
+    """
+    from datetime import datetime, timezone, timedelta
+    ist_now = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
+    today_str = ist_now.strftime("%Y-%m-%d (%A)")
+
+    if mode == "evergreen_history":
+        import random as _rand
+        _evergreen_angles = [
+            "upcoming milestone / world record about to be broken",
+            "untold rising journey of an Indian cricketer from struggle to stardom",
+            "iconic player comeback after injury or being dropped",
+            "unforgettable international debut story",
+            "hidden cricket rule or tactical mystery explained",
+            "classic match over-by-over turning point from cricket history",
+        ]
+        _angle = (
+            "upcoming future milestone, record chase, or major series storyline ahead"
+            if locals().get("chosen_pillar") == "upcoming_milestone"
+            else _rand.choice(_evergreen_angles)
+        )
+        print(f"[REEL] Evergreen angle focus: {_angle}", flush=True)
+        return True, f"evergreen (history mode)"
+
+    prompt = (
+        f"TODAY'S DATE (IST): {today_str}\n"
+        f"CANDIDATE TOPIC: {topic}\n"
+        f"CONTEXT/SUMMARY: {summary[:400]}\n\n"
+        "Classify this cricket topic strictly in JSON:\n"
+        "1) `category`: 'evergreen' (timeless history/records/career comparison/mechanics) OR 'news_event' (match result, auction, squad/release/injury update, quote, upcoming/recent event).\n"
+        "2) `event_date`: exact YYYY-MM-DD of when the core event happens/happened if known (or '' if timeless).\n"
+        "3) `days_old`: integer number of days before today that the core event occurred (0 = today, 1 = yesterday, 2 = 2 days ago, negative = upcoming future event, 99 = unknown stale event).\n"
+        "4) `is_fresh`: true ONLY if category=='evergreen' OR (category=='news_event' AND days_old <= 2).\n"
+        "5) `reason`: short 1-line explanation.\n"
+        'Return ONLY JSON: {"category":"...","event_date":"YYYY-MM-DD","days_old":0,"is_fresh":true,"reason":"..."}'
+    )
+    try:
+        raw = generate_json(prompt, task_name="reel_topic_date_gate")
+        obj = json.loads(raw) if isinstance(raw, str) else (raw or {})
+        cat = str(obj.get("category", "news_event")).lower()
+        days_old = int(obj.get("days_old", 0))
+        ev_date = str(obj.get("event_date", ""))
+        reason = str(obj.get("reason", ""))
+        if cat == "evergreen":
+            return True, f"evergreen ({reason})"
+        if days_old > 2:
+            return False, f"STALE news_event ({ev_date or 'unknown date'}, {days_old}d old > 2d limit: {reason})"
+        return True, f"fresh news_event ({ev_date or today_str}, {days_old}d old)"
+    except Exception as exc:
+        # Fail-safe: don't block valid RSS news if the gate call has a transient error
+        return True, f"gate_bypass ({type(exc).__name__})"
+
+
 def produce_reel_script_package(
     mode: Literal["live_explainer", "evergreen_history"],
     live_items: List[RawFeedItem],
@@ -876,6 +936,22 @@ def produce_reel_script_package(
     except Exception:
         pass
     competitor_ctx = get_competitor_outlier_context()
+
+    # Smart Randomized Content-Mix Roll (replaces fixed slot lock!)
+    # Picks dynamically between: Fresh <=48h News, Upcoming Milestones/Records, and Evergreen Past Stories
+    chosen_pillar = "evergreen_story"
+    if mode == "live_explainer":
+        import random as _rand
+        roll = _rand.random()
+        if roll < 0.35:
+            chosen_pillar = "fresh_news"
+        elif roll < 0.65:
+            chosen_pillar = "upcoming_milestone"
+            mode = "evergreen_history"
+        else:
+            chosen_pillar = "evergreen_story"
+            mode = "evergreen_history"
+        print(f"[REEL] Smart Mix Roll ({roll:.2f}) -> pillar={chosen_pillar} (mode={mode})", flush=True)
 
     # 3. Live scout of what cricket fans are debating right now
     viral_buzz = _scout_viral_creator_buzz(max_items=12)
@@ -898,6 +974,20 @@ def produce_reel_script_package(
                 chosen = cand
                 break
 
+    if mode == "live_explainer":
+        ok_fresh, fresh_note = _classify_and_verify_topic_freshness(
+            str(chosen.get("topic", topic_brief)),
+            " ".join(s.get("narration", "") for s in chosen.get("scenes", [])),
+            mode,
+        )
+        print(f"[REEL] Date-freshness gate: {fresh_note}", flush=True)
+        if not ok_fresh:
+            import random as _r_piv
+            piv_pillar = _r_piv.choice(["upcoming_milestone", "evergreen_story"])
+            print(f"[REEL] News topic is >2 days old or not date-verified! Pivoting randomly to {piv_pillar}.", flush=True)
+            mode = "evergreen_history"
+            topic_brief, picked_kws = _pick_evergreen_topic(competitor_ctx)
+            chosen = _generate_reel_script(topic_brief, mode, trends, picked_kws, competitor_ctx, qa_feedback)
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
     poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "COMMENT MEIN BATAO!").strip().upper()[:38]

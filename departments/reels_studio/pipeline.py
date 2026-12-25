@@ -205,7 +205,11 @@ def produce_remotion_reel(
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
             if not cached and verified_photos and sc.get("visualType") in _PHOTO_REQUIRED_TYPES:
-                cached = verified_photos[s_idx % len(verified_photos)]
+                fb_idx = s_idx % len(verified_photos)
+                cached = verified_photos[fb_idx]
+                if fb_idx < len(verified_photo_labels) and verified_photo_labels[fb_idx]:
+                    # Always match the on-screen player name tag to the actual photo shown (no wrong-face labels!)
+                    sc["playerNameTag"] = verified_photo_labels[fb_idx]
             if cached and cached.exists():
                 sc["bgDataUri"] = _to_data_uri(cached)
                 if not sc["cutoutDataUri"] and sc.get("visualType") in ("poll_end", "dramatic_cutout", "headline_card"):
