@@ -17,7 +17,7 @@
  *   - 02:30 UTC (8:00 AM IST) Daily      : evergreen_reel (Hinglish Evergreen Mystery/Story — TG Draft)
  *   - 05:30 UTC (11:00 AM IST) Daily     : daily_reel (Hinglish Upcoming/IPL Deep Dive — TG Draft)
  *   - 08:30 UTC (2:00 PM IST) Daily      : evergreen_reel (Hinglish Evergreen Story — TG Draft)
- *   - 11:30 UTC (5:00 PM IST) Daily      : daily_reel (Hinglish Stats/VS Breakdown — TG Draft)
+ *   - 11:30 UTC (5:00 PM IST) Daily      : daily_reel (Smart Random Mix: Fresh <=48h News / Future Milestones / History)
  *   - 15:00 UTC (8:30 PM IST) Daily      : daily_reel (Prime-Time Hinglish Analysis — TG Draft)
  *   - 12:30 UTC (6:00 PM IST) Tue/Thu/Sat: hype_edit (Velocity / Beat-Sync — TG Draft)
  *   - 14:30 UTC Thu (8:00 PM IST)        : midweek_pulse
