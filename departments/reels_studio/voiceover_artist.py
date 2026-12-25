@@ -155,7 +155,7 @@ def _synth_gemini_native_tts(
 
     prompt = (
         f"You are a steady, confident young Indian male sports presenter ({mood_cue}; {pacing_cue}) with a clear baritone male voice. "
-        "Maintain the exact same baritone male timbre and studio mic tone on every line. "
+        "Maintain the EXACT same baritone male timbre, pitch, volume, and studio mic tone on every single line with zero voice shifts. "
         f"{archetype_hint} Respect '...' as a brief natural pause for dramatic effect. "
         f"Read ONLY the exact text below aloud:\n{text}"
     )
@@ -164,7 +164,7 @@ def _synth_gemini_native_tts(
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
-            "temperature": 0.25,
+            "temperature": 0.15,
             "speechConfig": {
                 "voiceConfig": {
                     "prebuiltVoiceConfig": {

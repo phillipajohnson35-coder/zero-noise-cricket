@@ -121,6 +121,56 @@ def _format_insights_context(playbook: Dict[str, Any]) -> str:
     return "\n".join(parts)
 
 
+
+def _load_recent_formats() -> List[str]:
+    try:
+        hist = read_json("used_reel_formats.json", [])
+        if isinstance(hist, list):
+            return [str(x) for x in hist[-6:] if isinstance(x, str)]
+    except Exception:
+        pass
+    return []
+
+
+def _record_used_format(fmt: str, topic: str) -> None:
+    try:
+        hist = read_json("used_reel_formats.json", [])
+        if not isinstance(hist, list):
+            hist = []
+        clean_fmt = (fmt or "").strip().lower()
+        if " vs " in f" {(topic or '').lower()} " or "compare" in (topic or "").lower():
+            clean_fmt = "vs_debate"
+        if clean_fmt:
+            hist.append(clean_fmt)
+            write_json("used_reel_formats.json", hist[-15:])
+    except Exception:
+        pass
+
+
+def _build_format_rotation_rule() -> str:
+    recent = _load_recent_formats()
+    recent_topics = _load_recent_topics()
+    recent_had_vs = (
+        any(f == "vs_debate" for f in recent[-2:])
+        or any(" vs " in f" {t.lower()} " for t in recent_topics[-2:])
+    )
+    if recent_had_vs:
+        return (
+            "MANDATORY FORMAT ROTATION (STRICT BAN ON COMPARISON REELS THIS RUN!): "
+            "Our recent Reels were 'X vs Y' comparisons. DO NOT pick a 'Player A vs Player B' or 'Team A vs Team B' comparison topic this time! "
+            "Instead pick ONE of these non-comparison viral formats: "
+            "(1) Untold Cricket Mystery / Behind-the-Scenes Conspiracy, "
+            "(2) Underdog / Auction / Comeback Story of 1 player, "
+            "(3) Squad Shock / Playing XI Tactical Breakdown, "
+            "(4) Over-by-Over Iconic Match Storytime, OR "
+            "(5) Single-Player Stat-Ladder / Deadpan Tribute / Record-Chase Math."
+        )
+    return (
+        f"RECENT FORMATS USED (ROTATE TO A DIFFERENT CATEGORY!): {recent[-4:] or ['none']}. "
+        "Prefer variety across Untold Mysteries, Comeback Stories, Squad Shocks, Over-by-Over Match Stories, Stat Ladders, and occasional VS Debates."
+    )
+
+
 def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: str) -> tuple[str, List[str], str, str]:
     used: List[str] = read_json("evergreen_history_used.json", [])
     recent_block = "\n".join(f"- {u}" for u in used[-18:]) or "None yet."
@@ -136,6 +186,7 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
         f"{competitor_ctx}\n\n"
         f"OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
         f"LIVE CRICKET FAN DEBATES:\n{viral_buzz}\n\n"
+        f"{_build_format_rotation_rule()}\n\n"
         f"RECENTLY COVERED (DO NOT REPEAT):\n{recent_block}\n\n"
         'Return strict JSON: {"topic": "punchy curiosity title", '
         '"format_type": "competitor_reangle|untold_mystery|comeback_story|vs_debate", '
@@ -209,6 +260,7 @@ def _pick_upcoming_topic(
         f"LIVE VIRAL CRICKET BUZZ (Reddit & Debates RIGHT NOW):\n{viral_buzz}\n\n"
         f"CURRENT CRICKET NEWS & SQUAD CONTEXT:\n{headlines}\n\n"
         f"ACTIVE TRENDS:\n{trend_txt}\n\n"
+        f"{_build_format_rotation_rule()}\n\n"
         f"RECENTLY COVERED TOPICS (DO NOT REPEAT):\n{recent_block}\n\n"
         'Return strict JSON: {"topic": "clear high-curiosity title", '
         '"format_type": "competitor_reangle|squad_shock|ipl2027_xi|ranking_math|vs_debate", '
@@ -433,7 +485,9 @@ def _draft_three_scripts(
         "  * HOOK 2 (Text): 3-5 word curiosity-gap on-screen text readable in 0.8s on mute.\n"
         "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
-        "  * DEPTH OVER SHORTNESS: Fit in 20-30s ONLY when the story is still richly detailed with 4-6 real spoken numbers. Otherwise take 32-42s (5-6 packed scenes) — NEVER sacrifice depth or real stats just to be short! STRICTLY BAN empty bridges like 'Chaliye stats dekhte hain'.\n"
+        "  * TIGHT VIRAL PACING (25-36s SWEET SPOT): Keep EVERY scene's `narration` to 14-22 crisp Hinglish words (~3.5-5s spoken) across 5-6 punchy scenes so no card ever drags for 8-10 seconds! Fit under 30s when complete, or 32-38s if deeper stats require it — NEVER pad with filler.\n"
+        "  * STRICT SAME-UNIT STAT INTEGRITY (ZERO NONSENSE CHARTS!): NEVER compare incompatible units on `stat_bar`, `vs_split`, or `podium_cutout_bars` (e.g., NEVER put '88 TONS' vs 'NO.1 RANK' or '100+ WKTS' vs '8000+ RUNS' on a shared bar scale, and NEVER invent fake gaps like 'runs minus wickets'!). For batter-vs-bowler clashes, compare TRUE head-to-head stats (runs scored vs bowler, balls, strike rate, dismissals) OR same-unit rankings only.\n"
+        "  * JERSEY & PHOTO MATCHING: Match `player_query` and `jersey_context` strictly to the topic's format/tournament (e.g. for IPL topics ALWAYS write 'Virat Kohli RCB IPL red jersey' / 'Jasprit Bumrah Mumbai Indians IPL jersey' — NEVER white Test kits on an IPL Reel!).\n"
         f"RECENTLY COVERED TOPICS (DO NOT REPEAT SIMILAR MATCHUPS — ROTATE TO A FRESH OUTLIER ANGLE!): {_load_recent_topics()[-8:]}\n"
         "5 VIRAL STORYTELLING ARCHETYPES (PICK 3 DIFFERENT ONES ACROSS YOUR 3 SCRIPTS — NEVER MAKE ALL 3 GENERIC!):\n"
         "  A) `four_vs_one_mystery`: 4 Legends Combined vs 1 Pixelated Mystery Legend (Scene 2-3 = `combined_grid_2x2` summing 4 legends, Scene 4 = `pixel_mystery_reveal` unblurring the 1 legend, voice_pacing='metronomic_ladder').\n"
@@ -476,7 +530,7 @@ def _draft_three_scripts(
         "    * When `visual_type` is `vs_split` or `stat_bar`, populate `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val` (e.g., 'KOHLI', 'GILL', '818', '781').\n"
         "    * `player_query`: exact real cricketer full name + jersey (e.g., 'Virat Kohli India ODI jersey') — NEVER a city, temple, or generic object.\n"
         "- MANDATORY FACTUAL ACCURACY (ZERO OUTDATED STATS!): Today is " + _today_ist_str() + ". ALWAYS pull career centuries, runs, wickets, match scores, dates, teams, and quotes from the LIVE VERIFIED FACT & STATS DOSSIER above. NEVER guess an outdated career total from memory (e.g., never say '82 hundreds' if the player's current tally is higher!). If an exact career total is NOT verified in the dossier, talk about the verified match/series/news facts instead of guessing a number.\n"
-        "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler like 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai'.\n"
+        "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler/bridges like 'Numbers kuch aur hi kehte hain', 'Advanced clutch stats dekho', 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai' — ALWAYS speak the actual numbers out loud in the same sentence!\n"
         "- TOURNAMENT & RECENCY ACCURACY: NEVER claim a player starred in a recent tournament (like the last 2 T20 World Cups) unless verified in the dossier! Only compare players in formats/tournaments where BOTH actually played and have real verified numbers.\n"
         "- DO YOUR OWN CRICKET MATH (RECORDS, GAPS & UPCOMING PROBABILITIES): Using the verified numbers gathered from ESPNcricinfo, Cricbuzz, CREX, ICC, and Wikipedia above, actively CALCULATE exact gaps, milestones, and realistic upcoming probabilities yourself! Examples: (a) Gap-to-record math (e.g., '88 centuries ho chuke hain, Sachin ke 100 ke liye exact 12 aur chahiye'), (b) Upcoming match/schedule pace math (how many matches/innings are left in the next series/IPL and what rate is needed to break the record), or (c) Head-to-head / venue win probability logic. Always verify your arithmetic cleanly and speak the exact calculation out loud!\n"
         "- TIGHT 4-TO-6 BEAT STORY STRUCTURE (aim for 4-5 crisp scenes / 15-30s when complete, up to 6 scenes if deeper proof is needed): Scene 1 = Shocking verified fact/question hook; Scene 2 = Exact real context (who, which match/series/news); Scene 3 = Concrete Stat Proof #1 (with exact tournament/year); Scene 4 = The Twist or Comparison Player #2 (real second cricketer/team); Scene 5 = The Clear Payoff/Verdict that actually ANSWERS Scene 1's hook; Scene 6 = Matched Debate Poll.\n"
@@ -556,9 +610,9 @@ def _write_reel_caption(script_obj: dict, seo_keywords: List[str], poll_cta: str
         f"ON-SCREEN POLL CTA: {poll_cta}\n"
         f"ACTIVE TRENDS: {trend_names}\n\n"
         "Write a SHORT, punchy Hinglish + English Instagram Reels caption:\n"
-        "- Line 1: Bold Hinglish hook naming the exact player(s), team(s), and tournament naturally.\n"
-        "- Line 2: 1 short sentence with the key stat/twist.\n"
-        "- Line 3: Direct low-friction comment poll matching the Reel + follow @zeronoisecricket.\n"
+        "- Line 1: Bold Hinglish hook that drops ONE real verified number/stat twist right away (NEVER open with a generic 'kaun best hai?' question).\n"
+        "- Line 2: 1 crisp sentence highlighting the contrast/dilemma.\n"
+        "- Line 3: A specific match-scenario comment prompt (NEVER use robotic 'Comment A for X, B for Y'!) + follow @zeronoisecricket.\n"
         "- Hashtags: STRICTLY 3 to 5 specific cricket hashtags (never spam 10+ generic tags).\n"
         'Return strict JSON: {"caption": "...", "hashtags": ["#ViratKohli", "#IndianCricket", "#IPL2027", "#CricketReels"]}'
     )
@@ -864,6 +918,7 @@ def produce_reel_script_package(
     vis_tpl, cov_tpl = _pick_rotated_theme(req_vis, req_cov, str(chosen.get("topic", "")), recent_themes)
     _record_used_theme(vis_tpl)
     _record_used_topic(str(chosen.get("topic", "")))
+    _record_used_format(str(chosen.get("script_archetype", "")), str(chosen.get("topic", "")))
     print(f"[REEL] Theme selected: {vis_tpl} + {cov_tpl} (recent: {recent_themes[-2:]})", flush=True)
     cap_style = str(chosen.get("caption_style", "pill_red")).strip()
     if cap_style not in {"pill_red", "bold_yellow"}:
@@ -922,7 +977,7 @@ def produce_reel_script_package(
         voice_pacing=voice_pacing,  # type: ignore
         chapter_tabs=chapter_tabs,
         motion_seed=motion_seed,
-        competitor_inspiration=comp_insp,
+        competitor_inspiration=("" if "zeronoisecricket" in (comp_insp or "").lower() else comp_insp),
         scenes=scenes,
         caption=full_cap,
         hashtags=hashtags,

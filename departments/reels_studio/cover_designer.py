@@ -253,6 +253,7 @@ def _build_dramatic_cutout_cover(
     cutout_photo: Optional[Path],
     player_label: str,
     extra_cutouts: Optional[List[Path]] = None,
+    player_labels: Optional[List[str]] = None,
 ) -> str:
     line1, line2 = _split_headline(pkg.cover_headline, pkg.cover_highlight)
     accent = pkg.theme_accent or "#EF4444"
@@ -272,6 +273,17 @@ def _build_dramatic_cutout_cover(
             seen_ch.add(h)
             uniq_cuts.append(_uri(cp))
 
+    lbls = [l.strip().upper()[:20] for l in (player_labels or []) if l and l.strip()]
+    if len(lbls) < 2:
+        for kw in (pkg.seo_keywords or []):
+            clean_k = kw.strip().upper()[:20]
+            if clean_k and clean_k not in lbls and not any(x in clean_k for x in ("IPL", "CRICKET", "ODI", "T20", "TEST", "TEAM")):
+                lbls.append(clean_k)
+            if len(lbls) >= 2:
+                break
+    left_lbl = lbls[0] if len(lbls) >= 1 else name_bar
+    right_lbl = lbls[1] if len(lbls) >= 2 else "RIVAL"
+
     if len(uniq_cuts) >= 2:
         hero_html = (
             '<div class="dual-cutouts">'
@@ -279,13 +291,22 @@ def _build_dramatic_cutout_cover(
             '  <div class="vs-orb">VS</div>'
             f'  <img class="cut-right" src="{uniq_cuts[1]}" alt="p2" />'
             '</div>'
+            '<div class="cutout-fade"></div>'
+            '<div class="dual-ribbons">'
+            f'  <div class="name-pill">{html.escape(left_lbl)}</div>'
+            f'  <div class="name-pill">{html.escape(right_lbl)}</div>'
+            '</div>'
         )
+        single_ribbon_html = ""
     elif len(uniq_cuts) == 1:
-        hero_html = f'<div class="cutout"><img src="{uniq_cuts[0]}" alt="hero" /></div>'
+        hero_html = f'<div class="cutout"><img src="{uniq_cuts[0]}" alt="hero" /></div><div class="cutout-fade"></div>'
+        single_ribbon_html = f'<div class="name-ribbon">{html.escape(name_bar)}</div>'
     elif cut_uri:
-        hero_html = f'<div class="cutout"><img src="{cut_uri}" alt="hero" /></div>'
+        hero_html = f'<div class="cutout"><img src="{cut_uri}" alt="hero" /></div><div class="cutout-fade"></div>'
+        single_ribbon_html = f'<div class="name-ribbon">{html.escape(name_bar)}</div>'
     else:
-        hero_html = f'<div class="cutout">{_jersey_polaroid_svg(name_bar, "18", "#B91C1C", "#FACC15")}</div>' 
+        hero_html = f'<div class="cutout">{_jersey_polaroid_svg(name_bar, "18", "#B91C1C", "#FACC15")}</div>'
+        single_ribbon_html = f'<div class="name-ribbon">{html.escape(name_bar)}</div>' 
 
     return f"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
@@ -307,11 +328,12 @@ def _build_dramatic_cutout_cover(
                 linear-gradient(180deg, rgba(8,8,12,0.82) 0%, rgba(8,8,12,0.18) 38%, rgba(8,8,12,0.92) 92%);
   }}
   .stamp {{
-    position: absolute; top: 270px; left: 90px; width: 220px; height: 220px; z-index: 4;
-    border: 8px solid rgba(239,68,68,0.45); border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    color: rgba(239,68,68,0.52); font-size: 34px; font-weight: 900; letter-spacing: 3px;
-    transform: rotate(-16deg);
+    position: absolute; top: 108px; right: 54px; padding: 10px 26px; z-index: 8;
+    border: 5px solid rgba(239,68,68,0.88); border-radius: 12px;
+    background: rgba(15,8,12,0.72);
+    color: #EF4444; font-size: 30px; font-weight: 900; letter-spacing: 3px;
+    transform: rotate(7deg);
+    box-shadow: 0 10px 24px rgba(0,0,0,0.65);
   }}
   .header {{
     position: absolute; top: 255px; left: 54px; right: 54px; text-align: center; z-index: 7;
@@ -356,10 +378,27 @@ def _build_dramatic_cutout_cover(
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 18px 40px rgba(0,0,0,0.85);
   }}
+  .cutout-fade {{
+    position: absolute; left: 0; right: 0; bottom: 180px; height: 150px; z-index: 6;
+    background: linear-gradient(180deg, rgba(7,7,10,0) 0%, rgba(7,7,10,0.92) 72%, rgba(7,7,10,1) 100%);
+    pointer-events: none;
+  }}
+  .dual-ribbons {{
+    position: absolute; left: 44px; right: 44px; bottom: 230px; z-index: 8;
+    display: flex; justify-content: space-between; gap: 24px;
+  }}
+  .name-pill {{
+    flex: 1; text-align: center;
+    background: #DC2626; color: #FFFFFF; font-size: 32px; font-weight: 900;
+    letter-spacing: 2px; padding: 12px 18px; border-radius: 8px;
+    border: 3px solid rgba(255,255,255,0.85);
+    box-shadow: 0 14px 32px rgba(0,0,0,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }}
   .name-ribbon {{
-    position: absolute; left: 50%; transform: translateX(-50%); bottom: 250px; z-index: 8;
+    position: absolute; left: 50%; transform: translateX(-50%); bottom: 245px; z-index: 8;
     background: #DC2626; color: #FFFFFF; font-size: 38px; font-weight: 900;
-    letter-spacing: 3px; padding: 12px 42px; border-radius: 6px;
+    letter-spacing: 3px; padding: 12px 42px; border-radius: 8px;
+    border: 3px solid rgba(255,255,255,0.85);
     box-shadow: 0 14px 32px rgba(0,0,0,0.85); white-space: nowrap;
   }}
   .brand {{
@@ -377,7 +416,7 @@ def _build_dramatic_cutout_cover(
     {f'<div class="stat-pill">{html.escape(stat_pill)}</div>' if stat_pill else ''}
   </div>
   {hero_html}
-  <div class="name-ribbon">{html.escape(name_bar)}</div>
+  {single_ribbon_html}
   <div class="brand">@ZERONOISECRICKET</div>
 </body></html>"""
 
@@ -515,7 +554,7 @@ def build_reel_cover_html(
         return _build_scrapbook_polaroid_cover(pkg, photos=photos, player_labels=player_labels)
     if pkg.cover_template == "broadcast_gold":
         return _build_broadcast_gold_cover(pkg, bg_photo=bg_photo, player_label=primary_label)
-    return _build_dramatic_cutout_cover(pkg, bg_photo=bg_photo, cutout_photo=cutout_photo, player_label=primary_label, extra_cutouts=extra_cutouts)
+    return _build_dramatic_cutout_cover(pkg, bg_photo=bg_photo, cutout_photo=cutout_photo, player_label=primary_label, extra_cutouts=extra_cutouts, player_labels=player_labels)
 
 
 def render_reel_cover_png(

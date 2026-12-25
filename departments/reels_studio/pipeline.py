@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import List, Literal, Optional, Tuple
@@ -96,6 +97,18 @@ def produce_remotion_reel(
         query_name = (scene.player_query or scene.player_name_tag or "").strip()
         clean_lbl = _clean_player_label(scene.player_name_tag, scene.player_query)
         if query_name and query_name.upper() not in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
+            # Vary photo angle/action per scene so the Reel uses distinct images instead of repeating 1 portrait
+            angle_hints = [
+                "match action batting bowling",
+                "celebration stadium crowd",
+                "press conference captaincy",
+                "trophy IPL match moment",
+                "fielding dugout focus",
+                "close up cricket action",
+            ]
+            # Strip combined 'A & B' queries down to the primary single player for accurate photo matching
+            single_query = re.split(r"\s+(?:vs|&|and)\s+", query_name, maxsplit=1, flags=re.IGNORECASE)[0].strip() or query_name
+            varied_jersey = f"{scene.jersey_context} {angle_hints[idx % len(angle_hints)]}".strip()
             pseudo = ClassifiedStory(
                 category=StoryCategory.STAT_RECORD,
                 badge_label="REEL",
@@ -103,8 +116,8 @@ def produce_remotion_reel(
                 raw_headline=pkg.topic,
                 summary_fact=scene.narration[:160],
                 source_domain="Zero Noise Desk",
-                player_name=query_name,
-                jersey_context=scene.jersey_context,
+                player_name=single_query,
+                jersey_context=varied_jersey,
                 action_photo_type=ActionPhotoType.MATCH_ACTION,
             )
             bg = download_verified_photo(
@@ -120,9 +133,12 @@ def produce_remotion_reel(
                     used_photo_hashes.add(fhash)
                     verified_photos.append(bg)
                     verified_photo_labels.append(clean_lbl)
-                for tok in clean_lbl.lower().split():
-                    if len(tok) >= 4:
-                        player_photo_cache.setdefault(tok, bg)
+                # Only cache photo under single-player names (NEVER cache a combined 'A & B' label under both players!)
+                is_combined_label = any(sep in f" {query_name.upper()} " for sep in (" VS ", " & ", " AND "))
+                if not is_combined_label:
+                    for tok in clean_lbl.lower().split():
+                        if len(tok) >= 4 and tok not in ("india", "cricket", "team", "player", "ipl"):
+                            player_photo_cache.setdefault(tok, bg)
                 if idx == 0 or scene.visual_type in cutout_friendly_types or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
@@ -169,11 +185,48 @@ def produce_remotion_reel(
             if cached:
                 sc["bgDataUri"] = _to_data_uri(cached)
         if sc["compareLeft"] or sc["compareRight"]:
-            lp = _find_cached_photo(sc["compareLeft"], player_photo_cache)
-            rp = _find_cached_photo(sc["compareRight"], player_photo_cache)
+            def _fetch_side_photo(side_name: str, tag: str) -> Optional[Path]:
+                clean_s = (side_name or "").strip()
+                if not clean_s or clean_s.upper() in ("OPTION A", "OPTION B", "SIDE A", "SIDE B"):
+                    return None
+                cached_p = _find_cached_photo(clean_s, player_photo_cache)
+                if cached_p and cached_p.exists():
+                    return cached_p
+                side_story = ClassifiedStory(
+                    category=StoryCategory.STAT_RECORD,
+                    badge_label="REEL",
+                    context_eyebrow=pkg.cover_eyebrow,
+                    raw_headline=pkg.topic,
+                    summary_fact=sc["narration"][:160],
+                    source_domain="Zero Noise Desk",
+                    player_name=clean_s,
+                    jersey_context="cricket match action jersey",
+                    action_photo_type=ActionPhotoType.MATCH_ACTION,
+                )
+                fetched = download_verified_photo(
+                    side_story,
+                    work_dir / f"s{sc['sceneNumber']}_{tag}",
+                    strict_cricket_only=True,
+                    verify_vision=True,
+                    exclude_urls=used_photo_urls,
+                )
+                if fetched and fetched.exists():
+                    fhash = hashlib.md5(fetched.read_bytes()).hexdigest()
+                    if fhash not in used_photo_hashes:
+                        used_photo_hashes.add(fhash)
+                        verified_photos.append(fetched)
+                        verified_photo_labels.append(clean_s.upper()[:22])
+                    for tok in clean_s.lower().split():
+                        if len(tok) >= 4 and tok not in ("india", "cricket", "team", "player", "ipl"):
+                            player_photo_cache.setdefault(tok, fetched)
+                    return fetched
+                return None
+
+            lp = _fetch_side_photo(sc["compareLeft"], "left")
+            rp = _fetch_side_photo(sc["compareRight"], "right")
             if lp:
                 sc["leftPhotoDataUri"] = _to_data_uri(lp)
-            if rp:
+            if rp and (not lp or rp.resolve() != lp.resolve()):
                 sc["rightPhotoDataUri"] = _to_data_uri(rp)
 
     # Write Remotion input props JSON
