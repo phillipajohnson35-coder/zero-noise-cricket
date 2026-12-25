@@ -233,7 +233,7 @@ class SniperCommentDraft(BaseModel):
 class ReelScene(BaseModel):
     scene_number: int = Field(..., ge=1, le=10)
     narration: str = Field(..., min_length=8, max_length=320)
-    spoken_tts: str = ""  # Optional Devanagari/Hinglish phonetic line for natural hi-IN-MadhurNeural TTS
+    spoken_tts: str = ""  # Optional Devanagari/Hinglish phonetic line for natural hi-IN-MadhurNeural / Gemini TTS
     on_screen_text: str = Field(..., min_length=3, max_length=72)
     animation_style: Literal[
         "zoom_punch", "ken_burns_pan", "stat_counter_pop", "scoreboard_slide",
@@ -242,7 +242,11 @@ class ReelScene(BaseModel):
     visual_type: Literal[
         "photo_polaroid", "photo_cutout", "photo_frame", "vs_split",
         "stat_bar", "scoreboard", "timeline", "trophy_grid",
-        "ball_tiles", "jersey_2d", "poll_end"
+        "ball_tiles", "jersey_2d", "poll_end",
+        "locked_reveal_card", "round_battle_card", "dot_matrix_counter",
+        "bidding_bar_break", "stamp_polaroid", "checklist_card",
+        "leaderboard_circle", "balance_scale", "combined_grid_2x2",
+        "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -253,6 +257,15 @@ class ReelScene(BaseModel):
     compare_right_val: str = ""
     player_query: str = ""
     jersey_context: str = ""
+    # Modular motion-graphics payload fields (all optional for backward compatibility)
+    visual_items: List[str] = Field(default_factory=list, max_length=6)
+    stamp_text: str = ""
+    grid_count: int = Field(default=0, ge=0, le=40)
+    threshold_label: str = ""
+    round_label: str = ""
+    round_winner: Literal["", "left", "right", "tie"] = ""
+    reveal_locked: bool = False
+    chapter_index: int = Field(default=0, ge=0, le=2)
     duration_sec: float = Field(default=4.5, ge=2.0, le=14.0)
 
 
@@ -273,8 +286,24 @@ class ReelScriptPackage(BaseModel):
     ] = "scrapbook_polaroid"
     caption_style: Literal["pill_red", "bold_yellow"] = "pill_red"
     bgm_mood: Literal["hype", "suspense", "debate", "triumph"] = "debate"
+    script_archetype: Literal[
+        "standard_explainer",
+        "four_vs_one_mystery",
+        "stat_ladder_reveal",
+        "deadpan_sarcasm",
+        "over_by_over_story",
+        "strawman_flip",
+    ] = "standard_explainer"
+    voice_pacing: Literal[
+        "documentary_slow",
+        "metronomic_ladder",
+        "high_energy",
+        "balanced",
+    ] = "balanced"
+    chapter_tabs: List[str] = Field(default_factory=list, max_length=3)
+    motion_seed: int = Field(default=0, ge=0, le=999999)
     competitor_inspiration: str = ""
-    scenes: List[ReelScene] = Field(..., min_length=4, max_length=8)
+    scenes: List[ReelScene] = Field(..., min_length=3, max_length=10)
     caption: str = Field(..., min_length=40, max_length=1800)
     hashtags: List[str] = Field(default_factory=list)
     seo_keywords: List[str] = Field(default_factory=list)
