@@ -2,22 +2,26 @@
 Zero Noise Cricket v2.0 — Dept 1C: Competitor Outlier Scout (₹0/month, Official Graph API)
 Uses Meta's official Instagram Graph API `business_discovery` endpoint (zero scraping, zero bans)
 to track competitor cricket Reel accounts managed via Telegram (/competitors add @handle):
-  1. Fetches each competitor's last 12 Reels/media.
-  2. Calculates Engagement Score = likes + (5 * comments) and each account's median.
-  3. Flags true Outliers (>= 2.2x median) — proving topic + hook broke out to non-followers.
-  4. Uses AI to extract the winning hook formula, visual archetype, and an ORIGINAL Hinglish re-angle
-     for @zeronoisecricket (never copying word-for-word).
-  5. Saves to state/competitor_outliers.json so script_studio.py and daily Telegram reports use them.
+  1. Checks total saved competitors and scans HALF of the list per run (max cap: 15 accounts/run)
+     in continuous round-robin rotation every 12 hours so every run scans distinct accounts.
+  2. Fetches ONLY the latest 3-10 Reels per account for the freshest topics and sharpest blueprints.
+  3. Calculates Engagement Score = likes + (5 * comments) and each account's median.
+  4. Flags true Outliers (>= 2.0x median, or >= 1.4x breakout fallback).
+  5. Reverse-engineers ALL 11 viral dimensions (topic selection, hooks, pacing, scene flow,
+     motion graphics, animations, cover image, BGM mood, storytelling/explanation, script writing,
+     and balanced comment-magnet ending) and rewrites them as ORIGINAL faceless Hinglish blueprints
+     for @zeronoisecricket in state/competitor_outliers.json.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import statistics
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 
 import requests
 
@@ -29,6 +33,9 @@ from departments.publishing.publisher import notify_telegram
 COMPETITORS_FILE = "competitors.json"
 OUTLIERS_FILE = "competitor_outliers.json"
 HANDLE_RE = re.compile(r"@?([A-Za-z0-9._]{2,30})")
+MAX_ACCOUNTS_PER_RUN = 15
+LATEST_REELS_MIN = 3
+LATEST_REELS_MAX = 10
 
 
 def _clean_handle(raw: str) -> str:
@@ -65,6 +72,29 @@ def save_competitors(handles: List[str]) -> List[str]:
     return cleaned
 
 
+def _select_round_robin_batch(handles: List[str], cached: Dict[str, Any]) -> Tuple[List[str], int, int, int]:
+    """
+    Checks total saved competitors, picks HALF of them capped at MAX_ACCOUNTS_PER_RUN (15):
+      - 20 total -> scans 10 per run (Run 1: 1-10, Run 2: 11-20, Run 3: 1-10...)
+      - 24 total -> scans 12 per run
+      - 34 total -> scans 15 per run (max cap)
+    Returns (batch_handles, start_cursor, next_cursor, batch_size).
+    """
+    total = len(handles)
+    if total == 0:
+        return [], 0, 0, 0
+    batch_size = total if total <= 1 else min(MAX_ACCOUNTS_PER_RUN, math.ceil(total / 2))
+    raw_cursor = cached.get("scan_cursor", 0) if isinstance(cached, dict) else 0
+    try:
+        cursor = int(raw_cursor) % total
+    except (TypeError, ValueError):
+        cursor = 0
+
+    batch = [handles[(cursor + i) % total] for i in range(batch_size)]
+    next_cursor = (cursor + batch_size) % total
+    return batch, cursor, next_cursor, batch_size
+
+
 def manage_competitors_command(payload: str) -> List[str]:
     """Handles Telegram /competitors commands:
       - /competitors                  -> list saved competitors
@@ -85,13 +115,14 @@ def manage_competitors_command(payload: str) -> List[str]:
                 "Then run /outliers to scan their viral outlier Reels!"
             )
         else:
+            batch_sz = len(handles) if len(handles) <= 1 else min(MAX_ACCOUNTS_PER_RUN, math.ceil(len(handles) / 2))
             formatted = "\n".join(f"• @{h}" for h in handles)
             notify_telegram(
-                f"🕵️ [TRACKED COMPETITORS ({len(handles)})]\n{formatted}\n\n"
+                f"🕵️ [TRACKED COMPETITORS ({len(handles)}) — {batch_sz}/run every 12h]\n{formatted}\n\n"
                 "Commands:\n"
                 "• /competitors add @handle\n"
                 "• /competitors remove @handle\n"
-                "• /outliers (scan now)"
+                "• /outliers (scan next batch now)"
             )
         return handles
 
@@ -109,10 +140,11 @@ def manage_competitors_command(payload: str) -> List[str]:
         before = set(handles)
         added = [h for h in extracted if h not in before]
         handles = save_competitors(handles + extracted)
+        batch_sz = len(handles) if len(handles) <= 1 else min(MAX_ACCOUNTS_PER_RUN, math.ceil(len(handles) / 2))
         notify_telegram(
             f"✅ Added {len(added)} competitor(s): {', '.join('@' + h for h in added) or 'already tracked'}\n"
-            f"Total tracked: {len(handles)}\n"
-            "Run /outliers anytime to scan their top viral Reels!"
+            f"Total tracked: {len(handles)} (scanning {batch_sz} distinct accounts per 12h run)\n"
+            "Run /outliers anytime to scan the next batch!"
         )
         return handles
 
@@ -130,8 +162,9 @@ def manage_competitors_command(payload: str) -> List[str]:
     fallback_handles = [_clean_handle(t) for t in parts if t.startswith("@") and _clean_handle(t)]
     if fallback_handles:
         handles = save_competitors(handles + fallback_handles)
+        batch_sz = len(handles) if len(handles) <= 1 else min(MAX_ACCOUNTS_PER_RUN, math.ceil(len(handles) / 2))
         notify_telegram(
-            f"✅ Saved competitors ({len(handles)} total): {', '.join('@' + h for h in handles)}\n"
+            f"✅ Saved competitors ({len(handles)} total | {batch_sz}/run every 12h): {', '.join('@' + h for h in handles)}\n"
             "Run /outliers to scan their viral outlier Reels!"
         )
         return handles
@@ -141,17 +174,19 @@ def manage_competitors_command(payload: str) -> List[str]:
         "• /competitors (list)\n"
         "• /competitors add @handle1 @handle2\n"
         "• /competitors remove @handle1\n"
-        "• /outliers (scan now)"
+        "• /outliers (scan next batch now)"
     )
     return handles
 
 
-def _fetch_competitor_reels(handle: str, ig_id: str, token: str, limit: int = 12) -> Dict[str, Any]:
-    """Fetches a public Business/Creator account's recent Reels via Meta's official business_discovery API."""
+def _fetch_competitor_reels(handle: str, ig_id: str, token: str, max_reels: int = LATEST_REELS_MAX) -> Dict[str, Any]:
+    """Fetches a public Business/Creator account's latest 3-10 Reels via Meta's official business_discovery API."""
+    # Request only the latest 10 media items so we stay strictly within the freshest 3-10 Reels
+    media_fetch_limit = max(LATEST_REELS_MIN, min(LATEST_REELS_MAX, max_reels))
     fields = (
         f"business_discovery.username({handle})"
         f"{{username,followers_count,media_count,"
-        f"media.limit({limit}){{id,caption,media_type,media_product_type,like_count,comments_count,timestamp,permalink,thumbnail_url}}}}"
+        f"media.limit({media_fetch_limit}){{id,caption,media_type,media_product_type,like_count,comments_count,timestamp,permalink,thumbnail_url}}}}"
     )
     try:
         r = requests.get(
@@ -186,6 +221,8 @@ def _fetch_competitor_reels(handle: str, ig_id: str, token: str, limit: int = 12
                     "permalink": m.get("permalink", ""),
                     "thumbnail_url": m.get("thumbnail_url", ""),
                 })
+                if len(reels) >= LATEST_REELS_MAX:
+                    break
 
         if not reels:
             return {"handle": handle, "followers": followers, "median_score": 0, "reels": []}
@@ -194,22 +231,32 @@ def _fetch_competitor_reels(handle: str, ig_id: str, token: str, limit: int = 12
         median_score = max(1.0, float(statistics.median(scores)))
         for x in reels:
             x["outlier_multiplier"] = round(x["eng_score"] / median_score, 2)
-            # Engagement relative to follower count helps spot small-page breakout hits
             x["er_pct"] = round((x["eng_score"] / max(500, followers)) * 100.0, 2)
 
         reels.sort(key=lambda x: (x["outlier_multiplier"], x["eng_score"]), reverse=True)
-        return {"handle": handle, "followers": followers, "median_score": round(median_score, 1), "reels": reels}
+        return {
+            "handle": handle,
+            "followers": followers,
+            "reels_checked": len(reels),
+            "median_score": round(median_score, 1),
+            "reels": reels,
+        }
     except Exception as exc:
         return {"handle": handle, "error": str(exc)[:120], "reels": []}
 
 
 def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict[str, Any]:
-    """Scans all saved competitor handles, finds 2.0x+ Outlier Reels, and distills original Hinglish re-angles."""
+    """
+    Scans the next round-robin half-batch (max 15 accounts) of saved competitors every 12h,
+    checks only their latest 3-10 Reels, finds 2.0x+ Outlier Reels, and distills 4 original
+    11-dimension faceless Hinglish blueprints for @zeronoisecricket.
+    """
     cached = read_json(OUTLIERS_FILE, {})
     if not force and cached.get("updated_at"):
         try:
             last_dt = datetime.fromisoformat(str(cached["updated_at"]).replace("Z", "+00:00"))
-            if datetime.now(timezone.utc) - last_dt < timedelta(hours=12):
+            # 11-hour cache ensures every 12-hour cron run always triggers a fresh batch rotation
+            if datetime.now(timezone.utc) - last_dt < timedelta(hours=11):
                 return cached
         except Exception:
             pass
@@ -231,12 +278,14 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
             notify_telegram("⚠️ [COMPETITOR SCOUT] META_ACCESS_TOKEN or IG_BUSINESS_ID missing.")
         return cached
 
+    batch_handles, start_cursor, next_cursor, batch_size = _select_round_robin_batch(handles, cached)
+
     all_outliers: List[Dict[str, Any]] = []
     errors: List[str] = []
     scanned_count = 0
 
-    for h in handles[:20]:
-        res = _fetch_competitor_reels(h, ig_id, token, limit=12)
+    for h in batch_handles:
+        res = _fetch_competitor_reels(h, ig_id, token, max_reels=LATEST_REELS_MAX)
         if res.get("error"):
             errors.append(f"@{h}: {res['error']}")
             continue
@@ -254,24 +303,43 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
     reangled_ideas: List[Dict[str, Any]] = []
     if top_raw:
         prompt = (
-            "You are the Viral Cricket Reels Creative Director & Motion-Design Strategist for @zeronoisecricket.\n"
-            "Below are REAL COMPETITOR OUTLIER REELS that just outperformed their own channel medians by 2x-10x+:\n"
+            "You are the Viral Cricket Reels Creative Director & Motion-Design Strategist for @zeronoisecricket (a FACELESS Hinglish cricket channel).\n"
+            "Below are REAL COMPETITOR OUTLIER REELS from their latest 3-10 Reels that just outperformed their channel medians by 2x-10x+:\n"
             f"{json.dumps(top_raw, indent=2)}\n\n"
-            "Deeply reverse-engineer WHY each outlier went viral — not just its hook, but its FULL creative execution: "
-            "topic framing, script pacing, scene-by-scene visual structure, motion graphics treatment, and animation rhythm. "
-            "Then invent 4 ORIGINAL, FRESH Hinglish Reel blueprints for @zeronoisecricket (NEVER copy word-for-word — "
-            "take inspiration from their winning topic, script structure, scenes, motion graphics, and animations with sharper live stats).\n\n"
+            "Deeply reverse-engineer ALL 11 creative dimensions of WHY each outlier went viral:\n"
+            "  1. Topic selection (what fresh angle / curiosity gap / rivalry triggered clicks)\n"
+            "  2. Hooks (Visual + Text + Verbal 0-2s open-loop hook)\n"
+            "  3. Pacing (duration, beat speed, suspense pauses)\n"
+            "  4. Scene flow (ordered sequence of faceless visual widgets)\n"
+            "  5. Motion graphics (cutouts, leaderboards, dot counters, 3D card flips, round battles, balance scales, bidding bars)\n"
+            "  6. Animations (zoom punches, stamp slams, SVG circles, confetti reveals, slide-ups)\n"
+            "  7. Cover image (player-only white-bordered cutout concept, 3-5 word cover headline, stamp)\n"
+            "  8. BGM mood (hype, suspense, debate, or triumph)\n"
+            "  9. Storytelling or explanation structure (4-vs-1 mystery, stat ladder, deadpan sarcasm, over-by-over story, or strawman flip)\n"
+            " 10. Script writing style (natural Indian Gen-Z Hinglish tone, exact stat reveals, zero filler)\n"
+            " 11. Ending (balanced synthesis + irresistible scenario question that makes viewers want to comment — no lazy flat CTAs)\n\n"
+            "Then rewrite and recreate 4 ORIGINAL, FRESH Hinglish Reel blueprints in @zeronoisecricket's faceless style "
+            "(NEVER copy word-for-word — elevate them with sharper live stats and our modular Remotion widgets: "
+            "locked_reveal_card, round_battle_card, dot_matrix_counter, bidding_bar_break, stamp_polaroid, checklist_card, "
+            "leaderboard_circle, balance_scale, combined_grid_2x2, pixel_mystery_reveal, podium_cutout_bars, comment_bubble_poll, "
+            "scoreboard, timeline, trophy_grid, vs_split, stat_bar, photo_cutout).\n\n"
             'Return strict JSON: {"blueprints": [{"source_handle": "@...", "outlier_multiplier": 3.4, '
             '"original_topic": "fresh Hinglish/English viral cricket topic", '
-            '"why_it_popped": "1 short sentence", '
-            '"two_sec_hinglish_hook": "punchy 2-second Hinglish hook", '
-            '"script_pacing": "e.g. 22s punchy 4-beat rapid-fire: Shock Hook -> Numeric Stat Proof -> Twist -> Debate Poll", '
-            '"scene_blueprint": ["vs_split", "stat_bar", "photo_cutout", "poll_end"], '
-            '"motion_graphics_style": "e.g. Kinetic numeric stat bars + floating player cutouts + red-stamp pop-ins + Ken Burns zoom", '
-            '"animation_styles": ["zoom_punch", "slam_in", "slide_reveal", "zoom_punch"], '
+            '"topic_selection_logic": "why this topic angle wins right now", '
+            '"why_it_popped": "1 crisp sentence", '
+            '"two_sec_hinglish_hook": "punchy 0-2s Hinglish open-loop hook", '
+            '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|standard_explainer", '
+            '"storytelling_style": "how the explanation unfolds beat-by-beat", '
+            '"script_writing_angle": "Gen-Z Hinglish phrasing & stat-reveal rhythm", '
+            '"script_pacing": "e.g. 28-36s 5-beat cadence with 0.3s suspense pause before reveal", '
+            '"scene_blueprint": ["combined_grid_2x2", "pixel_mystery_reveal", "leaderboard_circle", "comment_bubble_poll"], '
+            '"motion_graphics_style": "specific faceless graphics to build", '
+            '"animation_styles": ["zoom_punch", "stat_counter_pop", "cutout_reveal", "kinetic_quote"], '
             '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d", '
             '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
+            '"cover_design_angle": "player cutout(s) + white border + headline + stamp concept", '
             '"bgm_mood": "hype|suspense|debate|triumph", '
+            '"ending_style": "balanced synthesis + specific scenario dilemma driving comments", '
             '"poll_cta": "short 3-5 word Hinglish poll like COMMENT A YA B", '
             '"seo_keywords": ["Player", "Team", "IPL 2027"]}]}'
         )
@@ -288,7 +356,11 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
     result = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "competitors_tracked": len(handles),
+        "batch_size": batch_size,
+        "batch_handles": batch_handles,
+        "scan_cursor": next_cursor,
         "competitors_scanned": scanned_count,
+        "latest_reels_window": f"{LATEST_REELS_MIN}-{LATEST_REELS_MAX}",
         "errors": errors[:5],
         "top_outliers": top_raw,
         "reangled_blueprints": reangled_ideas,
@@ -296,7 +368,10 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
     write_json(OUTLIERS_FILE, result)
 
     if notify:
-        lines = [f"🕵️ [COMPETITOR OUTLIER SCOUT] Scanned {scanned_count}/{len(handles)} accounts\n"]
+        lines = [
+            f"🕵️ [COMPETITOR OUTLIER SCOUT] Batch {scanned_count}/{batch_size} scanned "
+            f"(Total tracked: {len(handles)} | Next 12h batch starts at #{next_cursor + 1} | Latest 3-10 Reels/page)\n"
+        ]
         if top_raw:
             lines.append("🔥 TOP OUTLIER REELS DETECTED:")
             for o in top_raw[:3]:
@@ -306,17 +381,18 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
                     f"  {o.get('permalink', '')}"
                 )
         else:
-            lines.append("No 2x+ outlier spikes detected in the latest batch yet.")
+            lines.append("No 2x+ outlier spikes detected in this batch's latest 3-10 Reels yet.")
         if reangled_ideas:
-            lines.append("\n💡 ORIGINAL HINGLISH ANGLES FOR @ZERONOISECRICKET:")
+            lines.append("\n💡 ORIGINAL HINGLISH RECREATIONS FOR @ZERONOISECRICKET:")
             for idx, bp in enumerate(reangled_ideas[:3], 1):
                 scenes_txt = " -> ".join(bp.get("scene_blueprint") or [])
                 lines.append(
                     f"{idx}. {bp.get('original_topic', '')}\n"
                     f"   Hook: \"{bp.get('two_sec_hinglish_hook', '')}\"\n"
-                    f"   Pacing: {bp.get('script_pacing', '15-30s tight punchy')}\n"
-                    f"   Scenes & Motion: {scenes_txt or bp.get('visual_template', 'broadcast_dataviz')} | {bp.get('motion_graphics_style', '')[:90]}\n"
-                    f"   Template: {bp.get('visual_template', 'broadcast_dataviz')} | Cover: {bp.get('cover_template', 'broadcast_gold')}"
+                    f"   Story & Pacing: {bp.get('script_archetype', 'explainer')} | {bp.get('script_pacing', '25-35s punchy')}\n"
+                    f"   Scene Flow & Motion: {scenes_txt or bp.get('visual_template', 'broadcast_dataviz')} | {bp.get('motion_graphics_style', '')[:80]}\n"
+                    f"   Cover & BGM: {bp.get('cover_design_angle', bp.get('cover_template', 'dramatic_cutout'))[:70]} | BGM: {bp.get('bgm_mood', 'debate')}\n"
+                    f"   Ending: {bp.get('ending_style', bp.get('poll_cta', ''))[:90]}"
                 )
         if errors:
             lines.append(f"\n⚠️ Skipped (private/personal or rate limit): {', '.join(errors[:3])}")
@@ -326,23 +402,30 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
 
 
 def get_competitor_outlier_context() -> str:
-    """Formats cached competitor outlier blueprints (topic, script pacing, scenes, motion graphics, animations) for Script Studio."""
+    """Formats cached 11-dimension competitor outlier blueprints for Script Studio recreation."""
     data = read_json(OUTLIERS_FILE, {})
     bps = data.get("reangled_blueprints", [])
     if not bps:
         return "No competitor outliers scanned yet (add handles via Telegram /competitors add @handle)."
-    lines = ["PROVEN COMPETITOR OUTLIER CREATIVE BLUEPRINTS (TAKE INSPIRATION FOR TOPIC, SCRIPT PACING, SCENES, MOTION GRAPHICS & ANIMATIONS):"]
+    lines = [
+        "PROVEN COMPETITOR OUTLIER 11-DIMENSION BLUEPRINTS "
+        "(REVERSE-ENGINEER & RECREATE IN @ZERONOISECRICKET'S FACELESS STYLE — NEVER COPY):"
+    ]
     for bp in bps[:4]:
-        scenes_seq = " -> ".join(bp.get("scene_blueprint") or []) or "vs_split -> stat_bar -> photo_polaroid -> poll_end"
-        anims_seq = ", ".join(bp.get("animation_styles") or []) or "zoom_punch, slam_in, slide_reveal"
+        scenes_seq = " -> ".join(bp.get("scene_blueprint") or []) or "vs_split -> scoreboard -> photo_cutout -> comment_bubble_poll"
+        anims_seq = ", ".join(bp.get("animation_styles") or []) or "zoom_punch, stat_counter_pop, cutout_reveal"
         lines.append(
             f"- [{bp.get('source_handle', '')} {bp.get('outlier_multiplier', '')}x outlier] "
-            f"Topic: {bp.get('original_topic', '')} | Hook: {bp.get('two_sec_hinglish_hook', '')} "
-            f"| Script Pacing: {bp.get('script_pacing', '20-28s tight 4-5 beat proof')} "
-            f"| Scene Sequence: {scenes_seq} "
-            f"| Motion Graphics: {bp.get('motion_graphics_style', 'Kinetic stat bars + Ken Burns photo cards')} "
+            f"Topic: {bp.get('original_topic', '')} ({bp.get('topic_selection_logic', '')}) "
+            f"| Hook: {bp.get('two_sec_hinglish_hook', '')} "
+            f"| Archetype & Story: {bp.get('script_archetype', 'standard_explainer')} — {bp.get('storytelling_style', '')} "
+            f"| Script Style: {bp.get('script_writing_angle', '')} "
+            f"| Pacing: {bp.get('script_pacing', '25-36s tight proof')} "
+            f"| Scene Flow: {scenes_seq} "
+            f"| Motion Graphics: {bp.get('motion_graphics_style', '')} "
             f"| Animations: {anims_seq} "
-            f"| Theme: {bp.get('visual_template', 'broadcast_dataviz')} + {bp.get('cover_template', 'broadcast_gold')} (BGM: {bp.get('bgm_mood', 'debate')}) "
-            f"| Why: {bp.get('why_it_popped', '')}"
+            f"| Cover: {bp.get('cover_template', 'dramatic_cutout')} ({bp.get('cover_design_angle', '')}) "
+            f"| Theme & BGM: {bp.get('visual_template', 'broadcast_dataviz')} / {bp.get('bgm_mood', 'debate')} "
+            f"| Ending: {bp.get('ending_style', '')} (CTA: {bp.get('poll_cta', '')})"
         )
     return "\n".join(lines)
