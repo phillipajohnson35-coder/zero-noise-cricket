@@ -94,7 +94,22 @@ def produce_remotion_reel(
         bg: Optional[Path] = None
         cut: Optional[Path] = None
 
-        query_name = (scene.player_query or scene.player_name_tag or "").strip()
+        _NON_PLAYER_TERMS = (
+            "ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL", "FANS",
+            "PUNJAB KINGS", "PBKS", "RCB", "CSK", "MI", "KKR", "SRH", "RR", "DC", "LSG", "GT",
+            "BCCI", "ICC", "TEAM INDIA", "INDIAN CRICKET", "MANAGEMENT", "AUCTION", "SQUAD",
+            "PURSE", "OLD PURSE", "NEW PURSE", "VERDICT", "STATS", "RECORD",
+        )
+        _fallback_players = [
+            kw.strip() for kw in (pkg.seo_keywords or [])
+            if kw.strip() and kw.strip().upper() not in _NON_PLAYER_TERMS
+            and not any(bad in kw.upper() for bad in ("IPL", "CRICKET", "CUP", "TROPHY", "KINGS", "INDIANS", "ROYALS", "KNIGHT", "SUPER", "CAPITALS", "TITANS", "GIANTS", "SUNRISERS", "STATS", "AUCTION", "PURSE", "FANS"))
+        ]
+        raw_q = (scene.player_query or scene.player_name_tag or "").strip()
+        if (not raw_q) or any(raw_q.upper() == bad or raw_q.upper().endswith(" FANS") for bad in _NON_PLAYER_TERMS):
+            query_name = _fallback_players[idx % len(_fallback_players)] if _fallback_players else ""
+        else:
+            query_name = raw_q
         clean_lbl = _clean_player_label(scene.player_name_tag, scene.player_query)
         if query_name and query_name.upper() not in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
             # Vary photo angle/action per scene so the Reel uses distinct images instead of repeating 1 portrait
@@ -179,11 +194,21 @@ def produce_remotion_reel(
 
     # Second pass: prevent unnecessary jersey silhouettes when we ALREADY verified that player's photo in another scene,
     # and attach real side-by-side photos for VS / Round Battle comparison cards!
-    for sc in remotion_scenes:
+    _PHOTO_REQUIRED_TYPES = {
+        "stamp_polaroid", "poll_end", "dramatic_cutout", "locked_reveal_card",
+        "pixel_mystery_reveal", "headline_card", "stat_callout", "vs_split",
+    }
+    for s_idx, sc in enumerate(remotion_scenes):
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
-            if cached:
+            if not cached and verified_photos and sc.get("visualType") in _PHOTO_REQUIRED_TYPES:
+                cached = verified_photos[s_idx % len(verified_photos)]
+            if cached and cached.exists():
                 sc["bgDataUri"] = _to_data_uri(cached)
+                if not sc["cutoutDataUri"] and sc.get("visualType") in ("poll_end", "dramatic_cutout", "headline_card"):
+                    cut_fb = make_clean_cutout(cached, work_dir / f"s{sc['sceneNumber']}_fb_cut.png")
+                    if cut_fb:
+                        sc["cutoutDataUri"] = _to_data_uri(cut_fb)
         if sc["compareLeft"] or sc["compareRight"]:
             def _fetch_side_photo(side_name: str, tag: str) -> Optional[Path]:
                 clean_s = (side_name or "").strip()
@@ -235,6 +260,7 @@ def produce_remotion_reel(
     props = {
         "eyebrow": pkg.cover_eyebrow,
         "themeAccent": pkg.theme_accent,
+        "reelMode": mode,
         "visualTemplate": pkg.visual_template,
         "captionStyle": pkg.caption_style,
         "scriptArchetype": pkg.script_archetype,

@@ -425,7 +425,9 @@ def _build_broadcast_gold_cover(
     pkg: ReelScriptPackage,
     bg_photo: Optional[Path],
     player_label: str,
+    reel_mode: str = "",
 ) -> str:
+    reel_mode = reel_mode or getattr(pkg, "mode", "live_explainer")
     accent = pkg.theme_accent or "#FACC15"
     bg_uri = _uri(bg_photo)
     stat_pill = (pkg.cover_stat_pill or " • ".join(pkg.seo_keywords[:3])).upper()[:42]
@@ -460,21 +462,29 @@ def _build_broadcast_gold_cover(
     background-size: 110px 110px;
   }}
   .center-card {{
-    position: absolute; top: 300px; left: 68px; right: 68px; text-align: center; z-index: 6;
+    position: absolute; top: 190px; left: 64px; right: 64px; text-align: center; z-index: 6;
+  }}
+  .mode-pill {{
+    display: inline-block; margin-bottom: 18px; padding: 10px 26px; border-radius: 999px;
+    font-family: 'Montserrat', sans-serif; font-size: 24px; font-weight: 900; letter-spacing: 3px;
+    background: {"#DC2626" if reel_mode == "live_explainer" else "rgba(250,204,21,0.16)"};
+    color: {"#FFFFFF" if reel_mode == "live_explainer" else "#FACC15"};
+    border: {"2px solid #FCA5A5" if reel_mode == "live_explainer" else "2px solid #FACC15"};
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
   }}
   .eyebrow {{
-    font-family: 'Montserrat', sans-serif; font-size: 30px; font-weight: 900;
+    font-family: 'Montserrat', sans-serif; font-size: 28px; font-weight: 900;
     letter-spacing: 4px; color: {accent}; margin-bottom: 14px;
   }}
   .title {{
-    font-size: 98px; font-weight: 900; line-height: 1.02; color: #FACC15;
+    font-size: 102px; font-weight: 900; line-height: 1.02; color: {"#FFFFFF" if reel_mode == "live_explainer" else "#FACC15"};
     text-transform: uppercase; text-shadow: 0 12px 32px rgba(0,0,0,0.9);
     margin-bottom: 34px;
   }}
   .gold-frame {{
-    width: 100%; height: 610px; border-radius: 26px; overflow: hidden;
-    border: 6px solid #FACC15;
-    box-shadow: 0 0 42px rgba(250,204,21,0.34), 0 26px 50px rgba(0,0,0,0.85);
+    width: 100%; height: 800px; border-radius: 28px; overflow: hidden;
+    border: 6px solid {"#EF4444" if reel_mode == "live_explainer" else "#FACC15"};
+    box-shadow: 0 0 44px {"rgba(239,68,68,0.34)" if reel_mode == "live_explainer" else "rgba(250,204,21,0.34)"}, 0 26px 50px rgba(0,0,0,0.85);
     position: relative; background: #0F172A;
   }}
   .gold-frame img {{ width: 100%; height: 100%; object-fit: cover; object-position: top center; }}
@@ -499,6 +509,7 @@ def _build_broadcast_gold_cover(
   <div class="beams"></div>
   <div class="floor"></div>
   <div class="center-card">
+    <div class="mode-pill">{"● LIVE CRICKET NEWS" if reel_mode == "live_explainer" else "★ CRICKET ARCHIVE"}</div>
     <div class="eyebrow">{html.escape(pkg.cover_eyebrow)}</div>
     <div class="title">{html.escape(pkg.cover_headline)}</div>
     <div class="gold-frame">{frame_inner}</div>

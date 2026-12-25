@@ -60,33 +60,40 @@ HINGLISH_FALLBACK_VOICE = "hi-IN-MadhurNeural"
 ENGLISH_FALLBACK_VOICE = "en-IN-PrabhatNeural"
 
 PACING_PROFILES: Dict[str, Dict[str, object]] = {
+    "breaking_news": {
+        "atempo": 1.12,
+        "edge_rate": "+16%",
+        "sarvam_pace": 1.18,
+        "pad_sec": 0.08,
+        "style_cue": "crisp, fast-paced young Indian male breaking cricket news anchor speaking with urgent clarity and zero long pauses",
+    },
     "documentary_slow": {
-        "atempo": 1.01,
-        "edge_rate": "+4%",
-        "sarvam_pace": 1.04,
-        "pad_sec": 0.18,
-        "style_cue": "calm, deadpan, intriguing young Indian male cricket storyteller with measured pauses before big twists",
-    },
-    "metronomic_ladder": {
-        "atempo": 1.05,
-        "edge_rate": "+10%",
-        "sarvam_pace": 1.10,
-        "pad_sec": 0.22,
-        "style_cue": "sharp, rhythmic young Indian male cricket quiz & stats creator building suspense step by step",
-    },
-    "high_energy": {
-        "atempo": 1.10,
-        "edge_rate": "+15%",
-        "sarvam_pace": 1.16,
-        "pad_sec": 0.10,
-        "style_cue": "high-energy, punchy young Indian male cricket Reels creator delivering rapid-fire hype and stats",
-    },
-    "balanced": {
-        "atempo": 1.06,
-        "edge_rate": "+12%",
+        "atempo": 1.08,
+        "edge_rate": "+11%",
         "sarvam_pace": 1.12,
         "pad_sec": 0.12,
-        "style_cue": "confident, conversational young Indian male cricket YouTuber with natural street-smart Hinglish emphasis",
+        "style_cue": "engaging, warm, rhythmic young Indian male cricket history storyteller speaking briskly and naturally without slow dramatic pauses",
+    },
+    "metronomic_ladder": {
+        "atempo": 1.10,
+        "edge_rate": "+14%",
+        "sarvam_pace": 1.15,
+        "pad_sec": 0.12,
+        "style_cue": "sharp, snappy young Indian male cricket stats creator delivering fast rhythmic clues with punchy energy",
+    },
+    "high_energy": {
+        "atempo": 1.13,
+        "edge_rate": "+17%",
+        "sarvam_pace": 1.18,
+        "pad_sec": 0.08,
+        "style_cue": "high-energy, punchy young Indian male cricket Reels creator delivering rapid-fire hype and stats with zero dead air",
+    },
+    "balanced": {
+        "atempo": 1.10,
+        "edge_rate": "+14%",
+        "sarvam_pace": 1.14,
+        "pad_sec": 0.10,
+        "style_cue": "confident, fast-paced, conversational young Indian male cricket YouTuber with natural street-smart Hinglish flow and zero awkward pauses",
     },
 }
 
@@ -134,6 +141,11 @@ def _synth_gemini_native_tts(
     if not keys:
         return False
 
+    # Differentiate voice pacing cleanly between Breaking News vs Evergreen History
+    if reel_mode == "live_explainer" and voice_pacing in ("documentary_slow", "balanced"):
+        voice_pacing = "breaking_news"
+    elif reel_mode == "evergreen_history" and voice_pacing == "breaking_news":
+        voice_pacing = "documentary_slow"
     profile = PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])
     atempo = float(profile["atempo"])
     pacing_cue = str(profile["style_cue"])
@@ -410,6 +422,7 @@ def produce_mastered_voiceover(
     bgm_mood: str = "debate",
     voice_pacing: str = "balanced",
     script_archetype: str = "standard_explainer",
+    reel_mode: str = "live_explainer",
 ) -> Tuple[Path, List[float]]:
     """
     Synthesizes per-scene human-like Hinglish voiceover clips (Gemini Native Audio TTS -> Sarvam -> ElevenLabs -> Edge),
@@ -473,14 +486,16 @@ def produce_mastered_voiceover(
             scenes[i + 1].visual_type in ("locked_reveal_card", "pixel_mystery_reveal")
             or scenes[i + 1].reveal_locked
         )
-        pad_dur = 0.28 if next_is_reveal else base_pad_sec
+        pad_dur = 0.20 if next_is_reveal else base_pad_sec
+        raw_d = _probe_duration(p)
+        extra_tempo = f",atempo={min(1.22, round(raw_d / 6.0, 2))}" if raw_d > 7.0 else ""
         try:
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-i", str(p),
                     "-af", (
-                        "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-42dB"
-                        f":stop_periods=-1:stop_silence=0.14:stop_threshold=-42dB,apad=pad_dur={pad_dur:.2f}"
+                        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB"
+                        f":stop_periods=-1:stop_silence=0.10:stop_threshold=-40dB{extra_tempo},apad=pad_dur={pad_dur:.2f}"
                     ),
                     "-ar", "44100", "-ac", "2", str(nw),
                 ],
