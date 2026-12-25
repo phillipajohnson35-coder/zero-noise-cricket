@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-25T09:01:02.726447+00:00",
+  "updated_at": "2026-12-25T12:00:51.480158+00:00",
   "trends": [
     {
-      "trend_name": "The Biggest Viral Moments Of 2026 Recap",
+      "trend_name": "Mitchell Marsh choosing PSL over IPL for family time",
+      "category": "cricket",
+      "format_hint": "POV meme format showing someone choosing peace and Biryani over high-stress corporate job.",
+      "cricket_angle": "Mitchell Marsh dropping the bag from LSG/IPL just to chill in the PSL and spend time with family has sparked the ultimate 'work-life balance' debate.",
+      "comment_joke_hook": "Bro said 'paisa important hai par mental peace zyada' 💀"
+    },
+    {
+      "trend_name": "Gautam Gambhir's 2026 Outbursts",
+      "category": "cricket",
+      "format_hint": "Expectation vs Reality or Aggressive edit reel using a trending dramatic audio.",
+      "cricket_angle": "Channeling GG's intense press conference energy into everyday Indian struggles, like a strict dad seeing your report card.",
+      "comment_joke_hook": "Bro wakes up and chooses violence everyday 😂"
+    },
+    {
+      "trend_name": "IPL vs PSL Comparison Wars",
       "category": "pop_culture",
-      "format_hint": "Fast-paced Instagram Reel using a nostalgic or recap audio with split-second text flashes",
-      "cricket_angle": "Summarize the wildest cricket moments, umpiring shockers, and fan meltdowns of the ongoing season as the ultimate internet-breaking events.",
-      "comment_joke_hook": "Bro living in 2027 already, scriptwriters working overtime."
+      "format_hint": "Side-by-side comparison meme format or 'Bro thinks he's on the team' template.",
+      "cricket_angle": "Mushtaq Ahmed warning PSL owners not to compare their league with the IPL has become the internet's newest meme template for 'comparing apples to spaceships'.",
+      "comment_joke_hook": "Comparing a Maruti to a Ferrari be like..."
     },
     {
-      "trend_name": "Vizag Christmas Vibe Shift",
-      "category": "meme",
-      "format_hint": "POV carousel or transition Reel showing a peaceful festive setup abruptly interrupted by cricket chaos",
-      "cricket_angle": "Comparing the peaceful church lights in Vizag to the blinding stadium lights when the home team hits three consecutive sixes.",
-      "comment_joke_hook": "Vizag lights bright, but not as bright as our batting collapse."
+      "trend_name": "Ishan Kishan's Domestic Grind Comeback",
+      "category": "cricket",
+      "format_hint": "Inspirational transition reel with heavy bass drop audio showing gym/net practice.",
+      "cricket_angle": "Parthiv Patel decoding how grinding in domestic cricket saved Ishan Kishan's career—the ultimate 'back to basics' motivation.",
+      "comment_joke_hook": "Hard work > Luxury lifestyle. Respect."
     },
     {
-      "trend_name": "NDTV Profit Style Business Breakdown",
-      "category": "meme",
-      "format_hint": "Green screen background of a financial news ticker with a serious anchor discussing cricket losses",
-      "cricket_angle": "Analyzing a batter's poor form or an IPL franchise's auction strategy like a quarterly corporate earnings report.",
-      "comment_joke_hook": "Net profit down, emotional damage up."
-    },
-    {
-      "trend_name": "Internet Broke 15 Times",
-      "category": "audio_hook",
-      "format_hint": "A countdown Reel from 15 to 1 highlighting controversial third-umpire decisions",
-      "cricket_angle": "Counting down the exact moments the internet went into meltdown over dubious DRS calls and no-ball controversies.",
-      "comment_joke_hook": "That 3rd umpire decision broke the internet more than 15 times."
-    },
-    {
-      "trend_name": "Festive Hangover to Matchday Reality",
+      "trend_name": "Vaibhav Sooryavanshi & Next-Gen Google Searches",
       "category": "pop_culture",
-      "format_hint": "Relatable meme template showing the transition from holiday celebrations back to stressing over team selection",
-      "cricket_angle": "Moving on from festive lights to the glaring spotlight on the team's middle-order batting struggles.",
-      "comment_joke_hook": "Festival over, back to crying over team selection."
+      "format_hint": "IG Reel using the 'Bro is only X years old' audio template.",
+      "cricket_angle": "Looking at teens dominating Google search trends while we were still trying to pass 10th-grade math.",
+      "comment_joke_hook": "Bro's Google search history at 15 has more achievements than my entire family tree 😭"
     }
   ]
 }
