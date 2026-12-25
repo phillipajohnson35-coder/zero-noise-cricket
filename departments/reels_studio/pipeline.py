@@ -53,6 +53,7 @@ def produce_remotion_reel(
         bgm_mood=pkg.bgm_mood,
         voice_pacing=pkg.voice_pacing,
         script_archetype=pkg.script_archetype,
+        reel_mode=mode,
     )
     for scene, dur in zip(pkg.scenes, scene_durations):
         scene.duration_sec = max(2.2, dur)
@@ -99,6 +100,8 @@ def produce_remotion_reel(
             "PUNJAB KINGS", "PBKS", "RCB", "CSK", "MI", "KKR", "SRH", "RR", "DC", "LSG", "GT",
             "BCCI", "ICC", "TEAM INDIA", "INDIAN CRICKET", "MANAGEMENT", "AUCTION", "SQUAD",
             "PURSE", "OLD PURSE", "NEW PURSE", "VERDICT", "STATS", "RECORD",
+            "SHORTCUTS", "DOMESTIC GRIND", "GRIND", "COMEBACK", "CAPTAIN", "JHARKHAND CAPTAIN",
+            "TEMPERAMENT", "PRESSURE", "VISION", "READINESS", "BIG MATCH",
         )
         _fallback_players = [
             kw.strip() for kw in (pkg.seo_keywords or [])
@@ -212,7 +215,7 @@ def produce_remotion_reel(
         if sc["compareLeft"] or sc["compareRight"]:
             def _fetch_side_photo(side_name: str, tag: str) -> Optional[Path]:
                 clean_s = (side_name or "").strip()
-                if not clean_s or clean_s.upper() in ("OPTION A", "OPTION B", "SIDE A", "SIDE B"):
+                if not clean_s or clean_s.upper() in ("OPTION A", "OPTION B", "SIDE A", "SIDE B", "SHORTCUTS", "DOMESTIC GRIND", "GRIND", "ANCHOR", "FINISHER") or any(w in clean_s.upper() for w in ("PURSE", "SHORTCUT", "GRIND", "TEMPERAMENT", "STRATEGY", "CORE", "PACE", "CAPTAIN")):
                     return None
                 cached_p = _find_cached_photo(clean_s, player_photo_cache)
                 if cached_p and cached_p.exists():

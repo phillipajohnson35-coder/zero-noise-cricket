@@ -284,7 +284,9 @@ def _build_dramatic_cutout_cover(
     left_lbl = lbls[0] if len(lbls) >= 1 else name_bar
     right_lbl = lbls[1] if len(lbls) >= 2 else "RIVAL"
 
-    if len(uniq_cuts) >= 2:
+    reel_mode = getattr(pkg, "mode", "live_explainer")
+    is_vs_cover = bool(re.search(r"\bVS\b", f"{pkg.cover_headline} {pkg.topic}", re.IGNORECASE))
+    if is_vs_cover and len(uniq_cuts) >= 2:
         hero_html = (
             '<div class="dual-cutouts">'
             f'  <img class="cut-left" src="{uniq_cuts[0]}" alt="p1" />'

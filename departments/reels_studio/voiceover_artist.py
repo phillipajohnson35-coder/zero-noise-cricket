@@ -61,39 +61,39 @@ ENGLISH_FALLBACK_VOICE = "en-IN-PrabhatNeural"
 
 PACING_PROFILES: Dict[str, Dict[str, object]] = {
     "breaking_news": {
-        "atempo": 1.12,
-        "edge_rate": "+16%",
-        "sarvam_pace": 1.18,
-        "pad_sec": 0.08,
-        "style_cue": "crisp, fast-paced young Indian male breaking cricket news anchor speaking with urgent clarity and zero long pauses",
+        "atempo": 1.05,
+        "edge_rate": "+12%",
+        "sarvam_pace": 1.10,
+        "pad_sec": 0.14,
+        "style_cue": "crisp, natural young Indian male breaking cricket news creator speaking with steady confident energy and clear diction",
     },
     "documentary_slow": {
-        "atempo": 1.08,
-        "edge_rate": "+11%",
-        "sarvam_pace": 1.12,
-        "pad_sec": 0.12,
-        "style_cue": "engaging, warm, rhythmic young Indian male cricket history storyteller speaking briskly and naturally without slow dramatic pauses",
+        "atempo": 1.02,
+        "edge_rate": "+8%",
+        "sarvam_pace": 1.06,
+        "pad_sec": 0.16,
+        "style_cue": "warm, engaging young Indian male cricket history storyteller speaking smoothly and clearly at a steady conversational pace",
     },
     "metronomic_ladder": {
-        "atempo": 1.10,
-        "edge_rate": "+14%",
-        "sarvam_pace": 1.15,
-        "pad_sec": 0.12,
-        "style_cue": "sharp, snappy young Indian male cricket stats creator delivering fast rhythmic clues with punchy energy",
+        "atempo": 1.04,
+        "edge_rate": "+10%",
+        "sarvam_pace": 1.08,
+        "pad_sec": 0.15,
+        "style_cue": "sharp, rhythmic young Indian male cricket stats creator delivering clear clues at a steady consistent pace",
     },
     "high_energy": {
-        "atempo": 1.13,
-        "edge_rate": "+17%",
-        "sarvam_pace": 1.18,
-        "pad_sec": 0.08,
-        "style_cue": "high-energy, punchy young Indian male cricket Reels creator delivering rapid-fire hype and stats with zero dead air",
+        "atempo": 1.06,
+        "edge_rate": "+13%",
+        "sarvam_pace": 1.12,
+        "pad_sec": 0.12,
+        "style_cue": "energetic, punchy young Indian male cricket Reels creator speaking clearly at a steady upbeat tempo",
     },
     "balanced": {
-        "atempo": 1.10,
-        "edge_rate": "+14%",
-        "sarvam_pace": 1.14,
-        "pad_sec": 0.10,
-        "style_cue": "confident, fast-paced, conversational young Indian male cricket YouTuber with natural street-smart Hinglish flow and zero awkward pauses",
+        "atempo": 1.04,
+        "edge_rate": "+10%",
+        "sarvam_pace": 1.08,
+        "pad_sec": 0.14,
+        "style_cue": "confident, natural young Indian male cricket YouTuber with smooth conversational Hinglish flow and steady speed",
     },
 }
 
@@ -486,16 +486,15 @@ def produce_mastered_voiceover(
             scenes[i + 1].visual_type in ("locked_reveal_card", "pixel_mystery_reveal")
             or scenes[i + 1].reveal_locked
         )
-        pad_dur = 0.20 if next_is_reveal else base_pad_sec
-        raw_d = _probe_duration(p)
-        extra_tempo = f",atempo={min(1.22, round(raw_d / 6.0, 2))}" if raw_d > 7.0 else ""
+        pad_dur = 0.22 if next_is_reveal else base_pad_sec
+        # Keep EVERY scene at one uniform speed (zero mid-video speed-up) and NEVER chop sentence tails
         try:
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-i", str(p),
                     "-af", (
-                        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-40dB"
-                        f":stop_periods=-1:stop_silence=0.10:stop_threshold=-40dB{extra_tempo},apad=pad_dur={pad_dur:.2f}"
+                        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-46dB"
+                        f",apad=pad_dur={pad_dur:.2f}"
                     ),
                     "-ar", "44100", "-ac", "2", str(nw),
                 ],
