@@ -3,7 +3,7 @@
  *
  * PAUSE_AUTO_POSTS = true (default for 2-3 day pause on all news & feed posts):
  *   - PAUSED : breaking_news, daily_carousel, community_replies, external_sniper
- *   - ACTIVE : Competitor Outlier Scout (7:15 AM IST), Daily Learning Report (7:30 AM IST),
+ *   - ACTIVE : Competitor Outlier Scout (Every 12h: 3:00 AM & 3:00 PM IST), Daily Learning Report (7:30 AM IST),
  *              Creator Ideas (9:00 AM IST), 5x/day Hinglish Reels Hunter (TG drafts),
  *              trend_radar, hype_edit (draft), 10-min Render keep-alive ping, and all Telegram commands.
  *   -> To resume all news & posts, flip PAUSE_AUTO_POSTS = false (or set env var PAUSE_AUTO_POSTS="false") and Deploy.
@@ -11,7 +11,7 @@
  * Active Schedules (UTC -> IST = UTC+5:30):
  *   - Every 10 min                       : Render gemini-web2api-go keep-alive ping
  *   - Every 3 hours                      : trend_radar
- *   - 01:45 UTC (7:15 AM IST) Daily      : competitor_scout (scans tracked IG competitors for 2x+ Outliers)
+ *   - 21:30 & 09:30 UTC (3:00 AM/PM IST) : competitor_scout (every 12h round-robin half-batch, max 15/run)
  *   - 02:00 UTC (7:30 AM IST) Daily      : reel_insights_learn (Guaranteed Daily Learning Report on Telegram)
  *   - 03:30 UTC (9:00 AM IST) Daily      : creator_ideas (Top 4 Hinglish Reel Ideas -> Telegram)
  *   - 02:30 UTC (8:00 AM IST) Daily      : evergreen_reel (Hinglish Evergreen Mystery/Story — TG Draft)
@@ -90,8 +90,9 @@ export default {
         // 3. Trend Radar (keeps Reels topics fresh)
         if (m === 0 && h % 3 === 0) await dispatchGitHub(env, "trend_radar", { trigger: "cron_3h" });
 
-        // 3B. Morning Intelligence Stack: Competitor Outliers (7:15 AM) -> Daily Learning Report (7:30 AM) -> Ideas (9:00 AM)
-        if (h === 1 && m === 44) await dispatchGitHub(env, "competitor_scout", { trigger: "715am_ist_outliers" });
+        // 3B. Intelligence Stack: Competitor Outliers (Every 12h: 3:00 AM & 3:00 PM IST) -> Daily Learning Report (7:30 AM) -> Ideas (9:00 AM)
+        if (h === 21 && m === 30) await dispatchGitHub(env, "competitor_scout", { trigger: "3am_ist_outliers" });
+        if (h === 9 && m === 30) await dispatchGitHub(env, "competitor_scout", { trigger: "3pm_ist_outliers" });
         if (h === 2 && m === 0) await dispatchGitHub(env, "reel_insights_learn", { trigger: "730am_ist_learn" });
         if (h === 3 && m === 30) await dispatchGitHub(env, "creator_ideas", { trigger: "9am_ist_ideas" });
 
@@ -119,6 +120,47 @@ export default {
       update = await request.json();
     } catch {
       return new Response("Bad JSON", { status: 400 });
+    }
+
+    // Handle inline Approve / Reject button clicks on Reel Drafts
+    if (update.callback_query) {
+      const cq = update.callback_query;
+      const cqChatId = String((cq.message && cq.message.chat && cq.message.chat.id) || "");
+      if (env.TELEGRAM_CHAT_ID && cqChatId !== String(env.TELEGRAM_CHAT_ID)) {
+        return new Response("Unauthorized", { status: 200 });
+      }
+      const data = String(cq.data || "");
+      const msgId = cq.message && cq.message.message_id;
+      ctx.waitUntil(
+        (async () => {
+          // Dismiss button loading spinner immediately
+          if (env.TELEGRAM_BOT_TOKEN && cq.id) {
+            await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/answerCallbackQuery`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ callback_query_id: cq.id }),
+            }).catch(() => {});
+          }
+          // Remove buttons so it cannot be tapped twice
+          if (env.TELEGRAM_BOT_TOKEN && cqChatId && msgId) {
+            await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/editMessageReplyMarkup`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: cqChatId, message_id: msgId, reply_markup: { inline_keyboard: [] } }),
+            }).catch(() => {});
+          }
+          if (data.startsWith("approve_reel:")) {
+            const draftId = data.slice("approve_reel:".length).trim();
+            await dispatchGitHub(env, "approve_reel", { payload: draftId });
+            await replyTelegram(env, cqChatId, "🚀 Approved! Publishing your Reel WITH cover image to Instagram & Facebook now...");
+          } else if (data.startsWith("reject_reel:")) {
+            const draftId = data.slice("reject_reel:".length).trim();
+            await dispatchGitHub(env, "reject_reel", { payload: draftId });
+            await replyTelegram(env, cqChatId, "❌ Draft rejected — it will NOT be uploaded.");
+          }
+        })()
+      );
+      return new Response("OK", { status: 200 });
     }
 
     const msg = update.message || update.edited_message;
