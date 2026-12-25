@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-24T21:00:42.066313+00:00",
+  "updated_at": "2026-12-25T00:01:01.134991+00:00",
   "trends": [
     {
-      "trend_name": "PSL vs IPL Financial Flex",
+      "trend_name": "PSL vs IPL Reality Check",
       "category": "cricket",
-      "format_hint": "Side-by-side comparison meme or expectation vs reality reel",
-      "cricket_angle": "Using the recent PSL vs IPL owner controversies and Mitchell Marsh choosing PSL over IPL to highlight the massive valuation gap.",
-      "comment_joke_hook": "Bro chose EMI over full payment package 💀"
+      "format_hint": "Side-by-side comparison meme or 'Expectation vs Reality' reel format",
+      "cricket_angle": "Mushtaq Ahmed warning PSL owners not to compare their league with the IPL, paired with Mitchell Marsh choosing PSL for personal/financial reasons.",
+      "comment_joke_hook": "Bro really compared local gully cricket to the Champions League 😭"
     },
     {
-      "trend_name": "Vaibhav Sooryavanshi Google Search Hype",
+      "trend_name": "Vaibhav Sooryavanshi Hype",
       "category": "cricket",
-      "format_hint": "Fast-paced editing reel showing the rise of Gen-Z prodigies in Indian cricket",
-      "cricket_angle": "Capitalizing on the teen sensation being among the most searched Indian cricketers on Google in 2026.",
-      "comment_joke_hook": "Bro is searching his own name on Google during study time"
+      "format_hint": "Quick-cut highlight reel with rising techno audio and neon text overlays",
+      "cricket_angle": "Teen prodigy Vaibhav Sooryavanshi making it to the top 5 most searched Indian cricketers on Google in 2026 alongside giants like Virat Kohli.",
+      "comment_joke_hook": "Bro is searching for school homework and accidentally trending on Google 💀"
     },
     {
-      "trend_name": "Ricky Ponting Contract Drama",
-      "category": "cricket",
-      "format_hint": "POV carousel or reaction meme format",
-      "cricket_angle": "Focusing on Ponting questioning Cricket Australia contracts amidst the lucrative T20 league ecosystem.",
-      "comment_joke_hook": "Punter calculating total auction purse in his sleep"
-    },
-    {
-      "trend_name": "The 'My Wife And I...' Explanation Meme",
-      "category": "pop_culture",
-      "format_hint": "Text-on-screen reel using Mitchell Marsh's lifestyle reasoning for league choice",
-      "cricket_angle": "Parodying players giving overly polite, PR-trained reasons for chasing big money in franchise leagues.",
-      "comment_joke_hook": "My bank account and I mutually decided to ignore loyalty"
-    },
-    {
-      "trend_name": "2026 Viral Moments Recap",
+      "trend_name": "The Money Trail / 'My Wife And I' Excuse",
       "category": "meme",
-      "format_hint": "Photo dump carousel with chaotic crop of random internet news",
-      "cricket_angle": "Blending bizarre internet freakouts and viral news with crazy cricket Twitter moments from 2026.",
-      "comment_joke_hook": "Average day in Indian cricket Twitter timeline"
+      "format_hint": "POV meme format using emotional/romantic audio to justify a purely financial/greedy decision",
+      "cricket_angle": "Mitchell Marsh openly admitting why he chose the PSL over IPL despite retention, sparking cricket Australia contract debates.",
+      "comment_joke_hook": "Bro said 'my wife and I' but the bank balance was crying tears of joy 📉💰"
+    },
+    {
+      "trend_name": "ECB & IPL Conspiracy Theories",
+      "category": "cricket",
+      "format_hint": "Text-on-screen carousel breaking down the drama with 'Main character energy' background music",
+      "cricket_angle": "Multan Sultans owner accusing ECB of favoring the IPL over PSL after denying Harry Brook's NOC.",
+      "comment_joke_hook": "BCCI is living rent-free in every league owner's head worldwide 😭"
+    },
+    {
+      "trend_name": "Pakistan Cricket Priorities Debate",
+      "category": "pop_culture",
+      "format_hint": "Talking-head commentary or green-screen background breaking down NDTV sports headlines",
+      "cricket_angle": "The ongoing narrative of Pakistan cricket being 'obsessed with IPL, blind to own decline' and player pay-gap revolts.",
+      "comment_joke_hook": "Focus is everywhere except on winning a match 😭 priorities are wild"
     }
   ]
 }
