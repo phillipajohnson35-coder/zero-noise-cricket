@@ -130,7 +130,7 @@ def produce_remotion_reel(
             pseudo = ClassifiedStory(
                 category=StoryCategory.STAT_RECORD,
                 badge_label="REEL",
-                context_eyebrow=pkg.cover_eyebrow,
+                context_eyebrow="ZERO NOISE REEL",
                 raw_headline=pkg.topic,
                 summary_fact=scene.narration[:160],
                 source_domain="Zero Noise Desk",
@@ -227,7 +227,7 @@ def produce_remotion_reel(
                 side_story = ClassifiedStory(
                     category=StoryCategory.STAT_RECORD,
                     badge_label="REEL",
-                    context_eyebrow=pkg.cover_eyebrow,
+                    context_eyebrow="ZERO NOISE REEL",
                     raw_headline=pkg.topic,
                     summary_fact=sc["narration"][:160],
                     source_domain="Zero Noise Desk",
@@ -316,7 +316,7 @@ def produce_remotion_reel(
             fb_story = ClassifiedStory(
                 category=StoryCategory.STAT_RECORD,
                 badge_label="REEL",
-                context_eyebrow=pkg.cover_eyebrow,
+                context_eyebrow="ZERO NOISE REEL",
                 raw_headline=pkg.topic,
                 summary_fact=pkg.topic,
                 source_domain="Zero Noise Desk",
