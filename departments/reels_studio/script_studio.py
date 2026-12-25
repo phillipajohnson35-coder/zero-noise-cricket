@@ -171,7 +171,7 @@ def _build_format_rotation_rule() -> str:
     )
 
 
-def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: str) -> tuple[str, List[str], str, str]:
+def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: str, focus_angle: str = "") -> tuple[str, List[str], str, str]:
     used: List[str] = read_json("evergreen_history_used.json", [])
     recent_block = "\n".join(f"- {u}" for u in used[-18:]) or "None yet."
 
@@ -182,7 +182,7 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
         "  1) COMPETITOR OUTLIER RE-ANGLE (if a strong outlier pattern is listed below, adapt it fresh with better stats!)\n"
         "  2) UNTOLD CRICKET MYSTERY / CONSPIRACY (e.g., '2011 WC Final Double Toss', 'Gambhir/Sehwag vs Dhoni', 'Why Pak Players Left IPL', 'Rohit's IPL Hat-Trick')\n"
         "  3) COMEBACK / UNDERDOG STORY (e.g., 'Ban se ₹6 Crore tak ka safar', 'Dropped to Legend')\n"
-        "  4) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n\n"
+        "  4) BEST PLAYING XI FROM SQUAD FOR UPCOMING TOURNAMENT/SERIES (e.g., 'Best Playing XI for Champions Trophy / T20 World Cup / IPL 2027 — Who Gets Dropped?')\n"        "  5) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n\n"        f"FOCUS ANGLE FOR THIS RUN (prioritize this angle if provided): {focus_angle or 'Auto-select best non-repeating viral angle'}\n\n"
         f"{competitor_ctx}\n\n"
         f"OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
         f"LIVE CRICKET FAN DEBATES:\n{viral_buzz}\n\n"
@@ -956,8 +956,23 @@ def produce_reel_script_package(
     # 3. Live scout of what cricket fans are debating right now
     viral_buzz = _scout_viral_creator_buzz(max_items=12)
 
+    import random as _r_ang
+    _future_angles = [
+        "best Playing XI from the squad for an upcoming tournament or series (highlight tough bench calls)",
+        "upcoming future milestone or world record about to be broken",
+        "key tactical matchup or captaincy dilemma heading into the next big series",
+    ]
+    _past_angles = [
+        "untold rising journey of an Indian cricketer from struggle to stardom",
+        "iconic player comeback after injury or being dropped",
+        "unforgettable international debut story",
+        "hidden cricket rule or tactical mystery explained",
+        "classic match over-by-over turning point from cricket history",
+    ]
+    _focus_angle = _r_ang.choice(_future_angles) if chosen_pillar == "upcoming_milestone" else _r_ang.choice(_past_angles)
     if mode == "evergreen_history":
-        topic_brief, picked_kws, picked_poll, comp_insp = _pick_evergreen_topic(insights_ctx, viral_buzz, competitor_ctx)
+        print(f"[REEL] Selected angle: {_focus_angle}", flush=True)
+        topic_brief, picked_kws, picked_poll, comp_insp = _pick_evergreen_topic(insights_ctx, viral_buzz, competitor_ctx, focus_angle=_focus_angle)
     else:
         topic_brief, picked_kws, picked_poll, comp_insp = _pick_upcoming_topic(live_items, trends, insights_ctx, viral_buzz, competitor_ctx)
 
@@ -986,8 +1001,18 @@ def produce_reel_script_package(
             piv_pillar = _r_piv.choice(["upcoming_milestone", "evergreen_story"])
             print(f"[REEL] News topic is >2 days old or not date-verified! Pivoting randomly to {piv_pillar}.", flush=True)
             mode = "evergreen_history"
-            topic_brief, picked_kws = _pick_evergreen_topic(competitor_ctx)
-            chosen = _generate_reel_script(topic_brief, mode, trends, picked_kws, competitor_ctx, qa_feedback)
+            _piv_angle = _r_piv.choice(_future_angles) if piv_pillar == "upcoming_milestone" else _r_piv.choice(_past_angles)
+            print(f"[REEL] Pivot angle: {_piv_angle}", flush=True)
+            topic_brief, picked_kws, picked_poll, comp_insp = _pick_evergreen_topic(
+                insights_ctx, viral_buzz, competitor_ctx, focus_angle=_piv_angle
+            )
+            fact_dossier = _fetch_live_topic_fact_dossier(topic_brief, picked_kws)
+            scripts = _draft_three_scripts(
+                mode, topic_brief, picked_kws, picked_poll, insights_ctx, trends,
+                fact_dossier=fact_dossier, qa_feedback=qa_feedback, competitor_ctx=competitor_ctx,
+            )
+            win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
+            chosen = scripts[win_idx]
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
     poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "COMMENT MEIN BATAO!").strip().upper()[:38]
