@@ -2397,7 +2397,7 @@ const AnimatedScene: React.FC<{
           position: "absolute",
           left: 48,
           right: 48,
-          bottom: chapterTabs.length ? 168 : 200,
+          bottom: 190,
           textAlign: "center",
           zIndex: 9,
           display: "flex",
@@ -2435,13 +2435,7 @@ const AnimatedScene: React.FC<{
         />
       </div>
 
-      {/* Persistent 3-Chapter Progress Bar */}
-      <ChapterProgressBar
-        tabs={chapterTabs}
-        activeChapter={scene.chapterIndex ?? 0}
-        accent={accent}
-        isLight={isScrapbook}
-      />
+      {/* Bottom chapter bar removed for clean Reels safe zone */}
     </AbsoluteFill>
   );
 };
