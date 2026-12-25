@@ -1,6 +1,4 @@
 [
-  "scrapbook_board",
-  "broadcast_dataviz",
   "stadium_cutout_2d",
   "scrapbook_board",
   "broadcast_dataviz",
@@ -10,5 +8,7 @@
   "cinematic_doc",
   "stadium_cutout_2d",
   "scrapbook_board",
-  "broadcast_dataviz"
+  "broadcast_dataviz",
+  "stadium_cutout_2d",
+  "cinematic_doc"
 ]
