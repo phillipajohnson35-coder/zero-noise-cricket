@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-25T03:00:51.634646+00:00",
+  "updated_at": "2026-12-25T06:00:58.805740+00:00",
   "trends": [
     {
-      "trend_name": "PSL vs IPL Reality Check",
-      "category": "cricket",
-      "format_hint": "Side-by-side comparison meme or POV reel showing the massive pay gap and drama.",
-      "cricket_angle": "Mushtaq Ahmed and PSL owners admitting IPL's dominance while players complain about the money gap.",
-      "comment_joke_hook": "Bro compared a local gully tournament with the Champions League 💀"
-    },
-    {
-      "trend_name": "Mitchell Marsh PSL Choice POV",
-      "category": "pop_culture",
-      "format_hint": "Relatable text-on-screen reel: 'When the pay check clears different' using a confused or honest expression.",
-      "cricket_angle": "Mitchell Marsh and Aussie stars choosing PSL over IPL/CA contracts for the bag.",
-      "comment_joke_hook": "Bro said 'honestly' cause he couldn't spell 'money' on camera 😭"
-    },
-    {
-      "trend_name": "Vaibhav Sooryavanshi Gen-Z Stardom",
-      "category": "cricket",
-      "format_hint": "Appreciation carousel or transition reel featuring India's newest teenage sensation dominating Google searches.",
-      "cricket_angle": "Vaibhav Sooryavanshi ranking among the most searched Indian cricketers alongside Virat Kohli in 2026.",
-      "comment_joke_hook": "Bro is searching Google for his own homework answers at this point 🔥"
-    },
-    {
-      "trend_name": "Pakistan Cricket Priorities Roast",
+      "trend_name": "Mitchell Marsh Picking PSL Over IPL (LSG Retention Exit)",
       "category": "meme",
-      "format_hint": "Static meme template of someone looking completely in the wrong direction with a binoculars emoji.",
-      "cricket_angle": "NDTV Sports headline highlighting how Pakistan cricket is obsessed with IPL while blind to its own decline.",
-      "comment_joke_hook": "Focusing everywhere except on winning a match classic PCB masterclass 📉"
+      "format_hint": "Side-by-side Reel or 2-slide carousel using the 'rejecting a better appraisal to switch jobs' corporate meme template, overlaid with Marsh's 'Wife and I' and 'commercial opportunity' quotes.",
+      "cricket_angle": "Frame Marsh turning down LSG retention for PSL as the ultimate cricket plot twist, contrasting it with Mushtaq Ahmed warning PSL owners not to compare leagues and Pakistan players reportedly protesting the foreign-player pay gap.",
+      "comment_joke_hook": "Bro really said 'money can't buy happiness, wait actually PSL ka cheque dekh ke wife ne bola haan bol de' 💀"
     },
     {
-      "trend_name": "ECB vs PSL NOC Drama",
+      "trend_name": "Ben Stokes' Shocking First IPL Ad Shoot With MS Dhoni",
       "category": "pop_culture",
-      "format_hint": "Sipping tea POV reel with dramatic background music reacting to franchise owners accusing boards of bias.",
-      "cricket_angle": "Multan Sultans owner accusing ECB of favouring IPL over PSL after Harry Brook's NOC denial.",
-      "comment_joke_hook": "Netflix scriptwriters could never write drama like PSL franchise owners 🍿"
+      "format_hint": "POV skit Reel or reaction clip cut with dramatic zoom-ins: 'Foreign cricketers expecting serious nets vs. getting cast in a chaotic Indian IPL commercial with Thala.'",
+      "cricket_angle": "Tap into Stokes' 'What is going on?' reaction to highlight the cultural whiplash overseas stars experience in Indian franchise media shoots—while Dhoni cruises through it effortlessly like a Tuesday morning.",
+      "comment_joke_hook": "Thala for a reason, cameraman's confusion for a season. Welcome to IPL acting classes, Stokesy 😂"
+    },
+    {
+      "trend_name": "Google's Top 5 Most Searched Indian Cricketers of 2026 ft. Vaibhav Sooryavanshi",
+      "category": "cricket",
+      "format_hint": "Countdown carousel (5 to 1) designed like a Google Search autocomplete card or year-end 'Search Wrapped' graphic, ending with a debate-prompt slide asking followers who they searched most.",
+      "cricket_angle": "Spotlight the generational shift of Vaibhav Sooryavanshi breaking into India's most-searched list alongside established icons—pure save-and-share bait for Gen-Z cricket fans tracking the next big thing.",
+      "comment_joke_hook": "Half of those Vaibhav Sooryavanshi searches were just uncles typing 'age check real hai kya' 😂"
+    },
+    {
+      "trend_name": "PSL vs. IPL Pay Gap & Priorities Drama",
+      "category": "cricket",
+      "format_hint": "Hot-take talking-head Reel or crisp text-on-screen breakdown card contrasting overseas star contracts (including Ricky Ponting questioning Cricket Australia contracts) with domestic player frustration.",
+      "cricket_angle": "Tie Ponting's contract concerns, Mushtaq Ahmed's reality check, and Pakistan players' pay-gap unrest into one crisp 'Zero Noise' explainer on how global T20 money is rewriting national loyalty.",
+      "comment_joke_hook": "IPL vs PSL debate in 2026 is basically comparing Ambani's Wi-Fi plan to a free railway hotspot 📉"
+    },
+    {
+      "trend_name": "2026 Viral Moments Recap (Year-End / Christmas Feed Wave)",
+      "category": "audio_hook",
+      "format_hint": "Fast-paced 15-second year-end montage Reel synced to a trending nostalgic/rewind beat, mixing 'Biggest Viral Moments of 2026' pacing with Deepak Chahar's 'IPL secret' tea and cricket's wildest locker-room moments.",
+      "cricket_angle": "Piggyback the December 25 year-end recap algorithm with a 'Cricket Moments That Broke the Internet in 2026' cut, teasing locker-room confessions (like Chahar's) as bonus slides to drive comments and saves.",
+      "comment_joke_hook": "Dear Santa, 2026 ne drama full diya, 2027 mein bas ek ICC trophy aur zero bowling injuries de dena 🎄🏏"
     }
   ]
 }
