@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-25T12:00:51.480158+00:00",
+  "updated_at": "2026-12-25T18:00:55.216029+00:00",
   "trends": [
     {
-      "trend_name": "Mitchell Marsh choosing PSL over IPL for family time",
+      "trend_name": "IPL vs PSL & Retirement Package Debates",
       "category": "cricket",
-      "format_hint": "POV meme format showing someone choosing peace and Biryani over high-stress corporate job.",
-      "cricket_angle": "Mitchell Marsh dropping the bag from LSG/IPL just to chill in the PSL and spend time with family has sparked the ultimate 'work-life balance' debate.",
-      "comment_joke_hook": "Bro said 'paisa important hai par mental peace zyada' 💀"
+      "format_hint": "Comparison meme reel showing Aussie players choosing PSL for family time/retirement money vs IPL grind",
+      "cricket_angle": "Mocking the sudden exodus of overseas stars prioritizing PSL packages over IPL mega contracts and what it means for league loyalty",
+      "comment_joke_hook": "Bro took 'retirement plan' too seriously 💀"
     },
     {
-      "trend_name": "Gautam Gambhir's 2026 Outbursts",
+      "trend_name": "Gautam Gambhir Outburst & Controversy",
       "category": "cricket",
-      "format_hint": "Expectation vs Reality or Aggressive edit reel using a trending dramatic audio.",
-      "cricket_angle": "Channeling GG's intense press conference energy into everyday Indian struggles, like a strict dad seeing your report card.",
-      "comment_joke_hook": "Bro wakes up and chooses violence everyday 😂"
+      "format_hint": "POV reel using intense stare or aggressive press conference cuts paired with high-stress match moments",
+      "cricket_angle": "Channeling GG's unfiltered aggression when things go wrong in the dressing room or media interactions",
+      "comment_joke_hook": "Bro woke up and chose violence again 😭"
     },
     {
-      "trend_name": "IPL vs PSL Comparison Wars",
+      "trend_name": "Domestic Grind Over Bilateral Boredom",
+      "category": "cricket",
+      "format_hint": "Carousel post breaking down Ishan Kishan's domestic cricket redemption arc vs meaningless bilateral series",
+      "cricket_angle": "Highlighting how hard work in Ranji/domestic cricket is the ultimate cheat code for an India comeback, proving Sanjay Manjrekar's point",
+      "comment_joke_hook": "Domestic cricket is not for beginners 🔥"
+    },
+    {
+      "trend_name": "Year-Ender Meme Adaptations ('It's Done Bro')",
+      "category": "meme",
+      "format_hint": "Trending audio template using iconic 2026 catchphrases for team collapses or dropped catches",
+      "cricket_angle": "Using 'It's done bro' reaction templates the exact second a team loses a review or drops a sitter in the powerplay",
+      "comment_joke_hook": "Me to my fantasy team captain after 1 over: 'It's done bro'"
+    },
+    {
+      "trend_name": "Mitchell Marsh PSL vs LSG Retention Logic",
       "category": "pop_culture",
-      "format_hint": "Side-by-side comparison meme format or 'Bro thinks he's on the team' template.",
-      "cricket_angle": "Mushtaq Ahmed warning PSL owners not to compare their league with the IPL has become the internet's newest meme template for 'comparing apples to spaceships'.",
-      "comment_joke_hook": "Comparing a Maruti to a Ferrari be like..."
-    },
-    {
-      "trend_name": "Ishan Kishan's Domestic Grind Comeback",
-      "category": "cricket",
-      "format_hint": "Inspirational transition reel with heavy bass drop audio showing gym/net practice.",
-      "cricket_angle": "Parthiv Patel decoding how grinding in domestic cricket saved Ishan Kishan's career—the ultimate 'back to basics' motivation.",
-      "comment_joke_hook": "Hard work > Luxury lifestyle. Respect."
-    },
-    {
-      "trend_name": "Vaibhav Sooryavanshi & Next-Gen Google Searches",
-      "category": "pop_culture",
-      "format_hint": "IG Reel using the 'Bro is only X years old' audio template.",
-      "cricket_angle": "Looking at teens dominating Google search trends while we were still trying to pass 10th-grade math.",
-      "comment_joke_hook": "Bro's Google search history at 15 has more achievements than my entire family tree 😭"
+      "format_hint": "Green flag vs Red flag meme format comparing family vacation vibes in PSL vs high-pressure IPL auctions",
+      "cricket_angle": "Roasting Mitchell Marsh for choosing PSL over LSG retention just to chill with family",
+      "comment_joke_hook": "Bro chose peace and Biryani over the IPL stress 😭"
     }
   ]
 }
