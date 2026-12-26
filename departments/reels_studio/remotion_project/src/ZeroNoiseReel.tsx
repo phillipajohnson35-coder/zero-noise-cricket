@@ -1756,7 +1756,7 @@ const ProceduralMotionCanvasCard: React.FC<{
   const surfaceBg = isLight ? "#FFFFFF" : "rgba(12, 19, 34, 0.92)";
   const textCol = isLight ? "#0F172A" : "#FFFFFF";
 
-  if (kind === "shot_arc_parabola") {
+  if (kind === "shot_arc_parabola" && numVal > 0) {
     const ballX = interpolate(prog, [0, 1], [120, 780]);
     const ballY = 390 - Math.sin(prog * Math.PI) * 260;
     return (
@@ -1815,7 +1815,7 @@ const ProceduralMotionCanvasCard: React.FC<{
     <div style={{ width: 940, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 28 }}>
       <div style={{ width: 410, height: 560, borderRadius: 26, overflow: "hidden", border: `4px solid ${ac}`, background: "#0F172A", boxShadow: "0 22px 54px rgba(0,0,0,0.6)", flexShrink: 0 }}>
         {scene.cutoutDataUri || scene.bgDataUri ? (
-          <Img src={scene.cutoutDataUri || scene.bgDataUri} style={{ width: "100%", height: "100%", objectFit: scene.cutoutDataUri ? "contain" : "cover", objectPosition: "top center" }} />
+          <Img src={scene.bgDataUri || scene.cutoutDataUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top center" }} />
         ) : (
           <IllustratedJerseyCard name={scene.playerNameTag || scene.onScreenText} badge={primaryVal} accent={ac} sceneNumber={scene.sceneNumber} />
         )}
