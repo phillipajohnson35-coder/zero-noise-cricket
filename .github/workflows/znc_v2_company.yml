@@ -78,6 +78,7 @@ jobs:
       GEMINI_TTS_VOICE: ${{ vars.GEMINI_TTS_VOICE }}
       SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      VOICE_REF_URL: ${{ secrets.VOICE_REF_URL }}
       GEMINI_WEB_BASE_URL: ${{ secrets.GEMINI_WEB_BASE_URL }}
       GEMINI_WEB_API_KEYS: ${{ secrets.GEMINI_WEB_API_KEYS }}
       GEMINI_WEB_MODEL: ${{ vars.GEMINI_WEB_MODEL }}
@@ -116,6 +117,17 @@ jobs:
           else
             sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
           fi
+
+      - name: Cache Coqui XTTS-v2 voice clone weights (Reels + VOICE_REF_URL only)
+        if: (env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel') && env.VOICE_REF_URL != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/tts
+          key: znc-v2-xtts-weights-v1
+
+      - name: Install Coqui XTTS-v2 (Reels + VOICE_REF_URL only)
+        if: (env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel') && env.VOICE_REF_URL != ''
+        run: pip install --no-cache-dir coqui-tts
 
       - name: Setup Node.js 20 & Remotion Studio (Reels only)
         if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel'
