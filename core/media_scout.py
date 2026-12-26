@@ -213,39 +213,71 @@ def extract_article_og_image(source_url: str, strict_cricket_only: bool = False)
 
 
 def build_action_queries(story: ClassifiedStory, qa_hint: str = "") -> List[str]:
-    """Builds prioritized queries strictly anchored to cricket players, jerseys, and match action."""
+    """Builds 3-tier prioritized queries strictly anchored to cricket scenes, jerseys, and players:
+      Tier 1 (Specific Scene/Moment): e.g. 'MS Dhoni 2019 SF runout' -> search exact detailed query first.
+      Tier 2 (Player + Specific Jersey): e.g. 'Virat Kohli RCB jersey' -> search with jersey first, then fallback to player.
+      Tier 3 (Plain Player): e.g. 'Virat Kohli' -> search player directly.
+    """
     player = story.player_name.strip()
     team = story.team_a.strip()
-    jersey = story.jersey_context.strip() or f"{team} {story.tournament_or_format}".strip()
+    raw_jersey = story.jersey_context.strip()
+    jersey = raw_jersey or f"{team} {story.tournament_or_format}".strip()
     hint_suffix = f" {qa_hint.strip()}" if qa_hint.strip() else ""
 
+    moment_markers = (
+        "runout", "run out", "catch", "final", "semifinal", "semi final", "sf ",
+        "world cup", "wc ", "sixes", "six", "hat-trick", "hattrick", "century",
+        "wicket", "yorker", "trophy", "auction", "debut", "celebration", "clash",
+        "vs ", "1983", "2007", "2011", "2019", "2022", "2023", "2024", "2025", "2026", "2027",
+    )
+    jersey_markers = (
+        "jersey", "kit", "rcb", "csk", "mi", "pbks", "kkr", "srh", "rr", "dc", "gt", "lsg",
+        "india", "blue", "red", "yellow", "odi", "t20", "test", "ipl", "wpl",
+    )
+
+    combined_ctx = f"{player} {raw_jersey}".strip()
+    low_combined = combined_ctx.lower()
+    is_specific_moment = any(m in low_combined for m in moment_markers)
+    has_specific_jersey = any(j in low_combined for j in jersey_markers)
+    core_name = _extract_player_core_name(player) or player
+
     queries: List[str] = []
+
+    # TIER 1: Specific iconic scene/moment query searched in full detail FIRST
+    if is_specific_moment and combined_ctx:
+        queries.append(f"{combined_ctx} cricket{hint_suffix}".strip())
+        if player and raw_jersey and raw_jersey.lower() not in player.lower():
+            queries.append(f"{player} {raw_jersey} match photo".strip())
+
+    # TIER 2: Player in specific jersey -> search jersey first, then fallback to best relatable player image
     if story.action_photo_type == ActionPhotoType.BATTING_CELEBRATION and player:
         queries.extend([
-            f"{player} {team} batting century celebration cricket match photo{hint_suffix}",
-            f"{player} cricketer batting action {jersey}",
+            f"{core_name} {jersey} batting celebration cricket photo{hint_suffix}".strip(),
+            f"{core_name} cricketer batting action",
         ])
     elif story.action_photo_type == ActionPhotoType.BOWLING_CELEBRATION and player:
         queries.extend([
-            f"{player} {team} bowling wicket celebration cricket{hint_suffix}",
-            f"{player} cricketer bowling action {jersey}",
+            f"{core_name} {jersey} bowling wicket celebration cricket{hint_suffix}".strip(),
+            f"{core_name} cricketer bowling action",
         ])
     elif story.action_photo_type == ActionPhotoType.PRESS_CONFERENCE and (story.speaker or player):
-        spk = story.speaker or player
+        spk = story.speaker or core_name
         queries.extend([
-            f"{spk} cricket press conference interview{hint_suffix}",
-            f"{spk} cricketer speaking {team}",
+            f"{spk} cricket press conference interview{hint_suffix}".strip(),
+            f"{spk} cricketer speaking {team}".strip(),
         ])
     elif player:
-        core_name = _extract_player_core_name(player) or player
+        if has_specific_jersey and jersey:
+            queries.append(f"{core_name} {jersey} cricket photo{hint_suffix}".strip())
+        # TIER 3 / Relatable fallback: plain player name search
         queries.extend([
-            f"{core_name} cricketer {jersey} photo{hint_suffix}".strip(),
-            f"{core_name} cricket player IPL India",
+            f"{core_name} cricketer match action photo{hint_suffix}".strip(),
+            f"{core_name} cricket player",
         ])
     else:
         clean_hl = re.sub(r"\s*[-|]\s*[A-Za-z0-9 .]+$", "", story.raw_headline or "").strip()
         if clean_hl:
-            queries.append(f"{clean_hl} cricket players match photo")
+            queries.append(f"{clean_hl} cricket match photo")
         subject = f"{story.team_a} vs {story.team_b}".strip(" vs") or story.tournament_or_format or "India cricket"
         queries.extend([
             f"{subject} cricket team players squad jersey photo{hint_suffix}".strip(),

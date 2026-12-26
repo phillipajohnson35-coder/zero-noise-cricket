@@ -248,7 +248,9 @@ class ReelScene(BaseModel):
         "leaderboard_circle", "balance_scale", "combined_grid_2x2",
         "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll",
         "silhouette_clue_constellation", "playing_xi_grid", "odometer_stat_tiles",
-        "dimming_icon_row", "editorial_letterbox", "procedural_motion_canvas"
+        "dimming_icon_row", "editorial_letterbox", "procedural_motion_canvas",
+        "audio_waveform_quote", "photo_filmstrip_collage", "pattern_interrupt_stop",
+        "bw_color_flip", "redacted_proof_card"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -326,6 +328,8 @@ class HypeEditPackage(BaseModel):
         "contrast_comeback",
         "emotional_montage",
         "shots_compilation",
+        "dialogue_drop",
+        "ego_flip",
     ] = "pressure_innings"
     cover_style: Literal[
         "text_behind_neon",
@@ -349,6 +353,10 @@ class HypeEditPackage(BaseModel):
     cover_headline: str = Field(..., min_length=3, max_length=56)
     cover_subline: str = ""
     center_title: str = ""
+    dialogue_line: str = ""
+    dialogue_power_word: str = ""
+    flip_word: str = ""
+    aura_bottom_line: str = ""
     hook_context_lines: List[str] = Field(default_factory=list)
     stat_lines: List[str] = Field(default_factory=list)
     clip_queries: List[str] = Field(..., min_length=1, max_length=6)
