@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-26T15:01:01.075713+00:00",
+  "updated_at": "2026-12-26T21:00:55.768185+00:00",
   "trends": [
     {
-      "trend_name": "The Global IPL Expansion / SRH Takeover",
-      "category": "cricket",
-      "format_hint": "Carousel showing SRH buying Melbourne Renegades vs. traditional local team dynamics",
-      "cricket_angle": "SRH management expanding their empire to the BBL, showing how IPL franchises are taking over global T20 leagues.",
-      "comment_joke_hook": "Bro thinks he's running a multinational tech company instead of an IPL franchise 😭"
-    },
-    {
-      "trend_name": "'It's Done Bro' Year-Ender Vibe",
+      "trend_name": "It's done bro 2026 Year-Ender",
       "category": "meme",
-      "format_hint": "Reel using the viral 'It's done bro' catchphrase over shocking player auction or dismissal moments",
-      "cricket_angle": "Applying Salman's viral 2026 catchphrase to captains making disastrous bowling changes or losing reviews.",
-      "comment_joke_hook": "When captain takes a DRS review with 0 seconds left: 'It's done bro' 💀"
+      "format_hint": "Quick transition reel showing team collapses or auction fails",
+      "cricket_angle": "Use Salman's viral 'It's done bro' audio/line right when a team loses a review or an expensive player gets out cheaply.",
+      "comment_joke_hook": "Bro decided his IPL contract was 'done bro' 😭💀"
     },
     {
-      "trend_name": "PSL vs. IPL Pay & Priority Debate",
+      "trend_name": "IPL vs PSL Franchise Expansion War",
       "category": "cricket",
-      "format_hint": "POV meme format contrasting overseas players choosing IPL stability vs. other league dramas",
-      "cricket_angle": "Jofra Archer shutting down PSL rumors to stay with Rajasthan Royals, highlighting IPL's unmatched pull.",
-      "comment_joke_hook": "Bro said 'Rajasthan my home, paisa waisa baad mein' 🐐"
+      "format_hint": "Comparison carousel or a 'POV: You are trying to understand global league drama' reel",
+      "cricket_angle": "Tying SRH wanting to buy Melbourne Renegades and the ongoing PSL ownership/spending debate into a funny supremacy debate.",
+      "comment_joke_hook": "Bro SRH is collecting leagues like Infinity Stones 😭"
     },
     {
-      "trend_name": "He Took Off His Gloves One-Word React",
+      "trend_name": "He took off his gloves 😵",
       "category": "audio_hook",
-      "format_hint": "Dramatic slow-mo transition Reel focusing on a wicketkeeper or player removing gear before an intense moment",
-      "cricket_angle": "MS Dhoni or any clutch keeper taking off the gloves when the match goes down to the last ball.",
-      "comment_joke_hook": "Bro really took off his gloves just to send us into cardiac arrest 📈"
+      "format_hint": "Reel focusing on keeper-batters or aggressive captaincy moments",
+      "cricket_angle": "Using the 'He took off his gloves' caption hook for MS Dhoni, Rishabh Pant, or any keeper removing keeping gloves to bowl or getting into a heated on-field chat.",
+      "comment_joke_hook": "Bro chose violence when he took off the keeping gloves 💀🔥"
     },
     {
-      "trend_name": "Pakistan Cricket Priorities Roast",
+      "trend_name": "Domestic Grind & Comeback Arc",
       "category": "pop_culture",
-      "format_hint": "Twitter/X screenshot style Reel or text-on-screen post breaking down funny headline reactions",
-      "cricket_angle": "Reacting to media headlines about Pakistan cricket priorities being backwards while obsessed with the IPL.",
-      "comment_joke_hook": "Bro is studying IPL strategies while his own team is having a civil war 😭"
+      "format_hint": "Cinematic edit reel with motivational background score",
+      "cricket_angle": "Focusing on Parthiv Patel's breakdown of Ishan Kishan using domestic cricket for a stellar comeback, showing hard work behind the scenes.",
+      "comment_joke_hook": "Instagram reels influencers could never survive one Ranji Trophy session 😭"
+    },
+    {
+      "trend_name": "The T20 Run Chase Nostalgia & Pune Stats",
+      "category": "cricket",
+      "format_hint": "Infographic carousel breaking down high-scoring venues",
+      "cricket_angle": "Highlighting highest successful run chases at MCA Stadium Pune, contrasting the 2008 dawn of IPL era with modern-day 250+ scores.",
+      "comment_joke_hook": "Bowlers in Pune checking their economy rate after the match: 📉💀"
     }
   ]
 }
