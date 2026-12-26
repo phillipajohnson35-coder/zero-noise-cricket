@@ -1,63 +1,63 @@
 {
   "ideas": [
     {
-      "title": "Virat Kohli vs Shubman Gill: IPL 2027 tak chase master crown kiske naam hoga?",
-      "why_it_works": "Builds directly on our top-performing Kohli vs Rohit GOAT format by leveraging a fresh generational rivalry with concrete career projections.",
-      "two_sec_hook": "Virat Kohli aur Shubman Gill mein se IPL 2027 tak asli chase master kaun banega? 👀",
-      "visual_template": "cinematic_doc",
-      "cover_template": "dramatic_cutout",
-      "on_screen_poll": "Comment Virat ya Gill",
+      "title": "Virat Kohli vs Rohit Sharma Part-2: IPL 2027 Pressure Clutch Clutch Master",
+      "why_it_works": "Direct sequel to our top-performing 1,446-view Reel, leaning into the proven stats-vs-loyalty debate format.",
+      "two_sec_hook": "Virat Kohli aur Rohit Sharma... IPL 2027 ke pressure games mein asli clutch player kaun?",
+      "visual_template": "broadcast_dataviz",
+      "cover_template": "broadcast_gold",
+      "on_screen_poll": "Comment Virat ya Rohit",
       "seo_keywords": [
         "Virat Kohli",
-        "Shubman Gill",
+        "Rohit Sharma",
         "IPL 2027",
-        "chase master",
+        "GOAT chase master",
         "Indian Cricket"
       ]
     },
     {
-      "title": "IPL vs PSL Salary Tussle: Kyun milta hai IPL mein 5.5 guna zyada paisa?",
-      "why_it_works": "Taps into trending financial controversy and league comparison debate driving massive engagement across web platforms.",
-      "two_sec_hook": "Bhai, IPL aur PSL ke salary gap ki sachchai kya hai? Dekh ke shock ho jaoge! 😱",
+      "title": "Squad Shock: Unbalanced Mega-Auction Purses & Big Money Retention Debate",
+      "why_it_works": "Leverages live auction purse news (Marco Jansen ₹7 Cr purse restoration) to trigger fan outrage over financial disparity.",
+      "two_sec_hook": "Kya ek hi franchise ke paas saare 7 crore ke match-winners hone chahiye?!",
+      "visual_template": "scrapbook_board",
+      "cover_template": "scrapbook_polaroid",
+      "on_screen_poll": "Comment Fair ya Unfair",
+      "seo_keywords": [
+        "IPL Auction",
+        "Marco Jansen",
+        "PBKS",
+        "IPL 2027",
+        "Indian Cricket"
+      ]
+    },
+    {
+      "title": "IPL vs PSL Salary Gap: Broadcast Data-Viz Math",
+      "why_it_works": "Capitalizes on viral cross-league financial buzz, driving intense comparison debates in comments.",
+      "two_sec_hook": "IPL 5.5 times zyada pay karta hai PSL se? Yeh raha real salary shock!",
       "visual_template": "broadcast_dataviz",
       "cover_template": "broadcast_gold",
       "on_screen_poll": "Comment IPL ya PSL",
       "seo_keywords": [
-        "IPL",
-        "PSL",
-        "IPL 2027",
+        "IPL vs PSL",
+        "Salary Comparison",
         "Indian Premier League",
-        "Cricket Salary"
-      ]
-    },
-    {
-      "title": "IPL 2027 Mega Auction Purse Math: BCCI restores Marco Jansen's 7 cr fee!",
-      "why_it_works": "Combines high-stakes auction mathematics and team purse updates with fast-paced broadcast dataviz visuals.",
-      "two_sec_hook": "₹7 Crore ki yeh auction mystery kiske purse ko palat degi? 🔥",
-      "visual_template": "broadcast_dataviz",
-      "cover_template": "broadcast_gold",
-      "on_screen_poll": "Comment PBKS ya MI",
-      "seo_keywords": [
-        "Marco Jansen",
         "IPL 2027",
-        "Mega Auction",
-        "BCCI",
-        "Cricket Auction"
+        "Cricket News"
       ]
     },
     {
-      "title": "Gambhir vs Kohli Cold War Untold: One-second handshake ka real inside story",
-      "why_it_works": "Capitalizes on high-curiosity player dynamics and dressing-room tension storytelling that triggers instant comment debates.",
-      "two_sec_hook": "Ek second ka handshake aur ek shabd nahi — kya sach mein abhi bhi aag lagi hai? 👀",
-      "visual_template": "scrapbook_board",
-      "cover_template": "scrapbook_polaroid",
+      "title": "Untold Mystery: The 5-Sixes World Record & Forgotten Domestic Legends",
+      "why_it_works": "Blends recent domestic record-breaking heroics with high-curiosity framing to maximize saves and shares.",
+      "two_sec_hook": "Ek over mein 5 sixes maar kar kaunsa RCB batter history create kar gaya?",
+      "visual_template": "cinematic_doc",
+      "cover_template": "dramatic_cutout",
       "on_screen_poll": "Comment Yes ya No",
       "seo_keywords": [
-        "Virat Kohli",
-        "Gautam Gambhir",
+        "RCB batter",
+        "List A world record",
+        "Royal Challengers Bengaluru",
         "Indian Cricket",
-        "Dressing Room",
-        "Cricket News"
+        "Stats aur loyalty"
       ]
     }
   ]
