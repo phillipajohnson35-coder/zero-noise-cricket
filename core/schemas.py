@@ -246,7 +246,9 @@ class ReelScene(BaseModel):
         "locked_reveal_card", "round_battle_card", "dot_matrix_counter",
         "bidding_bar_break", "stamp_polaroid", "checklist_card",
         "leaderboard_circle", "balance_scale", "combined_grid_2x2",
-        "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll"
+        "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll",
+        "silhouette_clue_constellation", "playing_xi_grid", "odometer_stat_tiles",
+        "dimming_icon_row", "editorial_letterbox"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -258,7 +260,7 @@ class ReelScene(BaseModel):
     player_query: str = ""
     jersey_context: str = ""
     # Modular motion-graphics payload fields (all optional for backward compatibility)
-    visual_items: List[str] = Field(default_factory=list, max_length=6)
+    visual_items: List[str] = Field(default_factory=list, max_length=12)
     stamp_text: str = ""
     grid_count: int = Field(default=0, ge=0, le=40)
     threshold_label: str = ""
@@ -293,6 +295,8 @@ class ReelScriptPackage(BaseModel):
         "deadpan_sarcasm",
         "over_by_over_story",
         "strawman_flip",
+        "three_hint_quiz",
+        "countdown_4_to_1",
     ] = "standard_explainer"
     voice_pacing: Literal[
         "documentary_slow",

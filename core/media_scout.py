@@ -392,6 +392,64 @@ def _try_download_candidates(
     return None
 
 
+
+def search_youtube_frame_urls(query: str, max_urls: int = 10) -> List[str]:
+    """₹0 YouTube HD match-moment thumbnail/still search (no API key, no credit card).
+    Pulls real player/match frames (`maxresdefault.jpg` / `hqdefault.jpg`) from YouTube search HTML
+    with public Piped/Invidious fallback for cloud runner IPs."""
+    q = (query or "").strip()
+    if not q:
+        return []
+    video_ids: List[str] = []
+    seen: set = set()
+
+    def _add_vid(vid: str) -> None:
+        if vid and len(vid) == 11 and vid not in seen:
+            seen.add(vid)
+            video_ids.append(vid)
+
+    # A. Direct YouTube search HTML (fast, zero key)
+    try:
+        q_enc = urllib.parse.quote_plus(f"{q} cricket highlights")
+        r = requests.get(
+            f"https://www.youtube.com/results?search_query={q_enc}",
+            headers={"User-Agent": USER_AGENT, "Accept-Language": "en-IN,en;q=0.9"},
+            timeout=9,
+        )
+        if r.status_code == 200:
+            for vid in re.findall(r'"videoId":"([A-Za-z0-9_-]{11})"', r.text):
+                _add_vid(vid)
+                if len(video_ids) >= max_urls:
+                    break
+    except Exception:
+        pass
+
+    # B. Public Piped / Invidious JSON fallback if direct HTML returned nothing
+    if not video_ids:
+        for base in ("https://pipedapi.kavin.rocks", "https://api.piped.private.coffee"):
+            try:
+                q_enc = urllib.parse.quote_plus(f"{q} cricket")
+                r = requests.get(f"{base}/search?q={q_enc}&filter=videos", headers={"User-Agent": USER_AGENT}, timeout=7)
+                if r.status_code == 200:
+                    for item in (r.json().get("items") or []):
+                        url_str = str(item.get("url", ""))
+                        m = re.search(r"v=([A-Za-z0-9_-]{11})", url_str)
+                        if m:
+                            _add_vid(m.group(1))
+                        if len(video_ids) >= max_urls:
+                            break
+                if video_ids:
+                    break
+            except Exception:
+                continue
+
+    urls: List[str] = []
+    for vid in video_ids[:max_urls]:
+        urls.append(f"https://i.ytimg.com/vi/{vid}/maxresdefault.jpg")
+        urls.append(f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg")
+    return urls
+
+
 def download_verified_photo(
     story: ClassifiedStory,
     out_dir: Path,
@@ -399,9 +457,11 @@ def download_verified_photo(
     strict_cricket_only: bool = False,
     verify_vision: bool = False,
     exclude_urls: Optional[set] = None,
+    prefer_action_sources: bool = False,
 ) -> Optional[Path]:
-    """Downloads the best high-res real cricket photo (deduping URLs across scenes via exclude_urls):
-    article og:image -> Wikipedia Cricketer Portrait API -> Bing Images -> Google Images."""
+    """Downloads the best high-res real cricket photo (deduping URLs across scenes via exclude_urls).
+    Default order: article og:image -> Wikipedia Portrait -> Bing Images -> Google Images -> YouTube HD Stills.
+    When `prefer_action_sources=True` (match/story scenes): article og:image -> Google Images -> Bing Images -> YouTube HD Stills -> Wikipedia Portrait."""
     out_dir.mkdir(parents=True, exist_ok=True)
     subject_hint = story.player_name or story.team_a or story.raw_headline
 
@@ -414,32 +474,49 @@ def download_verified_photo(
         if got:
             return got
 
-    # 2. Official Wikipedia Cricketer Portrait API (zero bot-blocks on GitHub Actions IPs!)
-    venue_words = ("stadium", "ground", "venue", "barabati", "wankhede", "chinnaswamy", "chepauk", "eden gardens", "narendra modi")
-    if story.player_name.strip() and not any(vw in story.player_name.lower() for vw in venue_words):
-        wiki_urls = fetch_wikipedia_cricketer_portrait_urls(story.player_name)
-        got = _try_download_candidates(
-            wiki_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
-        )
-        if got:
-            return got
-
-    # 3. Bing Images (more reliable on GitHub Actions IPs) + Google Images on trusted cricket hosts
     queries = build_action_queries(story, qa_hint=qa_hint)
-    for q in queries:
-        bing_urls = search_bing_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
-        got = _try_download_candidates(
-            bing_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+
+    def _try_google_bing_yt() -> Optional[Path]:
+        for q in queries:
+            if prefer_action_sources:
+                g_urls = search_google_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
+                got_g = _try_download_candidates(
+                    g_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+                )
+                if got_g:
+                    return got_g
+            bing_urls = search_bing_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
+            got_b = _try_download_candidates(
+                bing_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+            )
+            if got_b:
+                return got_b
+            if not prefer_action_sources:
+                g_urls = search_google_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
+                got_g = _try_download_candidates(
+                    g_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+                )
+                if got_g:
+                    return got_g
+        # YouTube HD match-moment stills fallback (real game frames, ₹0, zero API key)
+        yt_query = f"{story.player_name} {story.jersey_context}".strip() or (queries[0] if queries else subject_hint)
+        yt_urls = search_youtube_frame_urls(yt_query, max_urls=8)
+        return _try_download_candidates(
+            yt_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
         )
-        if got:
-            return got
-        google_urls = search_google_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
-        got = _try_download_candidates(
-            google_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
-        )
-        if got:
-            return got
-    return None
+
+    def _try_wikipedia() -> Optional[Path]:
+        venue_words = ("stadium", "ground", "venue", "barabati", "wankhede", "chinnaswamy", "chepauk", "eden gardens", "narendra modi")
+        if story.player_name.strip() and not any(vw in story.player_name.lower() for vw in venue_words):
+            wiki_urls = fetch_wikipedia_cricketer_portrait_urls(story.player_name)
+            return _try_download_candidates(
+                wiki_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+            )
+        return None
+
+    if prefer_action_sources:
+        return _try_google_bing_yt() or _try_wikipedia()
+    return _try_wikipedia() or _try_google_bing_yt()
 
 
 def make_clean_cutout(photo_path: Path, out_path: Path, rim_color: Tuple[int, int, int] = (255, 255, 255)) -> Optional[Path]:
