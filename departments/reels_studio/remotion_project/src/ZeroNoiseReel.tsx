@@ -174,6 +174,10 @@ const IllustratedJerseyCard: React.FC<{
     NARINE: { num: "74", color: "#6D28D9" },
     STARC: { num: "56", color: "#2563EB" },
     HAZLEWOOD: { num: "38", color: "#DC2626" },
+    GANGULY: { num: "99", color: "#1D4ED8" },
+    DRAVID: { num: "19", color: "#1D4ED8" },
+    LAXMAN: { num: "28", color: "#1D4ED8" },
+    SEHWAG: { num: "44", color: "#1D4ED8" },
   };
   let matched = null as { num: string; color: string } | null;
   for (const key of Object.keys(JERSEY_MAP)) {
@@ -1621,6 +1625,579 @@ const VsComparisonModule: React.FC<{
   );
 };
 
+
+/** v2.0 Additive Module: Subtle Floating Dust Motes (stadium stage ambiance) */
+const AmbientDustLayer: React.FC<{ frame: number; seed: number; color?: string }> = ({
+  frame,
+  seed,
+  color = "#FFFFFF",
+}) => {
+  const motes = Array.from({ length: 14 }, (_, i) => {
+    const baseX = seededRand(seed, i * 5 + 1) * 1080;
+    const baseY = seededRand(seed, i * 5 + 2) * 1920;
+    const r = 2 + seededRand(seed, i * 5 + 3) * 4;
+    const speed = 0.4 + seededRand(seed, i * 5 + 4) * 0.9;
+    const y = (baseY - frame * speed + 1920 * 4) % 1920;
+    const x = baseX + Math.sin(frame / 28 + i) * 16;
+    const op = 0.14 + seededRand(seed, i * 5 + 5) * 0.24;
+    return { x, y, r, op };
+  });
+  return (
+    <svg
+      viewBox="0 0 1080 1920"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 1 }}
+    >
+      {motes.map((m, i) => (
+        <circle key={i} cx={m.x} cy={m.y} r={m.r} fill={color} opacity={m.op} />
+      ))}
+    </svg>
+  );
+};
+
+/** v2.0 Additive Module: Mystery Silhouette + 6-Clue Constellation (visualType === "silhouette_clue_constellation") */
+const SilhouetteClueConstellationCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+  motionSeed: number;
+}> = ({ scene, accent, frame, fps, durationFrames, motionSeed }) => {
+  const clues = (scene.visualItems && scene.visualItems.length > 0
+    ? scene.visualItems
+    : [scene.statBadge || "CLUE #1", "BIG RECORD", "MATCH WINNER"]
+  ).slice(0, 6);
+  const leftClues = clues.filter((_, idx) => idx % 2 === 0);
+  const rightClues = clues.filter((_, idx) => idx % 2 === 1);
+  const revealFrame = Math.round(durationFrames * 0.62);
+  const isRevealed = !scene.revealLocked && frame >= revealFrame && Boolean(scene.bgDataUri || scene.cutoutDataUri);
+  const revealSpring = spring({ frame: Math.max(0, frame - revealFrame), fps, config: { damping: 12, stiffness: 160 } });
+  const rimPulse = 0.65 + Math.sin(frame / 10) * 0.25;
+
+  const renderClueBox = (label: string, idx: number) => {
+    const pop = spring({ frame: Math.max(0, frame - idx * 8), fps, config: { damping: 12, stiffness: 170 } });
+    return (
+      <div
+        key={`${idx}-${label}`}
+        style={{
+          background: "rgba(15, 23, 42, 0.9)",
+          border: `2.5px solid ${accent}`,
+          borderRadius: 16,
+          padding: "16px 18px",
+          color: "#FFFFFF",
+          fontSize: 22,
+          fontWeight: 900,
+          letterSpacing: 1,
+          textAlign: "center",
+          lineHeight: 1.2,
+          boxShadow: `0 10px 28px rgba(0,0,0,0.55), 0 0 18px ${accent}22`,
+          transform: `scale(${pop})`,
+          opacity: pop,
+        }}
+      >
+        {label.toUpperCase()}
+      </div>
+    );
+  };
+
+  return (
+    <div
+      style={{
+        width: 960,
+        height: 760,
+        position: "relative",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      {/* Subtle Spotlight Cones */}
+      <svg viewBox="0 0 960 760" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }}>
+        <polygon points="180,0 440,760 220,760" fill={accent} opacity="0.06" />
+        <polygon points="780,0 740,760 520,760" fill={accent} opacity="0.06" />
+      </svg>
+
+      {/* 3-Left / Center Silhouette / 3-Right Grid */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", gap: 22, zIndex: 2 }}>
+        <div style={{ width: 250, display: "flex", flexDirection: "column", gap: 26 }}>
+          {leftClues.map((c, i) => renderClueBox(c, i * 2))}
+        </div>
+
+        <div
+          style={{
+            width: 390,
+            height: 540,
+            borderRadius: 28,
+            position: "relative",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+            overflow: "hidden",
+            background: "radial-gradient(circle at 50% 35%, rgba(56,189,248,0.22), rgba(7,11,20,0.95) 75%)",
+            border: `3px solid rgba(56,189,248,${rimPulse})`,
+            boxShadow: `0 22px 60px rgba(0,0,0,0.8), 0 0 42px rgba(56,189,248,${rimPulse * 0.45})`,
+          }}
+        >
+          {isRevealed ? (
+            <Img
+              src={scene.cutoutDataUri || scene.bgDataUri}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: scene.cutoutDataUri ? "contain" : "cover",
+                objectPosition: "top center",
+                opacity: revealSpring,
+                transform: `scale(${interpolate(revealSpring, [0, 1], [1.08, 1])})`,
+              }}
+            />
+          ) : (
+            <svg viewBox="0 0 260 360" style={{ width: "86%", height: "92%" }}>
+              <defs>
+                <filter id="rimGlow">
+                  <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#38BDF8" floodOpacity="0.9" />
+                </filter>
+              </defs>
+              <g filter="url(#rimGlow)" fill="#030712" stroke="#38BDF8" strokeWidth="3">
+                <circle cx="130" cy="86" r="44" />
+                <path d="M 38 356 L 56 196 Q 130 144 204 196 L 222 356 Z" />
+              </g>
+              <text x="130" y="260" textAnchor="middle" fill={accent} fontSize="86" fontWeight="900">?</text>
+            </svg>
+          )}
+        </div>
+
+        <div style={{ width: 250, display: "flex", flexDirection: "column", gap: 26 }}>
+          {rightClues.map((c, i) => renderClueBox(c, i * 2 + 1))}
+        </div>
+      </div>
+
+      {/* Nickname / Reveal Banner */}
+      <div
+        style={{
+          marginTop: 28,
+          background: isRevealed ? accent : "rgba(15,23,42,0.92)",
+          color: isRevealed ? "#111111" : accent,
+          border: `3px solid ${accent}`,
+          borderRadius: 16,
+          padding: "14px 40px",
+          fontSize: 36,
+          fontWeight: 900,
+          letterSpacing: 2.5,
+          textTransform: "uppercase",
+          boxShadow: "0 14px 36px rgba(0,0,0,0.6)",
+          zIndex: 3,
+        }}
+      >
+        {isRevealed ? (scene.playerNameTag || scene.badgeTag || "REVEALED!") : (scene.badgeTag || "GUESS THE PLAYER")}
+      </div>
+      {isRevealed ? <ConfettiBurst frame={frame} triggerFrame={revealFrame} seed={motionSeed} /> : null}
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: Numbered Playing XI / XII Grid (visualType === "playing_xi_grid") */
+const PlayingXiGridCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const rawList = scene.visualItems && scene.visualItems.length > 0 ? scene.visualItems : [];
+  const totalSlots = scene.gridCount === 12 || rawList.length > 11 ? 12 : 11;
+  const cols = totalSlots === 12 ? 4 : 4;
+  const slots = Array.from({ length: totalSlots }, (_, idx) => rawList[idx] || "");
+
+  return (
+    <div style={{ width: 960, display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+      <div
+        style={{
+          background: isLight ? "#111111" : "rgba(15,23,42,0.9)",
+          color: accent,
+          border: `2px solid ${accent}`,
+          borderRadius: 999,
+          padding: "8px 26px",
+          fontSize: 20,
+          fontWeight: 900,
+          letterSpacing: 2,
+        }}
+      >
+        {scene.thresholdLabel || `PROBABLE PLAYING ${totalSlots === 12 ? "XII" : "XI"} • NOT OFFICIAL`}
+      </div>
+
+      <div
+        style={{
+          width: "100%",
+          display: "grid",
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          gap: 16,
+        }}
+      >
+        {slots.map((entry, idx) => {
+          const clean = entry.replace(/^\d+\.\s*/, "").trim();
+          const hasEntry = Boolean(clean);
+          const isOverseas = clean.includes("✈") || clean.toUpperCase().includes("(OS)");
+          const display = clean.replace(/✈|\(OS\)/gi, "").trim();
+          const isSplit = display.includes("/");
+          const pop = spring({
+            frame: Math.max(0, frame - idx * 4),
+            fps,
+            config: { damping: 12, stiffness: 180 },
+          });
+
+          return (
+            <div
+              key={idx}
+              style={{
+                height: 170,
+                borderRadius: 18,
+                background: hasEntry
+                  ? isLight
+                    ? "#FFFFFF"
+                    : "linear-gradient(180deg, rgba(30,58,138,0.88) 0%, rgba(15,23,42,0.96) 100%)"
+                  : isLight
+                  ? "rgba(0,0,0,0.06)"
+                  : "rgba(255,255,255,0.05)",
+                border: hasEntry
+                  ? `2.5px solid ${isSplit ? "#F97316" : accent}`
+                  : `2px dashed ${isLight ? "rgba(0,0,0,0.18)" : "rgba(255,255,255,0.18)"}`,
+                position: "relative",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: "16px 12px 12px 12px",
+                transform: hasEntry ? `scale(${pop})` : "scale(1)",
+                opacity: hasEntry ? pop : 0.75,
+                boxShadow: hasEntry ? "0 12px 26px rgba(0,0,0,0.38)" : "none",
+              }}
+            >
+              <div
+                style={{
+                  position: "absolute",
+                  top: 10,
+                  left: 10,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 999,
+                  background: hasEntry ? accent : "rgba(148,163,184,0.3)",
+                  color: hasEntry ? "#111111" : "#FFFFFF",
+                  fontSize: 18,
+                  fontWeight: 900,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {idx + 1}
+              </div>
+              {isOverseas ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: 10,
+                    right: 10,
+                    fontSize: 20,
+                    color: "#FFFFFF",
+                    background: "rgba(0,0,0,0.45)",
+                    borderRadius: 999,
+                    padding: "2px 8px",
+                  }}
+                >
+                  ✈
+                </div>
+              ) : null}
+              <div
+                style={{
+                  fontSize: hasEntry ? (display.length > 16 ? 20 : 23) : 44,
+                  fontWeight: 900,
+                  color: hasEntry ? (isLight ? "#111111" : "#FFFFFF") : "rgba(148,163,184,0.35)",
+                  textAlign: "center",
+                  lineHeight: 1.15,
+                  textTransform: "uppercase",
+                  marginTop: hasEntry ? 18 : 0,
+                }}
+              >
+                {hasEntry ? display : idx + 1}
+              </div>
+              {isSplit ? (
+                <div style={{ marginTop: 6, fontSize: 14, fontWeight: 800, color: "#FDBA74", letterSpacing: 1 }}>
+                  CONTESTED
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: Mechanical Odometer Digit Tiles (visualType === "odometer_stat_tiles") */
+const OdometerStatTilesCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const newVal = (scene.compareRightVal || scene.statBadge || "₹18 CR").toUpperCase();
+  const oldVal = (scene.compareLeftVal || "").toUpperCase();
+  const dotCount = scene.gridCount && scene.gridCount >= 2 ? Math.min(12, scene.gridCount) : 0;
+  const pop = spring({ frame, fps, config: { damping: 11, stiffness: 160 } });
+  const strikePct = interpolate(frame, [8, 22], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  const renderTileRow = (text: string, crossed: boolean) => (
+    <div style={{ position: "relative", display: "inline-flex", gap: 10, alignItems: "center", justifyContent: "center" }}>
+      {text.split("").map((ch, i) => {
+        const chPop = spring({ frame: Math.max(0, frame - i * 2), fps, config: { damping: 12, stiffness: 200 } });
+        if (ch === " ") return <div key={i} style={{ width: 16 }} />;
+        return (
+          <div
+            key={i}
+            style={{
+              minWidth: 66,
+              height: 98,
+              borderRadius: 14,
+              background: crossed ? "#334155" : "#0F172A",
+              border: `3.5px solid ${crossed ? "#EF4444" : accent}`,
+              color: crossed ? "#CBD5E1" : "#FFFFFF",
+              fontSize: 60,
+              fontWeight: 900,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "0 10px",
+              boxShadow: "0 12px 26px rgba(0,0,0,0.45)",
+              transform: `scale(${chPop})`,
+            }}
+          >
+            {ch}
+          </div>
+        );
+      })}
+      {crossed ? (
+        <div
+          style={{
+            position: "absolute",
+            left: -8,
+            top: "50%",
+            height: 8,
+            width: `${strikePct}%`,
+            background: "#EF4444",
+            borderRadius: 4,
+            transform: "translateY(-50%)",
+          }}
+        />
+      ) : null}
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        width: 900,
+        padding: "56px 40px",
+        borderRadius: 28,
+        background: isLight ? "#FFFFFF" : "rgba(15,23,42,0.88)",
+        border: `4px solid ${isLight ? "#111111" : accent}`,
+        boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 28,
+        transform: `scale(${pop})`,
+      }}
+    >
+      {scene.playerNameTag ? (
+        <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 2, color: isLight ? "#1E293B" : "#CBD5E1" }}>
+          {scene.playerNameTag}
+        </div>
+      ) : null}
+      {oldVal ? (
+        <>
+          {renderTileRow(oldVal, true)}
+          <div style={{ fontSize: 52, fontWeight: 900, color: "#EF4444", lineHeight: 0.8 }}>↓</div>
+        </>
+      ) : null}
+      {renderTileRow(newVal, false)}
+      {scene.badgeTag ? (
+        <div
+          style={{
+            background: accent,
+            color: "#111111",
+            borderRadius: 999,
+            padding: "10px 28px",
+            fontSize: 24,
+            fontWeight: 900,
+            letterSpacing: 1.5,
+          }}
+        >
+          {scene.badgeTag}
+        </div>
+      ) : null}
+      {dotCount > 0 ? (
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", justifyContent: "center", marginTop: 6 }}>
+          {Array.from({ length: dotCount }, (_, i) => {
+            const dPop = spring({ frame: Math.max(0, frame - 10 - i * 3), fps, config: { damping: 10, stiffness: 200 } });
+            return (
+              <div
+                key={i}
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: 999,
+                  background: "#1D4ED8",
+                  border: "2.5px solid #FFFFFF",
+                  color: "#FFFFFF",
+                  fontSize: 22,
+                  fontWeight: 900,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  transform: `scale(${dPop})`,
+                }}
+              >
+                {i + 1}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: Lit-vs-Dimmed Trophy / Icon Filter Row (visualType === "dimming_icon_row") */
+const DimmingIconRowCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const totalIcons = Math.max(4, Math.min(15, scene.gridCount || 9));
+  const litRaw = parseNumeric(scene.compareRightVal || (scene.visualItems && scene.visualItems[0]) || "");
+  const litCount = litRaw > 0 ? Math.min(totalIcons, Math.round(litRaw)) : Math.max(1, Math.floor(totalIcons / 2));
+  const dimPhase = interpolate(frame, [26, 44], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "56px 40px",
+        borderRadius: 28,
+        background: isLight ? "#FFFFFF" : "rgba(12,19,34,0.92)",
+        border: `3.5px solid ${accent}`,
+        boxShadow: "0 24px 58px rgba(0,0,0,0.5)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 34,
+      }}
+    >
+      <div style={{ fontSize: 32, fontWeight: 900, letterSpacing: 2, color: isLight ? "#111111" : accent, textTransform: "uppercase" }}>
+        {scene.thresholdLabel || `${totalIcons} TOTAL → ${litCount} ELITE`}
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 22, paddingBottom: 18, borderBottom: `4px solid ${accent}` }}>
+        {Array.from({ length: totalIcons }, (_, i) => {
+          const isLit = i < litCount;
+          const op = isLit ? 1 : interpolate(dimPhase, [0, 1], [1, 0.16]);
+          const pop = spring({ frame: Math.max(0, frame - i * 3), fps, config: { damping: 12, stiffness: 170 } });
+          return (
+            <div
+              key={i}
+              style={{
+                fontSize: totalIcons > 10 ? 54 : 68,
+                opacity: op,
+                transform: `scale(${pop * (isLit && dimPhase > 0.5 ? 1.12 : 1)})`,
+                filter: isLit ? `drop-shadow(0 0 18px ${accent})` : "grayscale(100%)",
+              }}
+            >
+              🏆
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ fontSize: 52, fontWeight: 900, color: isLight ? "#111111" : "#FFFFFF", textAlign: "center" }}>
+        {scene.statBadge || `${litCount} OUT OF ${totalIcons}`}
+      </div>
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: Editorial Documentary Letterbox (visualType === "editorial_letterbox") */
+const EditorialLetterboxCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, durationFrames }) => {
+  const zoom = interpolate(frame, [0, durationFrames], [1.0, 1.1], { extrapolateRight: "clamp" });
+  const panX = interpolate(frame, [0, durationFrames], [scene.sceneNumber % 2 === 0 ? -10 : 10, scene.sceneNumber % 2 === 0 ? 10 : -10], { extrapolateRight: "clamp" });
+
+  return (
+    <div
+      style={{
+        width: 960,
+        background: "#050608",
+        borderRadius: 22,
+        overflow: "hidden",
+        border: `2.5px solid rgba(250,204,21,0.35)`,
+        boxShadow: "0 26px 64px rgba(0,0,0,0.85)",
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* Top Dark Editorial Bar */}
+      <div style={{ padding: "22px 30px 18px 30px", textAlign: "center", background: "#050608" }}>
+        <div style={{ fontSize: 21, fontWeight: 800, letterSpacing: 3, color: accent, textTransform: "uppercase" }}>
+          {scene.thresholdLabel || scene.badgeTag || "CRICKET ARCHIVE"}
+        </div>
+        <div style={{ fontSize: 40, fontWeight: 900, color: "#FFFFFF", marginTop: 4, textTransform: "uppercase", letterSpacing: 1 }}>
+          {scene.playerNameTag || scene.onScreenText}
+        </div>
+        <div style={{ width: 96, height: 5, background: accent, borderRadius: 4, margin: "10px auto 0 auto" }} />
+      </div>
+
+      {/* Archival Still Frame (Zero copyrighted video clips — Ken Burns pan/zoom) */}
+      <div style={{ width: "100%", height: 500, overflow: "hidden", background: "#0F172A" }}>
+        {scene.bgDataUri ? (
+          <Img
+            src={scene.bgDataUri}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "top center",
+              transform: `scale(${zoom}) translateX(${panX}px)`,
+            }}
+          />
+        ) : (
+          <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <IllustratedJerseyCard
+              name={scene.playerNameTag || scene.onScreenText}
+              badge={scene.badgeTag || ""}
+              accent={accent}
+              sceneNumber={scene.sceneNumber}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Dark Gold Stat Bar */}
+      <div style={{ padding: "20px 30px 24px 30px", textAlign: "center", background: "#050608" }}>
+        <div style={{ fontSize: 54, fontWeight: 900, color: accent, letterSpacing: 2, textTransform: "uppercase" }}>
+          {scene.statBadge || scene.badgeTag || "UNFORGETTABLE MOMENT"}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /** Animated Big-Number Scoreboard Counter Card (visualType === "scoreboard") */
 const ScoreboardCard: React.FC<{
   scene: SceneItem;
@@ -2052,6 +2629,11 @@ const AnimatedScene: React.FC<{
     "pixel_mystery_reveal",
     "podium_cutout_bars",
     "comment_bubble_poll",
+    "silhouette_clue_constellation",
+    "playing_xi_grid",
+    "odometer_stat_tiles",
+    "dimming_icon_row",
+    "editorial_letterbox",
   ].includes(vType);
 
   const titleFontSize = scene.onScreenText.length > 28 ? 54 : scene.onScreenText.length > 18 ? 62 : 70;
@@ -2070,6 +2652,7 @@ const AnimatedScene: React.FC<{
       }}
     >
       {/* Background Layer */}
+      {!isScrapbook ? <AmbientDustLayer frame={frame} seed={motionSeed + scene.sceneNumber} color={accent} /> : null}
       {!isScrapbook ? (
         scene.bgDataUri && !showVs && !isCustomWidget ? (
           <AbsoluteFill style={{ overflow: "hidden" }}>
@@ -2207,7 +2790,17 @@ const AnimatedScene: React.FC<{
           transform: `translateY(${enterTranslateY + Math.sin(frame / 16) * 6}px) rotate(${enterRotate}deg) scale(${cardScale})`,
         }}
       >
-        {vType === "locked_reveal_card" ? (
+        {vType === "silhouette_clue_constellation" ? (
+          <SilhouetteClueConstellationCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} motionSeed={motionSeed} />
+        ) : vType === "playing_xi_grid" ? (
+          <PlayingXiGridCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "odometer_stat_tiles" ? (
+          <OdometerStatTilesCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "dimming_icon_row" ? (
+          <DimmingIconRowCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "editorial_letterbox" ? (
+          <EditorialLetterboxCard scene={scene} accent={accent} frame={frame} durationFrames={durationFrames} />
+        ) : vType === "locked_reveal_card" ? (
           <LockedRevealCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} motionSeed={motionSeed} />
         ) : vType === "round_battle_card" ? (
           <RoundBattleCard scene={scene} accent={accent} frame={frame} fps={fps} />
