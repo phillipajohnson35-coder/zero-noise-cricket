@@ -1,5 +1,4 @@
 [
-  "strawman_flip",
   "stat_ladder_reveal",
   "strawman_flip",
   "stat_ladder_reveal",
@@ -13,5 +12,6 @@
   "stat_ladder_reveal",
   "stat_ladder_reveal",
   "stat_ladder_reveal",
-  "over_by_over_story"
+  "over_by_over_story",
+  "three_hint_quiz"
 ]

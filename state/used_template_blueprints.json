@@ -8,5 +8,10 @@
     "palette_id": "vintage_sepia_archive",
     "pattern": "diagonal_stripes",
     "card_style": "glass_neon"
+  },
+  {
+    "palette_id": "cyber_broadcast_cyan",
+    "pattern": "halftone_dots",
+    "card_style": "sharp_editorial"
   }
 ]
