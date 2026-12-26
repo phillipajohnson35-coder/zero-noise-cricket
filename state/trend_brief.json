@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-25T21:00:43.354534+00:00",
+  "updated_at": "2026-12-26T06:00:45.014756+00:00",
   "trends": [
     {
-      "trend_name": "It's Done Bro Year-Ender Vibe",
+      "trend_name": "It's Done Bro Year-Ender",
       "category": "meme",
-      "format_hint": "Quick-cut Reel showing disastrous batting collapses or captaincy failures with dramatic sound effects.",
-      "cricket_angle": "Channeling Salman's viral 'It's done bro' mindset for when a team loses 3 wickets in the powerplay.",
-      "comment_joke_hook": "Bro said 'it's done' faster than RCB defending 200 😂"
+      "format_hint": "Quick-cut Instagram Reel using Salman Khan's viral phrase with text overlays.",
+      "cricket_angle": "Use 'It's done bro' to react to sudden captaincy changes, auction dropouts, or team collapses.",
+      "comment_joke_hook": "Bro management meeting after seeing Hardik's price tag: 'It's done bro'."
     },
     {
-      "trend_name": "PSL vs IPL Cash Splash Reality Check",
+      "trend_name": "IPL vs. PSL League Tug-of-War",
       "category": "cricket",
-      "format_hint": "Talking head or text-on-screen carousel breaking down Mitchell Marsh prioritizing PSL over IPL/LSG retention.",
-      "cricket_angle": "Nasser Hussain and Mitchell Marsh headlines sparking debates on franchise league loyalty vs international calendar.",
-      "comment_joke_hook": "Bro chose bag over trophy, respect the grind 💰"
+      "format_hint": "Comparison carousel or 'Expectation vs Reality' Reel.",
+      "cricket_angle": "Capitalize on the endless fan wars, Jofra Archer buzz, and players choosing leagues over international tours.",
+      "comment_joke_hook": "Bro really left the chat faster than overseas players dodging the PSL drama."
     },
     {
-      "trend_name": "Domestic Cricket Redemption Arc",
+      "trend_name": "Domestic Grind Comeback Arc",
       "category": "cricket",
-      "format_hint": "Before/After aesthetic Reel highlighting Ishan Kishan's hard yards in domestic cricket before the big India comeback.",
-      "cricket_angle": "Parthiv Patel's breakdown of how domestic grind shapes modern Indian comebacks against the IPL-only hype.",
-      "comment_joke_hook": "Ranji trophy has more plot twists than Mirzapur fr."
+      "format_hint": "Inspirational Reel using gritty B-roll, slow-motion nets practice, and bold typography.",
+      "cricket_angle": "Tie it to Ishan Kishan's domestic cricket comeback and Hardik Pandya's 2027 World Cup fitness journey.",
+      "comment_joke_hook": "PR agencies working overtime after one 50 in domestic cricket."
     },
     {
-      "trend_name": "Bilateral Series Fatigue vs IPL Mania",
+      "trend_name": "Gautam Gambhir Outburst Energy",
       "category": "pop_culture",
-      "format_hint": "POV meme format: Indian fans sleeping during boring bilaterals and waking up fully energized for IPL auction/season.",
-      "cricket_angle": "Sanjay Manjrekar's observation on why Indian fans prefer IPL chaos over endless bilateral matches.",
-      "comment_joke_hook": "Bilateral matches are just expensive pre-seasons for IPL at this point."
+      "format_hint": "POV Reel capturing intense focus, side-eyes, or no-nonsense press conference reactions.",
+      "cricket_angle": "Channel Gambhir's fierce attitude when evaluating soft player performances or fielding lapses.",
+      "comment_joke_hook": "Me looking at my attendance percentage like GG looking at a loose shot."
     },
     {
-      "trend_name": "The Next Gen Wonderkid Search",
-      "category": "cricket",
-      "format_hint": "Stat-reveal carousel or graphic spotlighting the most searched Indian cricketers on Google in 2026, featuring Vaibhav Sooryavanshi.",
-      "cricket_angle": "Highlighting teenage prodigies breaking internet search trends faster than veteran players.",
-      "comment_joke_hook": "Bro is searching for his 10th-grade board exam timetable while hitting centuries in U19 💀"
+      "trend_name": "The 2026 Nostalgia / Year-Ender Flashback",
+      "category": "audio_hook",
+      "format_hint": "Photo dump carousel or fast-paced video montage reflecting on chaotic viral moments.",
+      "cricket_angle": "Recap the wildest cricket controversies, fan fights, and viral meme moments of the year so far.",
+      "comment_joke_hook": "2026 had more plot twists than a last-over IPL thriller."
     }
   ]
 }
