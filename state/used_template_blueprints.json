@@ -18,5 +18,10 @@
     "palette_id": "editorial_noir_gold",
     "pattern": "spotlight_cones",
     "card_style": "glass_neon"
+  },
+  {
+    "palette_id": "newspaper_cream_ink",
+    "pattern": "stadium_skyline",
+    "card_style": "sharp_editorial"
   }
 ]
