@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-26T12:00:51.872552+00:00",
+  "updated_at": "2026-12-26T15:01:01.075713+00:00",
   "trends": [
     {
-      "trend_name": "IPL vs PSL & Global Expansion Meta",
+      "trend_name": "The Global IPL Expansion / SRH Takeover",
       "category": "cricket",
-      "format_hint": "Comparison meme reel using Wasim Akram's quote or SRH buying a BBL team as the visual backdrop",
-      "cricket_angle": "Highlighting IPL's global financial dominance and the recurring PSL comparison debates in Indian cricket fandom.",
-      "comment_joke_hook": "Bro compared the biggest festival in the world with a local gully tournament 💀"
+      "format_hint": "Carousel showing SRH buying Melbourne Renegades vs. traditional local team dynamics",
+      "cricket_angle": "SRH management expanding their empire to the BBL, showing how IPL franchises are taking over global T20 leagues.",
+      "comment_joke_hook": "Bro thinks he's running a multinational tech company instead of an IPL franchise 😭"
     },
     {
-      "trend_name": "Shreyanka Patil's 5 Sixes Record",
-      "category": "cricket",
-      "format_hint": "Side-by-side or transition reel showing the bowler's despair vs Shreyanka's bat swing",
-      "cricket_angle": "Celebrating absolute dominance in women's cricket with the 31-runs-in-an-over masterclass.",
-      "comment_joke_hook": "Bowler wanted to defend the total, ended up defending her life after that over 😭"
-    },
-    {
-      "trend_name": "Year-Ender 'It's Done Bro' Viral One-Liners",
+      "trend_name": "'It's Done Bro' Year-Ender Vibe",
       "category": "meme",
-      "format_hint": "Text-on-screen carousel or reaction reel applying late-year viral quotes to cricket scenarios",
-      "cricket_angle": "Using trending conversational slang to react to unexpected team collapses or trade rumors like Jofra Archer staying put.",
-      "comment_joke_hook": "Management to every trade rumor in 2026: 'It's done bro' 📉"
+      "format_hint": "Reel using the viral 'It's done bro' catchphrase over shocking player auction or dismissal moments",
+      "cricket_angle": "Applying Salman's viral 2026 catchphrase to captains making disastrous bowling changes or losing reviews.",
+      "comment_joke_hook": "When captain takes a DRS review with 0 seconds left: 'It's done bro' 💀"
     },
     {
-      "trend_name": "Loyal to Franchise vs Big Money Offers",
-      "category": "pop_culture",
-      "format_hint": "Point-of-view (POV) reel dramatizing players turning down foreign leagues to stay in the IPL",
-      "cricket_angle": "Jofra Archer's loyalty check to Rajasthan Royals amidst PSL offer rumors.",
-      "comment_joke_hook": "Bro chose peace, loyalty, and the IPL paycheck over side quests 🤝"
+      "trend_name": "PSL vs. IPL Pay & Priority Debate",
+      "category": "cricket",
+      "format_hint": "POV meme format contrasting overseas players choosing IPL stability vs. other league dramas",
+      "cricket_angle": "Jofra Archer shutting down PSL rumors to stay with Rajasthan Royals, highlighting IPL's unmatched pull.",
+      "comment_joke_hook": "Bro said 'Rajasthan my home, paisa waisa baad mein' 🐐"
     },
     {
-      "trend_name": "Protests & Chaos Energy Reels",
+      "trend_name": "He Took Off His Gloves One-Word React",
       "category": "audio_hook",
-      "format_hint": "Fast-paced meme compilation using chaotic news broadcast or protest audio vibes",
-      "cricket_angle": "Simulating the pure chaos of auction day strategies or controversial umpire reviews in the IPL.",
-      "comment_joke_hook": "Me outside BCCI headquarters demanding they ban impact player rule immediately 🛑"
+      "format_hint": "Dramatic slow-mo transition Reel focusing on a wicketkeeper or player removing gear before an intense moment",
+      "cricket_angle": "MS Dhoni or any clutch keeper taking off the gloves when the match goes down to the last ball.",
+      "comment_joke_hook": "Bro really took off his gloves just to send us into cardiac arrest 📈"
+    },
+    {
+      "trend_name": "Pakistan Cricket Priorities Roast",
+      "category": "pop_culture",
+      "format_hint": "Twitter/X screenshot style Reel or text-on-screen post breaking down funny headline reactions",
+      "cricket_angle": "Reacting to media headlines about Pakistan cricket priorities being backwards while obsessed with the IPL.",
+      "comment_joke_hook": "Bro is studying IPL strategies while his own team is having a civil war 😭"
     }
   ]
 }
