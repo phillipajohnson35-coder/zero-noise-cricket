@@ -378,10 +378,11 @@ def produce_remotion_reel(
                 )
                 return out_clip.exists()
 
+            MAX_REEL_CLIPS = 3
             clips_used = 0
             for sc_obj, sc_dict in zip(pkg.scenes, remotion_scenes):
-                if clips_used >= 2:
-                    break  # Cap at max 2 distinct short fallback clips per Reel
+                if clips_used >= MAX_REEL_CLIPS:
+                    break  # Strict v2.0 rule: max 3 distinct short (3-5s) clips per Reel
                 if sc_dict.get("bgDataUri"):
                     continue  # Image already found — images always run first!
                 q_base = (sc_obj.player_query or sc_obj.player_name_tag or "").strip()

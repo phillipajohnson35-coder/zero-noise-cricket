@@ -609,7 +609,8 @@ def _audit_three_scripts(scripts: List[dict], insights_ctx: str, fact_dossier: s
         "  - Real Storytelling, Depth & Comment-Magnet Conclusion (HEAVILY PENALIZE < 4/10 if scenes use vague hype filler, lack concrete verified stats, force a lazy biased take, OR end with a flat generic question instead of synthesizing the key contrast into a specific scenario that compels viewers to comment!)\n"
         "  - CTA Consistency (HEAVILY PENALIZE if the final poll names a player/person never mentioned in Scenes 1-5!)\n"
         "  - 0-2 Second Curiosity Hook & Natural Hinglish Flow\n"
-        "  - Visual Variety (at least 2-3 distinct players/visuals, not the same photo repeated)\n"
+        "  - Fast 2-4s Pacing (HEAVILY PENALIZE < 5/10 if script has fewer than 8 scenes or scenes > 12 words! Must have 8-10 fast scenes of 6-11 words each.)\n"
+        "  - Visual Variety (at least 2-3 distinct players/visuals, real numeric stats on odometers & shot_arc_parabola, not the same photo repeated)\n"
         f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:9000]}\n\n"
         'Return strict JSON: {"winner_index": 0, "scores": [8.6, 9.3, 8.1], "rationale": "..."}'
     )
