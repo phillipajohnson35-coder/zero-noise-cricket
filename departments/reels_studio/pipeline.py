@@ -104,7 +104,7 @@ def produce_remotion_reel(
         f"(archetype={pkg.script_archetype}, seed={pkg.motion_seed})...",
         flush=True,
     )
-    cutout_friendly_types = {"photo_cutout", "podium_cutout_bars", "pixel_mystery_reveal", "silhouette_clue_constellation"}
+    cutout_friendly_types = {"photo_cutout", "podium_cutout_bars", "pixel_mystery_reveal", "silhouette_clue_constellation", "procedural_motion_canvas"}
 
     for idx, scene in enumerate(pkg.scenes):
         bg: Optional[Path] = None
@@ -221,6 +221,7 @@ def produce_remotion_reel(
             "leftPhotoDataUri": "",
             "rightPhotoDataUri": "",
             "clipPath": "",
+            "customMotion": scene.custom_motion or {},
         })
 
     # Second pass: prevent unnecessary jersey silhouettes when we ALREADY verified that player's photo in another scene,
@@ -228,7 +229,7 @@ def produce_remotion_reel(
     _PHOTO_REQUIRED_TYPES = {
         "stamp_polaroid", "poll_end", "dramatic_cutout", "locked_reveal_card",
         "pixel_mystery_reveal", "headline_card", "stat_callout", "vs_split",
-        "silhouette_clue_constellation", "editorial_letterbox",
+        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas",
     }
     for s_idx, sc in enumerate(remotion_scenes):
         if not sc["bgDataUri"]:
@@ -255,6 +256,8 @@ def produce_remotion_reel(
                     "LEGACY", "ERA", "IMPACT", "CONSISTENCY", "STRIKE", "AVERAGE",
                     "RUNS", "WICKET", "TROPH", "TITLE", "OPTION", "SIDE", "NEW ",
                     "ANCHOR", "FINISHER", "PICK", "FACT", "STAT", "RECORD", "FLOP", "LEGEND",
+                    "TACTIC", "HANDLING", "BATTING", "BOWLING", "LEADERSHIP", "X-FACTOR",
+                    "ORDER", "DEATH", "MIDDLE", "OVER", "STYLE", "ARMY", "SUPPORT", "BOTH", "POWER",
                 )
                 if not clean_s or len(clean_s) < 3 or any(w in clean_s.upper() for w in _ABSTRACT_SIDE_WORDS):
                     return None
@@ -380,6 +383,7 @@ def produce_remotion_reel(
         "scriptArchetype": pkg.script_archetype,
         "chapterTabs": pkg.chapter_tabs[:3],
         "motionSeed": pkg.motion_seed,
+        "templateBlueprint": pkg.template_blueprint or {},
         "seoKeywords": pkg.seo_keywords[:4],
         "pollCta": pkg.poll_cta,
         "totalFrames": total_frames,

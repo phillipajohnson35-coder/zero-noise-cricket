@@ -541,6 +541,7 @@ def _draft_three_scripts(
         "        - `odometer_stat_tiles` (mechanical dark digit tiles with optional red strikethrough old->new value; set `stat_badge` or `compare_left_val` -> `compare_right_val`, optional `grid_count`: 2..12 dots)\n"
         "        - `dimming_icon_row` (row of golden trophy icons where qualifying subset stays lit and rest dim out; set `grid_count`: total 5..15, `compare_right_val`: lit count, `stat_badge`: caption)\n"
         "        - `editorial_letterbox` (documentary dark-bar framed archival still photo with slow pan/zoom, gold top micro-label & bold gold bottom stat; set `threshold_label`: date/context, `player_name_tag`: headline, `stat_badge`: giant gold stat)\n"
+        "        - `procedural_motion_canvas` (dynamic custom-built animated graphic tailored to the scene! Set `custom_motion`: {\"motion_kind\": \"shot_arc_parabola|radial_gauge_ring|tension_meter_bar|multi_stat_burst|split_timeline_wipe\", \"primary_value\": \"87%\" or \"148.5\", \"secondary_label\": \"STRIKE RATE\", \"accent_hex\": \"#FACC15\"} + `visual_items`: 2-4 crisp stats)\n"
         "        - Plus classic widgets: `scoreboard`, `timeline`, `trophy_grid`, `vs_split`, `stat_bar`, `photo_cutout`, `photo_polaroid`, `poll_end`.\n"
         "    * `chapter_tabs` (top-level per script): 3 ultra-short chapter tabs shown on the bottom progress bar (e.g. ['01 RECORD', '02 ASLI SACH', '03 VERDICT']), and set each scene's `chapter_index` to 0, 1, or 2.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
@@ -758,7 +759,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         "leaderboard_circle", "balance_scale", "combined_grid_2x2",
         "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll",
         "silhouette_clue_constellation", "playing_xi_grid", "odometer_stat_tiles",
-        "dimming_icon_row", "editorial_letterbox",
+        "dimming_icon_row", "editorial_letterbox", "procedural_motion_canvas",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -808,6 +809,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         round_winner=rw,  # type: ignore
         reveal_locked=bool(raw.get("reveal_locked", False)),
         chapter_index=ch_idx,
+        custom_motion=(raw.get('custom_motion') if isinstance(raw.get('custom_motion'), dict) else {}),
     )
 
 
@@ -873,7 +875,7 @@ def _ensure_min_scenes(
 
 
 
-def _classify_and_verify_topic_freshness(topic: str, summary: str, mode: str) -> Tuple[bool, str]:
+def _classify_and_verify_topic_freshness(topic: str, summary: str, mode: str, fact_dossier: str = "") -> Tuple[bool, str]:
     """
     Classifies a candidate topic as `evergreen` or `news_event`.
     If it is `news_event`, verifies the exact event date via LLM/today's UTC+IST date.
@@ -902,32 +904,95 @@ def _classify_and_verify_topic_freshness(topic: str, summary: str, mode: str) ->
         return True, f"evergreen (history mode)"
 
     prompt = (
-        f"TODAY'S DATE (IST): {today_str}\n"
+        f"TODAY'S EXACT DATE (IST): {today_str}\n"
         f"CANDIDATE TOPIC: {topic}\n"
-        f"CONTEXT/SUMMARY: {summary[:400]}\n\n"
-        "Classify this cricket topic strictly in JSON:\n"
-        "1) `category`: 'evergreen' (timeless history/records/career comparison/mechanics) OR 'news_event' (match result, auction, squad/release/injury update, quote, upcoming/recent event).\n"
-        "2) `event_date`: exact YYYY-MM-DD of when the core event happens/happened if known (or '' if timeless).\n"
-        "3) `days_old`: integer number of days before today that the core event occurred (0 = today, 1 = yesterday, 2 = 2 days ago, negative = upcoming future event, 99 = unknown stale event).\n"
-        "4) `is_fresh`: true ONLY if category=='evergreen' OR (category=='news_event' AND days_old <= 2).\n"
-        "5) `reason`: short 1-line explanation.\n"
-        'Return ONLY JSON: {"category":"...","event_date":"YYYY-MM-DD","days_old":0,"is_fresh":true,"reason":"..."}'
+        f"SCRIPT SUMMARY: {summary[:450]}\n"
+        f"LIVE VERIFIED CRICKET NEWS & DATA DOSSIER:\n{(fact_dossier or 'No live dossier')[:1200]}\n\n"
+        "STRICT TODAY-RELEVANCE & FACT AUDIT (return JSON only):\n"
+        "1) Cross-check the candidate topic against TODAY'S DATE and the LIVE DOSSIER above.\n"
+        "2) `category`: 'evergreen' (timeless history/records/quiz) OR 'news_event' (match, tournament, captaincy debate, auction, squad, quote).\n"
+        "3) `event_date`: exact YYYY-MM-DD of when the core event happened/happens ('' if timeless).\n"
+        "4) `days_old`: integer days before TODAY (0=today, 1=yesterday, 2=2 days ago, negative=upcoming future match/tournament within 30 days, 99=stale/old tournament or months-old debate with no news today).\n"
+        "5) `is_relevant_today`: true ONLY if (a) event happened within last 2 days (0<=days_old<=2) and appears in current cricket news, OR (b) it is an upcoming match/tournament within the next 30 days. Set false for old tournaments (e.g., a World Cup from months ago) or stale captaincy debates with zero news today!\n"
+        "6) `reason`: short 1-line explanation.\n"
+        'Return ONLY JSON: {"category":"...","event_date":"YYYY-MM-DD","days_old":0,"is_relevant_today":true,"reason":"..."}'
     )
     try:
-        raw = generate_json(prompt, task_name="reel_topic_date_gate")
-        obj = json.loads(raw) if isinstance(raw, str) else (raw or {})
+        obj = _as_dict(call_json(prompt, role="editorial"))
         cat = str(obj.get("category", "news_event")).lower()
-        days_old = int(obj.get("days_old", 0))
+        days_old = int(obj.get("days_old", 99))
         ev_date = str(obj.get("event_date", ""))
+        rel_today = bool(obj.get("is_relevant_today", False))
         reason = str(obj.get("reason", ""))
-        if cat == "evergreen":
+        if cat == "evergreen" and rel_today:
             return True, f"evergreen ({reason})"
-        if days_old > 2:
-            return False, f"STALE news_event ({ev_date or 'unknown date'}, {days_old}d old > 2d limit: {reason})"
-        return True, f"fresh news_event ({ev_date or today_str}, {days_old}d old)"
+        if not rel_today or days_old > 2:
+            return False, f"STALE / NOT RELEVANT TODAY ({ev_date or 'old event'}, {days_old}d old: {reason})"
+        return True, f"verified relevant today ({ev_date or today_str}, {days_old}d old: {reason})"
     except Exception as exc:
-        # Fail-safe: don't block valid RSS news if the gate call has a transient error
-        return True, f"gate_bypass ({type(exc).__name__})"
+        print(f"[REEL] Date-relevance gate error ({type(exc).__name__}: {exc}) — pivoting to evergreen for safety.", flush=True)
+        return False, f"gate_error_safe_pivot ({type(exc).__name__})"
+
+
+
+def _generate_dynamic_template_blueprint(
+    topic: str,
+    mode: str,
+    archetype: str,
+    theme_accent: str,
+    motion_seed: int,
+) -> Dict[str, Any]:
+    """v2.0 Dynamic Template Creation System:
+    Synthesizes a fresh, non-repeating visual template blueprint per Reel so consecutive videos
+    never share the same palette, background pattern, card geometry, or motion choreography."""
+    import random as _rt
+
+    PALETTE_WORLDS = [
+        {"id": "team_light_flip", "bg_primary": "#F8FAFC", "bg_alt": "#0B2559", "surface": "#FFFFFF", "text_primary": "#0F172A", "accent": "#DC2626", "light_beats": True},
+        {"id": "royal_stadium_blue", "bg_primary": "#0A1E5E", "bg_alt": "#071440", "surface": "#102A7A", "text_primary": "#FFFFFF", "accent": "#FACC15", "light_beats": False},
+        {"id": "editorial_noir_gold", "bg_primary": "#050608", "bg_alt": "#111318", "surface": "#0F172A", "text_primary": "#FFFFFF", "accent": "#EAB308", "light_beats": False},
+        {"id": "cricket_turf_emerald", "bg_primary": "#04261C", "bg_alt": "#063729", "surface": "#0B3D2E", "text_primary": "#FFFFFF", "accent": "#4ADE80", "light_beats": False},
+        {"id": "sunset_ipl_crimson", "bg_primary": "#1C0812", "bg_alt": "#2B0C1B", "surface": "#361124", "text_primary": "#FFFFFF", "accent": "#FB923C", "light_beats": False},
+        {"id": "newspaper_cream_ink", "bg_primary": "#F4EFE6", "bg_alt": "#171717", "surface": "#FFFFFF", "text_primary": "#111111", "accent": "#B91C1C", "light_beats": True},
+        {"id": "cyber_broadcast_cyan", "bg_primary": "#07111F", "bg_alt": "#0D1B2E", "surface": "#11243D", "text_primary": "#FFFFFF", "accent": "#38BDF8", "light_beats": False},
+        {"id": "vintage_sepia_archive", "bg_primary": "#1C1610", "bg_alt": "#292017", "surface": "#2E241A", "text_primary": "#FEF3C7", "accent": "#F59E0B", "light_beats": False},
+    ]
+    PATTERNS = ["diagonal_stripes", "stadium_skyline", "halftone_dots", "speed_lines", "pitch_contours", "spotlight_cones", "corkboard_grid", "clean_minimal"]
+    CARD_STYLES = ["sharp_editorial", "glass_neon", "polaroid_tape", "pill_broadcast", "brutalist_shadow"]
+    CHOREOGRAPHIES = ["kinetic_slam", "smooth_slide", "elastic_pop", "flip_reveal", "zoom_drift"]
+
+    recent_bp = read_json("used_template_blueprints.json", [])
+    if not isinstance(recent_bp, list):
+        recent_bp = []
+    recent_pals = {str(x.get("palette_id", "")) for x in recent_bp[-3:] if isinstance(x, dict)}
+    recent_pats = {str(x.get("pattern", "")) for x in recent_bp[-3:] if isinstance(x, dict)}
+
+    avail_pals = [p for p in PALETTE_WORLDS if p["id"] not in recent_pals] or PALETTE_WORLDS
+    avail_pats = [pt for pt in PATTERNS if pt not in recent_pats] or PATTERNS
+
+    rng = _rt.Random(motion_seed)
+    pal = rng.choice(avail_pals)
+    pat = rng.choice(avail_pats)
+    card_style = rng.choice(CARD_STYLES)
+    choreo = rng.choice(CHOREOGRAPHIES)
+
+    blueprint = {
+        "palette_id": pal["id"],
+        "bg_primary": pal["bg_primary"],
+        "bg_alt": pal["bg_alt"],
+        "surface": pal["surface"],
+        "text_primary": pal["text_primary"],
+        "accent": pal["accent"] or theme_accent or "#F5B800",
+        "light_beats": bool(pal["light_beats"]),
+        "pattern": pat,
+        "card_style": card_style,
+        "choreography": choreo,
+        "seed": motion_seed,
+    }
+    recent_bp.append({"palette_id": pal["id"], "pattern": pat, "card_style": card_style})
+    write_json("used_template_blueprints.json", recent_bp[-12:])
+    print(f"[REEL] Dynamic Template created: palette={pal['id']}, pattern={pat}, card={card_style}, motion={choreo}", flush=True)
+    return blueprint
 
 
 def produce_reel_script_package(
@@ -1009,6 +1074,7 @@ def produce_reel_script_package(
             str(chosen.get("topic", topic_brief)),
             " ".join(s.get("narration", "") for s in chosen.get("scenes", [])),
             mode,
+            fact_dossier=fact_dossier,
         )
         print(f"[REEL] Date-freshness gate: {fresh_note}", flush=True)
         if not ok_fresh:
@@ -1097,6 +1163,9 @@ def produce_reel_script_package(
 
     seed_basis = f"{chosen.get('topic', '')}|{datetime.now(timezone.utc).isoformat()}"
     motion_seed = int(hashlib.md5(seed_basis.encode("utf-8")).hexdigest()[:6], 16) % 999999
+    template_blueprint = _generate_dynamic_template_blueprint(
+        str(chosen.get('topic', '')), mode, script_archetype, str(chosen.get('theme_accent', '#F5B800')), motion_seed
+    )
 
     return ReelScriptPackage(
         mode=mode,
@@ -1122,6 +1191,7 @@ def produce_reel_script_package(
         seo_keywords=seo_keywords,
         poll_cta=poll_cta,
         script_score=win_score,
+        template_blueprint=template_blueprint,
         trend_used=str(chosen.get("trend_used", "")),
     )
 
