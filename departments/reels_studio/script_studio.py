@@ -182,14 +182,14 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
         "  1) COMPETITOR OUTLIER RE-ANGLE (if a strong outlier pattern is listed below, adapt it fresh with better stats!)\n"
         "  2) UNTOLD CRICKET MYSTERY / CONSPIRACY (e.g., '2011 WC Final Double Toss', 'Gambhir/Sehwag vs Dhoni', 'Why Pak Players Left IPL', 'Rohit's IPL Hat-Trick')\n"
         "  3) COMEBACK / UNDERDOG STORY (e.g., 'Ban se ₹6 Crore tak ka safar', 'Dropped to Legend')\n"
-        "  4) BEST PLAYING XI FROM SQUAD FOR UPCOMING TOURNAMENT/SERIES (e.g., 'Best Playing XI for Champions Trophy / T20 World Cup / IPL 2027 — Who Gets Dropped?')\n"        "  5) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n\n"        f"FOCUS ANGLE FOR THIS RUN (prioritize this angle if provided): {focus_angle or 'Auto-select best non-repeating viral angle'}\n\n"
+        "  4) BEST PLAYING XI FROM SQUAD FOR UPCOMING TOURNAMENT/SERIES (e.g., 'Best Playing XI for Champions Trophy / T20 World Cup / IPL 2027 — Who Gets Dropped?')\n"        "  5) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n""  6) 3-HINT FACELESS GUESS-THE-PLAYER QUIZ (3 pts / 2 pts / 1 pt escalating stat clues -> mystery reveal).\n""  7) #4 TO #1 RANKED COUNTDOWN STORY (e.g., net bowlers who became IPL stars, wild comebacks, forgotten debuts).\n\n"        f"FOCUS ANGLE FOR THIS RUN (prioritize this angle if provided): {focus_angle or 'Auto-select best non-repeating viral angle'}\n\n"
         f"{competitor_ctx}\n\n"
         f"OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
         f"LIVE CRICKET FAN DEBATES:\n{viral_buzz}\n\n"
         f"{_build_format_rotation_rule()}\n\n"
         f"RECENTLY COVERED (DO NOT REPEAT):\n{recent_block}\n\n"
         'Return strict JSON: {"topic": "punchy curiosity title", '
-        '"format_type": "competitor_reangle|untold_mystery|comeback_story|vs_debate", '
+        '"format_type": "competitor_reangle|untold_mystery|comeback_story|vs_debate|three_hint_quiz|countdown_4_to_1", '
         '"competitor_inspiration": "@handle or empty string", '
         '"visual_subject": "exact cricket player(s) + jersey for verified photo search", '
         '"seo_keywords": ["Exact Player", "Team", "Tournament/Format", "Indian Cricket"], '
@@ -502,6 +502,12 @@ def _draft_three_scripts(
         "  C) `deadpan_sarcasm`: Reverse-psychology / ironic deadpan tribute ('Ye toh bilkul average player tha... bas 3 world records tod diye', uses `stamp_polaroid`, `scoreboard`, `dot_matrix_counter`, voice_pacing='documentary_slow').\n"
         "  D) `over_by_over_story`: Ball-by-ball / auction-by-auction chronological storytime (uses `timeline`, `bidding_bar_break`, `balance_scale`, voice_pacing='high_energy').\n"
         "  E) `strawman_flip`: 'Log bolte hain X... par asli numbers dekho' / Round-by-Round technical breakdown (uses `round_battle_card`, `podium_cutout_bars`, `trophy_grid`, voice_pacing='documentary_slow' or 'balanced').\n"
+        "  F) `three_hint_quiz`: Faceless 3-Hint Guess-The-Player Quiz (3 pts / 2 pts / 1 pt escalating verified clues -> silhouette reveal! Uses `silhouette_clue_constellation`, `dimming_icon_row`, `pixel_mystery_reveal`, voice_pacing='metronomic_ladder').\n"
+        "  G) `countdown_4_to_1`: Ranked #4 -> #3 -> #2 -> #1 tension-building countdown (e.g., net bowlers turned IPL stars, forgotten debuts, wild bargains! Uses `leaderboard_circle`, `editorial_letterbox`, `odometer_stat_tiles`, voice_pacing='high_energy').\n"
+        "REAL CAST & MICRO-STAT RULE (STORYTELLING UPGRADE — MANDATORY FOR NON-QUIZ SCRIPTS!):\n"
+        "  * Name at least 2 REAL secondary supporting figures alongside the hero (captains, coaches, bowlers, opponents, selectors — e.g. Ashish Nehra, Stuart Broad, Harbhajan Singh, VVS Laxman).\n"
+        "  * Include EXACT micro-stats instead of vague hype: specific dates, overs, auction prices, innings totals, return margins, wickets/runs.\n"
+        "  * Close non-quiz stories with a crisp full-circle or ironic payoff tying the final line back to the opening hook.\n"
         "NATURAL INDIAN GEN-Z HINGLISH SLANG & CADENCE (FACELESS CREATOR VOICE):\n"
         "  * Speak like a sharp, street-smart Indian cricket creator — naturally weave in words like 'Toh bhai', 'yaar', 'akela', 'hatthe le lena', 'lapetna', 'thoka hai', 'shatir', 'kifayati', 'khaatma', 'badla poora', and occasional hype phrases like 'fattne wali hai' when the moment genuinely earns it. STRICTLY ZERO abusive words or direct gaalis.\n"
         "  * In `spoken_tts`, place '...' right before a big stat reveal or twist so the voiceover pauses naturally for suspense!\n"
@@ -530,6 +536,11 @@ def _draft_three_scripts(
         "        - `pixel_mystery_reveal` (blurred mystery face unblurs mid-scene with spotlight + confetti; set `player_query` + `stat_badge`)\n"
         "        - `podium_cutout_bars` (3 rising vertical podium bars #2/#1/#3; set `visual_items`: 3 items like 'KOHLI 973', 'GILL 890', 'BUTTLER 863')\n"
         "        - `comment_bubble_poll` (final scene: floating fan debate bubbles + comment bar; set `visual_items`: 2-3 short fan takes)\n"
+        "        - `silhouette_clue_constellation` (glowing mystery silhouette surrounded by 6 clue tiles 3-left/3-right -> photo & nickname reveal; set `visual_items`: up to 6 short clues, `player_name_tag`, `badge_tag`: nickname, `reveal_locked`: true/false)\n"
+        "        - `playing_xi_grid` (numbered 3x4 Playing XI/XII grid popping players in with overseas `✈` tag & `/` split-slots; set `grid_count`: 11 or 12, `visual_items`: player strings like '1. ROHIT (C)', '2. RICKELTON (OS)')\n"
+        "        - `odometer_stat_tiles` (mechanical dark digit tiles with optional red strikethrough old->new value; set `stat_badge` or `compare_left_val` -> `compare_right_val`, optional `grid_count`: 2..12 dots)\n"
+        "        - `dimming_icon_row` (row of golden trophy icons where qualifying subset stays lit and rest dim out; set `grid_count`: total 5..15, `compare_right_val`: lit count, `stat_badge`: caption)\n"
+        "        - `editorial_letterbox` (documentary dark-bar framed archival still photo with slow pan/zoom, gold top micro-label & bold gold bottom stat; set `threshold_label`: date/context, `player_name_tag`: headline, `stat_badge`: giant gold stat)\n"
         "        - Plus classic widgets: `scoreboard`, `timeline`, `trophy_grid`, `vs_split`, `stat_bar`, `photo_cutout`, `photo_polaroid`, `poll_end`.\n"
         "    * `chapter_tabs` (top-level per script): 3 ultra-short chapter tabs shown on the bottom progress bar (e.g. ['01 RECORD', '02 ASLI SACH', '03 VERDICT']), and set each scene's `chapter_index` to 0, 1, or 2.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
@@ -549,7 +560,7 @@ def _draft_three_scripts(
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
         '"caption_style": "pill_red|bold_yellow", '
         '"bgm_mood": "hype|suspense|debate|triumph", '
-        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|standard_explainer", '
+        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|three_hint_quiz|countdown_4_to_1|standard_explainer", '
         '"voice_pacing": "documentary_slow|metronomic_ladder|high_energy|balanced", '
         '"chapter_tabs": ["01 HOOK", "02 REAL STATS", "03 VERDICT"], '
         '"seo_keywords": ["Virat Kohli", "Indian Cricket", "IPL 2027"], '
@@ -746,6 +757,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         "bidding_bar_break", "stamp_polaroid", "checklist_card",
         "leaderboard_circle", "balance_scale", "combined_grid_2x2",
         "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll",
+        "silhouette_clue_constellation", "playing_xi_grid", "odometer_stat_tiles",
+        "dimming_icon_row", "editorial_letterbox",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -756,7 +769,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     narr = str(raw.get("narration", "")).strip() or "Cricket fans ke liye ek bada twist!"
     ost = str(raw.get("on_screen_text", "")).strip() or "BIG CRICKET TWIST"
     raw_items = raw.get("visual_items", [])
-    vis_items = [str(x).strip()[:44] for x in raw_items if str(x).strip()][:6] if isinstance(raw_items, list) else []
+    vis_items = [str(x).strip()[:44] for x in raw_items if str(x).strip()][:12] if isinstance(raw_items, list) else []
     try:
         grid_count = max(0, min(40, int(raw.get("grid_count", 0) or 0)))
     except (TypeError, ValueError):
@@ -943,9 +956,9 @@ def produce_reel_script_package(
     if mode == "live_explainer":
         import random as _rand
         roll = _rand.random()
-        if roll < 0.35:
+        if roll < 0.15:
             chosen_pillar = "fresh_news"
-        elif roll < 0.65:
+        elif roll < 0.55:
             chosen_pillar = "upcoming_milestone"
             mode = "evergreen_history"
         else:
@@ -968,6 +981,8 @@ def produce_reel_script_package(
         "unforgettable international debut story",
         "hidden cricket rule or tactical mystery explained",
         "classic match over-by-over turning point from cricket history",
+        "3-hint faceless guess-the-player cricket quiz (3 pts / 2 pts / 1 pt escalating stat clues)",
+        "#4 to #1 ranked countdown of underrated cricket stories (net bowlers turned stars, wild bargains, comebacks)",
     ]
     _focus_angle = _r_ang.choice(_future_angles) if chosen_pillar == "upcoming_milestone" else _r_ang.choice(_past_angles)
     if mode == "evergreen_history":
@@ -1054,6 +1069,7 @@ def produce_reel_script_package(
     valid_archetypes = {
         "standard_explainer", "four_vs_one_mystery", "stat_ladder_reveal",
         "deadpan_sarcasm", "over_by_over_story", "strawman_flip",
+        "three_hint_quiz", "countdown_4_to_1",
     }
     script_archetype = str(chosen.get("script_archetype", "standard_explainer")).strip()
     if script_archetype not in valid_archetypes:
@@ -1065,6 +1081,8 @@ def produce_reel_script_package(
         "four_vs_one_mystery": "metronomic_ladder",
         "stat_ladder_reveal": "metronomic_ladder",
         "over_by_over_story": "high_energy",
+        "three_hint_quiz": "metronomic_ladder",
+        "countdown_4_to_1": "high_energy",
         "standard_explainer": "balanced",
     }
     valid_pacings = {"documentary_slow", "metronomic_ladder", "high_energy", "balanced"}

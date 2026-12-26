@@ -411,6 +411,95 @@ def _generate_transition_sfx(out_wav: Path) -> bool:
         return False
 
 
+
+def _normalize_voice_ref_url(raw_url: str) -> str:
+    """Converts Google Drive / Dropbox share links into direct-download URLs."""
+    url = (raw_url or "").strip()
+    if not url:
+        return ""
+    m = re.search(r"drive\.google\.com/file/d/([A-Za-z0-9_-]+)", url)
+    if m:
+        return f"https://drive.google.com/uc?export=download&id={m.group(1)}"
+    m2 = re.search(r"drive\.google\.com/open\?id=([A-Za-z0-9_-]+)", url)
+    if m2:
+        return f"https://drive.google.com/uc?export=download&id={m2.group(1)}"
+    if "dropbox.com" in url and "dl=0" in url:
+        return url.replace("dl=0", "dl=1")
+    return url
+
+
+def _prepare_xtts_reference_wav(work_dir: Path) -> Optional[Path]:
+    """Downloads the private VOICE_REF_URL sample (MP3/M4A/WAV) to a temp folder and converts
+    it to clean mono 22.05kHz PCM WAV for Coqui XTTS-v2 voice cloning."""
+    raw_url = os.environ.get("VOICE_REF_URL", "").strip()
+    if not raw_url:
+        return None
+    dl_url = _normalize_voice_ref_url(raw_url)
+    raw_file = work_dir / "_tmp_voice_ref_raw"
+    ref_wav = work_dir / "_tmp_voice_ref_22k.wav"
+    try:
+        r = requests.get(dl_url, timeout=25, allow_redirects=True)
+        if r.status_code != 200 or len(r.content) < 4000:
+            print(f"[REEL] VOICE_REF_URL download failed (status={r.status_code}, bytes={len(r.content)})", flush=True)
+            return None
+        # Guard against HTML error/virus-scan pages
+        if r.content[:64].lstrip().startswith((b"<!DOCTYPE", b"<html", b"<HTML")):
+            print("[REEL] VOICE_REF_URL returned HTML instead of audio — check direct download link.", flush=True)
+            return None
+        raw_file.write_bytes(r.content)
+        conv = subprocess.run(
+            ["ffmpeg", "-y", "-i", str(raw_file), "-ac", "1", "-ar", "22050", "-t", "28", str(ref_wav)],
+            capture_output=True,
+            timeout=30,
+        )
+        raw_file.unlink(missing_ok=True)
+        if conv.returncode == 0 and ref_wav.exists() and ref_wav.stat().st_size > 4000:
+            return ref_wav
+    except Exception as exc:
+        print(f"[REEL] VOICE_REF_URL prep skipped ({type(exc).__name__}): {exc}", flush=True)
+    return None
+
+
+def _synth_xtts_voice_clone(
+    text: str,
+    out_mp3: Path,
+    ref_wav: Optional[Path],
+    tts_state: Dict[str, object],
+) -> bool:
+    """Tier 0 ₹0/month open-source Coqui XTTS-v2 voice clone (runs only when VOICE_REF_URL is set)."""
+    if not ref_wav or not ref_wav.exists() or tts_state.get("xtts_disabled"):
+        return False
+    try:
+        os.environ.setdefault("COQUI_TOS_AGREED", "1")
+        model = tts_state.get("_xtts_model")
+        if model is None:
+            from TTS.api import TTS  # type: ignore
+            print("[REEL] Loading Coqui XTTS-v2 voice clone model...", flush=True)
+            model = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=False)
+            tts_state["_xtts_model"] = model
+        tmp_wav = out_mp3.with_suffix(".xtts.wav")
+        model.tts_to_file(
+            text=text,
+            speaker_wav=str(ref_wav),
+            language="hi",
+            file_path=str(tmp_wav),
+        )
+        if not tmp_wav.exists() or tmp_wav.stat().st_size < 1000:
+            return False
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(tmp_wav), "-ar", "44100", "-ac", "2", "-b:a", "192k", str(out_mp3)],
+            check=True,
+            capture_output=True,
+            timeout=30,
+        )
+        tmp_wav.unlink(missing_ok=True)
+        return out_mp3.exists() and out_mp3.stat().st_size > 1000
+    except Exception as exc:
+        print(f"[REEL] XTTS-v2 unavailable ({type(exc).__name__}: {exc}) — falling back to Gemini/Edge TTS.", flush=True)
+        tts_state["xtts_disabled"] = True
+        return False
+
+
 def produce_mastered_voiceover(
     scenes: List[ReelScene],
     work_dir: Path,
@@ -439,13 +528,17 @@ def produce_mastered_voiceover(
 
     locked_model: List[str] = []
     tts_state: Dict[str, object] = {}
+    voice_ref_wav = _prepare_xtts_reference_wav(work_dir)
     for idx, scene in enumerate(scenes):
         spoken = prepare_tts_text(scene)
         mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
         print(f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)}...", flush=True)
 
         ok = False
-        if _synth_gemini_native_tts(
+        if _synth_xtts_voice_clone(spoken, mp3_path, voice_ref_wav, tts_state):
+            ok = True
+            engine_used = "coqui-xtts-v2 (custom voice clone)"
+        elif _synth_gemini_native_tts(
             spoken,
             mp3_path,
             mood=bgm_mood,
@@ -470,6 +563,8 @@ def produce_mastered_voiceover(
 
         scene_mp3s.append(mp3_path)
 
+    if voice_ref_wav and voice_ref_wav.exists():
+        voice_ref_wav.unlink(missing_ok=True)
     print(
         f"[REEL] Voiceover synthesized {len(scenes)} Hinglish scenes via {engine_used} "
         f"(pacing={voice_pacing}, archetype={script_archetype})",

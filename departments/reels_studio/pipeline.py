@@ -14,6 +14,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -67,10 +68,24 @@ def produce_remotion_reel(
             return " ".join(q_words[:2]).upper()[:22]
         return (t or "CRICKET").upper()[:22]
 
+    def _norm_player_key(name: str) -> str:
+        cleaned = re.sub(r"[^a-z0-9 ]+", " ", (name or "").lower())
+        stop = {"india", "indian", "cricket", "cricketer", "team", "player", "ipl", "odi", "test", "t20", "jersey", "batting", "bowling", "captain", "match", "action", "portrait", "debut"}
+        toks = [t for t in cleaned.split() if len(t) >= 2 and t not in stop]
+        return " ".join(toks[:3]).strip()
+
     def _find_cached_photo(name_hint: str, cache: dict) -> Optional[Path]:
-        low = (name_hint or "").lower()
-        for tok, path in cache.items():
-            if len(tok) >= 4 and tok in low:
+        key = _norm_player_key(name_hint)
+        if not key:
+            return None
+        if key in cache:
+            return cache[key]
+        # Only match a multi-word cached player name if ALL its words appear in name_hint
+        # (prevents 'mohit sharma' from ever matching 'rohit sharma' on shared surname 'sharma'!)
+        hint_words = set(key.split())
+        for cached_key, path in cache.items():
+            c_words = cached_key.split()
+            if len(c_words) >= 2 and all(w in hint_words for w in c_words):
                 return path
         return None
 
@@ -89,7 +104,7 @@ def produce_remotion_reel(
         f"(archetype={pkg.script_archetype}, seed={pkg.motion_seed})...",
         flush=True,
     )
-    cutout_friendly_types = {"photo_cutout", "podium_cutout_bars", "pixel_mystery_reveal"}
+    cutout_friendly_types = {"photo_cutout", "podium_cutout_bars", "pixel_mystery_reveal", "silhouette_clue_constellation"}
 
     for idx, scene in enumerate(pkg.scenes):
         bg: Optional[Path] = None
@@ -138,13 +153,25 @@ def produce_remotion_reel(
                 jersey_context=varied_jersey,
                 action_photo_type=ActionPhotoType.MATCH_ACTION,
             )
+            _action_first_types = {"editorial_letterbox", "photo_frame", "stamp_polaroid", "timeline", "photo_cutout"}
             bg = download_verified_photo(
                 pseudo,
                 work_dir / f"s{scene.scene_number}",
                 strict_cricket_only=True,
                 verify_vision=True,
                 exclude_urls=used_photo_urls,
+                prefer_action_sources=(scene.visual_type in _action_first_types),
             )
+            if bg is None:
+                # Broad Google/Bing/YouTube fallback (still blocks stock/watermark/tourism domains + runs vision check)
+                bg = download_verified_photo(
+                    pseudo,
+                    work_dir / f"s{scene.scene_number}",
+                    strict_cricket_only=False,
+                    verify_vision=True,
+                    exclude_urls=used_photo_urls,
+                    prefer_action_sources=True,
+                )
             if bg and bg.exists():
                 fhash = hashlib.md5(bg.read_bytes()).hexdigest()
                 if fhash not in used_photo_hashes:
@@ -154,9 +181,9 @@ def produce_remotion_reel(
                 # Only cache photo under single-player names (NEVER cache a combined 'A & B' label under both players!)
                 is_combined_label = any(sep in f" {query_name.upper()} " for sep in (" VS ", " & ", " AND "))
                 if not is_combined_label:
-                    for tok in clean_lbl.lower().split():
-                        if len(tok) >= 4 and tok not in ("india", "cricket", "team", "player", "ipl"):
-                            player_photo_cache.setdefault(tok, bg)
+                    pk = _norm_player_key(clean_lbl) or _norm_player_key(single_query)
+                    if pk:
+                        player_photo_cache.setdefault(pk, bg)
                 if idx == 0 or scene.visual_type in cutout_friendly_types or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
@@ -193,6 +220,7 @@ def produce_remotion_reel(
             "cutoutDataUri": _to_data_uri(cut),
             "leftPhotoDataUri": "",
             "rightPhotoDataUri": "",
+            "clipPath": "",
         })
 
     # Second pass: prevent unnecessary jersey silhouettes when we ALREADY verified that player's photo in another scene,
@@ -200,6 +228,7 @@ def produce_remotion_reel(
     _PHOTO_REQUIRED_TYPES = {
         "stamp_polaroid", "poll_end", "dramatic_cutout", "locked_reveal_card",
         "pixel_mystery_reveal", "headline_card", "stat_callout", "vs_split",
+        "silhouette_clue_constellation", "editorial_letterbox",
     }
     for s_idx, sc in enumerate(remotion_scenes):
         if not sc["bgDataUri"]:
@@ -219,7 +248,15 @@ def produce_remotion_reel(
         if sc["compareLeft"] or sc["compareRight"]:
             def _fetch_side_photo(side_name: str, tag: str) -> Optional[Path]:
                 clean_s = (side_name or "").strip()
-                if not clean_s or clean_s.upper() in ("OPTION A", "OPTION B", "SIDE A", "SIDE B", "SHORTCUTS", "DOMESTIC GRIND", "GRIND", "ANCHOR", "FINISHER") or any(w in clean_s.upper() for w in ("PURSE", "SHORTCUT", "GRIND", "TEMPERAMENT", "STRATEGY", "CORE", "PACE", "CAPTAIN")):
+                _ABSTRACT_SIDE_WORDS = (
+                    "PURSE", "SHORTCUT", "GRIND", "TEMPERAMENT", "STRATEGY", "CORE", "PACE",
+                    "CAPTAIN", "MATCHES", "CONVERSION", "EXPERIENCE", "FITNESS", "FORM",
+                    "PHASE", "TRANSITION", "YOUNG", "VETERAN", "LOYALTY", "FUTURE",
+                    "LEGACY", "ERA", "IMPACT", "CONSISTENCY", "STRIKE", "AVERAGE",
+                    "RUNS", "WICKET", "TROPH", "TITLE", "OPTION", "SIDE", "NEW ",
+                    "ANCHOR", "FINISHER", "PICK", "FACT", "STAT", "RECORD", "FLOP", "LEGEND",
+                )
+                if not clean_s or len(clean_s) < 3 or any(w in clean_s.upper() for w in _ABSTRACT_SIDE_WORDS):
                     return None
                 cached_p = _find_cached_photo(clean_s, player_photo_cache)
                 if cached_p and cached_p.exists():
@@ -241,6 +278,14 @@ def produce_remotion_reel(
                     strict_cricket_only=True,
                     verify_vision=True,
                     exclude_urls=used_photo_urls,
+                    prefer_action_sources=True,
+                ) or download_verified_photo(
+                    side_story,
+                    work_dir / f"s{sc['sceneNumber']}_{tag}",
+                    strict_cricket_only=False,
+                    verify_vision=True,
+                    exclude_urls=used_photo_urls,
+                    prefer_action_sources=True,
                 )
                 if fetched and fetched.exists():
                     fhash = hashlib.md5(fetched.read_bytes()).hexdigest()
@@ -248,9 +293,9 @@ def produce_remotion_reel(
                         used_photo_hashes.add(fhash)
                         verified_photos.append(fetched)
                         verified_photo_labels.append(clean_s.upper()[:22])
-                    for tok in clean_s.lower().split():
-                        if len(tok) >= 4 and tok not in ("india", "cricket", "team", "player", "ipl"):
-                            player_photo_cache.setdefault(tok, fetched)
+                    pk2 = _norm_player_key(clean_s)
+                    if pk2:
+                        player_photo_cache.setdefault(pk2, fetched)
                     return fetched
                 return None
 
@@ -260,6 +305,68 @@ def produce_remotion_reel(
                 sc["leftPhotoDataUri"] = _to_data_uri(lp)
             if rp and (not lp or rp.resolve() != lp.resolve()):
                 sc["rightPhotoDataUri"] = _to_data_uri(rp)
+
+    # Clip fallback (ONLY when no real image was found for a scene):
+    # Images always run first. If a scene still has no image, fetch 1 real main-moment clip via clip_scout.py,
+    # hard-trim it to strictly <= 4.5s (inside the 3-5s cap, muted), and extract a crisp keyframe still.
+    if os.environ.get("ZNC_ENABLE_REEL_YT_CLIPS", "1").strip() != "0":
+        try:
+            def _trim_clip_max_5s(src_clip: Path, out_clip: Path, out_still: Path, max_sec: float = 4.5) -> bool:
+                dur = 0.0
+                try:
+                    pr = subprocess.run(
+                        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(src_clip)],
+                        capture_output=True, text=True, timeout=10,
+                    )
+                    if pr.returncode == 0:
+                        dur = float((pr.stdout or "0").strip() or 0)
+                except Exception:
+                    dur = 0.0
+                # Skip tiny intro slate if clip is longer than 7s so we capture the main moment
+                start_sec = 1.5 if dur > 7.5 else (0.5 if dur > 5.5 else 0.0)
+                clip_len = min(max_sec, max(3.0, dur - start_sec)) if dur > 0 else max_sec
+                tr = subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-ss", f"{start_sec:.2f}", "-i", str(src_clip),
+                        "-t", f"{clip_len:.2f}", "-an",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "24",
+                        str(out_clip),
+                    ],
+                    capture_output=True, timeout=45,
+                )
+                if tr.returncode != 0 or not out_clip.exists():
+                    return False
+                still_at = max(0.2, clip_len * 0.45)
+                subprocess.run(
+                    ["ffmpeg", "-y", "-ss", f"{still_at:.2f}", "-i", str(out_clip), "-vframes", "1", "-q:v", "2", str(out_still)],
+                    capture_output=True, timeout=15,
+                )
+                return out_clip.exists()
+
+            for sc_obj, sc_dict in zip(pkg.scenes, remotion_scenes):
+                if sc_dict.get("bgDataUri"):
+                    continue  # Image already found — never replace an image with a clip!
+                q_base = (sc_obj.player_query or sc_obj.player_name_tag or "").strip()
+                if not q_base or q_base.upper() in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
+                    continue
+                from departments.hype_studio.clip_scout import download_verified_clip
+                clip_dir = work_dir / f"s{sc_obj.scene_number}_clip"
+                raw_clip = download_verified_clip(
+                    [f"{q_base} main moment cricket highlight", f"{q_base} iconic cricket moment"],
+                    sc_obj.player_name_tag or q_base,
+                    "evergreen",
+                    clip_dir,
+                )
+                if raw_clip and raw_clip.exists():
+                    trimmed = clip_dir / f"s{sc_obj.scene_number}_moment_max5s.mp4"
+                    still = clip_dir / f"s{sc_obj.scene_number}_moment_frame.jpg"
+                    if _trim_clip_max_5s(raw_clip, trimmed, still, max_sec=4.5):
+                        sc_dict["clipPath"] = str(trimmed)
+                        if still.exists():
+                            sc_dict["bgDataUri"] = _to_data_uri(still)
+                        break  # Cap at 1 short fallback clip per Reel
+        except Exception:
+            pass
 
     # Write Remotion input props JSON
     fps = 30
