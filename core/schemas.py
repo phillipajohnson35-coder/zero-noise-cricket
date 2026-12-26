@@ -180,7 +180,6 @@ class CopyPackage(BaseModel):
     caption: str = Field(..., min_length=40, max_length=1800)
     hashtags: List[str] = Field(default_factory=list)
     headline_score: float = Field(default=8.0, ge=0.0, le=10.0)
-    template_blueprint: Dict[str, Any] = Field(default_factory=dict)
     trend_used: str = ""
 
 
@@ -315,6 +314,7 @@ class ReelScriptPackage(BaseModel):
     seo_keywords: List[str] = Field(default_factory=list)
     poll_cta: str = ""
     script_score: float = Field(default=8.0, ge=0.0, le=10.0)
+    template_blueprint: Dict[str, Any] = Field(default_factory=dict)
     trend_used: str = ""
 
 
