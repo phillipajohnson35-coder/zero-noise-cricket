@@ -362,6 +362,13 @@ def _is_color_and_high_res(img: Image.Image, min_w: int = 420, min_h: int = 320)
     avg_sat = ImageStat.Stat(hsv).mean[1]
     if avg_sat < 12.0:
         return False, f"grayscale_or_archival (sat={avg_sat:.1f})"
+    # Reject phone/Shorts screenshots with thick black side pillarboxes (>18% pitch-black on left & right)
+    gray = img.convert("L").resize((100, 100))
+    px = list(gray.getdata())
+    left_dark = sum(1 for y in range(100) for x in range(18) if px[y * 100 + x] < 14) / (100 * 18)
+    right_dark = sum(1 for y in range(100) for x in range(82, 100) if px[y * 100 + x] < 14) / (100 * 18)
+    if left_dark > 0.85 and right_dark > 0.85:
+        return False, "black_pillarbox_screenshot"
     return True, "ok"
 
 
@@ -375,10 +382,12 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "") -
             f"EXPECTED SUBJECT: {subject_hint or 'cricket player or cricket match'}\n"
             "Return strict JSON: {\"is_cricket_photo\": true/false, \"reason\": \"short 5-word reason\"}\n"
             "Set is_cricket_photo=false IMMEDIATELY if:\n"
-            "  - It is a singer, pop star, actor, actress, politician, or random non-cricket celebrity (e.g. Lady Gaga, Hollywood/Bollywood star).\n"
-            "  - EXPECTED SUBJECT is a stadium/venue (e.g. Barabati, Wankhede, MCG) but the image shows a human face/portrait instead of a cricket stadium.\n"
+            "  - It is a YouTube clickbait thumbnail, news channel logo/card (e.g. 'Indian Express LIVE', 'World News Today'), or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
+            "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
+            "  - It is a singer, pop star, actor, actress, politician, or random non-cricket celebrity.\n"
+            "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
             "  - It is a stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration.\n"
-            "Only set is_cricket_photo=true if it genuinely matches the expected cricket player, cricket commentator, or cricket stadium/match."
+            "Only set is_cricket_photo=true if it is a CLEAN real photograph of the expected cricket player, match action, or cricket stadium with NO baked-in YouTube/news/tweet text overlays."
         )
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
@@ -546,9 +555,40 @@ def download_verified_photo(
             )
         return None
 
+    def _try_google_bing_only() -> Optional[Path]:
+        for q in queries:
+            if prefer_action_sources:
+                g_urls = search_google_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
+                got_g = _try_download_candidates(
+                    g_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+                )
+                if got_g:
+                    return got_g
+            bing_urls = search_bing_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
+            got_b = _try_download_candidates(
+                bing_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+            )
+            if got_b:
+                return got_b
+            if not prefer_action_sources:
+                g_urls = search_google_image_urls(q, max_urls=16, strict_cricket_only=strict_cricket_only)
+                got_g = _try_download_candidates(
+                    g_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+                )
+                if got_g:
+                    return got_g
+        return None
+
+    def _try_yt_last_resort() -> Optional[Path]:
+        yt_query = f"{story.player_name} {story.jersey_context}".strip() or (queries[0] if queries else subject_hint)
+        yt_urls = search_youtube_frame_urls(yt_query, max_urls=6)
+        return _try_download_candidates(
+            yt_urls, out_dir, verify_vision=True, subject_hint=subject_hint, exclude_urls=exclude_urls
+        )
+
     if prefer_action_sources:
-        return _try_google_bing_yt() or _try_wikipedia()
-    return _try_wikipedia() or _try_google_bing_yt()
+        return _try_google_bing_only() or _try_wikipedia() or _try_yt_last_resort()
+    return _try_wikipedia() or _try_google_bing_only() or _try_yt_last_resort()
 
 
 def make_clean_cutout(photo_path: Path, out_path: Path, rim_color: Tuple[int, int, int] = (255, 255, 255)) -> Optional[Path]:
