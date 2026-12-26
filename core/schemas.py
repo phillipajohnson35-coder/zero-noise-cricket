@@ -353,6 +353,8 @@ class HypeEditPackage(BaseModel):
     cover_headline: str = Field(..., min_length=3, max_length=56)
     cover_subline: str = ""
     center_title: str = ""
+    use_original_dialogue: bool = False
+    original_dialogue_query: str = ""
     dialogue_line: str = ""
     dialogue_power_word: str = ""
     flip_word: str = ""

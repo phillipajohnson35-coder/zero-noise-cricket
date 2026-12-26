@@ -369,6 +369,11 @@ def _is_color_and_high_res(img: Image.Image, min_w: int = 420, min_h: int = 320)
     right_dark = sum(1 for y in range(100) for x in range(82, 100) if px[y * 100 + x] < 14) / (100 * 18)
     if left_dark > 0.85 and right_dark > 0.85:
         return False, "black_pillarbox_screenshot"
+    # Reject tweet/Instagram meme cards with bright white header/caption boxes (>68% near-white in top 22% strip)
+    top_white = sum(1 for y in range(22) for x in range(100) if px[y * 100 + x] > 235) / (22 * 100)
+    top_dark_text = sum(1 for y in range(22) for x in range(100) if px[y * 100 + x] < 80) / (22 * 100)
+    if top_white > 0.68 and top_dark_text > 0.02:
+        return False, "tweet_or_meme_white_header"
     return True, "ok"
 
 
@@ -420,7 +425,10 @@ def _try_download_candidates(
             digest = hashlib.md5(u.encode("utf-8")).hexdigest()[:10]
             dest = out_dir / f"photo_{digest}.jpg"
             img.convert("RGB").save(dest, format="JPEG", quality=92)
-            if verify_vision and vision_checks < 2:
+            if verify_vision:
+                if vision_checks >= 5:
+                    dest.unlink(missing_ok=True)
+                    break
                 vision_checks += 1
                 if not verify_cricket_photo_with_vision(dest, subject_hint=subject_hint):
                     dest.unlink(missing_ok=True)
