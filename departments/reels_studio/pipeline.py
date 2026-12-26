@@ -57,7 +57,7 @@ def produce_remotion_reel(
         reel_mode=pkg.mode,
     )
     for scene, dur in zip(pkg.scenes, scene_durations):
-        scene.duration_sec = max(2.0, min(4.6, dur) if len(pkg.scenes) >= 7 else dur)
+        scene.duration_sec = max(1.8, float(dur))  # Exact audio-locked duration (never cut off voiceover!)
 
     def _clean_player_label(tag: str, query: str) -> str:
         t = (tag or "").strip()

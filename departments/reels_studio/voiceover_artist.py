@@ -493,6 +493,7 @@ def _synth_xtts_voice_clone(
     out_mp3: Path,
     ref_wav: Optional[Path],
     tts_state: Dict[str, object],
+    voice_pacing: str = "balanced",
 ) -> bool:
     """Tier 0 ₹0/month open-source Coqui XTTS-v2 voice clone (runs only when VOICE_REF_URL is set)."""
     if not ref_wav or not ref_wav.exists() or tts_state.get("xtts_disabled"):
@@ -506,16 +507,39 @@ def _synth_xtts_voice_clone(
             model = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=False)
             tts_state["_xtts_model"] = model
         tmp_wav = out_mp3.with_suffix(".xtts.wav")
-        model.tts_to_file(
-            text=text,
-            speaker_wav=str(ref_wav),
-            language="hi",
-            file_path=str(tmp_wav),
-        )
+        try:
+            model.tts_to_file(
+                text=text,
+                speaker_wav=str(ref_wav),
+                language="hi",
+                speed=1.10,
+                file_path=str(tmp_wav),
+            )
+        except TypeError:
+            model.tts_to_file(
+                text=text,
+                speaker_wav=str(ref_wav),
+                language="hi",
+                file_path=str(tmp_wav),
+            )
         if not tmp_wav.exists() or tmp_wav.stat().st_size < 1000:
             return False
+        # XTTS-v2 defaults to a slow cadence on Hindi/Hinglish; apply crisp pitch-preserving tempo + dead-air trim
+        xtts_tempo_map = {
+            "breaking_news": 1.24,
+            "high_energy": 1.24,
+            "metronomic_ladder": 1.20,
+            "balanced": 1.20,
+            "documentary_slow": 1.15,
+        }
+        xtts_tempo = xtts_tempo_map.get(voice_pacing, 1.20)
+        af_chain = (
+            "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB"
+            ":stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,"
+            f"atempo={xtts_tempo:.2f}"
+        )
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(tmp_wav), "-ar", "44100", "-ac", "2", "-b:a", "192k", str(out_mp3)],
+            ["ffmpeg", "-y", "-i", str(tmp_wav), "-af", af_chain, "-ar", "44100", "-ac", "2", "-b:a", "192k", str(out_mp3)],
             check=True,
             capture_output=True,
             timeout=30,
@@ -563,7 +587,7 @@ def produce_mastered_voiceover(
         print(f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)}...", flush=True)
 
         ok = False
-        if _synth_xtts_voice_clone(spoken, mp3_path, voice_ref_wav, tts_state):
+        if _synth_xtts_voice_clone(spoken, mp3_path, voice_ref_wav, tts_state, voice_pacing=voice_pacing):
             ok = True
             engine_used = "coqui-xtts-v2 (custom voice clone)"
         elif _synth_gemini_native_tts(
