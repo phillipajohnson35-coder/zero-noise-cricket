@@ -3258,7 +3258,7 @@ const AnimatedScene: React.FC<{
                     objectFit: "cover",
                     objectPosition: "top center",
                     transform: `scale(${zoom})`,
-                    filter: "brightness(0.65) contrast(1.15)",
+                    filter: "blur(8px) brightness(0.45) contrast(1.10)",
                   }}
                 />
               </AbsoluteFill>
