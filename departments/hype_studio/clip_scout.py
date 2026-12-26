@@ -142,7 +142,7 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
         '"hook_context_lines": ["short stat/pressure line 1", "line 2", "line 3"], '
         '"stat_lines": ["Score: ...", "Sixes: ...", "S/R: ..."], '
         '"clip_queries": ["specific moment query 1", "specific moment query 2", "specific moment query 3", "specific moment query 4"], '
-        '"caption": "Punchy Hinglish/English Instagram caption with CTA (NO hashtags inside caption body)", '
+        '"caption": "Punchy Hinglish/English Instagram caption with natural Indian Gen-Z cricket slang (~50-60% of the time when it fits: aura, cooked, cold, clutch, peak, rent-free, badla poora — skip if emotional/serious, zero gaalis) + CTA (NO hashtags inside caption body)", '
         '"seo_keywords": ["Player Name", "Match/Tournament", "Indian Cricket", "Cricket Edits"], '
         '"hashtags": ["#ViratKohli", "#IndianCricket", "#CricketEdits", "#IPL2027", "#ZeroNoiseCricket"]}'
     )
