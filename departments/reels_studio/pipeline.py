@@ -54,10 +54,10 @@ def produce_remotion_reel(
         bgm_mood=pkg.bgm_mood,
         voice_pacing=pkg.voice_pacing,
         script_archetype=pkg.script_archetype,
-        reel_mode=mode,
+        reel_mode=pkg.mode,
     )
     for scene, dur in zip(pkg.scenes, scene_durations):
-        scene.duration_sec = max(2.2, dur)
+        scene.duration_sec = max(2.0, min(4.6, dur) if len(pkg.scenes) >= 7 else dur)
 
     def _clean_player_label(tag: str, query: str) -> str:
         t = (tag or "").strip()
@@ -96,6 +96,26 @@ def produce_remotion_reel(
     player_photo_cache: dict = {}
     used_photo_urls: set = set()
     used_photo_hashes: set = set()
+    media_use_counts: dict = {}  # Strict v2.0 rule: NEVER reuse the same image or clip > 2 times per Reel
+    MAX_MEDIA_REUSE = 2
+
+    def _file_md5(p: Optional[Path]) -> str:
+        if not p or not p.exists():
+            return ""
+        try:
+            return hashlib.md5(p.read_bytes()).hexdigest()
+        except Exception:
+            return str(p)
+
+    def _can_use_media(p: Optional[Path]) -> bool:
+        h = _file_md5(p)
+        return bool(h) and media_use_counts.get(h, 0) < MAX_MEDIA_REUSE
+
+    def _register_media_use(p: Optional[Path]) -> None:
+        h = _file_md5(p)
+        if h:
+            media_use_counts[h] = media_use_counts.get(h, 0) + 1
+
     hero_bg: Optional[Path] = None
     hero_cutout: Optional[Path] = None
 
@@ -139,9 +159,11 @@ def produce_remotion_reel(
                 "fielding dugout focus",
                 "close up cricket action",
             ]
-            # Strip combined 'A & B' queries down to the primary single player for accurate photo matching
-            single_query = re.split(r"\s+(?:vs|&|and)\s+", query_name, maxsplit=1, flags=re.IGNORECASE)[0].strip() or query_name
-            varied_jersey = f"{scene.jersey_context} {angle_hints[idx % len(angle_hints)]}".strip()
+            # 3-Tier Scouting: preserve detailed iconic moment queries verbatim; split combined 'A & B' only when not a match moment
+            _moment_kws = ("runout", "run out", "catch", "final", "semifinal", "sf ", "world cup", "1983", "2007", "2011", "2019", "2022", "2023", "2024", "2025", "2026", "2027", "sixes", "century", "hat-trick")
+            is_moment_q = any(mk in query_name.lower() for mk in _moment_kws)
+            single_query = query_name if is_moment_q else (re.split(r"\s+(?:vs|&|and)\s+", query_name, maxsplit=1, flags=re.IGNORECASE)[0].strip() or query_name)
+            varied_jersey = scene.jersey_context.strip() if is_moment_q else f"{scene.jersey_context} {angle_hints[idx % len(angle_hints)]}".strip()
             pseudo = ClassifiedStory(
                 category=StoryCategory.STAT_RECORD,
                 badge_label="REEL",
@@ -153,14 +175,13 @@ def produce_remotion_reel(
                 jersey_context=varied_jersey,
                 action_photo_type=ActionPhotoType.MATCH_ACTION,
             )
-            _action_first_types = {"editorial_letterbox", "photo_frame", "stamp_polaroid", "timeline", "photo_cutout"}
             bg = download_verified_photo(
                 pseudo,
                 work_dir / f"s{scene.scene_number}",
                 strict_cricket_only=True,
                 verify_vision=True,
                 exclude_urls=used_photo_urls,
-                prefer_action_sources=(scene.visual_type in _action_first_types),
+                prefer_action_sources=True,
             )
             if bg is None:
                 # Broad Google/Bing/YouTube fallback (still blocks stock/watermark/tourism domains + runs vision check)
@@ -173,17 +194,21 @@ def produce_remotion_reel(
                     prefer_action_sources=True,
                 )
             if bg and bg.exists():
-                fhash = hashlib.md5(bg.read_bytes()).hexdigest()
-                if fhash not in used_photo_hashes:
-                    used_photo_hashes.add(fhash)
-                    verified_photos.append(bg)
-                    verified_photo_labels.append(clean_lbl)
-                # Only cache photo under single-player names (NEVER cache a combined 'A & B' label under both players!)
-                is_combined_label = any(sep in f" {query_name.upper()} " for sep in (" VS ", " & ", " AND "))
-                if not is_combined_label:
-                    pk = _norm_player_key(clean_lbl) or _norm_player_key(single_query)
-                    if pk:
-                        player_photo_cache.setdefault(pk, bg)
+                fhash = _file_md5(bg)
+                if media_use_counts.get(fhash, 0) >= MAX_MEDIA_REUSE:
+                    bg = None  # Strict max-2x cap reached for this image
+                else:
+                    _register_media_use(bg)
+                    if fhash not in used_photo_hashes:
+                        used_photo_hashes.add(fhash)
+                        verified_photos.append(bg)
+                        verified_photo_labels.append(clean_lbl)
+                    # Only cache photo under single-player names (NEVER cache a combined 'A & B' label under both players!)
+                    is_combined_label = any(sep in f" {query_name.upper()} " for sep in (" VS ", " & ", " AND "))
+                    if not is_combined_label and not is_moment_q:
+                        pk = _norm_player_key(clean_lbl) or _norm_player_key(single_query)
+                        if pk:
+                            player_photo_cache.setdefault(pk, bg)
                 if idx == 0 or scene.visual_type in cutout_friendly_types or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
@@ -234,13 +259,20 @@ def produce_remotion_reel(
     for s_idx, sc in enumerate(remotion_scenes):
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
+            if cached and not _can_use_media(cached):
+                cached = None
             if not cached and verified_photos and sc.get("visualType") in _PHOTO_REQUIRED_TYPES:
-                fb_idx = s_idx % len(verified_photos)
-                cached = verified_photos[fb_idx]
-                if fb_idx < len(verified_photo_labels) and verified_photo_labels[fb_idx]:
-                    # Always match the on-screen player name tag to the actual photo shown (no wrong-face labels!)
-                    sc["playerNameTag"] = verified_photo_labels[fb_idx]
-            if cached and cached.exists():
+                # Pick first verified photo that has NOT exceeded the strict max-2x reuse limit
+                for offset in range(len(verified_photos)):
+                    fb_idx = (s_idx + offset) % len(verified_photos)
+                    cand = verified_photos[fb_idx]
+                    if _can_use_media(cand):
+                        cached = cand
+                        if fb_idx < len(verified_photo_labels) and verified_photo_labels[fb_idx]:
+                            sc["playerNameTag"] = verified_photo_labels[fb_idx]
+                        break
+            if cached and cached.exists() and _can_use_media(cached):
+                _register_media_use(cached)
                 sc["bgDataUri"] = _to_data_uri(cached)
                 if not sc["cutoutDataUri"] and sc.get("visualType") in ("poll_end", "dramatic_cutout", "headline_card"):
                     cut_fb = make_clean_cutout(cached, work_dir / f"s{sc['sceneNumber']}_fb_cut.png")
@@ -346,28 +378,34 @@ def produce_remotion_reel(
                 )
                 return out_clip.exists()
 
+            clips_used = 0
             for sc_obj, sc_dict in zip(pkg.scenes, remotion_scenes):
+                if clips_used >= 2:
+                    break  # Cap at max 2 distinct short fallback clips per Reel
                 if sc_dict.get("bgDataUri"):
-                    continue  # Image already found — never replace an image with a clip!
+                    continue  # Image already found — images always run first!
                 q_base = (sc_obj.player_query or sc_obj.player_name_tag or "").strip()
+                j_ctx = (sc_obj.jersey_context or "").strip()
                 if not q_base or q_base.upper() in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
                     continue
                 from departments.hype_studio.clip_scout import download_verified_clip
                 clip_dir = work_dir / f"s{sc_obj.scene_number}_clip"
+                tier_qs = [f"{q_base} {j_ctx}".strip(), f"{q_base} main moment cricket highlight", f"{q_base} cricket"]
                 raw_clip = download_verified_clip(
-                    [f"{q_base} main moment cricket highlight", f"{q_base} iconic cricket moment"],
+                    [q for q in tier_qs if q],
                     sc_obj.player_name_tag or q_base,
                     "evergreen",
                     clip_dir,
                 )
-                if raw_clip and raw_clip.exists():
+                if raw_clip and raw_clip.exists() and _can_use_media(raw_clip):
                     trimmed = clip_dir / f"s{sc_obj.scene_number}_moment_max5s.mp4"
                     still = clip_dir / f"s{sc_obj.scene_number}_moment_frame.jpg"
                     if _trim_clip_max_5s(raw_clip, trimmed, still, max_sec=4.5):
+                        _register_media_use(raw_clip)
                         sc_dict["clipPath"] = str(trimmed)
                         if still.exists():
                             sc_dict["bgDataUri"] = _to_data_uri(still)
-                        break  # Cap at 1 short fallback clip per Reel
+                        clips_used += 1
         except Exception:
             pass
 
@@ -377,7 +415,7 @@ def produce_remotion_reel(
     props = {
         "eyebrow": pkg.cover_eyebrow,
         "themeAccent": pkg.theme_accent,
-        "reelMode": mode,
+        "reelMode": pkg.mode,
         "visualTemplate": pkg.visual_template,
         "captionStyle": pkg.caption_style,
         "scriptArchetype": pkg.script_archetype,

@@ -486,7 +486,10 @@ def _draft_three_scripts(
         "  * HOOK 2 (Text): 3-5 word curiosity-gap on-screen text readable in 0.8s on mute.\n"
         "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
-        "  * TIGHT VIRAL PACING (28-38s SWEET SPOT — NEVER 60s+): Keep EVERY scene's `narration` to 11-17 crisp Hinglish words (~3.5-5.0s spoken) across 5-6 punchy scenes so no card ever drags for 10+ seconds!\n"
+        "  * FAST 2-TO-4 SECOND SCENE PACING (7-10 PUNCHY SCENES — ZERO BOREDOM!): Keep EVERY scene's `narration` to 6-11 crisp Hinglish words (~2.2-3.8s spoken) across 7-10 fast-cutting scenes so the visual changes every 2-4 seconds and the audience NEVER gets bored!\n"
+        "  * IMAGES + CLIPS PAIRED WITH MOTION GRAPHICS (NOT MOTION-ONLY!): At least 50% of scenes MUST use photo/clip-forward visual types (`editorial_letterbox`, `photo_frame`, `stamp_polaroid`, `photo_cutout`, `vs_split`) alternating with motion graphics (`odometer_stat_tiles`, `procedural_motion_canvas`, `scoreboard`, `round_battle_card`, `silhouette_clue_constellation`, `bidding_bar_break`) so real visuals and animations flow together seamlessly!\n"
+        "  * 3-TIER EXACT SCOUTING QUERIES IN `player_query` & `jersey_context`: (1) For a specific iconic scene/moment (e.g. MS Dhoni 2019 SF runout, Kapil Dev 1983 catch), write that EXACT detailed moment in `player_query`! (2) For a player in a specific jersey, write `<Player> <Team/Format> jersey`! (3) For a plain player shot, write just `<Player Name>`.\n"
+        "  * ZERO QUIZ SPOILERS & CLEAN ODOMETERS: On `three_hint_quiz`, NEVER reveal the answer player's name in `on_screen_text` or `seo_keywords` before the final reveal scene! On `odometer_stat_tiles`, `compare_left_val` MUST be a numeric stat (e.g. `50/1` -> `140/10`), NEVER a plain word like `PLAYOFF`!\n"
         "  * ZERO PLACEHOLDER NAMES: NEVER invent fake names like 'FRANCHISE A', 'FRANCHISE B', 'TEAM C', 'OPTION 1', or 'PLAYER X'! Use ONLY real IPL teams/players (e.g., RCB, MI, CSK, PBKS) or skip the podium chart.\n"
         "  * EXACT 1-TO-1 CTA PARITY: `on_screen_text`, `poll_cta`, and the spoken question in the final scene MUST use the EXACT same 2 short words (e.g. if headline says 'SPEND YA SAVE?', button MUST say 'COMMENT SPEND YA SAVE', NEVER 'COMMENT 1 / 2'!).\n"
         "  * NEVER PUT ABSTRACT CONCEPTS IN `vs_split` OR `podium_cutout_bars`: `vs_split` is ONLY for 2 real cricketers (NEVER 'DOMESTIC GRIND vs SHORTCUTS'!). For a player/expert quote (like Parthiv Patel), use `stamp_polaroid` or `stat_callout` with that person's real name. On `podium_cutout_bars`, list 3 concrete numbers/milestones, never vague phrases like 'PRESSURE HANDLING'.\n"
@@ -542,6 +545,11 @@ def _draft_three_scripts(
         "        - `dimming_icon_row` (row of golden trophy icons where qualifying subset stays lit and rest dim out; set `grid_count`: total 5..15, `compare_right_val`: lit count, `stat_badge`: caption)\n"
         "        - `editorial_letterbox` (documentary dark-bar framed archival still photo with slow pan/zoom, gold top micro-label & bold gold bottom stat; set `threshold_label`: date/context, `player_name_tag`: headline, `stat_badge`: giant gold stat)\n"
         "        - `procedural_motion_canvas` (dynamic custom-built animated graphic tailored to the scene! Set `custom_motion`: {\"motion_kind\": \"shot_arc_parabola|radial_gauge_ring|tension_meter_bar|multi_stat_burst|split_timeline_wipe\", \"primary_value\": \"87%\" or \"148.5\", \"secondary_label\": \"STRIKE RATE\", \"accent_hex\": \"#FACC15\"} + `visual_items`: 2-4 crisp stats)\n"
+        "        - `audio_waveform_quote` (dark screen with pulsing live audio-bar waveform + speaker label + match context when quoting a player/commentator; set `player_name_tag`: speaker, `threshold_label`: match context, `stat_badge`: short quote)\n"
+        "        - `photo_filmstrip_collage` (cinematic 2-panel or 3-panel stacked photo filmstrip with pan/zoom for dramatic sequences; set `player_query` + `badge_tag`)\n"
+        "        - `pattern_interrupt_stop` (slamming red octagonal RUKO! / WAIT! stop-sign + lightning bolts for a punchy mid-reel re-hook before the biggest twist)\n"
+        "        - `bw_color_flip` (player photo snapping from dramatic B&W grayscale into golden full color mid-scene for comeback/what-if lines)\n"
+        "        - `redacted_proof_card` (mystery stat/quote proof card with blurred/redacted player name so viewers stay hooked guessing without spoilers; set `visual_items`: 2-3 stat/quote rows)\n"
         "        - Plus classic widgets: `scoreboard`, `timeline`, `trophy_grid`, `vs_split`, `stat_bar`, `photo_cutout`, `photo_polaroid`, `poll_end`.\n"
         "    * `chapter_tabs` (top-level per script): 3 ultra-short chapter tabs shown on the bottom progress bar (e.g. ['01 RECORD', '02 ASLI SACH', '03 VERDICT']), and set each scene's `chapter_index` to 0, 1, or 2.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
@@ -552,7 +560,7 @@ def _draft_three_scripts(
         "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler/bridges like 'Numbers kuch aur hi kehte hain', 'Advanced clutch stats dekho', 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai' — ALWAYS speak the actual numbers out loud in the same sentence!\n"
         "- TOURNAMENT & RECENCY ACCURACY: NEVER claim a player starred in a recent tournament (like the last 2 T20 World Cups) unless verified in the dossier! Only compare players in formats/tournaments where BOTH actually played and have real verified numbers.\n"
         "- DO YOUR OWN CRICKET MATH (RECORDS, GAPS & UPCOMING PROBABILITIES): Using the verified numbers gathered from ESPNcricinfo, Cricbuzz, CREX, ICC, and Wikipedia above, actively CALCULATE exact gaps, milestones, and realistic upcoming probabilities yourself! Examples: (a) Gap-to-record math (e.g., '88 centuries ho chuke hain, Sachin ke 100 ke liye exact 12 aur chahiye'), (b) Upcoming match/schedule pace math (how many matches/innings are left in the next series/IPL and what rate is needed to break the record), or (c) Head-to-head / venue win probability logic. Always verify your arithmetic cleanly and speak the exact calculation out loud!\n"
-        "- TIGHT 4-TO-6 BEAT STORY STRUCTURE (aim for 4-5 crisp scenes / 15-30s when complete, up to 6 scenes if deeper proof is needed): Scene 1 = Shocking verified fact/question hook; Scene 2 = Exact real context (who, which match/series/news); Scene 3 = Concrete Stat Proof #1 (with exact tournament/year); Scene 4 = The Twist or Comparison Player #2 (real second cricketer/team); Scene 5 = The Clear Payoff/Verdict that actually ANSWERS Scene 1's hook; Scene 6 = Matched Debate Poll.\n"
+        "- FAST 7-TO-10 BEAT STORY STRUCTURE (every scene 2-4 seconds / 6-11 words, total ~24-36s): Scene 1 = Frame-0 Hook; Scene 2-3 = Exact match/context + real photo moment; Scene 4-5 = Concrete Stat Proof #1 & #2 (alternating real photo + motion graphic); Scene 6-7 = The Twist / Supporting Real Cast / Counter-stat; Scene 8-9 = Clear Payoff/Verdict answering Scene 1; Final Scene = Matched Debate Poll CTA (exact 1-to-1 wording with `poll_cta`).\n"
         "- MATCHED POLL CTA RULE: `poll_cta` and the final scene MUST ONLY name players or teams who were ACTUALLY discussed in Scenes 1-5. NEVER introduce a random unmentioned person in the final scene!\n"
         "- MULTI-PLAYER VISUAL VARIETY: Across the 6 scenes, feature at least 2-3 DISTINCT cricketers (or vary `player_query` with specific match/jersey contexts like 'Virat Kohli RCB IPL batting', 'Rajat Patidar RCB captain', 'Shreyas Iyer PBKS IPL') so the Reel and Cover never repeat the exact same portrait 3-4 times.\n"
         "- MANDATORY SMART CONCLUSION & COMMENT-MAGNET ENDING (NEVER END EMPTY OR BIASED!): NEVER end with a lazy flat question like 'Asli king kaun hai? Comment karke batao' AND NEVER force a cheap controversial/biased opinion just to pick one side! Instead, your penultimate & final scenes MUST: (1) SYNTHESIZE both sides/key facts cleanly into a satisfying takeaway (e.g., 'Ek taraf Dhoni ki record playoff consistency hai, doosri taraf Rohit ka finals mein ruthless conversion rate — dono alag philosophies ke masters hain'), and (2) HAND THE MIC to the viewer with a specific, irresistible scenario question that makes them feel they MUST comment their take (e.g., 'Agar ek must-win final mein team ko jeetana ho, toh aap apni team ka captain kisko banaoge — aur kyun? Comment mein likho aur aise daily cricket breakdowns ke liye follow karo @zeronoisecricket!') (`visual_type='poll_end'`).\n\n"
@@ -760,6 +768,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll",
         "silhouette_clue_constellation", "playing_xi_grid", "odometer_stat_tiles",
         "dimming_icon_row", "editorial_letterbox", "procedural_motion_canvas",
+        "audio_waveform_quote", "photo_filmstrip_collage", "pattern_interrupt_stop",
+        "bw_color_flip", "redacted_proof_card",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -767,7 +777,9 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     vis = str(raw.get("visual_type", "photo_polaroid")).strip()
     if vis not in valid_vis:
         vis = "photo_polaroid"
-    narr = str(raw.get("narration", "")).strip() or "Cricket fans ke liye ek bada twist!"
+    raw_spoken = str(raw.get("spoken_tts", "")).strip()
+    raw_ost = str(raw.get("on_screen_text", "")).strip()
+    narr = str(raw.get("narration", "")).strip() or raw_spoken or raw_ost or "Cricket ka sabse bada turning point!"
     ost = str(raw.get("on_screen_text", "")).strip() or "BIG CRICKET TWIST"
     raw_items = raw.get("visual_items", [])
     vis_items = [str(x).strip()[:44] for x in raw_items if str(x).strip()][:12] if isinstance(raw_items, list) else []
@@ -821,7 +833,7 @@ def _ensure_min_scenes(
     seo_keywords: List[str],
 ) -> List[ReelScene]:
     """Guarantees at least 4 well-formed scenes so Pydantic validation never crashes if the LLM returns 3."""
-    result = list(scenes)[:8]
+    result = list(scenes)[:10]
     primary_kw = (seo_keywords[0] if seo_keywords else "CRICKET").strip()
     if not result:
         result.append(
