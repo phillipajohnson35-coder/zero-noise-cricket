@@ -23,5 +23,15 @@
     "palette_id": "newspaper_cream_ink",
     "pattern": "stadium_skyline",
     "card_style": "sharp_editorial"
+  },
+  {
+    "palette_id": "team_light_flip",
+    "pattern": "speed_lines",
+    "card_style": "brutalist_shadow"
+  },
+  {
+    "palette_id": "vintage_sepia_archive",
+    "pattern": "halftone_dots",
+    "card_style": "glass_neon"
   }
 ]
