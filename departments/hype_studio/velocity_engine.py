@@ -1,5 +1,5 @@
 """
-Zero Noise Cricket v2.5 — Dept 4C: Multi-Clip Beat-Sync Velocity Engine & 6 Viral Cover Poster Studio
+Zero Noise Cricket v2.0 — Dept 4C: Multi-Clip Beat-Sync Velocity Engine & 6 Viral Cover Poster Studio
 Upgraded from 10 viral cricket hype edits & 10 viral cover posters:
   - Multi-clip beat-synced cuts across 3-4 distinct Vision-verified clips (no single-clip loop!)
   - Peak-drop-aligned real audio with FFmpeg slowed+reverb / bass_boost / contrast_switch + subtle crowd/commentary mix
@@ -31,6 +31,7 @@ from departments.hype_studio.audio_scout import (
     detect_beat_timestamps,
     fetch_real_mood_audio,
     prepare_edited_audio,
+    synthesize_hype_dialogue_tts,
 )
 from departments.hype_studio.clip_scout import download_verified_clips, plan_hype_or_podcast_edit
 
@@ -38,7 +39,7 @@ from departments.hype_studio.clip_scout import download_verified_clips, plan_hyp
 W, H, FPS = 1080, 1920, 30
 
 
-def _moody_grade(frame_bgr: np.ndarray, flash: float = 0.0, bw_mode: bool = False, warm_mode: bool = False) -> np.ndarray:
+def _moody_grade(frame_bgr: np.ndarray, flash: float = 0.0, bw_mode: bool = False, warm_mode: bool = False, film_moody: bool = False) -> np.ndarray:
     """Applies high-contrast moody Instagram edit color grade, B&W contrast flip, or warm nostalgia grade + beat flash."""
     f = frame_bgr.astype(np.float32)
     if bw_mode:
@@ -50,6 +51,14 @@ def _moody_grade(frame_bgr: np.ndarray, flash: float = 0.0, bw_mode: bool = Fals
         f[:, :, 2] = np.clip(f[:, :, 2] * 1.09, 0, 255)
         f[:, :, 1] = np.clip(f[:, :, 1] * 1.03, 0, 255)
         f[:, :, 0] = np.clip(f[:, :, 0] * 0.94, 0, 255)
+    elif film_moody:
+        # Cohesive desaturated olive/charcoal film grade so mixed broadcast clips look like one movie
+        hsv = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
+        hsv[:, :, 1] = np.clip(hsv[:, :, 1] * 0.52, 0, 255)
+        desat = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32)
+        f = np.clip((desat - 128.0) * 1.24 + 114.0, 0, 255)
+        f[:, :, 1] = np.clip(f[:, :, 1] * 1.03, 0, 255)
+        f[:, :, 0] = np.clip(f[:, :, 0] * 0.95, 0, 255)
     else:
         f = np.clip((f - 128.0) * 1.18 + 118.0, 0, 255)
         f[:, :, 0] = np.clip(f[:, :, 0] * 1.07, 0, 255)  # Cool shadows
@@ -59,32 +68,104 @@ def _moody_grade(frame_bgr: np.ndarray, flash: float = 0.0, bw_mode: bool = Fals
     return f.astype(np.uint8)
 
 
-def _fit_9x16(frame_bgr: np.ndarray, zoom: float = 1.0, shake_x: int = 0, shake_y: int = 0, whip_blur: bool = False) -> np.ndarray:
+def _auto_trim_black_bars(frame_bgr: np.ndarray) -> np.ndarray:
+    """Strips baked-in letterbox/pillarbox black bars so every clip fills 9:16 cleanly without bar jumping."""
+    if frame_bgr is None or frame_bgr.size == 0:
+        return frame_bgr
     fh, fw = frame_bgr.shape[:2]
-    scale = max(W / fw, H / fh) * zoom
-    nw, nh = int(fw * scale), int(fh * scale)
-    resized = cv2.resize(frame_bgr, (nw, nh), interpolation=cv2.INTER_LINEAR)
+    gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY)
+    row_means = gray.mean(axis=1)
+    col_means = gray.mean(axis=0)
+    non_dark_rows = np.where(row_means > 16)[0]
+    non_dark_cols = np.where(col_means > 16)[0]
+    if len(non_dark_rows) < int(fh * 0.35) or len(non_dark_cols) < int(fw * 0.35):
+        return frame_bgr
+    y0, y1 = int(non_dark_rows[0]), int(non_dark_rows[-1]) + 1
+    x0, x1 = int(non_dark_cols[0]), int(non_dark_cols[-1]) + 1
+    # Trim a tiny 4% top/bottom margin if heavy cropping was detected to clear stray third-party headers
+    if (y0 > 12 or y1 < fh - 12) and (y1 - y0) > int(fh * 0.45):
+        pad_y = int((y1 - y0) * 0.04)
+        y0 = min(y0 + pad_y, y1 - 10)
+        y1 = max(y1 - pad_y, y0 + 10)
+    return frame_bgr[y0:y1, x0:x1]
+
+
+def _apply_rgb_glitch_split(frame_bgr: np.ndarray, shift_px: int = 14) -> np.ndarray:
+    """Chromatic RGB channel split transition on hard bass hits."""
+    if shift_px <= 0:
+        return frame_bgr
+    out = frame_bgr.copy()
+    out[:, :, 2] = np.roll(frame_bgr[:, :, 2], shift_px, axis=1)   # Red right
+    out[:, :, 0] = np.roll(frame_bgr[:, :, 0], -shift_px, axis=1)  # Blue left
+    return out
+
+
+def _apply_half_screen_light_wipe(frame_bgr: np.ndarray, progress: float, from_left: bool = True) -> np.ndarray:
+    """Half-screen white light-flash wipe transition (inspired by After Effects viral cricket edits)."""
+    p = max(0.0, min(1.0, progress))
+    if p <= 0.01:
+        return frame_bgr
+    out = frame_bgr.astype(np.float32)
+    half_w = W // 2
+    alpha = (1.0 - p) * 0.92
+    if from_left:
+        out[:, :half_w] = np.clip(out[:, :half_w] * (1.0 - alpha) + 255.0 * alpha, 0, 255)
+    else:
+        out[:, half_w:] = np.clip(out[:, half_w:] * (1.0 - alpha) + 255.0 * alpha, 0, 255)
+    return out.astype(np.uint8)
+
+
+def _apply_negative_strip_flash(frame_bgr: np.ndarray, band_top_ratio: float = 0.0) -> np.ndarray:
+    """Brief 2-frame inverted/X-ray horizontal strip flash on heavy snare/bass hits."""
+    out = frame_bgr.copy()
+    y0 = int(H * band_top_ratio)
+    y1 = min(H, y0 + int(H * 0.24))
+    out[y0:y1, :] = 255 - out[y0:y1, :]
+    return out
+
+
+def _fit_9x16(
+    frame_bgr: np.ndarray,
+    zoom: float = 1.0,
+    shake_x: int = 0,
+    shake_y: int = 0,
+    whip_blur: bool = False,
+    whip_vertical: bool = False,
+) -> np.ndarray:
+    trimmed = _auto_trim_black_bars(frame_bgr)
+    fh, fw = trimmed.shape[:2]
+    scale = max(W / max(1, fw), H / max(1, fh)) * max(1.0, zoom)
+    nw, nh = max(W, int(fw * scale)), max(H, int(fh * scale))
+    resized = cv2.resize(trimmed, (nw, nh), interpolation=cv2.INTER_LINEAR)
     cx = max(0, min(nw - W, (nw - W) // 2 + shake_x))
     cy = max(0, min(nh - H, (nh - H) // 2 + shake_y))
     crop = resized[cy : cy + H, cx : cx + W]
     if whip_blur:
-        crop = cv2.GaussianBlur(crop, (21, 5), 0)
+        k = (7, 29) if whip_vertical else (29, 7)
+        crop = cv2.GaussianBlur(crop, k, 0)
     return crop
 
 
-def _overlay_mask_off_cutout(bg_bgr: np.ndarray, cutout_rgba: Image.Image, slide_progress: float) -> np.ndarray:
-    """Renders the signature Instagram 'Mask-Off' freeze-frame cutout sliding over darkened blurred bg."""
-    dark_bg = cv2.GaussianBlur(bg_bgr, (31, 31), 0)
-    dark_bg = (dark_bg.astype(np.float32) * 0.32).astype(np.uint8)
+def _overlay_mask_off_cutout(
+    bg_bgr: np.ndarray,
+    cutout_rgba: Image.Image,
+    slide_progress: float,
+    pulse: float = 1.0,
+) -> np.ndarray:
+    """Renders the signature Instagram 'Mask-Off' freeze-frame cutout sliding over a darkened blurred backdrop with glow."""
+    dark_bg = cv2.GaussianBlur(bg_bgr, (35, 35), 0)
+    dark_bg = (dark_bg.astype(np.float32) * 0.28).astype(np.uint8)
     pil_bg = Image.fromarray(cv2.cvtColor(dark_bg, cv2.COLOR_BGR2RGB)).convert("RGBA")
 
     cw, ch = cutout_rgba.size
-    target_h = int(H * 0.72)
+    target_h = int(H * 0.74 * pulse)
     target_w = int(cw * (target_h / max(1, ch)))
-    cut_resized = cutout_rgba.resize((target_w, target_h), Image.Resampling.LANCZOS)
+    cut_resized = cutout_rgba.resize((max(1, target_w), max(1, target_h)), Image.Resampling.LANCZOS)
 
-    x_pos = int((W - target_w) // 2 + (1.0 - min(1.0, slide_progress)) * 180)
-    y_pos = H - target_h - 40
+    # Ease-out slide from right + subtle bounce settle
+    eased = 1.0 - (1.0 - min(1.0, max(0.0, slide_progress))) ** 3
+    x_pos = int((W - target_w) // 2 + (1.0 - eased) * 260)
+    y_pos = H - target_h - 30
     pil_bg.alpha_composite(cut_resized, dest=(max(-target_w // 2, min(W - 40, x_pos)), max(0, y_pos)))
     return cv2.cvtColor(np.array(pil_bg.convert("RGB")), cv2.COLOR_RGB2BGR)
 
@@ -94,44 +175,113 @@ def _draw_video_overlays(
     f_idx: int,
     drop_frame: int,
     pkg: HypeEditPackage,
+    on_beat_pulse: bool = False,
 ) -> np.ndarray:
-    """Adds crisp, minimal viral edit typography: 0-4s pressure context box or clean centered title + subtle watermark."""
+    """Renders kinetic dialogue typography (white + giant red power word), 2-Act WORD?->WORD. flip,
+    pressure buildup box, upper-third title, bottom Siraj-style aura stat line, and brand watermark."""
     pil_img = Image.fromarray(cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)).convert("RGBA")
     draw = ImageDraw.Draw(pil_img)
 
     try:
+        font_giant = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 92 if on_beat_pulse else 84)
+        font_xl = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 58 if on_beat_pulse else 54)
         font_lg = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 48)
         font_md = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
         font_sm = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 24)
+        font_aura = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 27)
     except Exception:
-        font_lg = ImageFont.load_default()
-        font_md = font_lg
-        font_sm = font_lg
+        font_giant = ImageFont.load_default()
+        font_xl = font_lg = font_md = font_sm = font_aura = font_giant
 
-    # 1. Pressure / Context hook box during buildup (0..drop_frame)
-    if pkg.edit_archetype == "pressure_innings" and pkg.hook_context_lines and f_idx < drop_frame:
+    is_pre_drop = f_idx < drop_frame
+    dialogue_txt = (getattr(pkg, "dialogue_line", "") or "").strip()
+    power_word = (getattr(pkg, "dialogue_power_word", "") or "").strip().upper()
+    flip_word = (getattr(pkg, "flip_word", "") or "").strip().upper()
+    aura_line = (getattr(pkg, "aura_bottom_line", "") or "").strip().upper()
+
+    # 1. Kinetic Word-by-Word Dialogue Buildup (Virat Kohli edit style: white words + giant RED power word!)
+    if dialogue_txt and is_pre_drop and (pkg.edit_archetype == "dialogue_drop" or not pkg.hook_context_lines):
+        words = [w.strip() for w in dialogue_txt.split() if w.strip()]
+        if words:
+            prog = f_idx / max(1, drop_frame)
+            w_idx = min(len(words) - 1, int(prog * len(words)))
+            curr_w = words[w_idx].upper()
+            clean_w = curr_w.strip(".,!?;:'\"")
+            is_power = bool(power_word and (power_word in clean_w or clean_w in power_word))
+            # Show 2-word context line above + giant power word when hit
+            prev_pair = " ".join(words[max(0, w_idx - 2) : w_idx]).upper() if w_idx > 0 else ""
+            cy = int(H * 0.44)
+            if prev_pair:
+                pb = draw.textbbox((0, 0), prev_pair, font=font_md, stroke_width=3)
+                px = max(36, (W - (pb[2] - pb[0])) // 2)
+                draw.text((px, cy - 68), prev_pair, font=font_md, fill=(241, 245, 249, 235), stroke_width=3, stroke_fill=(0, 0, 0, 255))
+            fnt = font_giant if is_power else font_xl
+            col = (239, 68, 68, 255) if is_power else (255, 255, 255, 255)
+            wb = draw.textbbox((0, 0), curr_w, font=fnt, stroke_width=5)
+            wx = max(36, (W - (wb[2] - wb[0])) // 2)
+            if is_power:
+                # Subtle red ghost-blur halo behind power word
+                draw.text((wx - 6, cy - 4), curr_w, font=fnt, fill=(220, 38, 38, 95))
+                draw.text((wx + 6, cy + 4), curr_w, font=fnt, fill=(220, 38, 38, 95))
+            draw.text((wx + 4, cy + 6), curr_w, font=fnt, fill=(0, 0, 0, 230))
+            draw.text((wx, cy), curr_w, font=fnt, fill=col, stroke_width=5, stroke_fill=(0, 0, 0, 255))
+
+    # 2. 2-Act Contrast Flip (Hardik edit style: white 'EGO?' before drop -> crimson red 'EGO.' after drop!)
+    elif pkg.edit_archetype == "ego_flip" and flip_word:
+        label = f"{flip_word}?" if is_pre_drop else f"{flip_word}."
+        col = (255, 255, 255, 245) if is_pre_drop else (239, 68, 68, 255)
+        fnt = font_xl if is_pre_drop else font_giant
+        lb = draw.textbbox((0, 0), label, font=fnt, stroke_width=4)
+        lx = max(36, (W - (lb[2] - lb[0])) // 2)
+        ly = int(H * 0.16)
+        draw.text((lx + 4, ly + 6), label, font=fnt, fill=(0, 0, 0, 225))
+        draw.text((lx, ly), label, font=fnt, fill=col, stroke_width=4, stroke_fill=(0, 0, 0, 255))
+
+    # 3. Pressure / Context hook box during buildup (0..drop_frame)
+    elif pkg.edit_archetype == "pressure_innings" and pkg.hook_context_lines and is_pre_drop:
         bx, by = 64, H - 560
-        draw.text((bx + 2, by + 2), "PRESSURE:", font=font_lg, fill=(0, 0, 0, 210))
+        draw.text((bx + 3, by + 3), "PRESSURE:", font=font_lg, fill=(0, 0, 0, 230))
         draw.text((bx, by), "PRESSURE:", font=font_lg, fill=(239, 68, 68, 255))
         for i, line in enumerate(pkg.hook_context_lines[:3]):
             yy = by + 64 + i * 48
             txt = f"- {line}"
-            draw.text((bx + 2, yy + 2), txt, font=font_md, fill=(0, 0, 0, 220))
+            draw.text((bx + 2, yy + 2), txt, font=font_md, fill=(0, 0, 0, 225))
             draw.text((bx, yy), txt, font=font_md, fill=(255, 255, 255, 245))
+
+    # 4. Bold upper-third viral edit headline (clean safe zone at 15% height so face/helmet stays 100% clear)
     elif pkg.center_title:
-        # Clean centered viral edit caption (like 'THE ABHI-SIX SHARMA!' or 'ONE LAST DANCE IN INDIA!')
-        title = pkg.center_title.upper()[:34]
-        bbox = draw.textbbox((0, 0), title, font=font_md)
+        title = pkg.center_title.upper()[:28]
+        bbox = draw.textbbox((0, 0), title, font=font_xl, stroke_width=4)
         tw = bbox[2] - bbox[0]
-        tx = (W - tw) // 2
-        ty = int(H * 0.50)
-        draw.text((tx + 3, ty + 3), title, font=font_md, fill=(0, 0, 0, 215))
-        draw.text((tx, ty), title, font=font_md, fill=(255, 255, 255, 235))
+        tx = max(36, (W - tw) // 2)
+        ty = int(H * 0.15)
+        draw.text((tx + 4, ty + 6), title, font=font_xl, fill=(0, 0, 0, 220))
+        draw.text(
+            (tx, ty),
+            title,
+            font=font_xl,
+            fill=(250, 204, 21, 255) if on_beat_pulse else (255, 255, 255, 250),
+            stroke_width=4,
+            stroke_fill=(0, 0, 0, 255),
+        )
+
+    # 5. Siraj-style 1-line Bottom Aura/Stat Context (pinned cleanly above watermark)
+    if aura_line and (not is_pre_drop or pkg.edit_archetype != "pressure_innings"):
+        # Wrap into max 2 crisp lines
+        a_words = aura_line.split()
+        mid = max(1, len(a_words) // 2)
+        lines = [" ".join(a_words[:mid]), " ".join(a_words[mid:])] if len(aura_line) > 42 else [aura_line]
+        base_y = H - 235
+        for li, ln in enumerate(lines[:2]):
+            ab = draw.textbbox((0, 0), ln, font=font_aura, stroke_width=3)
+            ax = max(44, (W - (ab[2] - ab[0])) // 2)
+            ay = base_y + li * 38
+            draw.text((ax, ay), ln, font=font_aura, fill=(250, 204, 21, 245) if li == 0 else (255, 255, 255, 245), stroke_width=3, stroke_fill=(0, 0, 0, 255))
 
     # Subtle clean brand watermark near bottom center
     wm = "@ZERONOISECRICKET"
     wb = draw.textbbox((0, 0), wm, font=font_sm)
-    draw.text(((W - (wb[2] - wb[0])) // 2, H - 110), wm, font=font_sm, fill=(255, 255, 255, 130))
+    draw.text(((W - (wb[2] - wb[0])) // 2, H - 110), wm, font=font_sm, fill=(255, 255, 255, 145))
 
     return cv2.cvtColor(np.array(pil_img.convert("RGB")), cv2.COLOR_RGB2BGR)
 
@@ -356,9 +506,9 @@ def produce_hype_or_podcast_reel(
     if not raw_audio_mp3:
         raise RuntimeError("No real mood-matched audio could be downloaded (synthetic audio strictly forbidden).")
 
-    verified_clips = download_verified_clips(pkg.clip_queries, pkg.player_name, pkg.mode, work_dir, max_clips=3)
+    verified_clips = download_verified_clips(pkg.clip_queries, pkg.player_name, pkg.mode, work_dir, max_clips=4)
     if not verified_clips:
-        print(f"[Hype Studio v2.5] Video hosts blocked/empty for {pkg.player_name} — activating Kinetic Multi-Photo Action Engine!", flush=True)
+        print(f"[Hype Studio v2.0] Video hosts blocked/empty for {pkg.player_name} — activating Kinetic Multi-Photo Action Engine!", flush=True)
 
     # Fetch 2-3 verified player photos + rembg cutout for Mask-Off drop & 6 Viral Cover Posters
     extra_photos: List[Path] = []
@@ -405,6 +555,11 @@ def produce_hype_or_podcast_reel(
     else:
         target_dur = 18.0
         buildup_sec = 4.2
+        dialogue_mp3 = (
+            synthesize_hype_dialogue_tts(pkg.dialogue_line, work_dir)
+            if (getattr(pkg, "dialogue_line", "") and pkg.edit_archetype in ("dialogue_drop", "ego_flip", "pressure_innings"))
+            else None
+        )
         mastered_audio = prepare_edited_audio(
             raw_audio_mp3,
             work_dir,
@@ -413,23 +568,25 @@ def produce_hype_or_podcast_reel(
             buildup_sec=buildup_sec,
             clip_audio_src=verified_clips[0] if verified_clips else None,
             commentary_intro=(pkg.edit_archetype == "commentary_drop" and bool(verified_clips)),
+            dialogue_audio=dialogue_mp3,
         )
         beats = detect_beat_timestamps(mastered_audio, max_duration=target_dur)
         banks = _load_clip_frame_banks(verified_clips) if verified_clips else []
 
-        # Zero-Failure Kinetic Multi-Photo Fallback: synthesize smooth 30fps pan/zoom motion banks from verified action photos!
+        # Strict Hype Edit Media Rule (v2.0):
+        # 1) Prefer real video clips FIRST (up to 4 distinct clips).
+        # 2) ONLY if zero clips were found, fall back to AT MOST 1 distinct image per Hype Edit (NEVER reuse the same image twice!).
         if not banks and extra_photos:
-            for p_idx, ph in enumerate(extra_photos):
-                img_bgr = cv2.imread(str(ph))
-                if img_bgr is None:
-                    continue
-                ih, iw = img_bgr.shape[:2]
+            single_ph = extra_photos[0]
+            img_bgr = cv2.imread(str(single_ph))
+            if img_bgr is not None:
                 photo_bank: List[np.ndarray] = []
-                for k in range(75):
-                    t = k / 74.0
-                    z = 1.0 + 0.18 * t
-                    sx = int((t - 0.5) * 44 * (1 if p_idx % 2 == 0 else -1))
-                    photo_bank.append(_fit_9x16(img_bgr, zoom=z, shake_x=sx, shake_y=0))
+                total_fb = int(target_dur * FPS)
+                for k in range(total_fb):
+                    t = k / max(1.0, float(total_fb - 1))
+                    z = 1.02 + 0.16 * np.sin(t * np.pi)
+                    sx = int((t - 0.5) * 48)
+                    photo_bank.append(_fit_9x16(img_bgr, zoom=float(z), shake_x=sx, shake_y=0))
                 if photo_bank:
                     banks.append(photo_bank)
         if not banks:
@@ -443,35 +600,90 @@ def produce_hype_or_podcast_reel(
         writer = cv2.VideoWriter(str(silent_mp4), cv2.VideoWriter_fourcc(*"mp4v"), FPS, (W, H))
 
         beat_frames = sorted({int(b * FPS) for b in beats if int(b * FPS) >= drop_frame})
+        if not beat_frames:
+            beat_frames = list(range(drop_frame, total_out_frames, 24))
         beat_set = set(beat_frames)
+        # Pick a climax beat ~60% through the edit for a second kinetic Mask-Off flash accent
+        climax_beat = beat_frames[len(beat_frames) // 2] if len(beat_frames) >= 4 else -999
         bank_idx = 0
+        cut_count = 0
         cursors = [0.0 for _ in banks]
 
         for f_idx in range(total_out_frames):
-            # Switch to a DIFFERENT clip/angle right on major post-drop beats!
-            if f_idx in beat_set and len(banks) > 1:
-                bank_idx = (bank_idx + 1) % len(banks)
+            # Switch to a DIFFERENT clip right on post-drop beats (clips only — never strobe-mix still images!)
+            if f_idx in beat_set:
+                cut_count += 1
+                if len(banks) > 1:
+                    bank_idx = (bank_idx + 1) % len(banks)
 
-            near_beat = min((abs(f_idx - bf) for bf in beat_frames), default=99)
+            prev_beat = max((bf for bf in beat_frames if bf <= f_idx), default=drop_frame)
+            next_beat = min((bf for bf in beat_frames if bf > f_idx), default=total_out_frames + 99)
+            frames_since_beat = f_idx - prev_beat
+            frames_to_next = next_beat - f_idx
             is_pre_drop = f_idx < drop_frame
+            trans_style = cut_count % 6  # 0: flash_impact, 1: whip_pan_blur, 2: zoom_burst, 3: rgb_glitch_split, 4: half_screen_light_wipe, 5: negative_strip_flash
 
+            rgb_shift = 0
+            whip_v = False
+            half_wipe_prog = 0.0
+            neg_strip = False
             if is_pre_drop:
-                # Smooth cinematic slow-mo buildup before the bass drop
-                speed = 0.55
-                zoom = 1.02 + (f_idx / max(1, drop_frame)) * 0.08
-                flash = 0.9 if (drop_frame - f_idx) <= 2 else 0.0
-                whip = (drop_frame - f_idx) <= 2
+                # Smooth cinematic slow-mo buildup accelerating right into the bass drop
+                buildup_prog = f_idx / max(1, drop_frame)
+                speed = 0.45 if frames_to_next > 8 else 2.2
+                zoom = 1.02 + buildup_prog * 0.10 + (0.08 if (drop_frame - f_idx) <= 4 else 0.0)
+                flash = 0.95 if (drop_frame - f_idx) <= 2 else 0.0
+                whip = (drop_frame - f_idx) <= 3
                 sx, sy = 0, 0
-            elif near_beat <= 3:
-                # Velocity snap + white flash + subtle directional blur-zoom whip on beat!
-                speed = 2.4
-                zoom = 1.15 - (near_beat * 0.025)
-                flash = max(0.0, (3 - near_beat) / 3.2)
-                whip = near_beat <= 1
-                sx = int(np.sin(f_idx * 3.1) * 12)
-                sy = int(np.cos(f_idx * 2.7) * 9)
+            elif 0 <= frames_since_beat <= 4:
+                # Beat-cut transition + impact velocity snap!
+                speed = 2.8
+                if trans_style == 0:  # flash_impact
+                    zoom = 1.18 - frames_since_beat * 0.03
+                    flash = max(0.0, (4 - frames_since_beat) / 4.2)
+                    whip = frames_since_beat <= 1
+                    sx, sy = int(np.sin(f_idx * 3.1) * 16), int(np.cos(f_idx * 2.7) * 12)
+                elif trans_style == 1:  # whip_pan_blur
+                    zoom = 1.12
+                    flash = 0.25 if frames_since_beat == 0 else 0.0
+                    whip = frames_since_beat <= 2
+                    whip_v = (cut_count % 2 == 1)
+                    sx = int((4 - frames_since_beat) * 26 * (1 if cut_count % 2 == 0 else -1))
+                    sy = 0
+                elif trans_style == 2:  # zoom_burst
+                    zoom = 1.24 - frames_since_beat * 0.045
+                    flash = 0.35 if frames_since_beat == 0 else 0.0
+                    whip = False
+                    sx, sy = 0, 0
+                elif trans_style == 3:  # rgb_glitch_split
+                    zoom = 1.15 - frames_since_beat * 0.025
+                    flash = 0.4 if frames_since_beat == 0 else 0.0
+                    whip = False
+                    rgb_shift = max(0, (3 - frames_since_beat) * 6)
+                    sx, sy = int(np.sin(f_idx * 4.5) * 14), 0
+                elif trans_style == 4:  # half_screen_light_wipe
+                    zoom = 1.12
+                    flash = 0.2 if frames_since_beat == 0 else 0.0
+                    whip = False
+                    half_wipe_prog = (frames_since_beat + 1) / 5.0
+                    sx, sy = 0, 0
+                else:  # negative_strip_flash (brief 2-frame inverted X-ray strip on snare hit!)
+                    zoom = 1.16 - frames_since_beat * 0.025
+                    flash = 0.3 if frames_since_beat == 0 else 0.0
+                    whip = False
+                    neg_strip = frames_since_beat <= 1
+                    sx, sy = int(np.sin(f_idx * 3.8) * 10), 0
+            elif frames_to_next <= 5:
+                # Velocity speed-ramp UP slamming straight into the next beat!
+                ramp = (6 - frames_to_next) / 5.0
+                speed = 1.8 + ramp * 1.6
+                zoom = 1.04 + ramp * 0.12
+                flash = 0.0
+                whip = frames_to_next <= 1
+                sx, sy = 0, 0
             else:
-                speed = 0.48 if pkg.edit_archetype != "shots_compilation" else 0.85
+                # Dramatic velocity slow-mo glide between beats so iconic shots breathe!
+                speed = 0.36 if pkg.edit_archetype != "shots_compilation" else 0.55
                 zoom = 1.04
                 flash = 0.0
                 whip = False
@@ -479,19 +691,38 @@ def produce_hype_or_podcast_reel(
 
             active_bank = banks[bank_idx]
             cursors[bank_idx] = (cursors[bank_idx] + speed) % len(active_bank)
-            base = _fit_9x16(active_bank[int(cursors[bank_idx])], zoom=zoom, shake_x=sx, shake_y=sy, whip_blur=whip)
+            base = _fit_9x16(
+                active_bank[int(cursors[bank_idx])],
+                zoom=zoom,
+                shake_x=sx,
+                shake_y=sy,
+                whip_blur=whip,
+                whip_vertical=whip_v,
+            )
+            if rgb_shift > 0:
+                base = _apply_rgb_glitch_split(base, shift_px=rgb_shift)
+            if half_wipe_prog > 0.01:
+                base = _apply_half_screen_light_wipe(base, progress=half_wipe_prog, from_left=(cut_count % 2 == 0))
+            if neg_strip:
+                base = _apply_negative_strip_flash(base, band_top_ratio=0.0 if cut_count % 2 == 0 else 0.36)
 
-            # Contrast-comeback archetype flips from normal/bright -> gritty high-contrast B&W right on the drop!
+            # Contrast-comeback flips to B&W; dialogue_drop/ego_flip use unified moody olive/charcoal film grade
             bw_now = (pkg.edit_archetype == "contrast_comeback") and (not is_pre_drop)
             warm_now = pkg.edit_archetype in ("emotional_montage", "shots_compilation")
-            graded = _moody_grade(base, flash=flash, bw_mode=bw_now, warm_mode=warm_now)
+            film_now = pkg.edit_archetype in ("dialogue_drop", "ego_flip")
+            graded = _moody_grade(base, flash=flash, bw_mode=bw_now, warm_mode=warm_now, film_moody=film_now)
 
-            # Signature Mask-Off cutout drop right after the main drop (20 frames)
-            if cutout_img is not None and drop_frame <= f_idx < drop_frame + 20:
-                prog = (f_idx - drop_frame) / 13.0
-                graded = _overlay_mask_off_cutout(graded, cutout_img, slide_progress=prog)
+            # Signature Mask-Off cutout drop right on the main drop (24 frames) + brief climax beat flash (12 frames)
+            if cutout_img is not None:
+                if drop_frame <= f_idx < drop_frame + 24:
+                    prog = (f_idx - drop_frame) / 14.0
+                    pulse = 1.0 + (0.04 if (f_idx - drop_frame) < 5 else 0.0)
+                    graded = _overlay_mask_off_cutout(graded, cutout_img, slide_progress=prog, pulse=pulse)
+                elif climax_beat <= f_idx < climax_beat + 12:
+                    prog = (f_idx - climax_beat) / 8.0
+                    graded = _overlay_mask_off_cutout(graded, cutout_img, slide_progress=prog, pulse=1.03)
 
-            graded = _draw_video_overlays(graded, f_idx, drop_frame, pkg)
+            graded = _draw_video_overlays(graded, f_idx, drop_frame, pkg, on_beat_pulse=(not is_pre_drop and 0 <= frames_since_beat <= 3))
 
             # Clean fade-out on final 20 frames
             if f_idx >= total_out_frames - 20:
@@ -515,5 +746,5 @@ def produce_hype_or_podcast_reel(
         )
 
     cover_png = _render_hype_cover_png(pkg, hero_photo, hero_cutout, work_dir / "hype_cover.png", extra_photos=extra_photos)
-    print(f"[Hype Studio v2.5] Rendered {pkg.edit_archetype} ({pkg.cover_style}) for {pkg.player_name} | track: {track_name}", flush=True)
+    print(f"[Hype Studio v2.0] Rendered {pkg.edit_archetype} ({pkg.cover_style}) for {pkg.player_name} | track: {track_name}", flush=True)
     return final_mp4, cover_png, pkg

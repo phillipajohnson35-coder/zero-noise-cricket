@@ -1,5 +1,5 @@
 """
-Zero Noise Cricket v2.5 — Dept 4B: Surgical Moment-Specific Hype & Podcast Clip Scout
+Zero Noise Cricket v2.0 — Dept 4B: Surgical Moment-Specific Hype & Podcast Clip Scout
 Plans viral cricket edits across 5 proven archetypes and 6 rotating viral cover poster styles,
 builds surgical match/innings-specific queries (e.g. 'Virat Kohli 82 vs Pakistan MCG Haris Rauf six'),
 downloads 3-4 DISTINCT real HD clips with a YouTube-FIRST multi-bypass engine + 4 backup video
@@ -8,6 +8,7 @@ platforms (Dailymotion, Reddit v.redd.it, Vimeo, Bilibili/Archive), and Vision-v
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import subprocess
@@ -33,6 +34,8 @@ ALL_COVER_STYLES = [
 ]
 
 ALL_ARCHETYPES = [
+    "dialogue_drop",
+    "ego_flip",
     "pressure_innings",
     "commentary_drop",
     "contrast_comeback",
@@ -98,12 +101,16 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
         "You are the Lead Viral Cricket Hype Editor & Motion Director for @zeronoisecricket.\n"
         f"RECENT CRICKET BUZZ:\n{news_txt}\n\nACTIVE TRENDS:\n{trend_txt}\n\n{avoid_txt}\n"
         "Pick the single hottest cricketer or iconic innings right now and design a studio-grade 16-to-24 second edit.\n\n"
-        "CHOOSE 1 OF THESE 5 PROVEN VIRAL ARCHETYPES:\n"
-        "  1) `pressure_innings`: Iconic chase / match pressure buildup (0-4s context stats like '28 off 8 / 100k fans / IND vs PAK') -> bass drop into exact match boundaries.\n"
-        "  2) `commentary_drop`: Iconic broadcast commentary or podcast hype (0-3.8s real audio intro) -> heavy bass/phonk drop into wickets/sixes.\n"
-        "  3) `contrast_comeback`: Bright/normal buildup (0-5s) -> hard cut to gritty high-contrast B&W slow-mo walkout & comeback dominance.\n"
-        "  4) `emotional_montage`: Slowed+reverb Bollywood/epic nostalgia montage of iconic career moments.\n"
-        "  5) `shots_compilation`: Crisp signature-shot / sixes montage (e.g., cover drives, pull shots, yorkers) with clean center caption.\n\n"
+        "CHOOSE 1 OF THESE 7 PROVEN VIRAL ARCHETYPES:\n"
+        "  1) `dialogue_drop`: Cold spoken quote/dialogue over 0-4s slow-mo walkout (e.g. 'Giving up is not in the blood, sir.' with giant red power word 'BLOOD') -> hard bass drop into rapid velocity shots & staredowns.\n"
+        "  2) `ego_flip`: 2-Act contrast flip — white question word (`EGO?`, `WASHED?`, `FINISHED?`) during 0-4s buildup -> slams into bold RED statement (`EGO.`, `UNSTOPPABLE.`) on the drop with boundaries + stunned opponent bowler reactions.\n"
+        "  3) `pressure_innings`: Iconic chase / match pressure buildup (0-4s context stats like '28 off 8 / 100k fans / IND vs PAK') -> bass drop into exact match boundaries.\n"
+        "  4) `commentary_drop`: Iconic broadcast commentary or podcast hype (0-3.8s real audio intro) -> heavy bass/phonk drop into wickets/sixes.\n"
+        "  5) `contrast_comeback`: Bright/normal buildup (0-4.2s) -> hard cut to gritty high-contrast B&W/moody film slow-mo walkout & comeback dominance.\n"
+        "  6) `emotional_montage`: Slowed+reverb Bollywood/epic nostalgia montage of iconic career moments.\n"
+        "  7) `shots_compilation`: Crisp signature-shot / sixes montage (e.g., cover drives, pull shots, yorkers) with clean upper-third title + bottom aura stat.\n\n"
+        "NARRATIVE CLIP SEQUENCING RULE (FOR `clip_queries`):\n"
+        "- Order your 4 `clip_queries` like a mini movie: (1) walkout / toss / tension buildup, (2) iconic six / wicket / impact shot, (3) roar / celebration / bat-talk, (4) crowd eruption / team huddle / opponent reaction.\n\n"
         "CHOOSE 1 OF THESE 6 VIRAL COVER POSTER STYLES:\n"
         "  - `text_behind_neon`: Blurred stadium + giant neon/mint condensed headline tucked BEHIND the player cutout\n"
         "  - `gta_mission_passed`: Giant faded portrait + celebration cutout + orange 'MISSION PASSED!' + innings stat block\n"
@@ -120,7 +127,11 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
         "  * For Abhishek Sharma: ['Abhishek Sharma sixes T20I highlights HD', 'Abhishek Sharma batting IPL sixes HD', 'Abhishek Sharma century celebration HD', 'Abhishek Sharma vs Sri Lanka T20I sixes']\n\n"
         "Return strict JSON:\n"
         '{"mode": "hype_velocity|podcast_interview", '
-        '"edit_archetype": "pressure_innings|commentary_drop|contrast_comeback|emotional_montage|shots_compilation", '
+        '"edit_archetype": "dialogue_drop|ego_flip|pressure_innings|commentary_drop|contrast_comeback|emotional_montage|shots_compilation", '
+        '"dialogue_line": "short 4-9 word cold original quote/dialogue for 0-4s buildup (e.g. Silence the noise with the bat.)", '
+        '"dialogue_power_word": "1-word accent in caps from dialogue_line (e.g. SILENCE or BLOOD)", '
+        '"flip_word": "optional 1-word flip for ego_flip (e.g. EGO or DOUBT)", '
+        '"aura_bottom_line": "optional punchy 1-line verified stat/aura context for bottom (max 14 words)", '
         '"cover_style": "text_behind_neon|gta_mission_passed|gta_red_triptych|venom_metallic|dominance_bw_strips|comic_panels", '
         '"audio_treatment": "bass_boost|slowed_reverb|clean_mix|contrast_switch", '
         '"player_name": "Full Cricketer Name", '
@@ -170,6 +181,10 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
     data["hashtags"] = hashtags
     data["hook_context_lines"] = [str(x).strip() for x in (data.get("hook_context_lines") or []) if str(x).strip()][:4]
     data["stat_lines"] = [str(x).strip() for x in (data.get("stat_lines") or []) if str(x).strip()][:4]
+    data["dialogue_line"] = str(data.get("dialogue_line", "")).strip()[:110]
+    data["dialogue_power_word"] = str(data.get("dialogue_power_word", "")).strip().upper()[:20]
+    data["flip_word"] = re.sub(r"[^A-Za-z0-9 ]+", "", str(data.get("flip_word", "")).strip()).upper()[:18]
+    data["aura_bottom_line"] = str(data.get("aura_bottom_line", "")).strip()[:120]
     data["clip_queries"] = [str(q).strip() for q in (data.get("clip_queries") or []) if str(q).strip()][:5] or [
         f"{data.get('player_name', 'Virat Kohli')} best cricket shots HD"
     ]
@@ -347,7 +362,7 @@ def _try_reddit_video(query: str, out_path: Path) -> bool:
         f"https://www.reddit.com/r/Cricket+IndianCricket+IPL+CricketShitpost/search.json?q={q_enc}&restrict_sr=1&sort=relevance&limit=8",
         f"https://www.reddit.com/search.json?q={q_enc}+cricket&sort=relevance&limit=8",
     ]
-    headers = {"User-Agent": "ZeroNoiseCricketBot/2.5 (cricket video scout)"}
+    headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (cricket video scout)"}
     for su in search_urls:
         try:
             r = requests.get(su, headers=headers, timeout=8)
@@ -498,23 +513,57 @@ def _download_clip_cascade(query: str, out_path: Path, cookies_file: Optional[Pa
     return False, "none"
 
 
+def _build_tiered_clip_queries(queries: List[str], player_name: str) -> List[str]:
+    """Applies the 3-tier scouting mechanism for clips:
+      Tier 1: Specific iconic scene/moment queries verbatim (e.g. 'MS Dhoni 2019 SF runout')
+      Tier 2: Player + specific jersey/team context (e.g. 'Virat Kohli RCB jersey cricket')
+      Tier 3: Plain player relatable clip fallback ('<player> cricket highlights HD')
+    """
+    tiered: List[str] = []
+    seen: set = set()
+
+    def _add(q: str) -> None:
+        norm = re.sub(r"\s+", " ", (q or "").strip())
+        if norm and norm.lower() not in seen:
+            seen.add(norm.lower())
+            tiered.append(norm)
+
+    # Tier 1: All specific moment queries from planner first
+    for q in (queries or [])[:5]:
+        _add(q)
+
+    # Tier 2: Extract any jersey/team token mentioned in queries and add a clean player+jersey query
+    p_clean = (player_name or "").strip()
+    if p_clean:
+        joined = " ".join(queries or []).lower()
+        for jersey_tok in ("rcb", "csk", "mi", "mumbai indians", "pbks", "kkr", "srh", "rr", "dc", "gt", "lsg", "wpl", "ipl", "india"):
+            if jersey_tok in joined:
+                _add(f"{p_clean} {jersey_tok.upper()} jersey cricket highlights HD")
+                break
+        # Tier 3: Plain player relatable fallback
+        _add(f"{p_clean} cricket batting bowling highlights HD")
+        _add(f"{p_clean} best cricket moments HD")
+    return tiered
+
+
 def download_verified_clips(
     queries: List[str],
     player_name: str,
     mode: str,
     work_dir: Path,
-    max_clips: int = 3,
+    max_clips: int = 4,
 ) -> List[Path]:
     """
-    Downloads up to `max_clips` DISTINCT real HD cricket clips using YouTube-FIRST
-    + 4 backup video platforms, and Vision-verifies a frame from each clip before accepting it.
+    Downloads up to `max_clips` DISTINCT real HD cricket clips using 3-tier exact scouting
+    (specific moment -> player+jersey -> plain player) across YouTube-FIRST + 4 backup platforms,
+    dedupes by MD5 hash, and Vision-verifies a frame from each clip before accepting it.
     """
     work_dir.mkdir(parents=True, exist_ok=True)
     verified: List[Path] = []
+    seen_hashes: set = set()
     cookies_file = _get_optional_yt_cookies_file()
 
-    # Add a safe fallback query at the end if specific match queries come up empty
-    all_queries = list(queries[:5]) + [f"{player_name} cricket batting bowling highlights HD"]
+    all_queries = _build_tiered_clip_queries(queries, player_name)
 
     for idx, q in enumerate(all_queries):
         if len(verified) >= max_clips:
@@ -524,11 +573,21 @@ def download_verified_clips(
         if not ok or not _clip_ok(clip_path):
             continue
 
+        # Dedupe identical clips returned by different queries
         try:
-            # Verify a frame at 4s via Vision (rejects video games / slideshows / unrelated clips)
+            with clip_path.open("rb") as f:
+                clip_hash = hashlib.md5(f.read(262144)).hexdigest()
+            if clip_hash in seen_hashes:
+                clip_path.unlink(missing_ok=True)
+                continue
+        except Exception:
+            clip_hash = f"clip_{idx}"
+
+        try:
+            # Verify a frame at 3s via Vision (rejects video games / slideshows / unrelated clips)
             frame_jpg = work_dir / f"verify_{idx}.jpg"
             subprocess.run(
-                ["ffmpeg", "-y", "-ss", "4", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
+                ["ffmpeg", "-y", "-ss", "3", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
                 check=True,
                 capture_output=True,
                 timeout=20,
@@ -543,8 +602,9 @@ def download_verified_clips(
                     )
                 )
                 if check.get("valid", True):
+                    seen_hashes.add(clip_hash)
                     verified.append(clip_path)
-                    print(f"[Hype Clip] Verified clip #{len(verified)} [{src_name}]: {q}", flush=True)
+                    print(f"[Hype Clip] Verified distinct clip #{len(verified)} [{src_name}]: {q}", flush=True)
         except Exception:
             continue
 

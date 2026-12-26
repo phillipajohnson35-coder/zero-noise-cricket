@@ -1,5 +1,5 @@
 """
-Zero Noise Cricket v2.5 — Dept 4A: Real Mood-Matched Hype Audio Scout, Drop Detector & Studio Mixer
+Zero Noise Cricket v2.0 — Dept 4A: Real Mood-Matched Hype Audio Scout, Drop Detector & Studio Mixer
 STRICT RULE: Real mood-matched music ONLY (via yt-dlp SoundCloud + Android YT). ZERO synthetic music!
 Features:
   - Expanded 7-mood Indian + Global catalog (phonk, Punjabi bangers, slowed Bollywood, South mass BGM, retro synth-pop, dark ambient).
@@ -183,6 +183,34 @@ def find_peak_drop_timestamp(audio_path: Path, buildup_sec: float = 4.2) -> floa
         return 0.0
 
 
+def synthesize_hype_dialogue_tts(dialogue_line: str, work_dir: Path) -> Optional[Path]:
+    """₹0 deep dramatic male quote/dialogue voiceover (via edge-tts) layered over the 0-4s buildup before the bass drop."""
+    clean = (dialogue_line or "").strip()
+    if not clean or len(clean) < 5:
+        return None
+    out_mp3 = work_dir / "hype_dialogue_tts.mp3"
+    try:
+        import asyncio
+        import edge_tts  # type: ignore
+
+        async def _gen() -> None:
+            comm = edge_tts.Communicate(
+                clean,
+                voice="en-US-ChristopherNeural",
+                rate="-10%",
+                pitch="-6Hz",
+            )
+            await comm.save(str(out_mp3))
+
+        asyncio.run(_gen())
+        if out_mp3.exists() and out_mp3.stat().st_size > 3_000:
+            print(f"[Hype Audio] Synthesized buildup dialogue TTS: {clean[:60]}", flush=True)
+            return out_mp3
+    except Exception:
+        pass
+    return None
+
+
 def prepare_edited_audio(
     raw_audio: Path,
     work_dir: Path,
@@ -191,6 +219,7 @@ def prepare_edited_audio(
     buildup_sec: float = 4.2,
     clip_audio_src: Optional[Path] = None,
     commentary_intro: bool = False,
+    dialogue_audio: Optional[Path] = None,
 ) -> Path:
     """
     Slices the real track cleanly around its peak bass drop, applies studio FFmpeg treatment
@@ -244,7 +273,36 @@ def prepare_edited_audio(
         capture_output=True,
     )
 
-    # Optionally layer original match audio (bat-on-ball + crowd roar, or 0-3.5s commentary intro!)
+    # 1. Layer cold spoken quote/dialogue during 0..buildup_sec (ducks music to 34% -> slams to 100% on the drop!)
+    if dialogue_audio and dialogue_audio.exists():
+        dlg_mix = work_dir / "audio_dialogue_mix.mp3"
+        try:
+            fc_dlg = (
+                f"[0:a]volume='if(lt(t,{buildup_sec:.2f}),0.34,1.0)':eval=frame[m];"
+                f"[1:a]highpass=f=120,aecho=0.8:0.7:35:0.22,volume=1.15,atrim=0:{buildup_sec:.2f}[d];"
+                "[m][d]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+                "loudnorm=I=-13:TP=-1.2:LRA=8[out]"
+            )
+            subprocess.run(
+                [
+                    "ffmpeg", "-y",
+                    "-i", str(treated),
+                    "-i", str(dialogue_audio),
+                    "-t", f"{duration_sec:.2f}",
+                    "-filter_complex", fc_dlg,
+                    "-map", "[out]", "-b:a", "192k",
+                    str(dlg_mix),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            if dlg_mix.exists() and dlg_mix.stat().st_size > 20_000:
+                treated = dlg_mix
+                print("[Hype Audio] Layered buildup quote/dialogue -> bass-drop slam!", flush=True)
+        except Exception:
+            pass
+
+    # 2. Optionally layer original match audio (bat-on-ball + crowd roar, or 0-3.5s commentary intro!)
     if clip_audio_src and clip_audio_src.exists():
         layered = work_dir / "audio_mastered.mp3"
         try:
