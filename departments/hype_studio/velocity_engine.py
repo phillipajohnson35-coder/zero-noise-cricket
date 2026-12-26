@@ -233,7 +233,7 @@ def _draw_video_overlays(
         fnt = font_xl if is_pre_drop else font_giant
         lb = draw.textbbox((0, 0), label, font=fnt, stroke_width=4)
         lx = max(36, (W - (lb[2] - lb[0])) // 2)
-        ly = int(H * 0.16)
+        ly = int(H * 0.10)
         draw.text((lx + 4, ly + 6), label, font=fnt, fill=(0, 0, 0, 225))
         draw.text((lx, ly), label, font=fnt, fill=col, stroke_width=4, stroke_fill=(0, 0, 0, 255))
 
@@ -254,7 +254,7 @@ def _draw_video_overlays(
         bbox = draw.textbbox((0, 0), title, font=font_xl, stroke_width=4)
         tw = bbox[2] - bbox[0]
         tx = max(36, (W - tw) // 2)
-        ty = int(H * 0.15)
+        ty = int(H * 0.10)
         draw.text((tx + 4, ty + 6), title, font=font_xl, fill=(0, 0, 0, 220))
         draw.text(
             (tx, ty),
@@ -281,7 +281,7 @@ def _draw_video_overlays(
     # Subtle clean brand watermark near bottom center
     wm = "@ZERONOISECRICKET"
     wb = draw.textbbox((0, 0), wm, font=font_sm)
-    draw.text(((W - (wb[2] - wb[0])) // 2, H - 110), wm, font=font_sm, fill=(255, 255, 255, 145))
+    draw.text(((W - (wb[2] - wb[0])) // 2, H - 110), wm, font=font_sm, fill=(255, 255, 255, 210), stroke_width=2, stroke_fill=(0, 0, 0, 200))
 
     return cv2.cvtColor(np.array(pil_img.convert("RGB")), cv2.COLOR_RGB2BGR)
 
@@ -506,7 +506,7 @@ def produce_hype_or_podcast_reel(
     if not raw_audio_mp3:
         raise RuntimeError("No real mood-matched audio could be downloaded (synthetic audio strictly forbidden).")
 
-    verified_clips = download_verified_clips(pkg.clip_queries, pkg.player_name, pkg.mode, work_dir, max_clips=4)
+    verified_clips = download_verified_clips(pkg.clip_queries, pkg.player_name, pkg.mode, work_dir, max_clips=None)
     if not verified_clips:
         print(f"[Hype Studio v2.0] Video hosts blocked/empty for {pkg.player_name} — activating Kinetic Multi-Photo Action Engine!", flush=True)
 

@@ -234,7 +234,7 @@ def _try_youtube_direct(query: str, out_path: Path, cookies_file: Optional[Path]
             "--extractor-args", client_arg,
             "-f", "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best[height<=720]",
             "--merge-output-format", "mp4",
-            "--match-filter", "duration >= 8 & duration <= 260",
+            "--match-filter", "duration >= 4 & duration <= 260",
             "-o", str(out_path),
         ]
         if cookies_file and cookies_file.exists():
@@ -266,7 +266,7 @@ def _try_youtube_via_piped_or_invidious(query: str, out_path: Path) -> bool:
             items = (r.json() or {}).get("items") or []
             for it in items[:4]:
                 dur = int(it.get("duration") or 0)
-                if dur < 8 or dur > 300:
+                if dur < 4 or dur > 300:
                     continue
                 url_part = str(it.get("url") or "")
                 m = re.search(r"v=([A-Za-z0-9_-]{11})", url_part)
@@ -310,7 +310,7 @@ def _try_youtube_via_piped_or_invidious(query: str, out_path: Path) -> bool:
             for it in items[:4]:
                 dur = int(it.get("lengthSeconds") or 0)
                 vid_id = str(it.get("videoId") or "")
-                if not vid_id or dur < 8 or dur > 300:
+                if not vid_id or dur < 4 or dur > 300:
                     continue
                 vr = requests.get(f"{base}/api/v1/videos/{vid_id}", headers=_HTTP_HEADERS, timeout=8)
                 if vr.status_code != 200:
@@ -341,7 +341,7 @@ def _try_dailymotion(query: str, out_path: Path) -> bool:
         "yt-dlp", "--no-playlist", "--force-ipv4", "--geo-bypass",
         "-f", "best[height<=1080][ext=mp4]/best[height<=1080]/best",
         "--merge-output-format", "mp4",
-        "--match-filter", "duration >= 8 & duration <= 300",
+        "--match-filter", "duration >= 4 & duration <= 300",
         "-o", str(out_path),
         f"dmsearch3:{query}",
     ]
@@ -417,7 +417,7 @@ def _try_vimeo(query: str, out_path: Path) -> bool:
                 "yt-dlp", "--no-playlist", "--force-ipv4",
                 "-f", "best[height<=1080][ext=mp4]/best",
                 "--merge-output-format", "mp4",
-                "--match-filter", "duration >= 8 & duration <= 300",
+                "--match-filter", "duration >= 4 & duration <= 300",
                 "-o", str(out_path),
                 f"https://vimeo.com/{vid_id}",
             ]
@@ -442,7 +442,7 @@ def _try_bilibili_or_archive(query: str, out_path: Path) -> bool:
         "yt-dlp", "--no-playlist", "--force-ipv4",
         "-f", "best[height<=1080][ext=mp4]/best",
         "--merge-output-format", "mp4",
-        "--match-filter", "duration >= 8 & duration <= 300",
+        "--match-filter", "duration >= 4 & duration <= 300",
         "-o", str(out_path),
         f"bilisearch2:{query}",
     ]
@@ -540,7 +540,9 @@ def _build_tiered_clip_queries(queries: List[str], player_name: str) -> List[str
             if jersey_tok in joined:
                 _add(f"{p_clean} {jersey_tok.upper()} jersey cricket highlights HD")
                 break
-        # Tier 3: Plain player relatable fallback
+        # Tier 3: Plain player relatable fallbacks (shorts + highlights for high hit rate)
+        _add(f"{p_clean} cricket shorts")
+        _add(f"{p_clean} cricket wickets sixes edit")
         _add(f"{p_clean} cricket batting bowling highlights HD")
         _add(f"{p_clean} best cricket moments HD")
     return tiered
@@ -551,7 +553,7 @@ def download_verified_clips(
     player_name: str,
     mode: str,
     work_dir: Path,
-    max_clips: int = 4,
+    max_clips: Optional[int] = None,
 ) -> List[Path]:
     """
     Downloads up to `max_clips` DISTINCT real HD cricket clips using 3-tier exact scouting
@@ -566,7 +568,7 @@ def download_verified_clips(
     all_queries = _build_tiered_clip_queries(queries, player_name)
 
     for idx, q in enumerate(all_queries):
-        if len(verified) >= max_clips:
+        if max_clips is not None and len(verified) >= max_clips:
             break
         clip_path = work_dir / f"raw_clip_{idx}.mp4"
         ok, src_name = _download_clip_cascade(q, clip_path, cookies_file)
