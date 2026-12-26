@@ -128,10 +128,12 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
         "Return strict JSON:\n"
         '{"mode": "hype_velocity|podcast_interview", '
         '"edit_archetype": "dialogue_drop|ego_flip|pressure_innings|commentary_drop|contrast_comeback|emotional_montage|shots_compilation", '
-        '"dialogue_line": "short 4-9 word cold original quote/dialogue for 0-4s buildup (e.g. Silence the noise with the bat.)", '
-        '"dialogue_power_word": "1-word accent in caps from dialogue_line (e.g. SILENCE or BLOOD)", '
+        '"use_original_dialogue": false, '
+        '"original_dialogue_query": "OPTIONAL — leave empty string \"\" unless an iconic REAL movie, web-series, or cricket podcast audio dialogue genuinely fits this edit best (e.g. KGF Rocky Bhai dialogue status audio, Peaky Blinders cold quote audio, Virat Kohli podcast quote). NEVER invent AI dialogue and NEVER force dialogue into every edit!", '
+        '"dialogue_line": "ONLY if use_original_dialogue is true, the short 3-8 word quote matching that real movie/series/podcast clip; otherwise empty string \"\"", '
+        '"dialogue_power_word": "1-word accent in caps from dialogue_line (or \"\" if no dialogue)", '
         '"flip_word": "optional 1-word flip for ego_flip (e.g. EGO or DOUBT)", '
-        '"aura_bottom_line": "optional punchy 1-line verified stat/aura context for bottom (max 14 words)", '
+        '"aura_bottom_line": "optional punchy 1-line FACT-VERIFIED stat/career context (max 14 words — NEVER invent fake auction/retention claims not in RECENT CRICKET BUZZ!)", '
         '"cover_style": "text_behind_neon|gta_mission_passed|gta_red_triptych|venom_metallic|dominance_bw_strips|comic_panels", '
         '"audio_treatment": "bass_boost|slowed_reverb|clean_mix|contrast_switch", '
         '"player_name": "Full Cricketer Name", '
@@ -181,7 +183,9 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
     data["hashtags"] = hashtags
     data["hook_context_lines"] = [str(x).strip() for x in (data.get("hook_context_lines") or []) if str(x).strip()][:4]
     data["stat_lines"] = [str(x).strip() for x in (data.get("stat_lines") or []) if str(x).strip()][:4]
-    data["dialogue_line"] = str(data.get("dialogue_line", "")).strip()[:110]
+    data["use_original_dialogue"] = bool(data.get("use_original_dialogue", False))
+    data["original_dialogue_query"] = str(data.get("original_dialogue_query", "")).strip()[:120] if data["use_original_dialogue"] else ""
+    data["dialogue_line"] = str(data.get("dialogue_line", "")).strip()[:110] if data["use_original_dialogue"] else ""
     data["dialogue_power_word"] = str(data.get("dialogue_power_word", "")).strip().upper()[:20]
     data["flip_word"] = re.sub(r"[^A-Za-z0-9 ]+", "", str(data.get("flip_word", "")).strip()).upper()[:18]
     data["aura_bottom_line"] = str(data.get("aura_bottom_line", "")).strip()[:120]
@@ -216,12 +220,12 @@ def _clip_ok(path: Path) -> bool:
 
 def _try_youtube_direct(query: str, out_path: Path, cookies_file: Optional[Path]) -> bool:
     """
-    TIER 1A — YOUTUBE DIRECT (yt-dlp with IPv4 + rotating PO-token-free clients).
-    Tries android_vr/tv_embedded first (rarely triggers cloud bot-check), then ios/mweb.
+    TIER 1A — YOUTUBE DIRECT (yt-dlp with IPv4 + rotating PO-token-free clients + --max-downloads 1).
     """
     client_sets = [
         "youtube:player_client=tv_embedded,android_vr",
         "youtube:player_client=ios,mweb",
+        "youtube:player_client=android_vr",
     ]
     for client_arg in client_sets:
         if out_path.exists():
@@ -231,17 +235,20 @@ def _try_youtube_direct(query: str, out_path: Path, cookies_file: Optional[Path]
             "--no-playlist",
             "--force-ipv4",
             "--geo-bypass",
+            "--no-warnings",
+            "--ignore-errors",
+            "--max-downloads", "1",
             "--extractor-args", client_arg,
-            "-f", "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best[height<=720]",
+            "-f", "best[height<=720][ext=mp4]/bestvideo[height<=720][ext=mp4]/best[height<=720]/best",
             "--merge-output-format", "mp4",
             "--match-filter", "duration >= 4 & duration <= 260",
             "-o", str(out_path),
         ]
         if cookies_file and cookies_file.exists():
             cmd.extend(["--cookies", str(cookies_file)])
-        cmd.append(f"ytsearch3:{query}")
+        cmd.append(f"ytsearch5:{query}")
         try:
-            subprocess.run(cmd, check=True, capture_output=True, timeout=55)
+            subprocess.run(cmd, check=False, capture_output=True, timeout=45)
             if _clip_ok(out_path):
                 print(f"[Hype Clip] Source=YouTube-Direct ({client_arg}) OK", flush=True)
                 return True
@@ -334,22 +341,38 @@ def _try_youtube_via_piped_or_invidious(query: str, out_path: Path) -> bool:
 
 
 def _try_dailymotion(query: str, out_path: Path) -> bool:
-    """FALLBACK PLATFORM #1 — Dailymotion (massive IPL/ICC highlight library, zero datacenter bot-checks)."""
-    if out_path.exists():
-        out_path.unlink(missing_ok=True)
-    cmd = [
-        "yt-dlp", "--no-playlist", "--force-ipv4", "--geo-bypass",
-        "-f", "best[height<=1080][ext=mp4]/best[height<=1080]/best",
-        "--merge-output-format", "mp4",
-        "--match-filter", "duration >= 4 & duration <= 300",
-        "-o", str(out_path),
-        f"dmsearch3:{query}",
-    ]
+    """FALLBACK PLATFORM #1 — Dailymotion via public REST API + yt-dlp (massive IPL/ICC library, zero bot-checks)."""
     try:
-        subprocess.run(cmd, check=True, capture_output=True, timeout=55)
-        if _clip_ok(out_path):
-            print("[Hype Clip] Source=Dailymotion OK", flush=True)
-            return True
+        r = requests.get(
+            "https://api.dailymotion.com/videos",
+            params={"search": query, "fields": "id,title,duration", "limit": 8, "sort": "relevance"},
+            headers=_HTTP_HEADERS,
+            timeout=10,
+        )
+        if r.status_code != 200:
+            return False
+        items = r.json().get("list") or []
+        for item in items:
+            vid_id = str(item.get("id") or "").strip()
+            dur = int(item.get("duration") or 0)
+            if not vid_id or dur < 4 or dur > 420:
+                continue
+            if out_path.exists():
+                out_path.unlink(missing_ok=True)
+            cmd = [
+                "yt-dlp", "--no-playlist", "--force-ipv4", "--geo-bypass", "--no-warnings", "--ignore-errors", "--max-downloads", "1", "--no-warnings",
+                "-f", "best[height<=720][ext=mp4]/best[height<=720]/best",
+                "--merge-output-format", "mp4",
+                "-o", str(out_path),
+                f"https://www.dailymotion.com/video/{vid_id}",
+            ]
+            try:
+                subprocess.run(cmd, check=False, capture_output=True, timeout=45)
+                if _clip_ok(out_path):
+                    print(f"[Hype Clip] Source=Dailymotion-API (id={vid_id}, {dur}s) OK", flush=True)
+                    return True
+            except Exception:
+                continue
     except Exception:
         pass
     return False
@@ -359,7 +382,7 @@ def _try_reddit_video(query: str, out_path: Path) -> bool:
     """FALLBACK PLATFORM #2 — Reddit (r/Cricket, r/IndianCricket, r/IPL) — catches live match clips within minutes."""
     q_enc = urllib.parse.quote(query)
     search_urls = [
-        f"https://www.reddit.com/r/Cricket+IndianCricket+IPL+CricketShitpost/search.json?q={q_enc}&restrict_sr=1&sort=relevance&limit=8",
+        f"https://www.reddit.com/r/Cricket+DeathrattlePorn+FrontFootPorn+IndianCricket+IPL+CricketShitpost/search.json?q={q_enc}&restrict_sr=1&sort=relevance&limit=10",
         f"https://www.reddit.com/search.json?q={q_enc}+cricket&sort=relevance&limit=8",
     ]
     headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (cricket video scout)"}
@@ -586,10 +609,10 @@ def download_verified_clips(
             clip_hash = f"clip_{idx}"
 
         try:
-            # Verify a frame at 3s via Vision (rejects video games / slideshows / unrelated clips)
+            # Verify a frame safely at ~1.5s via Vision (rejects video games / slideshows / unrelated clips)
             frame_jpg = work_dir / f"verify_{idx}.jpg"
             subprocess.run(
-                ["ffmpeg", "-y", "-ss", "3", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
+                ["ffmpeg", "-y", "-ss", "1.5", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
                 check=True,
                 capture_output=True,
                 timeout=20,

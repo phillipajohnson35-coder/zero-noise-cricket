@@ -11,6 +11,8 @@ Features:
 
 from __future__ import annotations
 
+import requests
+
 import random
 import subprocess
 from pathlib import Path
@@ -184,30 +186,104 @@ def find_peak_drop_timestamp(audio_path: Path, buildup_sec: float = 4.2) -> floa
 
 
 def synthesize_hype_dialogue_tts(dialogue_line: str, work_dir: Path) -> Optional[Path]:
-    """₹0 deep dramatic male quote/dialogue voiceover (via edge-tts) layered over the 0-4s buildup before the bass drop."""
-    clean = (dialogue_line or "").strip()
-    if not clean or len(clean) < 5:
+    """Disabled: AI-generated dialogue is NOT used in Hype Edits (use original movie/web-series/podcast clips only when fitting)."""
+    return None
+
+
+def fetch_original_dialogue_clip(dialogue_query: str, mood: str, work_dir: Path) -> Optional[Path]:
+    """
+    ₹0 Original Movie / Web-Series / Podcast Dialogue Scout (optional — called ONLY when the edit genuinely benefits).
+    Downloads a real original spoken dialogue audio snippet (2.5-4.0s) from YouTube or Dailymotion — NEVER AI TTS!
+    Returns None cleanly if no real original dialogue clip is found (edit then plays pure music + clips).
+    """
+    clean_q = (dialogue_query or "").strip()
+    if not clean_q or len(clean_q) < 4:
         return None
-    out_mp3 = work_dir / "hype_dialogue_tts.mp3"
-    try:
-        import asyncio
-        import edge_tts  # type: ignore
+    work_dir.mkdir(parents=True, exist_ok=True)
+    raw_audio = work_dir / "orig_dialogue_raw.mp3"
+    trimmed_audio = work_dir / "orig_dialogue_clip.mp3"
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        )
+    }
 
-        async def _gen() -> None:
-            comm = edge_tts.Communicate(
-                clean,
-                voice="en-US-ChristopherNeural",
-                rate="-10%",
-                pitch="-6Hz",
+    def _trim_dialogue(src: Path) -> Optional[Path]:
+        if not src.exists() or src.stat().st_size < 4000:
+            return None
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-i", str(src),
+                    "-af", (
+                        "silenceremove=start_periods=1:start_silence=0.05:start_threshold=-40dB,"
+                        "loudnorm=I=-16:TP=-1.5:LRA=11"
+                    ),
+                    "-t", "4.0", "-ar", "44100", "-ac", "2", "-b:a", "192k", str(trimmed_audio),
+                ],
+                check=True, capture_output=True, timeout=25,
             )
-            await comm.save(str(out_mp3))
+            if trimmed_audio.exists() and trimmed_audio.stat().st_size > 4000:
+                print(f"[Hype Audio] Original movie/series/podcast dialogue ready: {clean_q[:60]}", flush=True)
+                return trimmed_audio
+        except Exception:
+            pass
+        return None
 
-        asyncio.run(_gen())
-        if out_mp3.exists() and out_mp3.stat().st_size > 3_000:
-            print(f"[Hype Audio] Synthesized buildup dialogue TTS: {clean[:60]}", flush=True)
-            return out_mp3
+    # 1. Try YouTube via yt-dlp (--max-downloads 1, short dialogue clip 4-90s)
+    for client_arg in ("youtube:player_client=tv_embedded,android_vr", "youtube:player_client=ios,mweb"):
+        raw_audio.unlink(missing_ok=True)
+        try:
+            subprocess.run(
+                [
+                    "yt-dlp", "--no-playlist", "--force-ipv4", "--geo-bypass", "--no-warnings",
+                    "--ignore-errors", "--max-downloads", "1",
+                    "--extractor-args", client_arg,
+                    "-x", "--audio-format", "mp3", "--audio-quality", "192K",
+                    "--match-filter", "duration >= 4 & duration <= 90",
+                    "-o", str(raw_audio),
+                    f"ytsearch3:{clean_q}",
+                ],
+                check=False, capture_output=True, timeout=35,
+            )
+            got = _trim_dialogue(raw_audio)
+            if got:
+                return got
+        except Exception:
+            continue
+
+    # 2. Try Dailymotion REST API fallback (zero datacenter bot-check)
+    try:
+        r = requests.get(
+            "https://api.dailymotion.com/videos",
+            params={"search": clean_q, "fields": "id,duration", "limit": 5, "sort": "relevance"},
+            headers=headers,
+            timeout=10,
+        )
+        if r.status_code == 200:
+            for item in (r.json().get("list") or []):
+                dur = int(item.get("duration") or 0)
+                vid_id = str(item.get("id") or "")
+                if not vid_id or dur < 4 or dur > 120:
+                    continue
+                raw_audio.unlink(missing_ok=True)
+                subprocess.run(
+                    [
+                        "yt-dlp", "--no-playlist", "--force-ipv4", "--no-warnings",
+                        "-x", "--audio-format", "mp3", "--audio-quality", "192K",
+                        "-o", str(raw_audio),
+                        f"https://www.dailymotion.com/video/{vid_id}",
+                    ],
+                    check=False, capture_output=True, timeout=35,
+                )
+                got = _trim_dialogue(raw_audio)
+                if got:
+                    return got
     except Exception:
         pass
+
+    print(f"[Hype Audio] No original dialogue clip found for '{clean_q[:50]}' — running pure music + clips.", flush=True)
     return None
 
 

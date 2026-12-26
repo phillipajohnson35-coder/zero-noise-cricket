@@ -31,7 +31,7 @@ from departments.hype_studio.audio_scout import (
     detect_beat_timestamps,
     fetch_real_mood_audio,
     prepare_edited_audio,
-    synthesize_hype_dialogue_tts,
+    fetch_original_dialogue_clip,
 )
 from departments.hype_studio.clip_scout import download_verified_clips, plan_hype_or_podcast_edit
 
@@ -272,11 +272,18 @@ def _draw_video_overlays(
         mid = max(1, len(a_words) // 2)
         lines = [" ".join(a_words[:mid]), " ".join(a_words[mid:])] if len(aura_line) > 42 else [aura_line]
         base_y = H - 235
+        # Subtle dark pill backdrop so bottom aura stat stays 100% crisp even over white Test jerseys
+        max_w = max((draw.textbbox((0, 0), ln, font=font_aura, stroke_width=3)[2] - draw.textbbox((0, 0), ln, font=font_aura, stroke_width=3)[0]) for ln in lines[:2])
+        pill_x1 = max(28, (W - max_w) // 2 - 22)
+        pill_x2 = min(W - 28, (W + max_w) // 2 + 22)
+        pill_y1 = base_y - 10
+        pill_y2 = base_y + len(lines[:2]) * 38 + 8
+        draw.rounded_rectangle([(pill_x1, pill_y1), (pill_x2, pill_y2)], radius=16, fill=(8, 10, 16, 175))
         for li, ln in enumerate(lines[:2]):
             ab = draw.textbbox((0, 0), ln, font=font_aura, stroke_width=3)
             ax = max(44, (W - (ab[2] - ab[0])) // 2)
             ay = base_y + li * 38
-            draw.text((ax, ay), ln, font=font_aura, fill=(250, 204, 21, 245) if li == 0 else (255, 255, 255, 245), stroke_width=3, stroke_fill=(0, 0, 0, 255))
+            draw.text((ax, ay), ln, font=font_aura, fill=(250, 204, 21, 250) if li == 0 else (255, 255, 255, 250), stroke_width=3, stroke_fill=(0, 0, 0, 255))
 
     # Subtle clean brand watermark near bottom center
     wm = "@ZERONOISECRICKET"
@@ -555,11 +562,17 @@ def produce_hype_or_podcast_reel(
     else:
         target_dur = 18.0
         buildup_sec = 4.2
+        # Optional REAL original movie / web-series / podcast dialogue ONLY when it genuinely fits (ZERO AI TTS!)
+        use_orig_dlg = bool(getattr(pkg, "use_original_dialogue", False))
+        orig_dlg_query = str(getattr(pkg, "original_dialogue_query", "") or "").strip()
         dialogue_mp3 = (
-            synthesize_hype_dialogue_tts(pkg.dialogue_line, work_dir)
-            if (getattr(pkg, "dialogue_line", "") and pkg.edit_archetype in ("dialogue_drop", "ego_flip", "pressure_innings"))
+            fetch_original_dialogue_clip(orig_dlg_query, pkg.mood, work_dir)
+            if (use_orig_dlg and orig_dlg_query)
             else None
         )
+        if not dialogue_mp3:
+            pkg.dialogue_line = ""
+            pkg.dialogue_power_word = ""
         mastered_audio = prepare_edited_audio(
             raw_audio_mp3,
             work_dir,
