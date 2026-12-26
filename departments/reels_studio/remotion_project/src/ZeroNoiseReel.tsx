@@ -1419,7 +1419,7 @@ const CommentBubblePollCard: React.FC<{
           fontWeight: 800,
         }}
       >
-        <span>{pollCta || "Drop your take in comments..."}</span>
+        <span>{pollCta || "Drop your take in comments..."}{Math.floor(frame / 10) % 2 === 0 ? " |" : "  "}</span>
         <span style={{ color: accent, fontWeight: 900 }}>POST ➤</span>
       </div>
     </div>
@@ -2151,7 +2151,10 @@ const OdometerStatTilesCard: React.FC<{
   isLight: boolean;
 }> = ({ scene, accent, frame, fps, isLight }) => {
   const newVal = (scene.compareRightVal || scene.statBadge || "₹18 CR").toUpperCase();
-  const oldVal = (scene.compareLeftVal || "").toUpperCase();
+  const rawOldVal = (scene.compareLeftVal || "").toUpperCase();
+  const oldValIsNumeric = /\d/.test(rawOldVal);
+  const oldVal = oldValIsNumeric ? rawOldVal : "";
+  const oldContextLabel = !oldValIsNumeric ? rawOldVal : "";
   const dotCount = scene.gridCount && scene.gridCount >= 2 ? Math.min(12, scene.gridCount) : 0;
   const pop = spring({ frame, fps, config: { damping: 11, stiffness: 160 } });
   const strikePct = interpolate(frame, [8, 22], [0, 100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -2221,6 +2224,11 @@ const OdometerStatTilesCard: React.FC<{
       {scene.playerNameTag ? (
         <div style={{ fontSize: 28, fontWeight: 900, letterSpacing: 2, color: isLight ? "#1E293B" : "#CBD5E1" }}>
           {scene.playerNameTag}
+        </div>
+      ) : null}
+      {oldContextLabel ? (
+        <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: 2.5, color: accent, background: "rgba(255,255,255,0.08)", padding: "8px 22px", borderRadius: 999 }}>
+          {oldContextLabel}
         </div>
       ) : null}
       {oldVal ? (
@@ -2402,6 +2410,321 @@ const EditorialLetterboxCard: React.FC<{
           {scene.statBadge || scene.badgeTag || "UNFORGETTABLE MOMENT"}
         </div>
       </div>
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: Pulsing Audio Waveform Quote Card (visualType === "audio_waveform_quote") */
+const AudioWaveformQuoteCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+}> = ({ scene, accent, frame, fps }) => {
+  const pop = spring({ frame, fps, config: { damping: 13, stiffness: 150 } });
+  const bars = Array.from({ length: 28 }, (_, i) => {
+    const wave = Math.abs(Math.sin(frame * 0.24 + i * 0.55) * Math.cos(frame * 0.11 + i * 0.25));
+    const centerBias = 1 - Math.abs(i - 13.5) / 16;
+    return Math.max(18, Math.round((26 + wave * 170) * (0.45 + centerBias * 0.75)));
+  });
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "56px 44px",
+        borderRadius: 28,
+        background: "linear-gradient(180deg, #06090F 0%, #0F172A 100%)",
+        border: `3px solid ${accent}88`,
+        boxShadow: "0 28px 64px rgba(0,0,0,0.85)",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: 34,
+        transform: `scale(${0.92 + 0.08 * pop})`,
+      }}
+    >
+      <div style={{ fontSize: 38, fontWeight: 900, letterSpacing: 2.5, color: "#FFFFFF", textAlign: "center", textTransform: "uppercase" }}>
+        {scene.playerNameTag || "DIRECT QUOTE"}
+      </div>
+      <div style={{ height: 210, display: "flex", alignItems: "center", justifyContent: "center", gap: 11 }}>
+        {bars.map((h, i) => (
+          <div
+            key={i}
+            style={{
+              width: 14,
+              height: h,
+              borderRadius: 999,
+              background: i % 4 === 0 ? accent : "#FFFFFF",
+              boxShadow: i % 4 === 0 ? `0 0 18px ${accent}99` : "none",
+            }}
+          />
+        ))}
+      </div>
+      {scene.statBadge ? (
+        <div style={{ fontSize: 28, fontWeight: 800, color: "#E2E8F0", textAlign: "center", fontStyle: "italic", maxWidth: 780 }}>
+          "{scene.statBadge}"
+        </div>
+      ) : null}
+      <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 3, color: accent, textTransform: "uppercase" }}>
+        {scene.thresholdLabel || scene.badgeTag || "ARCHIVAL AUDIO"}
+      </div>
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: 3-Panel Stacked Photo Filmstrip Collage (visualType === "photo_filmstrip_collage") */
+const PhotoFilmstripCollageCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, durationFrames }) => {
+  const photos = [
+    scene.bgDataUri || scene.leftPhotoDataUri,
+    scene.leftPhotoDataUri || scene.bgDataUri,
+    scene.rightPhotoDataUri || scene.bgDataUri,
+  ].filter(Boolean);
+  const stripCount = photos.length >= 2 ? 3 : 2;
+  const strips = Array.from({ length: stripCount }, (_, i) => photos[i % Math.max(1, photos.length)] || "");
+  const objectPositions = ["center 18%", "center 42%", "center 24%"];
+
+  return (
+    <div
+      style={{
+        width: 940,
+        height: 760,
+        borderRadius: 24,
+        overflow: "hidden",
+        background: "#050608",
+        border: `3px solid ${accent}66`,
+        boxShadow: "0 28px 64px rgba(0,0,0,0.85)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 8,
+        padding: 8,
+        position: "relative",
+      }}
+    >
+      {strips.map((src, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        const pan = interpolate(frame, [0, durationFrames], [-16 * dir, 16 * dir], { extrapolateRight: "clamp" });
+        const zm = interpolate(frame, [0, durationFrames], [1.06, 1.18], { extrapolateRight: "clamp" });
+        return (
+          <div key={idx} style={{ flex: 1, overflow: "hidden", borderRadius: 12, background: "#0F172A", position: "relative" }}>
+            {src ? (
+              <Img
+                src={src}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: objectPositions[idx % objectPositions.length],
+                  transform: `scale(${zm}) translateX(${pan}px)`,
+                  filter: "contrast(1.12) saturate(0.95)",
+                }}
+              />
+            ) : (
+              <IllustratedJerseyCard name={scene.playerNameTag || scene.onScreenText} badge="" accent={accent} sceneNumber={scene.sceneNumber + idx} />
+            )}
+          </div>
+        );
+      })}
+      {scene.badgeTag ? (
+        <div
+          style={{
+            position: "absolute",
+            bottom: 24,
+            left: "50%",
+            transform: "translateX(-50%)",
+            background: "rgba(5,6,8,0.88)",
+            border: `2.5px solid ${accent}`,
+            color: accent,
+            padding: "8px 28px",
+            borderRadius: 999,
+            fontSize: 24,
+            fontWeight: 900,
+            letterSpacing: 2.5,
+          }}
+        >
+          {scene.badgeTag}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: Mid-Reel Pattern Interrupt STOP Sign (visualType === "pattern_interrupt_stop") */
+const PatternInterruptStopCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+}> = ({ scene, accent, frame, fps }) => {
+  const slam = spring({ frame, fps, config: { damping: 9, stiffness: 210 } });
+  const pulse = 1 + Math.sin(frame / 4) * 0.03;
+  const label = (scene.stampText || scene.badgeTag || "RUKO!").toUpperCase();
+
+  return (
+    <div style={{ width: 920, display: "flex", flexDirection: "column", alignItems: "center", gap: 30 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 34 }}>
+        <div style={{ fontSize: 88, color: "#FACC15", transform: `rotate(-14deg) scale(${slam})`, filter: "drop-shadow(0 0 22px rgba(250,204,21,0.7))" }}>⚡</div>
+        <div
+          style={{
+            width: 390,
+            height: 390,
+            background: "#DC2626",
+            clipPath: "polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            transform: `scale(${slam * pulse})`,
+            boxShadow: "0 24px 60px rgba(220,38,38,0.65)",
+            border: "10px solid #FFFFFF",
+          }}
+        >
+          <div style={{ fontSize: label.length > 6 ? 62 : 84, fontWeight: 900, color: "#FFFFFF", letterSpacing: 2, textAlign: "center" }}>
+            {label}
+          </div>
+        </div>
+        <div style={{ fontSize: 88, color: "#FACC15", transform: `rotate(14deg) scale(${slam})`, filter: "drop-shadow(0 0 22px rgba(250,204,21,0.7))" }}>⚡</div>
+      </div>
+      <div
+        style={{
+          fontSize: 44,
+          fontWeight: 900,
+          color: accent,
+          textAlign: "center",
+          textTransform: "uppercase",
+          letterSpacing: 2,
+          textShadow: "0 8px 24px rgba(0,0,0,0.9)",
+        }}
+      >
+        {scene.statBadge || scene.thresholdLabel || "ASLI TWIST ABHI BAAKI HAI!"}
+      </div>
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: B&W -> Golden Full Color Emotional Flip Card (visualType === "bw_color_flip") */
+const BwColorFlipCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const flipFrame = Math.round(durationFrames * 0.45);
+  const isColor = frame >= flipFrame;
+  const pop = spring({ frame: Math.max(0, frame - flipFrame), fps, config: { damping: 11, stiffness: 170 } });
+  const zoom = interpolate(frame, [0, durationFrames], [1.0, 1.12], { extrapolateRight: "clamp" });
+
+  return (
+    <div style={{ width: 760, display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
+      <div
+        style={{
+          width: 680,
+          height: 620,
+          borderRadius: 28,
+          overflow: "hidden",
+          border: `8px solid ${isColor ? accent : "#94A3B8"}`,
+          boxShadow: isColor ? `0 0 54px ${accent}77, 0 24px 60px rgba(0,0,0,0.85)` : "0 20px 44px rgba(0,0,0,0.75)",
+          background: isColor ? `radial-gradient(circle, ${accent}55, #0F172A)` : "#1E293B",
+          transform: `scale(${isColor ? 1 + pop * 0.04 : 0.96})`,
+          position: "relative",
+        }}
+      >
+        {scene.bgDataUri ? (
+          <Img
+            src={scene.bgDataUri}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "top center",
+              transform: `scale(${zoom})`,
+              filter: isColor ? "saturate(1.25) contrast(1.12)" : "grayscale(100%) contrast(1.22) brightness(0.85)",
+            }}
+          />
+        ) : (
+          <IllustratedJerseyCard name={scene.playerNameTag || scene.onScreenText} badge="" accent={accent} sceneNumber={scene.sceneNumber} />
+        )}
+      </div>
+      <div
+        style={{
+          background: isColor ? "#DC2626" : "rgba(15,23,42,0.92)",
+          color: "#FFFFFF",
+          border: `3px solid ${isColor ? "#FFFFFF" : "#64748B"}`,
+          borderRadius: 14,
+          padding: "12px 34px",
+          fontSize: 34,
+          fontWeight: 900,
+          letterSpacing: 2,
+          textTransform: "uppercase",
+        }}
+      >
+        {scene.statBadge || scene.badgeTag || scene.playerNameTag || "GAME CHANGER"}
+      </div>
+    </div>
+  );
+};
+
+/** v2.0 Additive Module: Redacted-Name Mystery Proof Card (visualType === "redacted_proof_card") */
+const RedactedProofCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+}> = ({ scene, accent, frame, fps }) => {
+  const rows = (scene.visualItems && scene.visualItems.length > 0
+    ? scene.visualItems
+    : [scene.statBadge || "UNMATCHED CAREER RECORD", "HIGHER AVG THAN LEGENDS", "ICONIC ALL-ROUNDER"]
+  ).slice(0, 4);
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "40px 38px",
+        borderRadius: 28,
+        background: "rgba(10, 15, 28, 0.95)",
+        border: `3.5px solid ${accent}`,
+        boxShadow: "0 26px 64px rgba(0,0,0,0.85)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 22,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "2px solid rgba(255,255,255,0.14)", paddingBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ width: 220, height: 40, borderRadius: 8, background: "linear-gradient(90deg, #475569, #94A3B8, #475569)", filter: "blur(5px)" }} />
+          <span style={{ fontSize: 22, fontWeight: 900, color: accent, letterSpacing: 2 }}>REDACTED FILE</span>
+        </div>
+        <div style={{ fontSize: 22, fontWeight: 900, color: "#94A3B8" }}>VERIFIED PROOF</div>
+      </div>
+
+      {rows.map((row, idx) => {
+        const pop = spring({ frame: Math.max(0, frame - idx * 6), fps, config: { damping: 13, stiffness: 170 } });
+        return (
+          <div
+            key={idx}
+            style={{
+              background: idx === 0 ? `${accent}22` : "rgba(255,255,255,0.06)",
+              borderLeft: `7px solid ${idx === 0 ? accent : "#38BDF8"}`,
+              borderRadius: 14,
+              padding: "18px 24px",
+              color: "#FFFFFF",
+              fontSize: 30,
+              fontWeight: 900,
+              letterSpacing: 0.8,
+              transform: `translateX(${interpolate(pop, [0, 1], [44, 0])}px)`,
+              opacity: pop,
+            }}
+          >
+            {row.toUpperCase()}
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -2781,6 +3104,7 @@ const AnimatedScene: React.FC<{
   isLastScene: boolean;
   durationFrames: number;
   reelMode?: string;
+  scriptArchetype?: string;
   templateBlueprint?: ZeroNoiseReelProps["templateBlueprint"];
 }> = ({
   scene,
@@ -2796,6 +3120,7 @@ const AnimatedScene: React.FC<{
   isLastScene,
   durationFrames,
   reelMode,
+  scriptArchetype,
   templateBlueprint,
 }) => {
   const isLiveNews = (reelMode || "live_explainer") === "live_explainer";
@@ -2809,8 +3134,18 @@ const AnimatedScene: React.FC<{
   const isDoc = visualTemplate === "cinematic_doc";
 
   const entranceMode = Math.abs(motionSeed + scene.sceneNumber * 7) % 3;
+  const transitionKind = Math.abs(motionSeed + scene.sceneNumber * 5) % 5; // 0: whip_slide, 1: zoom_flash, 2: cross_wipe, 3: iris_pop, 4: film_burn
+  const filmBurnOpacity = !isFirstScene && transitionKind === 4 ? interpolate(frame, [0, 3, 9], [0.72, 0.45, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const transProg = isFirstScene ? 1 : interpolate(frame, [0, 8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const exitFade = isLastScene ? 1 : interpolate(frame, [Math.max(0, durationFrames - 6), durationFrames], [1, 0.82], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const sceneShiftX = !isFirstScene && transitionKind === 0 ? interpolate(transProg, [0, 1], [scene.sceneNumber % 2 === 0 ? 140 : -140, 0]) : 0;
+  const sceneScaleTrans = !isFirstScene && (transitionKind === 1 || transitionKind === 3) ? interpolate(transProg, [0, 1], [transitionKind === 1 ? 1.14 : 0.9, 1]) : 1;
+  const flashOpacity = !isFirstScene && transitionKind === 1 ? interpolate(frame, [0, 2, 7], [0.55, 0.35, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const wipePct = !isFirstScene && transitionKind === 2 ? interpolate(transProg, [0, 1], [0, 100]) : 100;
   const enterTranslateY = isFirstScene ? 0 : entranceMode === 1 ? interpolate(rawEnter, [0, 1], [65, 0]) : 0;
   const enterRotate = isFirstScene ? 0 : entranceMode === 2 ? interpolate(rawEnter, [0, 1], [-4, 0]) : 0;
+  const isQuizMode = scriptArchetype === "three_hint_quiz";
+  const quizRevealFrame = Math.round(durationFrames * 0.62);
 
   const zoom = interpolate(frame, [0, durationFrames], [1.02, 1.14], { extrapolateRight: "clamp" });
   const panX = interpolate(frame, [0, durationFrames], [scene.sceneNumber % 2 === 0 ? -12 : 12, scene.sceneNumber % 2 === 0 ? 12 : -12], { extrapolateRight: "clamp" });
@@ -2845,6 +3180,11 @@ const AnimatedScene: React.FC<{
     "dimming_icon_row",
     "editorial_letterbox",
     "procedural_motion_canvas",
+    "audio_waveform_quote",
+    "photo_filmstrip_collage",
+    "pattern_interrupt_stop",
+    "bw_color_flip",
+    "redacted_proof_card",
   ].includes(vType);
 
   const titleFontSize = scene.onScreenText.length > 28 ? 54 : scene.onScreenText.length > 18 ? 62 : 70;
@@ -2860,9 +3200,27 @@ const AnimatedScene: React.FC<{
         backgroundSize: isScrapbook ? "86px 86px" : undefined,
         fontFamily: "Montserrat, Impact, Arial Black, sans-serif",
         color: isScrapbook ? "#111111" : "#FFFFFF",
+        transform: `translateX(${sceneShiftX}px) scale(${sceneScaleTrans})`,
+        opacity: exitFade,
+        clipPath: wipePct < 99.5 ? `polygon(0 0, ${wipePct}% 0, ${Math.min(100, wipePct + 12)}% 100%, 0 100%)` : undefined,
       }}
     >
-      {/* Background Layer */}
+      {/* Scene Transition Flash / Warm Film-Burn Overlay */}
+      {flashOpacity > 0.01 ? (
+        <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: flashOpacity, zIndex: 25, pointerEvents: "none" }} />
+      ) : null}
+      {filmBurnOpacity > 0.01 ? (
+        <AbsoluteFill
+          style={{
+            background: "radial-gradient(circle at 30% 45%, rgba(251,146,60,0.95) 0%, rgba(234,88,12,0.7) 45%, rgba(250,204,21,0.2) 85%)",
+            opacity: filmBurnOpacity,
+            zIndex: 25,
+            pointerEvents: "none",
+          }}
+        />
+      ) : null}
+
+      {/* Background Layer (Blends Real Cricket Photos with Motion Graphics!) */}
       <DynamicTemplateBackdrop blueprint={templateBlueprint} sceneNumber={scene.sceneNumber} frame={frame} accent={accent} />
       {!isScrapbook ? <AmbientDustLayer frame={frame} seed={motionSeed + scene.sceneNumber} color={accent} /> : null}
       {!isScrapbook ? (
@@ -2874,21 +3232,38 @@ const AnimatedScene: React.FC<{
                 width: "100%",
                 height: "100%",
                 objectFit: "cover",
-                transform: `scale(${zoom})`,
+                transform: `scale(${zoom}) translateX(${sceneShiftX * 0.2}px)`,
                 filter: isDoc
-                  ? "grayscale(45%) brightness(0.32) contrast(1.15)"
-                  : "blur(10px) brightness(0.32) saturate(1.15)",
+                  ? "grayscale(35%) brightness(0.38) contrast(1.15)"
+                  : "blur(6px) brightness(0.38) saturate(1.18)",
               }}
             />
           </AbsoluteFill>
         ) : (
-          <Stadium3DBackdrop
-            accent={accent}
-            frame={frame}
-            durationFrames={durationFrames}
-            sceneNumber={scene.sceneNumber}
-            motionSeed={motionSeed}
-          />
+          <>
+            <Stadium3DBackdrop
+              accent={accent}
+              frame={frame}
+              durationFrames={durationFrames}
+              sceneNumber={scene.sceneNumber}
+              motionSeed={motionSeed}
+            />
+            {scene.bgDataUri && vType !== "silhouette_clue_constellation" && vType !== "pixel_mystery_reveal" ? (
+              <AbsoluteFill style={{ overflow: "hidden", opacity: 0.25, zIndex: 1 }}>
+                <Img
+                  src={scene.bgDataUri}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "top center",
+                    transform: `scale(${zoom})`,
+                    filter: "brightness(0.65) contrast(1.15)",
+                  }}
+                />
+              </AbsoluteFill>
+            ) : null}
+          </>
         )
       ) : null}
 
@@ -2948,7 +3323,7 @@ const AnimatedScene: React.FC<{
           opacity: enter,
         }}
       >
-        {isFirstScene && kwLine ? (
+        {isFirstScene && kwLine && !isQuizMode ? (
           <div
             style={{
               display: "inline-block",
@@ -2982,7 +3357,9 @@ const AnimatedScene: React.FC<{
             maxWidth: "100%",
           }}
         >
-          {scene.onScreenText}
+          {isQuizMode && (vType === "pixel_mystery_reveal" || vType === "silhouette_clue_constellation") && frame < quizRevealFrame
+            ? "WHO IS THIS STAR?"
+            : scene.onScreenText}
         </div>
       </div>
 
@@ -3002,7 +3379,17 @@ const AnimatedScene: React.FC<{
           transform: `translateY(${enterTranslateY + Math.sin(frame / 16) * 6}px) rotate(${enterRotate}deg) scale(${cardScale})`,
         }}
       >
-        {vType === "procedural_motion_canvas" ? (
+        {vType === "audio_waveform_quote" ? (
+          <AudioWaveformQuoteCard scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "photo_filmstrip_collage" ? (
+          <PhotoFilmstripCollageCard scene={scene} accent={accent} frame={frame} durationFrames={durationFrames} />
+        ) : vType === "pattern_interrupt_stop" ? (
+          <PatternInterruptStopCard scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "bw_color_flip" ? (
+          <BwColorFlipCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+        ) : vType === "redacted_proof_card" ? (
+          <RedactedProofCard scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "procedural_motion_canvas" ? (
           <ProceduralMotionCanvasCard scene={scene} accent={templateBlueprint?.accent || accent} frame={frame} fps={fps} durationFrames={durationFrames} motionSeed={motionSeed} isLight={isScrapbook} />
         ) : vType === "silhouette_clue_constellation" ? (
           <SilhouetteClueConstellationCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} motionSeed={motionSeed} />
@@ -3269,6 +3656,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
   reelMode,
   visualTemplate = "scrapbook_board",
   captionStyle = "pill_red",
+  scriptArchetype = "standard_explainer",
   chapterTabs = [],
   motionSeed = 42,
   templateBlueprint,
@@ -3300,6 +3688,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
               motionSeed={motionSeed}
               templateBlueprint={templateBlueprint}
               reelMode={reelMode}
+              scriptArchetype={scriptArchetype}
               seoKeywords={seoKeywords}
               pollCta={pollCta}
               isFirstScene={idx === 0}
