@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Dict, List, Literal, Optional
+from typing import Any, Dict, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 
@@ -180,6 +180,7 @@ class CopyPackage(BaseModel):
     caption: str = Field(..., min_length=40, max_length=1800)
     hashtags: List[str] = Field(default_factory=list)
     headline_score: float = Field(default=8.0, ge=0.0, le=10.0)
+    template_blueprint: Dict[str, Any] = Field(default_factory=dict)
     trend_used: str = ""
 
 
@@ -248,7 +249,7 @@ class ReelScene(BaseModel):
         "leaderboard_circle", "balance_scale", "combined_grid_2x2",
         "pixel_mystery_reveal", "podium_cutout_bars", "comment_bubble_poll",
         "silhouette_clue_constellation", "playing_xi_grid", "odometer_stat_tiles",
-        "dimming_icon_row", "editorial_letterbox"
+        "dimming_icon_row", "editorial_letterbox", "procedural_motion_canvas"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -268,6 +269,7 @@ class ReelScene(BaseModel):
     round_winner: Literal["", "left", "right", "tie"] = ""
     reveal_locked: bool = False
     chapter_index: int = Field(default=0, ge=0, le=2)
+    custom_motion: Dict[str, Any] = Field(default_factory=dict)
     duration_sec: float = Field(default=4.5, ge=2.0, le=14.0)
 
 
