@@ -128,8 +128,8 @@ jobs:
       - name: Install Coqui XTTS-v2 (Reels + VOICE_REF_URL only)
         if: (env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel') && env.VOICE_REF_URL != ''
         run: |
-          pip install --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install --no-cache-dir coqui-tts
+          pip install --no-cache-dir "torch>=2.5,<2.9" "torchaudio>=2.5,<2.9" --index-url https://download.pytorch.org/whl/cpu
+          pip install --no-cache-dir coqui-tts soundfile
 
       - name: Setup Node.js 20 & Remotion Studio (Reels only)
         if: env.JOB_NAME == 'daily_reel' || env.JOB_NAME == 'evergreen_reel'
