@@ -337,16 +337,44 @@ def _synth_elevenlabs_tts(text: str, out_mp3: Path) -> bool:
         return False
 
 
-async def _synth_edge_fallback(text: str, out_mp3: Path, voice_pacing: str = "balanced") -> None:
+async def _synth_edge_fallback(
+    text: str,
+    out_mp3: Path,
+    voice_pacing: str = "balanced",
+    roman_text: str = "",
+) -> None:
     import edge_tts  # type: ignore
 
     rate_str = str(PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])["edge_rate"])
-    try:
-        comm = edge_tts.Communicate(text=text, voice=HINGLISH_FALLBACK_VOICE, rate=rate_str, pitch="+2Hz")
-        await comm.save(str(out_mp3))
-    except Exception:
-        comm = edge_tts.Communicate(text=text, voice=ENGLISH_FALLBACK_VOICE, rate="+8%")
-        await comm.save(str(out_mp3))
+    # Clean zero-width/emoji/smart-quote characters that cause Edge TTS NoAudioReceived
+    clean_primary = re.sub(r"[\u200b-\u200f\u202a-\u202e*#_`~]+", " ", (text or "").strip())
+    clean_primary = re.sub(r"\s+", " ", clean_primary).strip()
+    clean_roman = re.sub(r"[\u200b-\u200f\u202a-\u202e*#_`~]+", " ", (roman_text or "").strip())
+    clean_roman = re.sub(r"[^\x20-\x7E]+", " ", clean_roman)
+    clean_roman = re.sub(r"\s+", " ", clean_roman).strip()
+    english_safe = clean_roman or re.sub(r"[^\x20-\x7E]+", " ", clean_primary).strip() or "Cricket update."
+
+    attempts = [
+        (clean_primary, HINGLISH_FALLBACK_VOICE, rate_str, "+2Hz"),
+        (clean_primary, "hi-IN-SwaraNeural", rate_str, "+0Hz"),
+        (english_safe, ENGLISH_FALLBACK_VOICE, "+8%", "+0Hz"),
+        (english_safe, "en-US-ChristopherNeural", "+6%", "+0Hz"),
+    ]
+    last_err: Optional[Exception] = None
+    for txt, voice, rate, pitch in attempts:
+        if not txt:
+            continue
+        for retry in range(2):
+            try:
+                comm = edge_tts.Communicate(text=txt, voice=voice, rate=rate, pitch=pitch)
+                await comm.save(str(out_mp3))
+                if out_mp3.exists() and out_mp3.stat().st_size > 1000:
+                    return
+            except Exception as exc:
+                last_err = exc
+                await asyncio.sleep(0.8 * (retry + 1))
+    if last_err:
+        raise last_err
 
 
 def _generate_procedural_bgm(total_sec: float, mood: str, out_wav: Path) -> bool:
@@ -558,7 +586,7 @@ def produce_mastered_voiceover(
             engine_used = "elevenlabs-v2"
 
         if not ok:
-            asyncio.run(_synth_edge_fallback(spoken, mp3_path, voice_pacing=voice_pacing))
+            asyncio.run(_synth_edge_fallback(spoken, mp3_path, voice_pacing=voice_pacing, roman_text=scene.narration))
             engine_used = "edge-tts-fallback"
 
         scene_mp3s.append(mp3_path)
