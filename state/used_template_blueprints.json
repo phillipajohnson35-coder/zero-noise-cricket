@@ -33,5 +33,10 @@
     "palette_id": "vintage_sepia_archive",
     "pattern": "halftone_dots",
     "card_style": "glass_neon"
+  },
+  {
+    "palette_id": "editorial_noir_gold",
+    "pattern": "pitch_contours",
+    "card_style": "glass_neon"
   }
 ]
