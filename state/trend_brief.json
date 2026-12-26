@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-26T09:00:43.808542+00:00",
+  "updated_at": "2026-12-26T12:00:51.872552+00:00",
   "trends": [
     {
-      "trend_name": "Shreyanka Patil's 6-Sixes Over",
+      "trend_name": "IPL vs PSL & Global Expansion Meta",
       "category": "cricket",
-      "format_hint": "Side-by-side comparison reel with men's cricket hitting records using dramatic bg score",
-      "cricket_angle": "Shreyanka Patil smashing 5 sixes and scoring 31 runs in a single over to script a world record in women's cricket.",
-      "comment_joke_hook": "Bro is out here playing stick cricket on expert mode 🔥"
+      "format_hint": "Comparison meme reel using Wasim Akram's quote or SRH buying a BBL team as the visual backdrop",
+      "cricket_angle": "Highlighting IPL's global financial dominance and the recurring PSL comparison debates in Indian cricket fandom.",
+      "comment_joke_hook": "Bro compared the biggest festival in the world with a local gully tournament 💀"
     },
     {
-      "trend_name": "IPL vs PSL Tug of War",
+      "trend_name": "Shreyanka Patil's 5 Sixes Record",
       "category": "cricket",
-      "format_hint": "POV meme format highlighting players caught in the crossfire (Jofra Archer context)",
-      "cricket_angle": "The ongoing media debate and player decisions surrounding IPL vs PSL commitments and retention rules.",
-      "comment_joke_hook": "Bro chose peace and an IPL contract 💀"
+      "format_hint": "Side-by-side or transition reel showing the bowler's despair vs Shreyanka's bat swing",
+      "cricket_angle": "Celebrating absolute dominance in women's cricket with the 31-runs-in-an-over masterclass.",
+      "comment_joke_hook": "Bowler wanted to defend the total, ended up defending her life after that over 😭"
     },
     {
-      "trend_name": "'It's Done Bro' Year-Ender Vibe",
+      "trend_name": "Year-Ender 'It's Done Bro' Viral One-Liners",
       "category": "meme",
-      "format_hint": "Text-on-screen reel using viral year-end slang for failed team strategies",
-      "cricket_angle": "Adapting internet year-ender slang like Salman's 'It's done bro' to funny auction or match losses.",
-      "comment_joke_hook": "Me after watching my team bid 15 crores for a bench warmer: 'It's done bro'"
+      "format_hint": "Text-on-screen carousel or reaction reel applying late-year viral quotes to cricket scenarios",
+      "cricket_angle": "Using trending conversational slang to react to unexpected team collapses or trade rumors like Jofra Archer staying put.",
+      "comment_joke_hook": "Management to every trade rumor in 2026: 'It's done bro' 📉"
     },
     {
-      "trend_name": "IPL Obsession vs Bilaterals Fatigue",
+      "trend_name": "Loyal to Franchise vs Big Money Offers",
       "category": "pop_culture",
-      "format_hint": "Relatable POV carousels or transition reels (Sanjay Manjrekar observation theme)",
-      "cricket_angle": "Indian fans preferring high-stakes IPL chaos over boring bilateral series.",
-      "comment_joke_hook": "Bilateral series: I sleep. IPL mega auction leaks: Real shit? 👀"
+      "format_hint": "Point-of-view (POV) reel dramatizing players turning down foreign leagues to stay in the IPL",
+      "cricket_angle": "Jofra Archer's loyalty check to Rajasthan Royals amidst PSL offer rumors.",
+      "comment_joke_hook": "Bro chose peace, loyalty, and the IPL paycheck over side quests 🤝"
     },
     {
-      "trend_name": "Gen-Z Wonderkids Search Spike",
-      "category": "cricket",
-      "format_hint": "Rapid-fire stats graphic carousel highlighting young sensations like Vaibhav Sooryavanshi",
-      "cricket_angle": "Top searched Indian cricketers on Google featuring breakout young talents dominating the search trends.",
-      "comment_joke_hook": "Bro was doing homework yesterday and breaking records today 📈"
+      "trend_name": "Protests & Chaos Energy Reels",
+      "category": "audio_hook",
+      "format_hint": "Fast-paced meme compilation using chaotic news broadcast or protest audio vibes",
+      "cricket_angle": "Simulating the pure chaos of auction day strategies or controversial umpire reviews in the IPL.",
+      "comment_joke_hook": "Me outside BCCI headquarters demanding they ban impact player rule immediately 🛑"
     }
   ]
 }
