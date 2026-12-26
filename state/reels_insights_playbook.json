@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-25T14:25:14.090403+00:00",
-  "reels_analyzed": 2,
+  "updated_at": "2026-12-26T02:01:07.569168+00:00",
+  "reels_analyzed": 3,
   "followers_count": 9,
   "top_reel_sample": [
     {
@@ -28,45 +28,58 @@
       "saved": 0,
       "shares": 0,
       "growth_score": 5.04
+    },
+    {
+      "id": "18145140832526894",
+      "media_type": "REELS",
+      "timestamp": "2026-12-25T15:18:39+0000",
+      "caption_head": "Pure Elegance Shot🫶💞 . . [Dale Steyn, Virat Kohli, Royal Challengers Bengaluru, RCB, SRH, Sunrisers Hyderabad, IPL, Indian Cricket, South Af",
+      "likes": 1,
+      "comments": 0,
+      "reach": 1,
+      "views": 3,
+      "saved": 0,
+      "shares": 0,
+      "growth_score": 1.05
     }
   ],
   "winning_topic_patterns": [
-    "Mega-star head-to-head rivalry debates (Virat Kohli vs Rohit Sharma) that tap into existing massive fanbases — drove 1253 reach, 1446 views, 47 likes, 2 saves, 1 share, and a 103.52 growth score with only 9 followers.",
-    "Forward-looking storyline anchors tied to major upcoming milestones (e.g., IPL 2027) framed as an unresolved verdict.",
-    "Stats-meets-emotion clash angles ('Stats aur loyalty ka yeh clash') that give fans a reason to save for stats and share to back their favorite player."
+    "High-stakes Indian cricket rivalries pitting tier-1 superstars against each other (Virat Kohli vs Rohit Sharma) drove 1,253 reach and 1,446 views—99.8% of total account reach.",
+    "Forward-looking debate angles anchored to major upcoming milestones ('IPL 2027 tak') outperform generic throwback clips or hype edits.",
+    "Stats vs. loyalty framing gives fans two clear camps to defend, maximizing saves (2) and shares (1) even with only 9 followers."
   ],
   "winning_hooks": [
-    "Direct binary question hook naming both superstars in the first line: 'Virat Kohli aur Rohit Sharma ke beech IPL 2027 tak asli GOAT chase master kaun hai?'",
-    "Curiosity + debate framing in natural Hinglish sentence structure rather than hype-only slogans.",
-    "High-stakes identity labels ('asli GOAT chase master') that force viewers to pick a side immediately."
+    "Direct question hook in natural Hinglish naming both superstars and a superlative ('Virat Kohli aur Rohit Sharma ke beech... asli GOAT chase master kaun hai?').",
+    "Curiosity-plus-conflict lead-in contrasting objective proof with emotion ('Stats aur loyalty ka yeh clash...').",
+    "Conversational sentence opener instead of short 2–3 word edit captions that give the viewer no reason to stop or debate."
   ],
   "winning_seo_keywords": [
     "Virat Kohli",
     "Rohit Sharma",
     "IPL 2027",
-    "Indian Cricket",
     "GOAT chase master",
-    "chase master stats",
-    "Virat vs Rohit",
-    "cricket comparison"
+    "Indian Cricket",
+    "Stats aur loyalty",
+    "Virat Kohli vs Rohit Sharma",
+    "Royal Challengers Bengaluru"
   ],
   "engagement_triggers": [
-    "Fanbase loyalty vs data tension ('Stats aur loyalty') — sparks comments, saves (2), and shares (1) far better than generic appreciation.",
-    "Clear debate prompt ('kaun hai?') that invites viewers to defend their pick.",
-    "Placing high-intent player and tournament names naturally in the opening sentence for Instagram search and Explore distribution."
+    "Polarizing 'A vs B' GOAT debates where fans have to pick a side ('kaun hai?').",
+    "Stats-backed comparison hooks that encourage viewers to save the Reel (2 saves on the top Reel) to double-check or quote numbers later.",
+    "Loyalty vs. numbers framing that sparks fan-base sharing (1 share) and comment debates across rival fandoms."
   ],
   "avoid_patterns": [
-    "Generic hype-only edit captions with zero debate, question, or narrative hook (e.g., 'Do Bhai Dono Tabahi🔥🔥') — stalled at 1 reach and 2 views (5.04 growth score).",
-    "Tagging/relying on emerging or niche player pairings alone without a mega-star anchor or storyline context while the account is at 9 followers.",
-    "Early bracketed keyword-stuffing blocks ('[Cricket, cricket edits, ...]') instead of natural, readable Hinglish SEO sentences.",
-    "Note: Cover style data was not provided in this dataset, so avoid attributing reach differences to covers until cover metadata is tracked."
+    "Ultra-short generic hype captions like 'Do Bhai Dono Tabahi' or 'Pure Elegance Shot' with zero question, conflict, or storyline (both stalled at 1 reach and 2–3 views).",
+    "Tagging/relying on emerging/niche pairings alone (Vaibhav Sooryavanshi × Abhishek Sharma) without tying them to a bigger debate or mainstream star angle.",
+    "Stuffing raw bracketed keyword lists right after a 3-word caption instead of weaving SEO keywords naturally into the first two readable Hinglish lines.",
+    "Passive aesthetic/throwback shot captions ('Pure Elegance Shot') that lack a debate hook, save-worthy stat, or shareable takeaway."
   ],
   "next_high_potential_topics": [
-    "IPL 2027 tak MS Dhoni vs Rohit Sharma: Pressure mein asli GOAT captain kaun hai? Stats aur trophies ka final verdict.",
-    "Virat Kohli vs Shubman Gill: Team India ka next ODI chase king kaun banega? Real numbers dekho.",
-    "Jasprit Bumrah vs Mitchell Starc: Death overs mein sabse bada match-winner kaun hai? IPL aur ICC stats clash.",
-    "IPL 2027 mega hype: Rohit Sharma ki legacy vs Virat Kohli ki RCB loyalty — Indian Cricket mein kisne zyada pressure jhela?",
-    "Abhishek Sharma vs Yashasvi Jaiswal: T20I opening slot ka asli superstar kaun hai? Powerplay strike rate comparison."
+    "Virat Kohli vs Rohit Sharma: IPL 2027 mein pressure games ka asli clutch player kaun hai? Stats dekho aur decide karo.",
+    "MS Dhoni vs Rohit Sharma: IPL history ka sabse smart captain kaun — trophies ya match-winning instincts?",
+    "Jasprit Bumrah vs Dale Steyn: All-time death bowling GOAT kaun hai? Economy, yorkers aur knockout stats comparison.",
+    "IPL 2027 mega debate: Kya Abhishek Sharma aur Vaibhav Sooryavanshi agle Rohit-Virat ban sakte hain? Numbers shock karenge.",
+    "RCB vs MI legacy clash: Virat Kohli ki loyalty badi hai ya Rohit Sharma ki 5 trophies? Fans ka sabse bada debate."
   ],
-  "summary": "With only 2 Reels analyzed, natural Hinglish debate hooks pitting Virat Kohli and Rohit Sharma around IPL 2027 drove 100% of real reach (1253 reach, 1446 views, 2 saves, 1 share vs. 1 reach for the hype-edit Reel). Double down on mega-star 'Stats vs Loyalty' comparison questions with clean Hinglish SEO keywords, and track cover styles next so visual performance can be measured alongside topic hooks."
+  "summary": "Only the question-led, Hinglish debate Reel (Virat Kohli vs Rohit Sharma, IPL 2027) broke out—hitting 1,253 reach, 1,446 views, 47 likes, 2 saves, and 1 share on a 9-follower account—while generic 3-word edit captions stalled at 1 reach. Double down on stats-vs-loyalty superstar rivalries with natural keyword-rich Hinglish question hooks, and avoid short aesthetic captions with bracketed tag dumps."
 }
