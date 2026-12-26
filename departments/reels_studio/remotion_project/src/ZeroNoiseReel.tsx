@@ -35,6 +35,13 @@ export interface SceneItem {
   cutoutDataUri: string;
   leftPhotoDataUri?: string;
   rightPhotoDataUri?: string;
+  clipPath?: string;
+  customMotion?: {
+    motion_kind?: string;
+    primary_value?: string;
+    secondary_label?: string;
+    accent_hex?: string;
+  };
 }
 
 export interface ZeroNoiseReelProps {
@@ -46,6 +53,19 @@ export interface ZeroNoiseReelProps {
   scriptArchetype?: string;
   chapterTabs?: string[];
   motionSeed?: number;
+  templateBlueprint?: {
+    palette_id?: string;
+    bg_primary?: string;
+    bg_alt?: string;
+    surface?: string;
+    text_primary?: string;
+    accent?: string;
+    light_beats?: boolean;
+    pattern?: string;
+    card_style?: string;
+    choreography?: string;
+    seed?: number;
+  };
   seoKeywords?: string[];
   pollCta?: string;
   totalFrames: number;
@@ -1626,6 +1646,194 @@ const VsComparisonModule: React.FC<{
 };
 
 
+
+/** v2.0 Dynamic Template Backdrop: Procedural per-Reel visual world (never repeats the same static navy grid) */
+const DynamicTemplateBackdrop: React.FC<{
+  blueprint?: ZeroNoiseReelProps["templateBlueprint"];
+  sceneNumber: number;
+  frame: number;
+  accent: string;
+}> = ({ blueprint, sceneNumber, frame, accent }) => {
+  if (!blueprint || !blueprint.pattern) return null;
+  const pat = blueprint.pattern;
+  const useLightBeat = Boolean(blueprint.light_beats) && sceneNumber % 2 === 1;
+  const bgColor = useLightBeat ? (blueprint.bg_primary || "#F8FAFC") : (blueprint.bg_alt || blueprint.bg_primary || "#070B14");
+  const strokeCol = useLightBeat ? "rgba(15,23,42,0.08)" : `${blueprint.accent || accent}22`;
+  const drift = (frame * 1.4) % 120;
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: bgColor, pointerEvents: "none", zIndex: 0 }}>
+      <svg viewBox="0 0 1080 1920" style={{ width: "100%", height: "100%", opacity: 0.9 }}>
+        {pat === "diagonal_stripes" ? (
+          Array.from({ length: 18 }, (_, i) => (
+            <line
+              key={i}
+              x1={-200 + i * 110 + drift}
+              y1={0}
+              x2={-600 + i * 110 + drift}
+              y2={1920}
+              stroke={strokeCol}
+              strokeWidth="26"
+            />
+          ))
+        ) : pat === "stadium_skyline" ? (
+          <g stroke={strokeCol} fill="none" strokeWidth="3">
+            <path d="M 0 1560 Q 540 1440 1080 1560" />
+            <path d="M 0 1640 Q 540 1520 1080 1640" />
+            <rect x="110" y="1320" width="32" height="220" />
+            <rect x="938" y="1320" width="32" height="220" />
+            <circle cx="126" cy="1310" r="24" />
+            <circle cx="954" cy="1310" r="24" />
+          </g>
+        ) : pat === "halftone_dots" ? (
+          Array.from({ length: 72 }, (_, i) => {
+            const col = i % 9;
+            const row = Math.floor(i / 9);
+            return <circle key={i} cx={70 + col * 118} cy={120 + row * 220} r={5 + (row % 3) * 2} fill={strokeCol} />;
+          })
+        ) : pat === "speed_lines" ? (
+          Array.from({ length: 14 }, (_, i) => (
+            <line
+              key={i}
+              x1={0}
+              y1={120 + i * 130}
+              x2={1080}
+              y2={60 + i * 130}
+              stroke={strokeCol}
+              strokeWidth={i % 3 === 0 ? "10" : "4"}
+              strokeDasharray="160 70"
+              strokeDashoffset={-frame * (3 + (i % 4))}
+            />
+          ))
+        ) : pat === "pitch_contours" ? (
+          <g stroke={strokeCol} fill="none" strokeWidth="3">
+            <ellipse cx="540" cy="960" rx="460" ry="720" />
+            <ellipse cx="540" cy="960" rx="340" ry="540" strokeDasharray="18 14" />
+            <rect x="485" y="760" width="110" height="400" rx="8" />
+          </g>
+        ) : pat === "spotlight_cones" ? (
+          <g fill={strokeCol}>
+            <polygon points="140,0 480,1920 180,1920" />
+            <polygon points="940,0 900,1920 600,1920" />
+          </g>
+        ) : pat === "corkboard_grid" ? (
+          Array.from({ length: 16 }, (_, i) => (
+            <g key={i} stroke={strokeCol} strokeWidth="2">
+              <line x1={i * 72} y1={0} x2={i * 72} y2={1920} />
+              <line x1={0} y1={i * 120} x2={1080} y2={i * 120} />
+            </g>
+          ))
+        ) : null}
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/** v2.0 Procedural Relatable Motion Graphics Canvas (visualType === "procedural_motion_canvas") */
+const ProceduralMotionCanvasCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+  motionSeed: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, durationFrames, motionSeed, isLight }) => {
+  const cm = scene.customMotion || {};
+  const modes = ["shot_arc_parabola", "radial_gauge_ring", "tension_meter_bar", "multi_stat_burst", "split_timeline_wipe"];
+  const kind = modes.includes(String(cm.motion_kind || ""))
+    ? String(cm.motion_kind)
+    : modes[Math.abs(motionSeed + scene.sceneNumber * 3) % modes.length];
+  const primaryVal = String(cm.primary_value || scene.statBadge || "148.5").toUpperCase();
+  const secondaryLbl = String(cm.secondary_label || scene.badgeTag || scene.playerNameTag || "KEY CRICKET METRIC").toUpperCase();
+  const ac = String(cm.accent_hex || accent || "#FACC15");
+  const numVal = parseNumeric(primaryVal);
+  const prog = interpolate(frame, [4, Math.max(20, Math.round(durationFrames * 0.55))], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const pop = spring({ frame, fps, config: { damping: 12, stiffness: 160 } });
+  const surfaceBg = isLight ? "#FFFFFF" : "rgba(12, 19, 34, 0.92)";
+  const textCol = isLight ? "#0F172A" : "#FFFFFF";
+
+  if (kind === "shot_arc_parabola") {
+    const ballX = interpolate(prog, [0, 1], [120, 780]);
+    const ballY = 390 - Math.sin(prog * Math.PI) * 260;
+    return (
+      <div style={{ width: 920, padding: "40px 36px", borderRadius: 28, background: surfaceBg, border: `3.5px solid ${ac}`, boxShadow: "0 24px 60px rgba(0,0,0,0.45)", display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+        <div style={{ fontSize: 24, fontWeight: 900, letterSpacing: 2, color: ac }}>{secondaryLbl}</div>
+        <svg viewBox="0 0 900 440" style={{ width: "100%", height: 340 }}>
+          <line x1="60" y1="395" x2="840" y2="395" stroke={isLight ? "#CBD5E1" : "#334155"} strokeWidth="5" />
+          <path d="M 120 390 Q 450 -130 780 390" fill="none" stroke={ac} strokeWidth="7" strokeDasharray="16 12" opacity="0.7" />
+          <circle cx={ballX} cy={ballY} r="20" fill="#EF4444" stroke="#FFFFFF" strokeWidth="4" />
+          <text x="450" y="255" textAnchor="middle" fill={textCol} fontSize="92" fontWeight="900">
+            {numVal > 0 ? Math.round(numVal * prog) : primaryVal}
+          </text>
+        </svg>
+        <div style={{ fontSize: 32, fontWeight: 900, color: textCol }}>{primaryVal}</div>
+      </div>
+    );
+  }
+
+  if (kind === "radial_gauge_ring") {
+    const pct = numVal > 0 && numVal <= 100 ? numVal / 100 : 0.78;
+    const radius = 155;
+    const circ = 2 * Math.PI * radius;
+    const dashOffset = circ * (1 - pct * prog);
+    return (
+      <div style={{ width: 880, padding: "44px 36px", borderRadius: 28, background: surfaceBg, border: `3.5px solid ${ac}`, boxShadow: "0 24px 60px rgba(0,0,0,0.45)", display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
+        <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 2, color: ac }}>{secondaryLbl}</div>
+        <svg viewBox="0 0 400 400" style={{ width: 380, height: 380 }}>
+          <circle cx="200" cy="200" r={radius} fill="none" stroke={isLight ? "#E2E8F0" : "#1E293B"} strokeWidth="28" />
+          <circle cx="200" cy="200" r={radius} fill="none" stroke={ac} strokeWidth="28" strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={dashOffset} transform="rotate(-90 200 200)" />
+          <text x="200" y="218" textAnchor="middle" fill={textCol} fontSize="72" fontWeight="900">{primaryVal}</text>
+        </svg>
+        {scene.playerNameTag ? <div style={{ fontSize: 28, fontWeight: 900, color: textCol }}>{scene.playerNameTag}</div> : null}
+      </div>
+    );
+  }
+
+  if (kind === "tension_meter_bar") {
+    const fillPct = Math.round(prog * 88);
+    return (
+      <div style={{ width: 920, padding: "50px 44px", borderRadius: 28, background: surfaceBg, border: `3.5px solid ${ac}`, boxShadow: "0 24px 60px rgba(0,0,0,0.45)", display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
+        <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 2, color: ac }}>{secondaryLbl}</div>
+        <div style={{ fontSize: 82, fontWeight: 900, color: textCol, transform: `scale(${pop})` }}>{primaryVal}</div>
+        <div style={{ width: "100%", height: 52, borderRadius: 999, background: isLight ? "#E2E8F0" : "#1E293B", overflow: "hidden", border: `2px solid ${ac}` }}>
+          <div style={{ width: `${fillPct}%`, height: "100%", background: `linear-gradient(90deg, #22C55E 0%, ${ac} 55%, #EF4444 100%)`, borderRadius: 999 }} />
+        </div>
+        <div style={{ width: "100%", display: "flex", justifyContent: "space-between", fontSize: 20, fontWeight: 800, color: isLight ? "#475569" : "#94A3B8" }}>
+          <span>NORMAL</span><span>HIGH PRESSURE</span><span>CLUTCH ZONE</span>
+        </div>
+      </div>
+    );
+  }
+
+  // multi_stat_burst / split_timeline_wipe (pairs real player photo with orbiting kinetic stat tiles)
+  const items = (scene.visualItems && scene.visualItems.length > 0 ? scene.visualItems : [primaryVal, secondaryLbl, scene.playerNameTag || "CRICKET"]).slice(0, 4);
+  return (
+    <div style={{ width: 940, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 28 }}>
+      <div style={{ width: 410, height: 560, borderRadius: 26, overflow: "hidden", border: `4px solid ${ac}`, background: "#0F172A", boxShadow: "0 22px 54px rgba(0,0,0,0.6)", flexShrink: 0 }}>
+        {scene.cutoutDataUri || scene.bgDataUri ? (
+          <Img src={scene.cutoutDataUri || scene.bgDataUri} style={{ width: "100%", height: "100%", objectFit: scene.cutoutDataUri ? "contain" : "cover", objectPosition: "top center" }} />
+        ) : (
+          <IllustratedJerseyCard name={scene.playerNameTag || scene.onScreenText} badge={primaryVal} accent={ac} sceneNumber={scene.sceneNumber} />
+        )}
+      </div>
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 20 }}>
+        {items.map((it, idx) => {
+          const itemPop = spring({ frame: Math.max(0, frame - idx * 7), fps, config: { damping: 12, stiffness: 170 } });
+          return (
+            <div key={idx} style={{ background: surfaceBg, borderLeft: `8px solid ${ac}`, borderRadius: 18, padding: "22px 26px", color: textCol, fontSize: 30, fontWeight: 900, boxShadow: "0 14px 30px rgba(0,0,0,0.38)", transform: `translateX(${interpolate(itemPop, [0, 1], [48, 0])}px)`, opacity: itemPop }}>
+              {it.toUpperCase()}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 /** v2.0 Additive Module: Subtle Floating Dust Motes (stadium stage ambiance) */
 const AmbientDustLayer: React.FC<{ frame: number; seed: number; color?: string }> = ({
   frame,
@@ -2573,6 +2781,7 @@ const AnimatedScene: React.FC<{
   isLastScene: boolean;
   durationFrames: number;
   reelMode?: string;
+  templateBlueprint?: ZeroNoiseReelProps["templateBlueprint"];
 }> = ({
   scene,
   accent,
@@ -2587,6 +2796,7 @@ const AnimatedScene: React.FC<{
   isLastScene,
   durationFrames,
   reelMode,
+  templateBlueprint,
 }) => {
   const isLiveNews = (reelMode || "live_explainer") === "live_explainer";
   const frame = useCurrentFrame();
@@ -2595,7 +2805,7 @@ const AnimatedScene: React.FC<{
   // Instant Frame-0 Hook on Scene 1 + Procedural Entrance Physics on Scenes 2+
   const rawEnter = spring({ frame, fps, config: { damping: 13, stiffness: 140 } });
   const enter = isFirstScene ? 1 : rawEnter;
-  const isScrapbook = visualTemplate === "scrapbook_board";
+  const isScrapbook = visualTemplate === "scrapbook_board" || (Boolean(templateBlueprint?.light_beats) && scene.sceneNumber % 2 === 1);
   const isDoc = visualTemplate === "cinematic_doc";
 
   const entranceMode = Math.abs(motionSeed + scene.sceneNumber * 7) % 3;
@@ -2634,6 +2844,7 @@ const AnimatedScene: React.FC<{
     "odometer_stat_tiles",
     "dimming_icon_row",
     "editorial_letterbox",
+    "procedural_motion_canvas",
   ].includes(vType);
 
   const titleFontSize = scene.onScreenText.length > 28 ? 54 : scene.onScreenText.length > 18 ? 62 : 70;
@@ -2652,6 +2863,7 @@ const AnimatedScene: React.FC<{
       }}
     >
       {/* Background Layer */}
+      <DynamicTemplateBackdrop blueprint={templateBlueprint} sceneNumber={scene.sceneNumber} frame={frame} accent={accent} />
       {!isScrapbook ? <AmbientDustLayer frame={frame} seed={motionSeed + scene.sceneNumber} color={accent} /> : null}
       {!isScrapbook ? (
         scene.bgDataUri && !showVs && !isCustomWidget ? (
@@ -2790,7 +3002,9 @@ const AnimatedScene: React.FC<{
           transform: `translateY(${enterTranslateY + Math.sin(frame / 16) * 6}px) rotate(${enterRotate}deg) scale(${cardScale})`,
         }}
       >
-        {vType === "silhouette_clue_constellation" ? (
+        {vType === "procedural_motion_canvas" ? (
+          <ProceduralMotionCanvasCard scene={scene} accent={templateBlueprint?.accent || accent} frame={frame} fps={fps} durationFrames={durationFrames} motionSeed={motionSeed} isLight={isScrapbook} />
+        ) : vType === "silhouette_clue_constellation" ? (
           <SilhouetteClueConstellationCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} motionSeed={motionSeed} />
         ) : vType === "playing_xi_grid" ? (
           <PlayingXiGridCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
@@ -3057,6 +3271,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
   captionStyle = "pill_red",
   chapterTabs = [],
   motionSeed = 42,
+  templateBlueprint,
   seoKeywords = [],
   pollCta = "",
   scenes,
@@ -3083,6 +3298,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
               captionStyle={captionStyle}
               chapterTabs={chapterTabs}
               motionSeed={motionSeed}
+              templateBlueprint={templateBlueprint}
               reelMode={reelMode}
               seoKeywords={seoKeywords}
               pollCta={pollCta}
