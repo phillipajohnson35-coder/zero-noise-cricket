@@ -38,5 +38,10 @@
     "palette_id": "editorial_noir_gold",
     "pattern": "pitch_contours",
     "card_style": "glass_neon"
+  },
+  {
+    "palette_id": "sunset_ipl_crimson",
+    "pattern": "clean_minimal",
+    "card_style": "brutalist_shadow"
   }
 ]
