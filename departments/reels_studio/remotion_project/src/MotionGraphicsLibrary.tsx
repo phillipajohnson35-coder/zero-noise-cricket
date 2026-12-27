@@ -492,7 +492,7 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 {mg.presetName.toUpperCase()}
               </div>
               <div style={{ fontSize: 38, fontWeight: 900, color: textPrimary }}>{mg.primaryMetric}</div>
-              <div style={{ fontSize: 18, fontWeight: 600, color: textMuted }}>{mg.primaryLabel}</div>
+              <div style={{ fontSize: 18, fontWeight: 600, color: textMuted }}>{mg.primaryLabel && mg.primaryLabel.toUpperCase() !== "METRIC" ? mg.primaryLabel : (scene.badgeTag || "")}</div>
             </div>
           </div>
         );
@@ -558,7 +558,7 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 {mg.primaryMetric}
               </div>
               <div style={{ fontSize: 20, fontWeight: 700, color: textMuted }}>
-                {mg.primaryLabel}
+                {mg.primaryLabel && mg.primaryLabel.toUpperCase() !== "METRIC" ? mg.primaryLabel : (scene.badgeTag || "")}
               </div>
             </div>
           </div>
@@ -661,6 +661,20 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
       default: {
         return (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center", width: "100%" }}>
+            {photoUri ? (
+              <div
+                style={{
+                  width: "100%",
+                  height: 220,
+                  borderRadius: 18,
+                  overflow: "hidden",
+                  border: `2px solid ${fxColor}66`,
+                  marginBottom: 4,
+                }}
+              >
+                <Img src={photoUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }} />
+              </div>
+            ) : null}
             <div
               style={{
                 fontSize: 72,
@@ -674,7 +688,7 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
               {mg.primaryMetric}
             </div>
             <div style={{ fontSize: 24, fontWeight: 800, color: textPrimary, letterSpacing: 1.5 }}>
-              {(mg.primaryLabel || mg.presetName).toUpperCase()}
+              {(mg.primaryLabel && mg.primaryLabel.toUpperCase() !== "METRIC" ? mg.primaryLabel : scene.badgeTag || mg.category).toUpperCase()}
             </div>
             {points.length > 1 ? (
               <div style={{ display: "flex", gap: 14, marginTop: 8, flexWrap: "wrap", justifyContent: "center" }}>
@@ -733,9 +747,11 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
         >
           {mg.category.replace("_", " ").toUpperCase()} • {mg.presetName.toUpperCase()}
         </div>
-        <div style={{ fontSize: 13, fontWeight: 800, color: textMuted, letterSpacing: 1 }}>
-          {mg.presetId}
-        </div>
+        {scene.playerNameTag ? (
+          <div style={{ fontSize: 13, fontWeight: 800, color: textMuted, letterSpacing: 1.2 }}>
+            {scene.playerNameTag.toUpperCase().slice(0, 22)}
+          </div>
+        ) : null}
       </div>
 
       {renderFamilyBody()}

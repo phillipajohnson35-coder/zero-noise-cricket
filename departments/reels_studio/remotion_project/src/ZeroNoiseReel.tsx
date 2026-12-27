@@ -4160,11 +4160,15 @@ const AnimatedScene: React.FC<{
           }}
         >
           <span>{isLiveNews ? "● LIVE" : "★ ARCHIVE"}</span>
-          <span style={{ opacity: 0.45 }}>|</span>
-          <span>{eyebrow}</span>
+          {eyebrow && !/archive|live/i.test(eyebrow) ? (
+            <>
+              <span style={{ opacity: 0.45 }}>|</span>
+              <span>{eyebrow}</span>
+            </>
+          ) : null}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {seriesBadge && !/hint\s*\d/i.test(seriesBadge) && seriesBadge.toUpperCase() !== eyebrow.toUpperCase() ? (
+          {seriesBadge && !/hint\s*\d|episode\s*\d|archive/i.test(seriesBadge) && seriesBadge.toUpperCase() !== eyebrow.toUpperCase() ? (
             <span
               style={{
                 padding: "7px 14px",
@@ -4521,7 +4525,7 @@ const AnimatedScene: React.FC<{
           gap: 18,
         }}
       >
-        {isLastScene && pollCta && vType !== "comment_bubble_poll" ? (
+        {isLastScene && pollCta && vType !== "comment_bubble_poll" && endingStyle !== "mic_drop_caption" && pollCta.toUpperCase() !== scene.onScreenText.toUpperCase() ? (
           <div
             style={{
               display: "inline-flex",
