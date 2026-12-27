@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-27T00:00:43.677602+00:00",
+  "updated_at": "2026-12-27T03:00:58.032821+00:00",
   "trends": [
     {
-      "trend_name": "It's done bro",
+      "trend_name": "It's Done Bro Year-Ender",
       "category": "meme",
-      "format_hint": "Quick transition reel showing a player walking off or a team losing an auction",
-      "cricket_angle": "Using Salman's viral 2026 catchphrase 'It’s done bro' when a team makes a horrendous auction buy or gets out on the first ball.",
-      "comment_joke_hook": "Bro said 'It's done bro' 💀 exactly like RCB's trophy hopes every March."
+      "format_hint": "Text on screen meme using Salman Khan's viral 2026 phrase over a slow-mo video.",
+      "cricket_angle": "Use when a team loses a review or a player gets out cheaply in a crucial match.",
+      "comment_joke_hook": "Bro decided the match was over before the second innings even started 💀"
     },
     {
-      "trend_name": "One-Word React",
-      "category": "pop_culture",
-      "format_hint": "Static carousel or text-on-screen reel showing iconic cricket moments with a dramatic single word",
-      "cricket_angle": "Reacting to MS Dhoni stepping out or a bizarre run-out using extreme one-word captions like 'Unreal' or 'Pain'.",
-      "comment_joke_hook": "He took off his gloves and chose violence 😵"
-    },
-    {
-      "trend_name": "Global League Takeover / SRH Empire",
-      "category": "cricket",
-      "format_hint": "POV meme format showing corporate boardroom expansions",
-      "cricket_angle": "Sunrisers Hyderabad trying to buy Melbourne Renegades while PSL faces backlash—treating franchise cricket like a corporate monopoly game.",
-      "comment_joke_hook": "Bro Sunrisers management is playing Monopoly in real life 😭 Orange Army global domination."
-    },
-    {
-      "trend_name": "Domestic Grind & Comebacks",
-      "category": "cricket",
-      "format_hint": "Inspirational edit with slow-mo training clips and heavy bass drop",
-      "cricket_angle": "Highlighting Ishan Kishan's domestic cricket grind for his comeback, contrasting it with players skipping domestic tournaments.",
-      "comment_joke_hook": "Hard work > Insta reels. Respect for the domestic grind 🫡"
-    },
-    {
-      "trend_name": "Just Vibing, No Explanation Needed",
+      "trend_name": "Removing the Gloves #OneWordReact",
       "category": "audio_hook",
-      "format_hint": "Chill lo-fi reel showing funny, wholesome, or chaotic unscripted moments on the cricket field",
-      "cricket_angle": "Players casually chatting in the slips or umpires making funny gestures with absolute zero context.",
-      "comment_joke_hook": "Just vibing, no explanation needed 😍✨ especially when your team is already eliminated."
+      "format_hint": "Dramatic edit reel focusing on a player taking off their gloves or helmet after a collapse or win.",
+      "cricket_angle": "Focus on MS Dhoni or a fiery captain walking out to bat or setting an aggressive field under pressure.",
+      "comment_joke_hook": "Bro took off the gloves and chose violence 🥶"
+    },
+    {
+      "trend_name": "2026 Viral One-Liners & Protests",
+      "category": "pop_culture",
+      "format_hint": "Fast-paced Instagram carousel listing absurd internet moments juxtaposed with cricket drama.",
+      "cricket_angle": "Compare chaotic Indian cricket fandom debates to the wild viral news cycles of 2026.",
+      "comment_joke_hook": "Indian cricket Twitter handles need to be studied for this behavior 😭"
+    },
+    {
+      "trend_name": "Ravi Kishen Meme Energy",
+      "category": "meme",
+      "format_hint": "Reel utilizing expressive Ravi Kishen reaction clips synced with unexpected on-field umpire decisions.",
+      "cricket_angle": "Mapping his dramatic facial expressions to third-umpire DRS reviews that take 10 minutes.",
+      "comment_joke_hook": "Me watching the third umpire check for a clean catch from 5 different angles:"
+    },
+    {
+      "trend_name": "Brut-Style Viral Faces of 2026",
+      "category": "pop_culture",
+      "format_hint": "Mini-documentary style reel breaking down how a random fan became a meme during the IPL.",
+      "cricket_angle": "Highlighting the overnight fame of a stadium spectator whose reaction went viral globally.",
+      "comment_joke_hook": "Bro went to watch cricket and came back a national meme template 🐐"
     }
   ]
 }
