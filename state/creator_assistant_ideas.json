@@ -1,63 +1,59 @@
 {
   "ideas": [
     {
-      "title": "Virat Kohli vs Rohit Sharma Part-2: IPL 2027 Pressure Clutch Clutch Master",
-      "why_it_works": "Direct sequel to our top-performing 1,446-view Reel, leaning into the proven stats-vs-loyalty debate format.",
-      "two_sec_hook": "Virat Kohli aur Rohit Sharma... IPL 2027 ke pressure games mein asli clutch player kaun?",
-      "visual_template": "broadcast_dataviz",
-      "cover_template": "broadcast_gold",
+      "title": "Virat Kohli vs Rohit Sharma Part-2: IPL 2027 Chase Master Supremacy",
+      "why_it_works": "Directly sequelizes our top-performing 1.4K+ view GOAT debate reel while leveraging massive audience familiarity with Virat and Rohit.",
+      "two_sec_hook": "Virat Kohli aur Rohit Sharma mein se IPL 2027 ka asli chase master kaun hai?",
+      "visual_template": "scrapbook_board",
+      "cover_template": "scrapbook_polaroid",
       "on_screen_poll": "Comment Virat ya Rohit",
       "seo_keywords": [
         "Virat Kohli",
         "Rohit Sharma",
         "IPL 2027",
-        "GOAT chase master",
         "Indian Cricket"
       ]
     },
     {
-      "title": "Squad Shock: Unbalanced Mega-Auction Purses & Big Money Retention Debate",
-      "why_it_works": "Leverages live auction purse news (Marco Jansen ₹7 Cr purse restoration) to trigger fan outrage over financial disparity.",
-      "two_sec_hook": "Kya ek hi franchise ke paas saare 7 crore ke match-winners hone chahiye?!",
-      "visual_template": "scrapbook_board",
-      "cover_template": "scrapbook_polaroid",
-      "on_screen_poll": "Comment Fair ya Unfair",
-      "seo_keywords": [
-        "IPL Auction",
-        "Marco Jansen",
-        "PBKS",
-        "IPL 2027",
-        "Indian Cricket"
-      ]
-    },
-    {
-      "title": "IPL vs PSL Salary Gap: Broadcast Data-Viz Math",
-      "why_it_works": "Capitalizes on viral cross-league financial buzz, driving intense comparison debates in comments.",
-      "two_sec_hook": "IPL 5.5 times zyada pay karta hai PSL se? Yeh raha real salary shock!",
+      "title": "MS Dhoni vs Rishabh Pant: India's Ultimate Test Wicketkeeper-Batter",
+      "why_it_works": "Taps into the analyst-suggested evergreen wicketkeeper debate comparing fan-favourite MS Dhoni with aggressive modern star Rishabh Pant.",
+      "two_sec_hook": "Test cricket mein India ka sabse fearless wicketkeeper-batter kaun hai—Dhoni ya Pant?",
       "visual_template": "broadcast_dataviz",
       "cover_template": "broadcast_gold",
-      "on_screen_poll": "Comment IPL ya PSL",
+      "on_screen_poll": "Comment Dhoni ya Pant",
       "seo_keywords": [
-        "IPL vs PSL",
-        "Salary Comparison",
-        "Indian Premier League",
-        "IPL 2027",
-        "Cricket News"
+        "MS Dhoni",
+        "Rishabh Pant",
+        "Indian Cricket",
+        "Test Cricket"
       ]
     },
     {
-      "title": "Untold Mystery: The 5-Sixes World Record & Forgotten Domestic Legends",
-      "why_it_works": "Blends recent domestic record-breaking heroics with high-curiosity framing to maximize saves and shares.",
-      "two_sec_hook": "Ek over mein 5 sixes maar kar kaunsa RCB batter history create kar gaya?",
+      "title": "Jasprit Bumrah's Deadliest SENA Spell That Broke Opposition Backbone",
+      "why_it_works": "Combines high-curiosity fast-bowling mastery with proven winning patterns around iconic Indian bowling performances.",
+      "two_sec_hook": "Wo kaun sa deadliest SENA spell tha jahan Jasprit Bumrah ne akela match palat diya?",
       "visual_template": "cinematic_doc",
       "cover_template": "dramatic_cutout",
-      "on_screen_poll": "Comment Yes ya No",
+      "on_screen_poll": "Comment SENA ya Bumrah",
       "seo_keywords": [
-        "RCB batter",
-        "List A world record",
-        "Royal Challengers Bengaluru",
+        "Jasprit Bumrah",
         "Indian Cricket",
-        "Stats aur loyalty"
+        "SENA",
+        "Fast Bowling"
+      ]
+    },
+    {
+      "title": "Hardik Pandya vs Kapil Dev: Finding India's Ultimate All-Rounder",
+      "why_it_works": "Leans into intense fan-war debates regarding fast-bowling all-rounders across generations, matching our nostalgia and player comparison pillars.",
+      "two_sec_hook": "Kya Hardik Pandya kabhi Kapil Dev jaisa true fast-bowling all-rounder ban payega?",
+      "visual_template": "broadcast_dataviz",
+      "cover_template": "broadcast_gold",
+      "on_screen_poll": "Comment Kapil ya Hardik",
+      "seo_keywords": [
+        "Hardik Pandya",
+        "Kapil Dev",
+        "Indian Cricket",
+        "World Cup"
       ]
     }
   ]
