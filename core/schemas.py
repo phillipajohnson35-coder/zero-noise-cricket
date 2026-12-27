@@ -254,7 +254,8 @@ class ReelScene(BaseModel):
         "obsidian_split_score", "cumulative_line_race", "dual_arc_speedometer",
         "dot_vs_dot_grid", "over_block_grid", "donut_share_ring",
         "reddit_hook_card", "stacked_triptych_3panel",
-        "milestone_ladder_strip", "stumps_ball_shatter"
+        "milestone_ladder_strip", "stumps_ball_shatter",
+        "motion_graphic_studio"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -275,6 +276,7 @@ class ReelScene(BaseModel):
     reveal_locked: bool = False
     chapter_index: int = Field(default=0, ge=0, le=2)
     custom_motion: Dict[str, Any] = Field(default_factory=dict)
+    motion_graphic: Dict[str, Any] = Field(default_factory=dict)
     bw_setback: bool = False
     duration_sec: float = Field(default=4.5, ge=2.0, le=14.0)
 
