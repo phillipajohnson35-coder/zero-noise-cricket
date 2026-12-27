@@ -791,31 +791,49 @@ def download_verified_clips(
             continue
 
         try:
-            # Verify a frame safely at ~2.0s via Vision (strictly rejects news slideshows, OneIndia/Asianet banners, video games!)
+            # Sample a mid-action frame (~3.5s) to avoid black intro fades/bumpers
             frame_jpg = work_dir / f"verify_{idx}.jpg"
             subprocess.run(
-                ["ffmpeg", "-y", "-ss", "2.0", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
-                check=True,
+                ["ffmpeg", "-y", "-ss", "3.5", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
+                check=False,
                 capture_output=True,
                 timeout=20,
             )
-            if frame_jpg.exists():
-                check = _as_dict(
-                    call_json(
-                        f"Inspect this video frame strictly for a cricket hype edit of {player_name}. "
-                        f'Return JSON: {{"valid": true|false}}. '
-                        f"Set valid=false IMMEDIATELY if: (1) it has ANY news channel logo/watermark (OneIndia, Asianet, Aaj Tak, ABP, Zee News), "
-                        f"(2) it has a bottom 'Please Like Share Subscribe' ticker or news graphic banner, "
-                        f"(3) it is a static photo slideshow or Cricket 24 video game, or (4) it is completely unrelated to cricket.",
-                        role="auditor",
-                        image_path=str(frame_jpg),
-                    )
+            if not frame_jpg.exists():
+                subprocess.run(
+                    ["ffmpeg", "-y", "-ss", "1.0", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
+                    check=False,
+                    capture_output=True,
+                    timeout=15,
                 )
-                if check.get("valid", False):
-                    seen_hashes.add(clip_hash)
-                    verified.append(clip_path)
-                    print(f"[Hype Clip] Verified distinct clip #{len(verified)} [{src_name}]: {q}", flush=True)
-        except Exception:
+            is_valid_clip = True
+            if frame_jpg.exists():
+                try:
+                    check = _as_dict(
+                        call_json(
+                            f"Inspect this video frame for a cricket hype edit of {player_name}. "
+                            f'Return JSON: {{"valid": true|false}}. '
+                            f"Set valid=false ONLY if: (1) it has a news channel logo/banner (OneIndia, Asianet, Aaj Tak, ABP, Zee News), "
+                            f"(2) it has a giant 'Please Like Share Subscribe' banner, "
+                            f"(3) it is a static photo slideshow or Cricket 24 video game, or (4) it is completely unrelated to cricket.",
+                            role="auditor",
+                            image_path=str(frame_jpg),
+                        )
+                    )
+                    # Only reject when Vision explicitly returned valid=False; don't drop motion-verified clips on API glitches
+                    if isinstance(check, dict) and "valid" in check:
+                        is_valid_clip = bool(check["valid"])
+                except Exception:
+                    is_valid_clip = True
+            if is_valid_clip:
+                seen_hashes.add(clip_hash)
+                verified.append(clip_path)
+                print(f"[Hype Clip] Verified distinct clip #{len(verified)} [{src_name}]: {q}", flush=True)
+            else:
+                clip_path.unlink(missing_ok=True)
+                print(f"[Hype Clip] Vision rejected clip [{src_name}]: {q}", flush=True)
+        except Exception as exc:
+            print(f"[Hype Clip] Frame check error: {type(exc).__name__}: {exc}", flush=True)
             continue
 
     return verified

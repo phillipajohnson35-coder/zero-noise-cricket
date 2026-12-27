@@ -39,10 +39,27 @@ from departments.hype_studio.clip_scout import download_verified_clips, plan_hyp
 W, H, FPS = 1080, 1920, 30
 
 
-def _moody_grade(frame_bgr: np.ndarray, flash: float = 0.0, bw_mode: bool = False, warm_mode: bool = False, film_moody: bool = False) -> np.ndarray:
+def _moody_grade(frame_bgr: np.ndarray, flash: float = 0.0, bw_mode: bool = False, warm_mode: bool = False, film_moody: bool = False, sepia_noir: bool = False, cool_desat_film: bool = False, light_leak: float = 0.0) -> np.ndarray:
     """Applies high-contrast moody Instagram edit color grade, B&W contrast flip, or warm nostalgia grade + beat flash."""
     f = frame_bgr.astype(np.float32)
-    if bw_mode:
+    if sepia_noir:
+        # Batch 3 Cinema Sepia/Noir Archive grade (unifies clips across eras into one 35mm film)
+        gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+        gray = np.clip((gray - 128.0) * 1.34 + 116.0, 0, 255)
+        f = np.stack([
+            np.clip(gray * 0.84, 0, 255),
+            np.clip(gray * 0.96, 0, 255),
+            np.clip(gray * 1.07, 0, 255),
+        ], axis=-1)
+    elif cool_desat_film:
+        # Batch 3 Bleached Cool-Vintage Test Film grade (Lord's 2021 cinema look)
+        hsv = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2HSV).astype(np.float32)
+        hsv[:, :, 1] = np.clip(hsv[:, :, 1] * 0.42, 0, 255)
+        desat = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR).astype(np.float32)
+        f = np.clip((desat - 128.0) * 1.18 + 122.0, 0, 255)
+        f[:, :, 0] = np.clip(f[:, :, 0] * 1.03, 0, 255)
+        f[:, :, 2] = np.clip(f[:, :, 2] * 1.01, 0, 255)
+    elif bw_mode:
         gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
         gray = np.clip((gray - 128.0) * 1.38 + 115.0, 0, 255)
         f = np.stack([gray, gray, gray], axis=-1)
@@ -63,6 +80,15 @@ def _moody_grade(frame_bgr: np.ndarray, flash: float = 0.0, bw_mode: bool = Fals
         f = np.clip((f - 128.0) * 1.18 + 118.0, 0, 255)
         f[:, :, 0] = np.clip(f[:, :, 0] * 1.07, 0, 255)  # Cool shadows
         f[:, :, 2] = np.clip(f[:, :, 2] * 1.04, 0, 255)  # Warm highlights
+    if light_leak > 0.01:
+        # Soft warm top-right sun-flare overlay on celebration beats
+        fh_g, fw_g = f.shape[:2]
+        grad_x = np.linspace(0.0, 1.0, fw_g, dtype=np.float32)[None, :]
+        grad_y = np.linspace(1.0, 0.0, fh_g, dtype=np.float32)[:, None]
+        leak = (grad_x * grad_y) ** 2 * (light_leak * 95.0)
+        f[:, :, 2] = np.clip(f[:, :, 2] + leak * 1.25, 0, 255)
+        f[:, :, 1] = np.clip(f[:, :, 1] + leak * 0.85, 0, 255)
+        f[:, :, 0] = np.clip(f[:, :, 0] + leak * 0.35, 0, 255)
     if flash > 0.01:
         f = np.clip(f + flash * 135.0, 0, 255)
     return f.astype(np.uint8)
@@ -131,8 +157,21 @@ def _fit_9x16(
     shake_y: int = 0,
     whip_blur: bool = False,
     whip_vertical: bool = False,
+    preserve_scorebar: bool = False,
 ) -> np.ndarray:
     trimmed = _auto_trim_black_bars(frame_bgr)
+    if preserve_scorebar:
+        # Batch 3 Chase Edit Mode: preserve full broadcast width + bottom score ticker in crisp 9:16 letterbox
+        fh_p, fw_p = trimmed.shape[:2]
+        if fw_p > fh_p:
+            canvas = np.zeros((H, W, 3), dtype=np.uint8)
+            target_w = W
+            target_h = min(H - 120, max(480, int(fh_p * (W / max(1, fw_p)) * min(1.12, max(1.0, zoom)))))
+            rsz = cv2.resize(trimmed, (target_w, target_h), interpolation=cv2.INTER_LINEAR)
+            y_off = max(0, (H - target_h) // 2 + shake_y // 2)
+            y_end = min(H, y_off + target_h)
+            canvas[y_off:y_end, :target_w] = rsz[: (y_end - y_off), :target_w]
+            return canvas
     fh, fw = trimmed.shape[:2]
     scale = max(W / max(1, fw), H / max(1, fh)) * max(1.0, zoom)
     nw, nh = max(W, int(fw * scale)), max(H, int(fh * scale))
@@ -225,6 +264,30 @@ def _draw_video_overlays(
                 draw.text((wx + 6, cy + 4), curr_w, font=fnt, fill=(220, 38, 38, 95))
             draw.text((wx + 4, cy + 6), curr_w, font=fnt, fill=(0, 0, 0, 230))
             draw.text((wx, cy), curr_w, font=fnt, fill=col, stroke_width=5, stroke_fill=(0, 0, 0, 255))
+
+    # 1b. Batch 3 Noir 1-Second Cinema Title Card (white -> blood red on pure black)
+    if pkg.edit_archetype == "noir_commentary_percussion" and f_idx < 28:
+        pil_black = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+        d_blk = ImageDraw.Draw(pil_black)
+        t_str = pkg.player_name.upper()[:24]
+        tb = d_blk.textbbox((0, 0), t_str, font=font_giant, stroke_width=4)
+        tx = max(36, (W - (tb[2] - tb[0])) // 2)
+        ty = (H - (tb[3] - tb[1])) // 2
+        t_col = (220, 38, 38, 255) if f_idx >= 14 else (245, 245, 245, 255)
+        d_blk.text((tx, ty), t_str, font=font_giant, fill=t_col, stroke_width=4, stroke_fill=(0, 0, 0, 255))
+        return cv2.cvtColor(np.array(pil_black.convert("RGB")), cv2.COLOR_RGB2BGR)
+
+    # 1c. Batch 3 One-Word Flip ('Clutch??' white pre-drop -> 'Clutch!!' bold yellow post-drop)
+    if pkg.edit_archetype == "one_word_flip":
+        base_w = (flip_word or "CLUTCH").capitalize()
+        label = f"{base_w}??" if is_pre_drop else f"{base_w}!!"
+        col = (255, 255, 255, 245) if is_pre_drop else (250, 204, 21, 255)
+        fnt = font_xl if is_pre_drop else font_giant
+        lb = draw.textbbox((0, 0), label, font=fnt, stroke_width=4)
+        lx = max(36, (W - (lb[2] - lb[0])) // 2)
+        ly = int(H * 0.44) if not getattr(pkg, "preserve_scorebar", False) else int(H * 0.24)
+        draw.text((lx + 4, ly + 6), label, font=fnt, fill=(0, 0, 0, 225))
+        draw.text((lx, ly), label, font=fnt, fill=col, stroke_width=4, stroke_fill=(0, 0, 0, 255))
 
     # 2. 2-Act Contrast Flip (Hardik edit style: white 'EGO?' before drop -> crimson red 'EGO.' after drop!)
     elif pkg.edit_archetype == "ego_flip" and flip_word:
@@ -532,9 +595,31 @@ def produce_hype_or_podcast_reel(
             jersey_context=ctx,
             action_photo_type=ActionPhotoType.MATCH_ACTION,
         )
-        ph = download_verified_photo(pseudo, work_dir / f"hero_{p_idx}", strict_cricket_only=True, verify_vision=True, exclude_urls=used_urls)
+        ph = download_verified_photo(
+            pseudo, work_dir / f"hero_{p_idx}", strict_cricket_only=True, verify_vision=True, exclude_urls=used_urls
+        ) or download_verified_photo(
+            pseudo, work_dir / f"hero_{p_idx}_broad", strict_cricket_only=False, verify_vision=True, exclude_urls=used_urls
+        )
         if ph and ph.exists():
             extra_photos.append(ph)
+    if not extra_photos and not verified_clips:
+        # Final safety net for lesser-known players so Hype Studio never crashes with zero media
+        fb_story = ClassifiedStory(
+            category=StoryCategory.STAT_RECORD,
+            badge_label="HYPE",
+            context_eyebrow=pkg.player_name.upper(),
+            raw_headline=f"{pkg.player_name} cricket",
+            summary_fact=f"Cricket action photo for {pkg.player_name}.",
+            source_domain="Zero Noise Desk",
+            player_name=pkg.player_name,
+            jersey_context="cricket match IPL India",
+            action_photo_type=ActionPhotoType.MATCH_ACTION,
+        )
+        fb_ph = download_verified_photo(
+            fb_story, work_dir / "hero_fallback_any", strict_cricket_only=False, verify_vision=False, exclude_urls=used_urls
+        )
+        if fb_ph and fb_ph.exists():
+            extra_photos.append(fb_ph)
 
     hero_photo = extra_photos[0] if extra_photos else None
     hero_cutout = make_clean_cutout(hero_photo, work_dir / "hero_cutout.png") if hero_photo else None
@@ -580,8 +665,11 @@ def produce_hype_or_podcast_reel(
             duration_sec=target_dur,
             buildup_sec=buildup_sec,
             clip_audio_src=verified_clips[0] if verified_clips else None,
-            commentary_intro=(pkg.edit_archetype == "commentary_drop" and bool(verified_clips)),
+            commentary_intro=(pkg.edit_archetype in ("commentary_drop", "stump_mic_drop", "noir_commentary_percussion") and bool(verified_clips)),
             dialogue_audio=dialogue_mp3,
+            muffled_intro_sec=float(getattr(pkg, "muffled_intro_sec", 0.0) or 0.0),
+            keep_match_ambience=bool(getattr(pkg, "keep_match_ambience", True)),
+            echo_outro_sec=float(getattr(pkg, "echo_outro_sec", 2.5) or 2.5),
         )
         beats = detect_beat_timestamps(mastered_audio, max_duration=target_dur)
         banks = _load_clip_frame_banks(verified_clips) if verified_clips else []
@@ -704,7 +792,7 @@ def produce_hype_or_podcast_reel(
                 sx, sy = 0, 0
             else:
                 # Dramatic velocity slow-mo glide between beats so iconic shots breathe!
-                speed = 0.36 if pkg.edit_archetype != "shots_compilation" else 0.55
+                speed = 0.28 if pkg.edit_archetype == "signature_shot_loop" else (0.36 if pkg.edit_archetype != "shots_compilation" else 0.55)
                 zoom = 1.04
                 flash = 0.0
                 whip = False
@@ -719,6 +807,7 @@ def produce_hype_or_podcast_reel(
                 shake_y=sy,
                 whip_blur=whip,
                 whip_vertical=whip_v,
+                preserve_scorebar=bool(getattr(pkg, "preserve_scorebar", False)),
             )
             if rgb_shift > 0:
                 base = _apply_rgb_glitch_split(base, shift_px=rgb_shift)
@@ -728,13 +817,26 @@ def produce_hype_or_podcast_reel(
                 base = _apply_negative_strip_flash(base, band_top_ratio=0.0 if cut_count % 2 == 0 else 0.36)
 
             # Contrast-comeback flips to B&W; dialogue_drop/ego_flip use unified moody olive/charcoal film grade
-            bw_now = (pkg.edit_archetype == "contrast_comeback") and (not is_pre_drop)
-            warm_now = pkg.edit_archetype in ("emotional_montage", "shots_compilation")
+            cg_mode = str(getattr(pkg, "color_grade", "auto") or "auto")
+            sepia_now = (cg_mode == "sepia_noir") or (pkg.edit_archetype == "noir_commentary_percussion")
+            cool_film_now = (cg_mode == "cool_desat_film") or (pkg.edit_archetype == "stump_mic_drop")
+            bw_now = (pkg.edit_archetype == "contrast_comeback") and (not is_pre_drop) and not sepia_now
+            warm_now = pkg.edit_archetype in ("emotional_montage", "shots_compilation", "signature_shot_loop")
             film_now = pkg.edit_archetype in ("dialogue_drop", "ego_flip")
-            graded = _moody_grade(base, flash=flash, bw_mode=bw_now, warm_mode=warm_now, film_moody=film_now)
+            leak_now = 0.65 if (cool_film_now and not is_pre_drop and 0 <= frames_since_beat <= 6) else 0.0
+            graded = _moody_grade(
+                base,
+                flash=flash,
+                bw_mode=bw_now,
+                warm_mode=warm_now,
+                film_moody=film_now,
+                sepia_noir=sepia_now,
+                cool_desat_film=cool_film_now,
+                light_leak=leak_now,
+            )
 
             # Signature Mask-Off cutout drop right on the main drop (24 frames) + brief climax beat flash (12 frames)
-            if cutout_img is not None:
+            if cutout_img is not None and pkg.edit_archetype not in ("one_word_flip", "stump_mic_drop", "signature_shot_loop", "noir_commentary_percussion"):
                 if drop_frame <= f_idx < drop_frame + 24:
                     prog = (f_idx - drop_frame) / 14.0
                     pulse = 1.0 + (0.04 if (f_idx - drop_frame) < 5 else 0.0)
@@ -745,9 +847,11 @@ def produce_hype_or_podcast_reel(
 
             graded = _draw_video_overlays(graded, f_idx, drop_frame, pkg, on_beat_pulse=(not is_pre_drop and 0 <= frames_since_beat <= 3))
 
-            # Clean fade-out on final 20 frames
-            if f_idx >= total_out_frames - 20:
-                alpha = max(0.0, (total_out_frames - f_idx) / 20.0)
+            # Batch 3 Fade-to-Black Echo Outro (video fades smoothly to black while audio echoes out)
+            echo_frames = max(20, min(90, int(float(getattr(pkg, "echo_outro_sec", 2.5) or 2.5) * FPS)))
+            fade_start = total_out_frames - echo_frames
+            if f_idx >= fade_start:
+                alpha = max(0.0, 1.0 - (f_idx - fade_start) / max(1.0, float(min(30, echo_frames))))
                 graded = (graded.astype(np.float32) * alpha).astype(np.uint8)
 
             writer.write(graded)
