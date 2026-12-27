@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-27T15:00:55.284762+00:00",
+  "updated_at": "2026-12-27T18:00:52.916731+00:00",
   "trends": [
     {
       "trend_name": "PSL vs IPL Financial Flex",
       "category": "cricket",
-      "format_hint": "Comparison carousel or a gritty POV reel breaking down the PSL big-money gamble vs IPL ecosystem.",
-      "cricket_angle": "Mocking the reports of PSL paying IPL-level salaries without the financial muscle, comparing it to buying a sports car on EMI.",
-      "comment_joke_hook": "Budget me Lamborghini kharidne ka sapna 💀"
+      "format_hint": "Comparison carousel showing PSL team budgets vs IPL bench player salaries with meme reaction images",
+      "cricket_angle": "Mocking the media debates on PSL's big-money gamble and unsustainable spending compared to IPL's financial empire",
+      "comment_joke_hook": "Bro IPL water boy makes more than the entire overseas star cast 💀"
     },
     {
-      "trend_name": "2026 Viral One-Liners & Rewind",
-      "category": "meme",
-      "format_hint": "Text-on-screen reel using trending recap templates summarizing the most unhinged moments of the year.",
-      "cricket_angle": "Relating the year's top viral one-liners and protests to unexpected cricket collapses and Umpire decisions.",
-      "comment_joke_hook": "Poora saal nikal gaya par RCB/Pakistan ka dukh khatam nahi hua 😂"
-    },
-    {
-      "trend_name": "The Glove Drop / #OneWordReact",
-      "category": "audio_hook",
-      "format_hint": "Reel starting with a dramatic glove-off or mic-drop visual followed by a shocking stat or hot take.",
-      "cricket_angle": "Using Dhoni or a fiery captain taking off their gloves to react to massive run chases or cricket board drama.",
-      "comment_joke_hook": "Bro chose violence today 🥶"
-    },
-    {
-      "trend_name": "World Cup Custom Tailoring vs IPL Chaos",
-      "category": "pop_culture",
-      "format_hint": "Before-and-after meme format contrasting casual team vibes with high-pressure tournament suit fittings.",
-      "cricket_angle": "Team India taking time out for custom World Cup suit fittings right in the middle of intense IPL season planning.",
-      "comment_joke_hook": "Matching blazers ready pehle, trophy baad mein 👔🏆"
-    },
-    {
-      "trend_name": "Pakistan Cricket Priorities Roast",
+      "trend_name": "Vaibhav Sooryavanshi Speed Run",
       "category": "cricket",
-      "format_hint": "POV meme showing someone ignoring massive internal issues while focusing completely on a side hustle.",
-      "cricket_angle": "Highlighting reports of Pakistan cricket priorities being backwards and experts calling out unsustainable PSL spending.",
-      "comment_joke_hook": " ghar mein khane ko nahi, chhat pe munna bhai 🤡"
+      "format_hint": "Fast-paced reel with choppy cuts matching a hyper-pop audio beat, tracking his record-breaking T20 fifties",
+      "cricket_angle": "Highlighting the teenage prodigy rewriting record books while veterans are still figuring out their stance",
+      "comment_joke_hook": "Bro is breaking records faster than my Wi-Fi disconnects during IPL"
+    },
+    {
+      "trend_name": "2026 Year-End Rewind One-Liners",
+      "category": "meme",
+      "format_hint": "Text-on-screen reel using trending viral one-liners from the 2026 news cycle paired with bizarre cricket moments",
+      "cricket_angle": "Translating chaotic Indian news one-liners into dramatic commentary for bizarre umpire decisions or match chokes",
+      "comment_joke_hook": "This sentence has more plot twists than a last-over thriller"
+    },
+    {
+      "trend_name": "Team India World Cup Suit Fitting",
+      "category": "pop_culture",
+      "format_hint": "Behind-the-scenes aesthetic reel focusing on custom tailoring spliced with slow-mo walk-ins on the field",
+      "cricket_angle": "Treating the World Cup suit fitting like a Met Gala red carpet event for the Men in Blue",
+      "comment_joke_hook": "Looking ready for the wedding baraat AND the trophy lift"
+    },
+    {
+      "trend_name": "#OneWordReact Glove Drop",
+      "category": "audio_hook",
+      "format_hint": "Abrupt audio cut on a dramatic play, freezing the frame right as a keeper takes off his gloves or a batter drops his bat",
+      "cricket_angle": "Using the #OneWordReact trend for controversial umpiring calls or unexpected tactical masterclasses",
+      "comment_joke_hook": "Bro chose violence instead of DRS 😭"
     }
   ]
 }
