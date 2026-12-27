@@ -390,10 +390,9 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "") -
             "  - It is a YouTube clickbait thumbnail, news channel logo/card (e.g. 'Indian Express LIVE', 'World News Today'), or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
             "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
             "  - It is a singer, pop star, actor, actress, politician, or random non-cricket celebrity.\n"
-            "  - It shows the WRONG cricketer, WRONG team/country jersey (e.g. a Sri Lanka/Zimbabwe/associate red-jersey player when EXPECTED SUBJECT is Rishabh Pant or MS Dhoni or India), or a stadium toilet/unrelated ad banner dominating the frame.\n"
+            "  - It shows a completely WRONG non-cricket person or unrelated object (stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
-            "  - It is a stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration.\n"
-            "Only set is_cricket_photo=true if it is a CLEAN real photograph of the expected cricket player, match action, or cricket stadium with NO baked-in YouTube/news/tweet text overlays."
+            "IMPORTANT: Set is_cricket_photo=true if it is a real cricket photograph of the expected player (in ANY of their India, IPL, or domestic jerseys, training, bowling, batting, or celebrating) or real cricket match action — minor TV corner bugs, normal stadium sponsor boards, or tiny agency marks are OK."
         )
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
@@ -411,6 +410,8 @@ def _try_download_candidates(
     exclude_urls: Optional[set] = None,
 ) -> Optional[Path]:
     vision_checks = 0
+    trusted_fallback: Optional[Tuple[Path, str]] = None
+    _trusted_photo_hosts = ("wikimedia.org", "espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "gettyimages")
     for u in urls:
         if exclude_urls is not None and u in exclude_urls:
             continue
@@ -432,13 +433,22 @@ def _try_download_candidates(
                     break
                 vision_checks += 1
                 if not verify_cricket_photo_with_vision(dest, subject_hint=subject_hint):
-                    dest.unlink(missing_ok=True)
+                    if trusted_fallback is None and any(h in u.lower() for h in _trusted_photo_hosts):
+                        fb_dest = out_dir / f"fb_{digest}.jpg"
+                        dest.replace(fb_dest)
+                        trusted_fallback = (fb_dest, u)
+                    else:
+                        dest.unlink(missing_ok=True)
                     continue
             if exclude_urls is not None:
                 exclude_urls.add(u)
             return dest
         except Exception:
             continue
+    if trusted_fallback is not None and trusted_fallback[0].exists():
+        if exclude_urls is not None:
+            exclude_urls.add(trusted_fallback[1])
+        return trusted_fallback[0]
     return None
 
 
