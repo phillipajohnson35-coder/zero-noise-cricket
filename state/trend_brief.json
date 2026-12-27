@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-27T03:00:58.032821+00:00",
+  "updated_at": "2026-12-27T15:00:55.284762+00:00",
   "trends": [
     {
-      "trend_name": "It's Done Bro Year-Ender",
-      "category": "meme",
-      "format_hint": "Text on screen meme using Salman Khan's viral 2026 phrase over a slow-mo video.",
-      "cricket_angle": "Use when a team loses a review or a player gets out cheaply in a crucial match.",
-      "comment_joke_hook": "Bro decided the match was over before the second innings even started 💀"
+      "trend_name": "PSL vs IPL Financial Flex",
+      "category": "cricket",
+      "format_hint": "Comparison carousel or a gritty POV reel breaking down the PSL big-money gamble vs IPL ecosystem.",
+      "cricket_angle": "Mocking the reports of PSL paying IPL-level salaries without the financial muscle, comparing it to buying a sports car on EMI.",
+      "comment_joke_hook": "Budget me Lamborghini kharidne ka sapna 💀"
     },
     {
-      "trend_name": "Removing the Gloves #OneWordReact",
+      "trend_name": "2026 Viral One-Liners & Rewind",
+      "category": "meme",
+      "format_hint": "Text-on-screen reel using trending recap templates summarizing the most unhinged moments of the year.",
+      "cricket_angle": "Relating the year's top viral one-liners and protests to unexpected cricket collapses and Umpire decisions.",
+      "comment_joke_hook": "Poora saal nikal gaya par RCB/Pakistan ka dukh khatam nahi hua 😂"
+    },
+    {
+      "trend_name": "The Glove Drop / #OneWordReact",
       "category": "audio_hook",
-      "format_hint": "Dramatic edit reel focusing on a player taking off their gloves or helmet after a collapse or win.",
-      "cricket_angle": "Focus on MS Dhoni or a fiery captain walking out to bat or setting an aggressive field under pressure.",
-      "comment_joke_hook": "Bro took off the gloves and chose violence 🥶"
+      "format_hint": "Reel starting with a dramatic glove-off or mic-drop visual followed by a shocking stat or hot take.",
+      "cricket_angle": "Using Dhoni or a fiery captain taking off their gloves to react to massive run chases or cricket board drama.",
+      "comment_joke_hook": "Bro chose violence today 🥶"
     },
     {
-      "trend_name": "2026 Viral One-Liners & Protests",
+      "trend_name": "World Cup Custom Tailoring vs IPL Chaos",
       "category": "pop_culture",
-      "format_hint": "Fast-paced Instagram carousel listing absurd internet moments juxtaposed with cricket drama.",
-      "cricket_angle": "Compare chaotic Indian cricket fandom debates to the wild viral news cycles of 2026.",
-      "comment_joke_hook": "Indian cricket Twitter handles need to be studied for this behavior 😭"
+      "format_hint": "Before-and-after meme format contrasting casual team vibes with high-pressure tournament suit fittings.",
+      "cricket_angle": "Team India taking time out for custom World Cup suit fittings right in the middle of intense IPL season planning.",
+      "comment_joke_hook": "Matching blazers ready pehle, trophy baad mein 👔🏆"
     },
     {
-      "trend_name": "Ravi Kishen Meme Energy",
-      "category": "meme",
-      "format_hint": "Reel utilizing expressive Ravi Kishen reaction clips synced with unexpected on-field umpire decisions.",
-      "cricket_angle": "Mapping his dramatic facial expressions to third-umpire DRS reviews that take 10 minutes.",
-      "comment_joke_hook": "Me watching the third umpire check for a clean catch from 5 different angles:"
-    },
-    {
-      "trend_name": "Brut-Style Viral Faces of 2026",
-      "category": "pop_culture",
-      "format_hint": "Mini-documentary style reel breaking down how a random fan became a meme during the IPL.",
-      "cricket_angle": "Highlighting the overnight fame of a stadium spectator whose reaction went viral globally.",
-      "comment_joke_hook": "Bro went to watch cricket and came back a national meme template 🐐"
+      "trend_name": "Pakistan Cricket Priorities Roast",
+      "category": "cricket",
+      "format_hint": "POV meme showing someone ignoring massive internal issues while focusing completely on a side hustle.",
+      "cricket_angle": "Highlighting reports of Pakistan cricket priorities being backwards and experts calling out unsustainable PSL spending.",
+      "comment_joke_hook": " ghar mein khane ko nahi, chhat pe munna bhai 🤡"
     }
   ]
 }
