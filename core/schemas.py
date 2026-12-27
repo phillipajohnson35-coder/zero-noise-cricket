@@ -250,7 +250,11 @@ class ReelScene(BaseModel):
         "silhouette_clue_constellation", "playing_xi_grid", "odometer_stat_tiles",
         "dimming_icon_row", "editorial_letterbox", "procedural_motion_canvas",
         "audio_waveform_quote", "photo_filmstrip_collage", "pattern_interrupt_stop",
-        "bw_color_flip", "redacted_proof_card"
+        "bw_color_flip", "redacted_proof_card",
+        "obsidian_split_score", "cumulative_line_race", "dual_arc_speedometer",
+        "dot_vs_dot_grid", "over_block_grid", "donut_share_ring",
+        "reddit_hook_card", "stacked_triptych_3panel",
+        "milestone_ladder_strip", "stumps_ball_shatter"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -271,6 +275,7 @@ class ReelScene(BaseModel):
     reveal_locked: bool = False
     chapter_index: int = Field(default=0, ge=0, le=2)
     custom_motion: Dict[str, Any] = Field(default_factory=dict)
+    bw_setback: bool = False
     duration_sec: float = Field(default=4.5, ge=2.0, le=14.0)
 
 
@@ -284,7 +289,8 @@ class ReelScriptPackage(BaseModel):
     cover_stat_pill: str = ""
     theme_accent: str = "#F5B800"
     visual_template: Literal[
-        "scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d"
+        "scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d",
+        "obsidian_breakdown", "notebook_paper", "maroon_stripe"
     ] = "scrapbook_board"
     cover_template: Literal[
         "scrapbook_polaroid", "dramatic_cutout", "broadcast_gold"
@@ -300,6 +306,11 @@ class ReelScriptPackage(BaseModel):
         "strawman_flip",
         "three_hint_quiz",
         "countdown_4_to_1",
+        "reddit_aura_proof",
+        "rule_of_physics_exception",
+        "reverse_psych_praise",
+        "double_standard_callout",
+        "revenge_comeback_arc",
     ] = "standard_explainer"
     voice_pacing: Literal[
         "documentary_slow",
@@ -315,6 +326,10 @@ class ReelScriptPackage(BaseModel):
     hashtags: List[str] = Field(default_factory=list)
     seo_keywords: List[str] = Field(default_factory=list)
     poll_cta: str = ""
+    series_badge: str = ""
+    ending_style: Literal[
+        "named_poll", "music_swell_outro", "mic_drop_callback", "prediction_cta", "tribal_follow"
+    ] = "named_poll"
     script_score: float = Field(default=8.0, ge=0.0, le=10.0)
     template_blueprint: Dict[str, Any] = Field(default_factory=dict)
     trend_used: str = ""
@@ -330,6 +345,10 @@ class HypeEditPackage(BaseModel):
         "shots_compilation",
         "dialogue_drop",
         "ego_flip",
+        "one_word_flip",
+        "stump_mic_drop",
+        "signature_shot_loop",
+        "noir_commentary_percussion",
     ] = "pressure_innings"
     cover_style: Literal[
         "text_behind_neon",
@@ -361,6 +380,11 @@ class HypeEditPackage(BaseModel):
     aura_bottom_line: str = ""
     hook_context_lines: List[str] = Field(default_factory=list)
     stat_lines: List[str] = Field(default_factory=list)
+    color_grade: Literal["auto", "sepia_noir", "cool_desat_film", "moody_contrast", "raw_archive"] = "auto"
+    muffled_intro_sec: float = Field(default=0.0, ge=0.0, le=8.0)
+    keep_match_ambience: bool = True
+    echo_outro_sec: float = Field(default=2.5, ge=0.0, le=4.5)
+    preserve_scorebar: bool = False
     clip_queries: List[str] = Field(..., min_length=1, max_length=6)
     caption: str = Field(..., min_length=30, max_length=1800)
     seo_keywords: List[str] = Field(default_factory=list)
