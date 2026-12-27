@@ -573,7 +573,7 @@ def _draft_three_scripts(
         "  * CLEAR MODE IDENTITY: If mode is `live_explainer`, set `cover_eyebrow` to a crisp news tag (`BREAKING NEWS`, `LATEST UPDATE`, `SQUAD ALERT`, `MATCH UPDATE`) and narrate in urgent breaking-news present tense. If mode is `evergreen_history`, set `cover_eyebrow` to an archival storytelling tag (`CRICKET ARCHIVE`, `UNTOLD STORY`, `HISTORY REWIND`, `LEGEND FILES`) and narrate as an unforgettable cricket story.\n"
         "  * STRICT SAME-UNIT STAT INTEGRITY (ZERO NONSENSE CHARTS!): NEVER compare incompatible units on `stat_bar`, `vs_split`, or `podium_cutout_bars` (e.g., NEVER put '88 TONS' vs 'NO.1 RANK' or '100+ WKTS' vs '8000+ RUNS' on a shared bar scale, and NEVER invent fake gaps like 'runs minus wickets'!). For batter-vs-bowler clashes, compare TRUE head-to-head stats (runs scored vs bowler, balls, strike rate, dismissals) OR same-unit rankings only.\n"
         "  * JERSEY & PHOTO MATCHING: Match `player_query` and `jersey_context` strictly to the topic's format/tournament (e.g. for IPL topics ALWAYS write 'Virat Kohli RCB IPL red jersey' / 'Jasprit Bumrah Mumbai Indians IPL jersey' — NEVER white Test kits on an IPL Reel!).\n"
-        f"RECENTLY COVERED TOPICS (DO NOT REPEAT SIMILAR MATCHUPS — ROTATE TO A FRESH OUTLIER ANGLE!): {_load_recent_topics()[-8:]}\n"
+        f"PUBLISHED STORIES IN LAST 180 DAYS (STRICT 180-DAY STORY NO-REPEAT BAN — same player, tournament, or Series Part 2 IS allowed, ONLY repeating the exact same story/match moment is banned!): {_load_recent_topics(180)[-30:]}\n"
         "5 VIRAL STORYTELLING ARCHETYPES (PICK 3 DIFFERENT ONES ACROSS YOUR 3 SCRIPTS — NEVER MAKE ALL 3 GENERIC!):\n"
         "  A) `four_vs_one_mystery`: 4 Legends Combined vs 1 Pixelated Mystery Legend (Scene 2-3 = `combined_grid_2x2` summing 4 legends, Scene 4 = `pixel_mystery_reveal` unblurring the 1 legend, voice_pacing='metronomic_ladder').\n"
         "  B) `stat_ladder_reveal`: 'Agar aap...' Cumulative Stat Ladder narrowing down clue-by-clue to 1 shocking name (uses `checklist_card`, `leaderboard_circle`, `locked_reveal_card`, voice_pacing='metronomic_ladder').\n"
@@ -760,27 +760,166 @@ THEME_PAIRS = [
 
 
 
-def _load_recent_topics() -> List[str]:
+STORY_DEDUP_DAYS = 180
+TOPIC_DEDUP_DAYS = STORY_DEDUP_DAYS  # Backward-compatible alias
+
+
+def _load_recent_topics(days: int = STORY_DEDUP_DAYS) -> List[str]:
+    """Returns all specific Reel STORY fingerprints published/generated within the last `days` (default 180 days)."""
+    stories: List[str] = []
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     try:
         from core.state_store import read_json
         hist = read_json("used_reel_topics.json", [])
         if isinstance(hist, list):
-            return [str(x) for x in hist[-10:] if isinstance(x, str)]
+            for entry in hist:
+                if isinstance(entry, str) and entry.strip():
+                    stories.append(entry.strip())
+                elif isinstance(entry, dict):
+                    story_fp = str(entry.get("story_angle") or entry.get("topic") or "").strip()
+                    ts_raw = str(entry.get("ts", "")).strip()
+                    if not story_fp:
+                        continue
+                    if ts_raw:
+                        try:
+                            dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+                            if dt.tzinfo is None:
+                                dt = dt.replace(tzinfo=timezone.utc)
+                            if dt < cutoff:
+                                continue
+                        except Exception:
+                            pass
+                    stories.append(story_fp)
     except Exception:
         pass
-    return []
+    try:
+        from core.database import get_recent_published_headlines
+        for h in (get_recent_published_headlines(days=days) or []):
+            if h and str(h).strip() not in stories:
+                stories.append(str(h).strip())
+    except Exception:
+        pass
+    return stories
 
 
-def _record_used_topic(topic: str) -> None:
+def _extract_series_episode_tag(text: str) -> str:
+    m = re.search(r"\b(?:ep(?:isode)?|part|chapter|pt)\s*#?\s*(\d+)\b", text or "", flags=re.IGNORECASE)
+    return f"ep_{m.group(1)}" if m else ""
+
+
+def _story_event_tokens(text: str) -> set:
+    """Extracts specific story/event tokens (stripping generic series labels & broad filler words)
+    so Part 1 and Part 2 of a series or two different stories on the same player are NEVER conflated."""
+    cleaned = re.sub(r"\b(?:ep(?:isode)?|part|chapter|pt)\s*#?\s*\d+\b", " ", text or "", flags=re.IGNORECASE)
+    stop = {
+        "the", "of", "in", "to", "a", "an", "and", "or", "is", "was", "were", "for", "on", "at", "when", "how",
+        "ka", "ki", "ke", "ne", "se", "ko", "mein", "hai", "tha", "kaise", "kyun", "kya",
+        "cricket", "indian", "india", "story", "stories", "record", "records", "legend", "history",
+        "evergreen", "reel", "series", "archives", "archive", "episode", "part", "chapter",
+        "greatest", "iconic", "unbelievable", "shocking", "world", "cup", "ipl", "test", "odi", "t20",
+        "comeback", "comebacks", "match", "matches", "career", "player", "star", "hero",
+    }
+    words = re.findall(r"[a-z0-9]+", cleaned.lower())
+    return {w for w in words if len(w) >= 2 and w not in stop}
+
+
+def _is_story_used_within_180_days(
+    candidate_story: str,
+    recent_stories: Optional[List[str]] = None,
+    candidate_series: str = "",
+) -> bool:
+    """
+    Story-level (NOT broad-topic) 180-day deduplication:
+    - Same broad topic / player / series with a DIFFERENT story or DIFFERENT Episode/Part -> ALLOWED (False).
+    - Same specific story / match moment / narrative angle within 180 days -> BLOCKED (True).
+    """
+    history = recent_stories if recent_stories is not None else _load_recent_topics(STORY_DEDUP_DAYS)
+    cand_norm = re.sub(r"\s+", " ", (candidate_story or "").strip().lower())
+    if not cand_norm:
+        return False
+    cand_ep = _extract_series_episode_tag(cand_norm)
+    cand_toks = _story_event_tokens(cand_norm)
+    # Remove series title words from comparison so shared series names never trigger false positives
+    if candidate_series:
+        cand_toks -= _story_event_tokens(candidate_series)
+
+    for old in history:
+        old_norm = re.sub(r"\s+", " ", old.strip().lower())
+        if not old_norm:
+            continue
+        if cand_norm == old_norm:
+            return True
+
+        old_ep = _extract_series_episode_tag(old_norm)
+        old_toks = _story_event_tokens(old_norm)
+        if candidate_series:
+            old_toks -= _story_event_tokens(candidate_series)
+
+        if not cand_toks or not old_toks:
+            continue
+
+        overlap = len(cand_toks & old_toks)
+        min_len = min(len(cand_toks), len(old_toks))
+        jaccard = overlap / max(1, len(cand_toks | old_toks))
+
+        # If both explicitly declare DIFFERENT episodes/parts of a series (e.g. Ep 1 vs Ep 2),
+        # only block if the actual underlying story event tokens are nearly identical (>= 70% overlap).
+        if cand_ep and old_ep and cand_ep != old_ep:
+            if overlap >= 4 and (overlap / max(1, min_len)) >= 0.72:
+                return True
+            continue
+
+        # Standard story-angle duplicate check: requires strong event/moment overlap (not just 1 player name)
+        if overlap >= 3 and ((overlap / max(1, min_len)) >= 0.62 or jaccard >= 0.45):
+            return True
+    return False
+
+
+# Backward-compatible alias
+_is_topic_used_within_180_days = _is_story_used_within_180_days
+
+
+def _record_used_topic(topic: str, story_angle: str = "", series_badge: str = "") -> None:
+    """Persists the specific Reel STORY fingerprint with UTC timestamp and retains a full 180-day history."""
     try:
         from core.state_store import read_json, write_json
         hist = read_json("used_reel_topics.json", [])
         if not isinstance(hist, list):
             hist = []
-        clean = (topic or "").strip()[:90]
-        if clean:
-            hist.append(clean)
-            write_json("used_reel_topics.json", hist[-20:])
+        now_dt = datetime.now(timezone.utc)
+        cutoff = now_dt - timedelta(days=STORY_DEDUP_DAYS)
+        cleaned_hist = []
+        for entry in hist:
+            if isinstance(entry, str) and entry.strip():
+                cleaned_hist.append({"topic": entry.strip()[:120], "story_angle": entry.strip()[:200], "ts": now_dt.isoformat()})
+            elif isinstance(entry, dict) and str(entry.get("story_angle") or entry.get("topic") or "").strip():
+                ts_raw = str(entry.get("ts", "")).strip()
+                keep = True
+                if ts_raw:
+                    try:
+                        dt = datetime.fromisoformat(ts_raw.replace("Z", "+00:00"))
+                        if dt.tzinfo is None:
+                            dt = dt.replace(tzinfo=timezone.utc)
+                        keep = dt >= cutoff
+                    except Exception:
+                        keep = True
+                if keep:
+                    cleaned_hist.append({
+                        "topic": str(entry.get("topic") or "").strip()[:120],
+                        "story_angle": str(entry.get("story_angle") or entry.get("topic") or "").strip()[:200],
+                        "series_badge": str(entry.get("series_badge") or "").strip()[:48],
+                        "ts": ts_raw or now_dt.isoformat(),
+                    })
+        clean_topic = (topic or "").strip()[:120]
+        clean_story = (story_angle or topic or "").strip()[:200]
+        if clean_story:
+            cleaned_hist.append({
+                "topic": clean_topic,
+                "story_angle": clean_story,
+                "series_badge": (series_badge or "").strip()[:48],
+                "ts": now_dt.isoformat(),
+            })
+            write_json("used_reel_topics.json", cleaned_hist[-500:])
     except Exception:
         pass
 
@@ -911,18 +1050,25 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
             ch_idx = default_ch
     except (TypeError, ValueError):
         ch_idx = default_ch
-    # Hard-ban 'COMMENT 1 YA 2' / '1 for YES ya 2 for NO' at code level
-    on_screen = re.sub(r"COMMENT\s*1\s*(?:YA|OR)\s*2", "APNA NAAM BATAO", on_screen, flags=re.IGNORECASE)
-    narration = re.sub(r"(?:comment\s*)?1\s*(?:for\s*yes\s*)?(?:ya|or)\s*2(?:\s*for\s*no)?", "YES ya NO", narration, flags=re.IGNORECASE)
-    spoken_tts = re.sub(r"(?:कमेंट\s*|comment\s*)?(?:1|वन)\s*(?:फॉर\s*यस\s*|for\s*yes\s*)?(?:या|ya|or)\s*(?:2|टू)(?:\s*फॉर\s*नो|\s*for\s*no)?", "यस या नो", spoken_tts, flags=re.IGNORECASE)
+    # Hard-ban 'COMMENT 1 YA 2' / '1 for YES ya 2 for NO' at code level using exact local vars
+    ost = re.sub(r"COMMENT\s*1\s*(?:YA|OR)\s*2", "APNA NAAM BATAO", ost, flags=re.IGNORECASE)
+    narr = re.sub(r"(?:comment\s*)?1\s*(?:for\s*yes\s*)?(?:ya|or)\s*2(?:\s*for\s*no)?", "comment mein naam batao", narr, flags=re.IGNORECASE)
+    clean_spoken = re.sub(
+        r"(?:कमेंट\s*|comment\s*)?(?:1|वन)\s*(?:फॉर\s*यस\s*|for\s*yes\s*)?(?:या|ya|or)\s*(?:2|टू)(?:\s*फॉर\s*नो|\s*for\s*no)?",
+        "कमेंट में नाम बताओ",
+        str(raw.get("spoken_tts", "")).strip(),
+        flags=re.IGNORECASE,
+    )
     # Prevent nonsensical 'MATCHES VS RUNS' vs_split cards
     _metric_words = {"MATCHES", "RUNS", "WICKETS", "AVERAGE", "STRIKE RATE", "CENTURIES", "INNINGS", "FIFTY", "FIFTIES"}
-    if visual_type == "vs_split" and (compare_left.upper() in _metric_words or compare_right.upper() in _metric_words):
-        visual_type = "stat_callout"
+    cmp_left = str(raw.get("compare_left", "")).strip().upper()[:24]
+    cmp_right = str(raw.get("compare_right", "")).strip().upper()[:24]
+    if vis == "vs_split" and (cmp_left in _metric_words or cmp_right in _metric_words):
+        vis = "motion_graphic_studio"
     return ReelScene(
         scene_number=int(raw.get("scene_number", idx + 1) or (idx + 1)),
         narration=narr[:315],
-        spoken_tts=str(raw.get("spoken_tts", "")).strip()[:360],
+        spoken_tts=clean_spoken[:360],
         on_screen_text=ost[:70],
         animation_style=anim,  # type: ignore
         visual_type=vis,  # type: ignore
@@ -1016,7 +1162,7 @@ def _classify_and_verify_topic_freshness(topic: str, summary: str, mode: str, fa
     If it is `news_event`, verifies the exact event date via LLM/today's UTC+IST date.
     Rejects ANY news/event topic that is more than 2 days (48 hours) old (e.g., an auction from Dec 16 on Dec 25).
     """
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone, timedelta
     ist_now = datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)
     today_str = ist_now.strftime("%Y-%m-%d (%A)")
 
@@ -1311,7 +1457,17 @@ def produce_reel_script_package(
     req_cov = str(chosen.get("cover_template", "broadcast_gold")).strip()
     vis_tpl, cov_tpl = _pick_rotated_theme(req_vis, req_cov, str(chosen.get("topic", "")), recent_themes)
     _record_used_theme(vis_tpl)
-    _record_used_topic(str(chosen.get("topic", "")))
+    _story_bits = " | ".join(
+        str(s.get("on_screen_text", "")).strip()
+        for s in (chosen.get("scenes") or [])[:3]
+        if isinstance(s, dict) and str(s.get("on_screen_text", "")).strip()
+    )
+    _story_fp = f"{str(chosen.get('topic', '')).strip()} — {_story_bits}".strip(" —")
+    _record_used_topic(
+        str(chosen.get("topic", "")),
+        story_angle=_story_fp,
+        series_badge=str(chosen.get("series_badge", "")),
+    )
     _record_used_format(str(chosen.get("script_archetype", "")), str(chosen.get("topic", "")))
     print(f"[REEL] Theme selected: {vis_tpl} + {cov_tpl} (recent: {recent_themes[-2:]})", flush=True)
     cap_style = str(chosen.get("caption_style", "pill_red")).strip()
