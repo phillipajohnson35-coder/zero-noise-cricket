@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "newspaper_cream_ink",
-    "pattern": "corkboard_grid",
-    "card_style": "polaroid_tape"
-  },
-  {
     "palette_id": "vintage_sepia_archive",
     "pattern": "diagonal_stripes",
     "card_style": "glass_neon"
@@ -57,6 +52,11 @@
   {
     "palette_id": "cricket_turf_emerald",
     "pattern": "speed_lines",
+    "card_style": "glass_neon"
+  },
+  {
+    "palette_id": "sunset_ipl_crimson",
+    "pattern": "clean_minimal",
     "card_style": "glass_neon"
   }
 ]
