@@ -390,6 +390,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "") -
             "  - It is a YouTube clickbait thumbnail, news channel logo/card (e.g. 'Indian Express LIVE', 'World News Today'), or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
             "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
             "  - It is a singer, pop star, actor, actress, politician, or random non-cricket celebrity.\n"
+            "  - It shows the WRONG cricketer, WRONG team/country jersey (e.g. a Sri Lanka/Zimbabwe/associate red-jersey player when EXPECTED SUBJECT is Rishabh Pant or MS Dhoni or India), or a stadium toilet/unrelated ad banner dominating the frame.\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
             "  - It is a stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration.\n"
             "Only set is_cricket_photo=true if it is a CLEAN real photograph of the expected cricket player, match action, or cricket stadium with NO baked-in YouTube/news/tweet text overlays."
