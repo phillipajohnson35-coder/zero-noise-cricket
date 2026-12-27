@@ -3,7 +3,7 @@ Zero Noise Cricket v2.0 — Dept 3B: Human-Like Hinglish Voiceover Artist & Audi
 4-Tier Expressive Hinglish Voice Engine (₹0/month, Zero Credit Card):
   Tier 1 (PRIMARY — Already connected via GEMINI_API_KEYS!):
     Google Gemini Native Audio TTS (`gemini-2.5-flash-preview-tts` / `gemini-3.1-flash-tts-preview`)
-    using locked male creator voice `Fenrir` with archetype-driven pacing & natural Hinglish delivery.
+    using locked Gemini Native Audio TTS voice priority (#1 Achird, #2 Orus, #3 Fenrir) with archetype-driven pacing & natural Hinglish delivery.
   Tier 2 (Optional — if SARVAM_API_KEY is set in GitHub Secrets):
     Sarvam.ai Bulbul v2 (Indian-built Hinglish voice engine, ₹1000 free credits, zero card).
   Tier 3 (Optional — if ELEVENLABS_API_KEY is set in GitHub Secrets):
@@ -31,7 +31,19 @@ from core.schemas import ReelScene
 
 
 CRICKET_PHONETIC_MAP = {
+    r"@zeronoisecricket": "जीरो नॉइज़ क्रिकेट",
     r"\bage\b": "एज",
+    r"\barchives?\b": "आर्काइव्स",
+    r"\bdaily\b": "डेली",
+    r"\blegendary\b": "लेजेंडरी",
+    r"\bbatsman\b": "बैट्समैन",
+    r"\bbatsmen\b": "बैट्समैन",
+    r"\bsingle[- ]digit\b": "सिंगल डिजिट",
+    r"\bcareer\b": "करियर",
+    r"\bparticular\b": "पर्टिकुलर",
+    r"\bmodern\b": "मॉडर्न",
+    r"\brecord\b": "रिकॉर्ड",
+    r"\bdominance\b": "डॉमिनेन्स",
     r"\bdevastating\b": "डेवास्टेटिंग",
     r"\blethal\b": "लीथल",
     r"\brehab\b": "रीहैब",
@@ -59,7 +71,14 @@ GEMINI_TTS_MODELS = [
     "gemini-2.5-flash-preview-tts",
     "gemini-3.1-flash-tts-preview",
 ]
-GEMINI_VOICE_NAME = os.environ.get("GEMINI_TTS_VOICE", "Fenrir").strip() or "Fenrir"
+GEMINI_DEFAULT_VOICES: List[str] = ["Achird", "Orus", "Fenrir"]
+_env_gemini_voice = os.environ.get("GEMINI_TTS_VOICE", "").strip()
+GEMINI_VOICE_PRIORITY: List[str] = (
+    [_env_gemini_voice] + [v for v in GEMINI_DEFAULT_VOICES if v.lower() != _env_gemini_voice.lower()]
+    if _env_gemini_voice
+    else list(GEMINI_DEFAULT_VOICES)
+)
+GEMINI_VOICE_NAME = GEMINI_VOICE_PRIORITY[0]
 HINGLISH_FALLBACK_VOICE = "hi-IN-MadhurNeural"
 ENGLISH_FALLBACK_VOICE = "en-IN-PrabhatNeural"
 
@@ -291,111 +310,133 @@ def _synth_gemini_native_tts(
         f"Read ONLY the exact text below aloud:\n{text}"
     )
 
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "temperature": 0.15,
-            "speechConfig": {
-                "voiceConfig": {
-                    "prebuiltVoiceConfig": {
-                        "voiceName": GEMINI_VOICE_NAME,
-                    }
-                }
-            },
-        },
-    }
-
     state = tts_state if isinstance(tts_state, dict) else {}
     if state.get("gemini_disabled"):
         return False
     dead_models = state.setdefault("dead_models", set())
     dead_keys = state.setdefault("dead_keys", set())
+    dead_voices = state.setdefault("dead_voices", set())
 
-    # Prefer locked model from Scene 1 so timbre stays 100% consistent across all scenes
+    # Prefer locked voice & model from Scene 1 so timbre stays 100% uniform across all scenes
+    locked_voice = str(state.get("locked_voice") or "").strip()
+    if locked_voice and locked_voice not in dead_voices:
+        voices_to_try = [locked_voice]
+    else:
+        voices_to_try = [v for v in GEMINI_VOICE_PRIORITY if v not in dead_voices]
+
     models_to_try = [m for m in GEMINI_TTS_MODELS if m not in dead_models]
     if locked_model and locked_model[0] in models_to_try:
         models_to_try = [locked_model[0]] + [m for m in models_to_try if m != locked_model[0]]
 
     attempts = 0
-    max_attempts = 4
-    for model in models_to_try:
-        for i in range(len(keys)):
-            if attempts >= max_attempts:
-                break
-            api_key = keys[(key_offset + i) % len(keys)]
-            if api_key in dead_keys:
+    max_attempts = 6
+    for voice_name in voices_to_try:
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "temperature": 0.15,
+                "speechConfig": {
+                    "voiceConfig": {
+                        "prebuiltVoiceConfig": {
+                            "voiceName": voice_name,
+                        }
+                    }
+                },
+            },
+        }
+        for model in models_to_try:
+            if model in dead_models:
                 continue
-            attempts += 1
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-            try:
-                r = requests.post(url, json=payload, timeout=(8, 18))
-                if r.status_code in (400, 404):
-                    dead_models.add(model)
-                    print(f"[REEL] Gemini TTS model {model} returned HTTP {r.status_code} — skipping model", flush=True)
+            for i in range(len(keys)):
+                if attempts >= max_attempts:
                     break
-                if r.status_code in (401, 403, 429):
-                    dead_keys.add(api_key)
-                    print(f"[REEL] Gemini TTS key #{(key_offset + i) % len(keys) + 1} hit HTTP {r.status_code} — skipping key", flush=True)
+                api_key = keys[(key_offset + i) % len(keys)]
+                if api_key in dead_keys:
                     continue
-                if r.status_code != 200:
-                    continue
-                data = r.json()
-                cands = data.get("candidates") or []
-                if not cands:
-                    continue
-                parts = (cands[0].get("content") or {}).get("parts") or []
-                audio_b64 = ""
-                mime_type = ""
-                for p in parts:
-                    inline = p.get("inlineData") or p.get("inline_data") or {}
-                    if inline.get("data"):
-                        audio_b64 = inline["data"]
-                        mime_type = str(inline.get("mimeType") or inline.get("mime_type") or "")
+                attempts += 1
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+                try:
+                    r = requests.post(url, json=payload, timeout=(10, 42))
+                    if r.status_code == 404:
+                        dead_models.add(model)
+                        print(f"[REEL] Gemini TTS model {model} returned HTTP 404 — skipping model", flush=True)
                         break
-                if not audio_b64:
+                    if r.status_code == 400:
+                        err_txt = (r.text or "").lower()
+                        if "voice" in err_txt or "voicename" in err_txt:
+                            dead_voices.add(voice_name)
+                            print(f"[REEL] Gemini TTS voice {voice_name} rejected (HTTP 400) — trying next priority voice", flush=True)
+                            break
+                        dead_models.add(model)
+                        print(f"[REEL] Gemini TTS model {model} returned HTTP 400 — skipping model", flush=True)
+                        break
+                    if r.status_code in (401, 403, 429):
+                        dead_keys.add(api_key)
+                        print(f"[REEL] Gemini TTS key #{(key_offset + i) % len(keys) + 1} hit HTTP {r.status_code} — skipping key", flush=True)
+                        continue
+                    if r.status_code != 200:
+                        continue
+                    data = r.json()
+                    cands = data.get("candidates") or []
+                    if not cands:
+                        continue
+                    parts = (cands[0].get("content") or {}).get("parts") or []
+                    audio_b64 = ""
+                    mime_type = ""
+                    for p in parts:
+                        inline = p.get("inlineData") or p.get("inline_data") or {}
+                        if inline.get("data"):
+                            audio_b64 = inline["data"]
+                            mime_type = str(inline.get("mimeType") or inline.get("mime_type") or "")
+                            break
+                    if not audio_b64:
+                        continue
+
+                    raw_bytes = base64.b64decode(audio_b64)
+                    if len(raw_bytes) < 2000:
+                        continue
+
+                    raw_file = out_mp3.with_suffix(".raw_audio")
+                    raw_file.write_bytes(raw_bytes)
+
+                    af_chain = f"silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,atempo={atempo:.2f}"
+                    if "pcm" in mime_type.lower() or "l16" in mime_type.lower() or not mime_type:
+                        m_rate = re.search(r"rate=(\d+)", mime_type)
+                        rate = m_rate.group(1) if m_rate else "24000"
+                        subprocess.run(
+                            [
+                                "ffmpeg", "-y",
+                                "-f", "s16le", "-ar", rate, "-ac", "1",
+                                "-i", str(raw_file),
+                                "-af", af_chain,
+                                "-b:a", "192k", str(out_mp3),
+                            ],
+                            check=True,
+                            capture_output=True,
+                        )
+                    else:
+                        subprocess.run(
+                            [
+                                "ffmpeg", "-y", "-i", str(raw_file),
+                                "-af", af_chain,
+                                "-b:a", "192k", str(out_mp3),
+                            ],
+                            check=True,
+                            capture_output=True,
+                        )
+                    raw_file.unlink(missing_ok=True)
+                    if out_mp3.exists() and out_mp3.stat().st_size > 2000:
+                        if locked_model is not None and not locked_model:
+                            locked_model.append(model)
+                        state["locked_voice"] = voice_name
+                        state["_gemini_used_count"] = int(state.get("_gemini_used_count", 0)) + 1
+                        return True
+                except Exception as exc:
+                    print(f"[REEL] Gemini TTS timeout/error on {model} ({voice_name}): {str(exc)[:80]}", flush=True)
                     continue
-
-                raw_bytes = base64.b64decode(audio_b64)
-                if len(raw_bytes) < 2000:
-                    continue
-
-                raw_file = out_mp3.with_suffix(".raw_audio")
-                raw_file.write_bytes(raw_bytes)
-
-                af_chain = f"silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,atempo={atempo:.2f}"
-                if "pcm" in mime_type.lower() or "l16" in mime_type.lower() or not mime_type:
-                    m_rate = re.search(r"rate=(\d+)", mime_type)
-                    rate = m_rate.group(1) if m_rate else "24000"
-                    subprocess.run(
-                        [
-                            "ffmpeg", "-y",
-                            "-f", "s16le", "-ar", rate, "-ac", "1",
-                            "-i", str(raw_file),
-                            "-af", af_chain,
-                            "-b:a", "192k", str(out_mp3),
-                        ],
-                        check=True,
-                        capture_output=True,
-                    )
-                else:
-                    subprocess.run(
-                        [
-                            "ffmpeg", "-y", "-i", str(raw_file),
-                            "-af", af_chain,
-                            "-b:a", "192k", str(out_mp3),
-                        ],
-                        check=True,
-                        capture_output=True,
-                    )
-                raw_file.unlink(missing_ok=True)
-                if out_mp3.exists() and out_mp3.stat().st_size > 2000:
-                    if locked_model is not None and not locked_model:
-                        locked_model.append(model)
-                    return True
-            except Exception as exc:
-                print(f"[REEL] Gemini TTS timeout/error on {model}: {str(exc)[:80]}", flush=True)
-                continue
+            if voice_name in dead_voices:
+                break
     # Circuit-breaker: if Gemini TTS failed across all allowed attempts, disable it for remaining scenes
     state["gemini_disabled"] = True
     print("[REEL] Gemini TTS unavailable/rate-limited — switching remaining scenes directly to fast fallback", flush=True)
@@ -564,133 +605,6 @@ def _generate_transition_sfx(out_wav: Path) -> bool:
 
 
 
-def _normalize_voice_ref_url(raw_url: str) -> str:
-    """Converts Google Drive / Dropbox share links into direct-download URLs."""
-    url = (raw_url or "").strip()
-    if not url:
-        return ""
-    m = re.search(r"drive\.google\.com/file/d/([A-Za-z0-9_-]+)", url)
-    if m:
-        return f"https://drive.google.com/uc?export=download&id={m.group(1)}"
-    m2 = re.search(r"drive\.google\.com/open\?id=([A-Za-z0-9_-]+)", url)
-    if m2:
-        return f"https://drive.google.com/uc?export=download&id={m2.group(1)}"
-    if "dropbox.com" in url and "dl=0" in url:
-        return url.replace("dl=0", "dl=1")
-    return url
-
-
-def _prepare_xtts_reference_wav(work_dir: Path) -> Optional[Path]:
-    """Downloads the private VOICE_REF_URL sample (MP3/M4A/WAV) to a temp folder and converts
-    it to clean mono 22.05kHz PCM WAV for Coqui XTTS-v2 voice cloning."""
-    raw_url = os.environ.get("VOICE_REF_URL", "").strip()
-    if not raw_url:
-        return None
-    dl_url = _normalize_voice_ref_url(raw_url)
-    raw_file = work_dir / "_tmp_voice_ref_raw"
-    ref_wav = work_dir / "_tmp_voice_ref_22k.wav"
-    try:
-        r = requests.get(dl_url, timeout=25, allow_redirects=True)
-        if r.status_code != 200 or len(r.content) < 4000:
-            print(f"[REEL] VOICE_REF_URL download failed (status={r.status_code}, bytes={len(r.content)})", flush=True)
-            return None
-        # Guard against HTML error/virus-scan pages
-        if r.content[:64].lstrip().startswith((b"<!DOCTYPE", b"<html", b"<HTML")):
-            print("[REEL] VOICE_REF_URL returned HTML instead of audio — check direct download link.", flush=True)
-            return None
-        raw_file.write_bytes(r.content)
-        conv = subprocess.run(
-            ["ffmpeg", "-y", "-i", str(raw_file), "-ac", "1", "-ar", "22050", "-t", "28", str(ref_wav)],
-            capture_output=True,
-            timeout=30,
-        )
-        raw_file.unlink(missing_ok=True)
-        if conv.returncode == 0 and ref_wav.exists() and ref_wav.stat().st_size > 4000:
-            return ref_wav
-    except Exception as exc:
-        print(f"[REEL] VOICE_REF_URL prep skipped ({type(exc).__name__}): {exc}", flush=True)
-    return None
-
-
-def _synth_xtts_voice_clone(
-    text: str,
-    out_mp3: Path,
-    ref_wav: Optional[Path],
-    tts_state: Dict[str, object],
-    voice_pacing: str = "balanced",
-) -> bool:
-    """Tier 0 ₹0/month open-source Coqui XTTS-v2 voice clone (runs only when VOICE_REF_URL is set)."""
-    if not ref_wav or not ref_wav.exists() or tts_state.get("xtts_disabled"):
-        return False
-    try:
-        os.environ.setdefault("COQUI_TOS_AGREED", "1")
-        model = tts_state.get("_xtts_model")
-        if model is None:
-            from TTS.api import TTS  # type: ignore
-            print("[REEL] Loading Coqui XTTS-v2 voice clone model...", flush=True)
-            model = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=False)
-            tts_state["_xtts_model"] = model
-        tmp_wav = out_mp3.with_suffix(".xtts.wav")
-        xtts_text = _fix_xtts_hindi_pronunciation(text)
-        # Retry once on cleaned text if a single scene hits a transient XTTS tokenizer quirk
-        last_err: Optional[Exception] = None
-        for attempt_txt in (xtts_text, re.sub(r"[^\w\s\u0900-\u097F.,?!'-]+", " ", xtts_text).strip()):
-            if not attempt_txt:
-                continue
-            try:
-                try:
-                    model.tts_to_file(
-                        text=attempt_txt,
-                        speaker_wav=str(ref_wav),
-                        language="hi",
-                        file_path=str(tmp_wav),
-                    )
-                except (TypeError, NotImplementedError):
-                    model.tts_to_file(
-                        text=attempt_txt,
-                        speaker_wav=str(ref_wav),
-                        language="hi",
-                        split_sentences=False,
-                        file_path=str(tmp_wav),
-                    )
-                if tmp_wav.exists() and tmp_wav.stat().st_size >= 1000:
-                    last_err = None
-                    break
-            except Exception as exc:
-                last_err = exc
-                continue
-        if last_err is not None and (not tmp_wav.exists() or tmp_wav.stat().st_size < 1000):
-            raise last_err
-        if not tmp_wav.exists() or tmp_wav.stat().st_size < 1000:
-            return False
-        # XTTS-v2 defaults to a slow cadence on Hindi/Hinglish; apply crisp pitch-preserving tempo + dead-air trim
-        xtts_tempo_map = {
-            "breaking_news": 1.24,
-            "high_energy": 1.24,
-            "metronomic_ladder": 1.20,
-            "balanced": 1.20,
-            "documentary_slow": 1.15,
-        }
-        xtts_tempo = xtts_tempo_map.get(voice_pacing, 1.20)
-        af_chain = (
-            "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB"
-            ":stop_periods=-1:stop_duration=0.28:stop_threshold=-45dB,"
-            f"atempo={xtts_tempo:.2f}"
-        )
-        subprocess.run(
-            ["ffmpeg", "-y", "-i", str(tmp_wav), "-af", af_chain, "-ar", "44100", "-ac", "2", "-b:a", "192k", str(out_mp3)],
-            check=True,
-            capture_output=True,
-            timeout=60,
-        )
-        tmp_wav.unlink(missing_ok=True)
-        return out_mp3.exists() and out_mp3.stat().st_size > 1000
-    except Exception as exc:
-        print(f"[REEL] XTTS-v2 unavailable ({type(exc).__name__}: {exc}) — falling back to Gemini/Edge TTS.", flush=True)
-        tts_state["xtts_disabled"] = True
-        return False
-
-
 def produce_mastered_voiceover(
     scenes: List[ReelScene],
     work_dir: Path,
@@ -720,18 +634,18 @@ def produce_mastered_voiceover(
 
     locked_model: List[str] = []
     tts_state: Dict[str, object] = {}
-    voice_ref_wav = _prepare_xtts_reference_wav(work_dir)
     for idx, scene in enumerate(scenes):
         spoken = prepare_tts_text(scene)
         mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
-        print(f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)}...", flush=True)
+        active_voice = str(tts_state.get("locked_voice") or GEMINI_VOICE_PRIORITY[0])
+        print(
+            f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)} "
+            f"(Gemini TTS priority: {' -> '.join(GEMINI_VOICE_PRIORITY)}, active={active_voice})...",
+            flush=True,
+        )
 
         ok = False
-        if _synth_xtts_voice_clone(spoken, mp3_path, voice_ref_wav, tts_state, voice_pacing=voice_pacing):
-            ok = True
-            engine_used = "coqui-xtts-v2 (custom voice clone)"
-            tts_state["_xtts_used_count"] = int(tts_state.get("_xtts_used_count", 0)) + 1
-        elif _synth_gemini_native_tts(
+        if _synth_gemini_native_tts(
             spoken,
             mp3_path,
             mood=bgm_mood,
@@ -742,7 +656,8 @@ def produce_mastered_voiceover(
             tts_state=tts_state,
         ):
             ok = True
-            engine_used = f"gemini-tts ({GEMINI_VOICE_NAME})"
+            used_voice = str(tts_state.get("locked_voice") or GEMINI_VOICE_NAME)
+            engine_used = f"gemini-tts ({used_voice})"
         elif _synth_sarvam_tts(spoken, mp3_path, voice_pacing=voice_pacing):
             ok = True
             engine_used = "sarvam-bulbul-v2"
@@ -756,16 +671,14 @@ def produce_mastered_voiceover(
 
         scene_mp3s.append(mp3_path)
 
-    # Single-Voice Lock: if XTTS succeeded on early scenes but failed mid-reel, re-synth ALL scenes with Edge fallback so voice NEVER switches mid-video!
-    if tts_state.get("xtts_disabled") and tts_state.get("_xtts_used_count", 0) > 0:
-        print("[REEL] XTTS failed mid-reel — re-synthesizing all scenes with uniform fallback voice (zero mid-video voice switch!)", flush=True)
+    # Single-Voice Lock: if Gemini TTS succeeded on early scenes but hit rate-limit mid-reel,
+    # re-synth all scenes with uniform fallback so voice NEVER switches mid-video!
+    if tts_state.get("gemini_disabled") and int(tts_state.get("_gemini_used_count", 0)) > 0:
+        print("[REEL] Gemini TTS hit rate-limit mid-reel — re-synthesizing all scenes with uniform fallback voice (zero mid-video voice switch!)", flush=True)
         for scene, mp3_path in zip(scenes, scene_mp3s):
             spoken_fb = _fix_xtts_hindi_pronunciation(prepare_tts_text(scene))
             asyncio.run(_synth_edge_fallback(spoken_fb, mp3_path, voice_pacing=voice_pacing, roman_text=scene.narration))
         engine_used = "edge-tts-fallback (uniform)"
-
-    if voice_ref_wav and voice_ref_wav.exists():
-        voice_ref_wav.unlink(missing_ok=True)
     print(
         f"[REEL] Voiceover synthesized {len(scenes)} Hinglish scenes via {engine_used} "
         f"(pacing={voice_pacing}, archetype={script_archetype})",

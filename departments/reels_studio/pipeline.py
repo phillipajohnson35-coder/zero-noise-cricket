@@ -25,6 +25,7 @@ from core.schemas import ActionPhotoType, ClassifiedStory, RawFeedItem, ReelScri
 from departments.reels_studio.cover_designer import render_reel_cover_png
 from departments.reels_studio.script_studio import produce_reel_script_package
 from departments.reels_studio.voiceover_artist import produce_mastered_voiceover
+from departments.reels_studio.motion_graphics_engine import assign_motion_graphics_for_reel
 
 
 REMOTION_DIR = Path(__file__).resolve().parent / "remotion_project"
@@ -274,6 +275,13 @@ def produce_remotion_reel(
         "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel",
     }
     for s_idx, sc in enumerate(remotion_scenes):
+        is_locked_sc = bool(sc.get("revealLocked")) or (
+            pkg.script_archetype == "three_hint_quiz" and int(sc.get("sceneNumber", 99)) <= 3
+        )
+        if is_locked_sc:
+            sc["bgDataUri"] = ""
+            sc["cutoutDataUri"] = ""
+            continue
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
             if cached and not _can_use_media(cached):
@@ -400,8 +408,8 @@ def produce_remotion_reel(
             for sc_obj, sc_dict in zip(pkg.scenes, remotion_scenes):
                 if clips_used >= MAX_REEL_CLIPS:
                     break  # Strict v2.0 rule: max 3 distinct short (3-5s) clips per Reel
-                if sc_dict.get("bgDataUri"):
-                    continue  # Image already found — images always run first!
+                if sc_dict.get("bgDataUri") or sc_obj.reveal_locked or (pkg.script_archetype == "three_hint_quiz" and sc_obj.scene_number <= 3):
+                    continue  # Image already found or locked quiz hint (never spoil!)
                 _motion_blob = f"{sc_obj.on_screen_text} {sc_obj.narration} {sc_obj.player_query}".lower()
                 _needs_motion = any(
                     mk in _motion_blob
@@ -436,6 +444,18 @@ def produce_remotion_reel(
 
     # Write Remotion input props JSON
     fps = 30
+    # v2.0 Context-Aware 120-Preset Motion Graphics Analyzer & Selector
+    try:
+        assign_motion_graphics_for_reel(remotion_scenes, script_archetype=pkg.script_archetype)
+        summary_mg = ", ".join(
+            f"S{sc.get('sceneNumber')}:{sc.get('motionGraphic', {}).get('presetId', '-')}"
+            f"({sc.get('motionGraphic', {}).get('category', '-')})"
+            for sc in remotion_scenes
+        )
+        print(f"[REEL] 120-Preset Motion Graphics selected: {summary_mg}", flush=True)
+    except Exception as mg_exc:
+        print(f"[REEL] Motion graphics analyzer fallback ({type(mg_exc).__name__}): {mg_exc}", flush=True)
+
     total_frames = max(90, int(round(sum(s["durationSec"] for s in remotion_scenes) * fps)))
     props = {
         "eyebrow": pkg.cover_eyebrow,
