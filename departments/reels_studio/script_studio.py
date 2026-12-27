@@ -624,6 +624,16 @@ def _draft_three_scripts(
         "        - `pattern_interrupt_stop` (slamming red octagonal RUKO! / WAIT! stop-sign + lightning bolts for a punchy mid-reel re-hook before the biggest twist)\n"
         "        - `bw_color_flip` (player photo snapping from dramatic B&W grayscale into golden full color mid-scene for comeback/what-if lines)\n"
         "        - `redacted_proof_card` (mystery stat/quote proof card with blurred/redacted player name so viewers stay hooked guessing without spoilers; set `visual_items`: 2-3 stat/quote rows)\n"
+        "        - `obsidian_split_score` (dark obsidian split-screen with permanent 1px vertical center divider, dimmed inactive portrait, and live top score like ROHIT 2 | 1 WARNER; set `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val`, `round_winner`)\n"
+        "        - `cumulative_line_race` (dual animated SVG line chart racing left-to-right with gap callout like 648 vs 647 — 1 RUN; set `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val`, `stat_badge`)\n"
+        "        - `dual_arc_speedometer` (twin sweeping speedometer arc gauges side-by-side like 140.89 vs 142.47 SR; set `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val`, `threshold_label`)\n"
+        "        - `dot_vs_dot_grid` (glowing gold dot-matrix comparison bridging two eras like 6 vs 65; set `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val`, `stat_badge`)\n"
+        "        - `over_block_grid` (50-over or N-ball colored block grid showing domination share e.g. 26 red vs 24 gray; set `grid_count`: total, `compare_left_val`: active count, `stat_badge`: caption)\n"
+        "        - `donut_share_ring` (clockwise animated donut ring showing share of team total like 185 OF 232 / 79.7%; set `stat_badge`: pct like 79.7%, `threshold_label`: 185 OF 232)\n"
+        "        - `reddit_hook_card` (native r/Cricket cold-open question card with yellow highlighter sweep; set `on_screen_text`: question, `threshold_label`: r/CricketControversial)\n"
+        "        - `stacked_triptych_3panel` (3-panel stacked horizontal action collage with subtle opposing pan/zoom for high-impact players)\n"
+        "        - `milestone_ladder_strip` (escalating milestone ladder 50 -> 100 -> 150 -> 185* with 4-slot mini progress strip; set `visual_items`: 4 milestones)\n"
+        "        - `stumps_ball_shatter` (animated red cricket ball shattering 3 wooden stumps for bowling/collapse beats; set `stat_badge`: wicket figure)\n"
         "        - Plus classic widgets: `scoreboard`, `timeline`, `trophy_grid`, `vs_split`, `stat_bar`, `photo_cutout`, `photo_polaroid`, `poll_end`.\n"
         "    * `chapter_tabs` (top-level per script): 3 ultra-short chapter tabs shown on the bottom progress bar (e.g. ['01 RECORD', '02 ASLI SACH', '03 VERDICT']), and set each scene's `chapter_index` to 0, 1, or 2.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
@@ -635,6 +645,7 @@ def _draft_three_scripts(
         "  * NEVER use `vs_split` when talking about teammates, captain+player, or coach+player supporting each other (e.g., NEVER put 'ROHIT VS PANT' when Rohit backed Pant!). Use `photo_polaroid`, `photo_frame`, or `editorial_letterbox` instead; reserve `vs_split` ONLY for genuine rivalries/comparisons.\n"
         "  * NEVER ask viewers to 'COMMENT 1 YA 2' or write arbitrary numbers! Always use natural human CTAs (`YES YA NO`, `AGREE YA DISAGREE`, real player names like `DHONI YA KOHLI` — spell every player name accurately, NEVER typos like KODI!), and make sure the spoken closing sentence explicitly states those exact options.\n"
         "  * FOR `three_hint_quiz`: Scene 1 MUST open with a clear 1-line game hook BEFORE Hint 1 (e.g., 'Sirf 3 hints mein is cricket legend ko pehchaano! Pehla hint...') so viewers immediately know it is a quiz! And on Hints 1, 2, and 3, set `reveal_locked: true` and `player_name_tag: \"MYSTERY PLAYER\"` — NEVER spoil the player's actual name on Hint cards before the Reveal scene!\n"
+        "- STRICT CHRONOLOGY & ODOMETER UNIT RULE: Verify the EXACT chronological order of injuries, rehab, and tournaments (e.g., Mohammed Shami had his 24-wicket World Cup in Oct-Nov 2023 FIRST, and his ankle surgery + NCA rehab happened AFTER in 2024-2025!). NEVER put unrelated metrics like matches (7) vs wickets (24) inside `odometer_stat_tiles` — use `odometer_stat_tiles` ONLY for true before->after jumps of the SAME metric with explicit units (e.g. `₹2 CR` -> `₹18 CR`). In `narration`, use 100% Roman Latin script ONLY (NEVER leak Devanagari words like मैदान into `narration`!). In `spoken_tts`, spell English loanwords accurately (`एज` for age, NEVER `ऐज`).\n"
         "- VISUAL-SCRIPT COHERENCE & PRONUNCIATION RULE: Never use `odometer_stat_tiles` with fabricated before->after percentages not spoken in the narration. Never use `round_battle_card` for a single standalone scene (only use it when comparing 2+ explicit rounds). Never repeat Scene 1's hook verbatim in the final poll scene. In `spoken_tts`, write English loanwords cleanly so XTTS-v2 pronounces them naturally (e.g. 'अनमैच्ड' not 'अनमॅचड').\n"
         "- STRICT ANTI-STALE TOURNAMENT RULE: NEVER say 'Champions Trophy ke baad' or treat Champions Trophy 2025 or any past tournament as recent/upcoming! Anchor modern debates strictly to " + _today_ist_str() + " and upcoming 2027 cricket, OR explicitly dated historical stories.\n"
         "- MANDATORY FACTUAL ACCURACY (ZERO OUTDATED STATS!): Today is " + _today_ist_str() + ". ALWAYS pull career centuries, runs, wickets, match scores, dates, teams, and quotes from the LIVE VERIFIED FACT & STATS DOSSIER above. NEVER guess an outdated career total from memory (e.g., never say '82 hundreds' if the player's current tally is higher!). If an exact career total is NOT verified in the dossier, talk about the verified match/series/news facts instead of guessing a number.\n"
@@ -644,17 +655,26 @@ def _draft_three_scripts(
         "- FAST 7-TO-10 BEAT STORY STRUCTURE (every scene 2-4 seconds / 6-11 words, total ~24-36s): Scene 1 = Frame-0 Hook; Scene 2-3 = Exact match/context + real photo moment; Scene 4-5 = Concrete Stat Proof #1 & #2 (alternating real photo + motion graphic); Scene 6-7 = The Twist / Supporting Real Cast / Counter-stat; Scene 8-9 = Clear Payoff/Verdict answering Scene 1; Final Scene = Matched Debate Poll CTA (exact 1-to-1 wording with `poll_cta`).\n"
         "- MATCHED POLL CTA RULE: `poll_cta` and the final scene MUST ONLY name players or teams who were ACTUALLY discussed in Scenes 1-5. NEVER introduce a random unmentioned person in the final scene!\n"
         "- MULTI-PLAYER VISUAL VARIETY: Across the 6 scenes, feature at least 2-3 DISTINCT cricketers (or vary `player_query` with specific match/jersey contexts like 'Virat Kohli RCB IPL batting', 'Rajat Patidar RCB captain', 'Shreyas Iyer PBKS IPL') so the Reel and Cover never repeat the exact same portrait 3-4 times.\n"
+        "- VIRAL HOOK & STORYTELLING PLAYBOOK (ROTATE ACROSS REELS!):\n"
+        "  * `reddit_aura_proof`: Cold-open with a `reddit_hook_card` question, then BUILD THE MONSTER FIRST (spend Scenes 2-4 proving how terrifying the opponent/challenge was BEFORE revealing the hero in Scene 5+!).\n"
+        "  * `rule_of_physics_exception`: State a universal cricket rule everyone accepts, list 2-3 legends who prove it, then drop the ONE player who broke it!\n"
+        "  * `reverse_psych_praise`: Open with a playful mock-accusation (`ABHISHEK IS A CHEATER... kyunki banda saath mein pitch lekar chalta hai!`), flip to hilarious praise + hard stat + human/mentor angle.\n"
+        "  * `double_standard_callout`: Expose internet hypocrisy with side-by-side context (e.g. 208 out of 349 when next highest was 34; 114 balls vs 117 balls!).\n"
+        "  * `revenge_comeback_arc`: Wound -> Darkest Moment (`bw_setback: true`) -> Brief Micro-Setback inside the comeback (`bw_setback: true`) -> Redemption + `ending_style: \"music_swell_outro\"`. Include 1 first-person fan line (`Honestly, mujhe laga match haath se gaya`).\n"
+        "  * CONTRAST ANCHORING: NEVER drop a stat in isolation! Always pair it with a relatable baseline (e.g. team win-rate WITH vs WITHOUT the player, rest of world economy 6-7 vs player 17-18, or team next-highest score).\n"
+        "  * EPISODIC SERIES BRANDING: On evergreen_history Reels, optionally set `series_badge` like `EPISODE 3 / 5 • GREATEST KNOCKS` or `CRICKET ARCHIVES`.\n"
+        "  * ENDING VARIETY (`ending_style`): Match ending to mood — `named_poll` (2-3 real player names + `KOI NAHI`), `music_swell_outro` (emotional story), `mic_drop_callback` (loops back to Scene 1 hook word), `prediction_cta` (ask exact finishing position/score), or `tribal_follow`.\n"
         "- MANDATORY SMART CONCLUSION & COMMENT-MAGNET ENDING (NEVER END EMPTY OR BIASED!): NEVER end with a lazy flat question like 'Asli king kaun hai? Comment karke batao' AND NEVER force a cheap controversial/biased opinion just to pick one side! Instead, your penultimate & final scenes MUST: (1) SYNTHESIZE both sides/key facts cleanly into a satisfying takeaway (e.g., 'Ek taraf Dhoni ki record playoff consistency hai, doosri taraf Rohit ka finals mein ruthless conversion rate — dono alag philosophies ke masters hain'), and (2) HAND THE MIC to the viewer with a specific, irresistible scenario question that makes them feel they MUST comment their take (e.g., 'Agar ek must-win final mein team ko jeetana ho, toh aap apni team ka captain kisko banaoge — aur kyun? Comment mein likho aur aise daily cricket breakdowns ke liye follow karo @zeronoisecricket!') (`visual_type='poll_end'`).\n\n"
         'Return strict JSON: {"scripts": [{"angle": "...", "topic": "...", '
-        '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d", '
+        '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d|obsidian_breakdown|notebook_paper|maroon_stripe", '
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
         '"caption_style": "pill_red|bold_yellow", '
         '"bgm_mood": "hype|suspense|debate|triumph", '
-        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|three_hint_quiz|countdown_4_to_1|standard_explainer", '
+        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|three_hint_quiz|countdown_4_to_1|reddit_aura_proof|rule_of_physics_exception|reverse_psych_praise|double_standard_callout|revenge_comeback_arc|standard_explainer", '
         '"voice_pacing": "documentary_slow|metronomic_ladder|high_energy|balanced", '
         '"chapter_tabs": ["01 HOOK", "02 REAL STATS", "03 VERDICT"], '
         '"seo_keywords": ["Virat Kohli", "Indian Cricket", "IPL 2027"], '
-        '"poll_cta": "COMMENT MEIN BATAO!", '
+        '"poll_cta": "COMMENT MEIN BATAO!", "series_badge": "", "ending_style": "named_poll|music_swell_outro|mic_drop_callback|prediction_cta|tribal_follow", '
         '"cover_headline": "3-6 WORDS ALL CAPS", "cover_highlight": "1-3 WORDS", '
         '"cover_eyebrow": "CRICKET MYSTERY|IPL 2027|SQUAD SHOCK|FAN DEBATE|COMEBACK STORY", '
         '"cover_stamp": "CAPTAIN|OUT|SHOCKING|BANNED", "cover_stat_pill": "short stat pill or empty", '
@@ -663,7 +683,7 @@ def _draft_three_scripts(
         '"on_screen_text": "MAX 6 WORDS ALL CAPS", "animation_style": "zoom_punch", '
         '"visual_type": "photo_polaroid", "stat_badge": "", "player_name_tag": "VIRAT KOHLI", '
         '"badge_tag": "CAPTAIN", "compare_left": "", "compare_right": "", "compare_left_val": "", "compare_right_val": "", '
-        '"visual_items": [], "stamp_text": "", "grid_count": 0, "threshold_label": "", "round_label": "", "round_winner": "", "reveal_locked": false, "chapter_index": 0, '
+        '"visual_items": [], "stamp_text": "", "grid_count": 0, "threshold_label": "", "round_label": "", "round_winner": "", "reveal_locked": false, "bw_setback": false, "chapter_index": 0, '
         '"player_query": "Virat Kohli India jersey", "jersey_context": "India blue jersey"}]}]}'
     )
     data = call_json(prompt, role="editorial")
@@ -787,7 +807,7 @@ def _record_used_theme(vis_tpl: str) -> None:
 
 
 def _pick_rotated_theme(requested_vis: str, requested_cov: str, topic: str, recent: List[str]) -> Tuple[str, str]:
-    valid_vis = {"scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d"}
+    valid_vis = {"scrapbook_board", "broadcast_dataviz", "cinematic_doc", "stadium_cutout_2d", "obsidian_breakdown", "notebook_paper", "maroon_stripe"}
     valid_cov = {"scrapbook_polaroid", "dramatic_cutout", "broadcast_gold"}
     vis = requested_vis if requested_vis in valid_vis else "broadcast_dataviz"
     cov = requested_cov if requested_cov in valid_cov else "broadcast_gold"
@@ -799,14 +819,20 @@ def _pick_rotated_theme(requested_vis: str, requested_cov: str, topic: str, rece
         t_low = (topic or "").lower()
         if any(k in t_low for k in (" vs ", "ya ", "compare", "stat", "record", "goat", "average", "strike rate")):
             preferred_order = [
+                ("obsidian_breakdown", "broadcast_gold"),
                 ("broadcast_dataviz", "broadcast_gold"),
+                ("maroon_stripe", "dramatic_cutout"),
                 ("stadium_cutout_2d", "dramatic_cutout"),
+                ("notebook_paper", "scrapbook_polaroid"),
                 ("cinematic_doc", "dramatic_cutout"),
                 ("scrapbook_board", "scrapbook_polaroid"),
             ]
         elif any(k in t_low for k in ("comeback", "journey", "history", "final", "world cup", "legend", "century")):
             preferred_order = [
+                ("notebook_paper", "scrapbook_polaroid"),
                 ("cinematic_doc", "dramatic_cutout"),
+                ("obsidian_breakdown", "broadcast_gold"),
+                ("maroon_stripe", "dramatic_cutout"),
                 ("broadcast_dataviz", "broadcast_gold"),
                 ("stadium_cutout_2d", "dramatic_cutout"),
                 ("scrapbook_board", "scrapbook_polaroid"),
@@ -852,6 +878,10 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         "dimming_icon_row", "editorial_letterbox", "procedural_motion_canvas",
         "audio_waveform_quote", "photo_filmstrip_collage", "pattern_interrupt_stop",
         "bw_color_flip", "redacted_proof_card",
+        "obsidian_split_score", "cumulative_line_race", "dual_arc_speedometer",
+        "dot_vs_dot_grid", "over_block_grid", "donut_share_ring",
+        "reddit_hook_card", "stacked_triptych_3panel",
+        "milestone_ladder_strip", "stumps_ball_shatter",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -903,6 +933,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         round_winner=rw,  # type: ignore
         reveal_locked=bool(raw.get("reveal_locked", False)),
         chapter_index=ch_idx,
+        bw_setback=bool(raw.get("bw_setback", False)),
         custom_motion=(raw.get('custom_motion') if isinstance(raw.get('custom_motion'), dict) else {}),
     )
 
@@ -1286,6 +1317,8 @@ def produce_reel_script_package(
         "standard_explainer", "four_vs_one_mystery", "stat_ladder_reveal",
         "deadpan_sarcasm", "over_by_over_story", "strawman_flip",
         "three_hint_quiz", "countdown_4_to_1",
+        "reddit_aura_proof", "rule_of_physics_exception",
+        "reverse_psych_praise", "double_standard_callout", "revenge_comeback_arc",
     }
     script_archetype = str(chosen.get("script_archetype", "standard_explainer")).strip()
     if script_archetype not in valid_archetypes:
@@ -1299,6 +1332,11 @@ def produce_reel_script_package(
         "over_by_over_story": "high_energy",
         "three_hint_quiz": "metronomic_ladder",
         "countdown_4_to_1": "high_energy",
+        "reddit_aura_proof": "balanced",
+        "rule_of_physics_exception": "balanced",
+        "reverse_psych_praise": "high_energy",
+        "double_standard_callout": "high_energy",
+        "revenge_comeback_arc": "documentary_slow",
         "standard_explainer": "balanced",
     }
     valid_pacings = {"documentary_slow", "metronomic_ladder", "high_energy", "balanced"}
@@ -1340,6 +1378,12 @@ def produce_reel_script_package(
         hashtags=hashtags,
         seo_keywords=seo_keywords,
         poll_cta=poll_cta,
+        series_badge=str(chosen.get("series_badge", "")).strip().upper()[:42],
+        ending_style=(
+            str(chosen.get("ending_style", "named_poll")).strip()
+            if str(chosen.get("ending_style", "")).strip() in {"named_poll", "music_swell_outro", "mic_drop_callback", "prediction_cta", "tribal_follow"}
+            else ("music_swell_outro" if script_archetype == "revenge_comeback_arc" else "named_poll")
+        ),  # type: ignore
         script_score=win_score,
         template_blueprint=template_blueprint,
         trend_used=str(chosen.get("trend_used", "")),

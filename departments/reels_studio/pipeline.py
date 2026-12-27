@@ -213,6 +213,7 @@ def produce_remotion_reel(
                 if idx == 0 or scene.visual_type in cutout_friendly_types or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
+        print(f"[REEL] Scene {idx + 1}/{len(pkg.scenes)} media: photo={'OK' if (bg and bg.exists()) else 'NONE'}, cutout={'OK' if (cut and cut.exists()) else 'NONE'}", flush=True)
         if idx == 0 and bg:
             hero_bg = bg
             hero_cutout = cut
@@ -401,6 +402,13 @@ def produce_remotion_reel(
                     break  # Strict v2.0 rule: max 3 distinct short (3-5s) clips per Reel
                 if sc_dict.get("bgDataUri"):
                     continue  # Image already found — images always run first!
+                _motion_blob = f"{sc_obj.on_screen_text} {sc_obj.narration} {sc_obj.player_query}".lower()
+                _needs_motion = any(
+                    mk in _motion_blob
+                    for mk in ("yorker", "runout", "run out", "catch", "stumped", "hat-trick", "bowling action", "cover drive", "helicopter shot", "last ball", "super over")
+                )
+                if not _needs_motion:
+                    continue  # Explainer/comeback scenes stay 100% image + motion-graphic first
                 q_base = (sc_obj.player_query or sc_obj.player_name_tag or "").strip()
                 j_ctx = (sc_obj.jersey_context or "").strip()
                 if not q_base or q_base.upper() in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
