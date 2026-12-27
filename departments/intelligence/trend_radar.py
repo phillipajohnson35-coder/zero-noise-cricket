@@ -50,7 +50,14 @@ def refresh_trend_radar() -> TrendBrief:
         '"comment_joke_hook": "short witty relatable Hinglish/English comment template"}]}'
     )
     data = call_json(prompt, role="editorial")
-    items = [TrendItem(**t) for t in data.get("trends", [])[:6]]
+    raw_trends = data if isinstance(data, list) else (data.get("trends", []) if isinstance(data, dict) else [])
+    items: List[TrendItem] = []
+    for t in raw_trends[:6]:
+        if isinstance(t, dict):
+            try:
+                items.append(TrendItem(**t))
+            except Exception:
+                continue
     brief = TrendBrief(updated_at=datetime.now(timezone.utc).isoformat(), trends=items)
     write_json("trend_brief.json", brief.model_dump())
     return brief
