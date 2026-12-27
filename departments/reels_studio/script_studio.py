@@ -171,7 +171,7 @@ def _build_format_rotation_rule() -> str:
     )
 
 
-def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: str, focus_angle: str = "") -> tuple[str, List[str], str, str]:
+def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: str, focus_angle: str = "", live_reality: str = "") -> tuple[str, List[str], str, str]:
     used: List[str] = read_json("evergreen_history_used.json", [])
     recent_block = "\n".join(f"- {u}" for u in used[-18:]) or "None yet."
 
@@ -183,7 +183,8 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
         "  2) UNTOLD CRICKET MYSTERY / CONSPIRACY (e.g., '2011 WC Final Double Toss', 'Gambhir/Sehwag vs Dhoni', 'Why Pak Players Left IPL', 'Rohit's IPL Hat-Trick')\n"
         "  3) COMEBACK / UNDERDOG STORY (e.g., 'Ban se ₹6 Crore tak ka safar', 'Dropped to Legend')\n"
         f"TODAY'S EXACT DATE (IST): {_today_ist_str()}. STRICT TEMPORAL RULE: NEVER frame past tournaments (like Champions Trophy 2025 or already-finished World Cups) as 'upcoming', 'next', or 'after Champions Trophy'! Only reference upcoming series/tournaments after {_today_ist_str()} OR explicitly dated historical throwbacks (e.g., 2011, 2013, 2019).\n"
-        "  4) BEST PLAYING XI FROM SQUAD FOR UPCOMING TOURNAMENT/SERIES (e.g., 'Best Playing XI for Next India Bilateral Series / IPL 2027 — Who Gets Dropped?')\n"        "  5) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n""  6) 3-HINT FACELESS GUESS-THE-PLAYER QUIZ (3 pts / 2 pts / 1 pt escalating stat clues -> mystery reveal).\n""  7) #4 TO #1 RANKED COUNTDOWN STORY (e.g., net bowlers who became IPL stars, wild comebacks, forgotten debuts).\n\n"        f"FOCUS ANGLE FOR THIS RUN (prioritize this angle if provided): {focus_angle or 'Auto-select best non-repeating viral angle'}\n\n"
+        "  4) BEST PLAYING XI FROM SQUAD FOR UPCOMING TOURNAMENT/SERIES (e.g., 'Best Playing XI for Next India Bilateral Series / IPL 2027 — Who Gets Dropped?')\n"        "  5) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n""  6) 3-HINT FACELESS GUESS-THE-PLAYER QUIZ (3 pts / 2 pts / 1 pt escalating stat clues -> mystery reveal).\n""  7) #4 TO #1 RANKED COUNTDOWN STORY (e.g., net bowlers who became IPL stars, wild comebacks, forgotten debuts).\n\n"        f"{live_reality or _fetch_live_current_cricket_reality()}\n\n"
+        f"FOCUS ANGLE FOR THIS RUN (prioritize this angle if provided): {focus_angle or 'Auto-select best non-repeating viral angle'}\n\n"
         f"{competitor_ctx}\n\n"
         f"OUR OWN INSTAGRAM REELS INSIGHTS:\n{insights_ctx}\n\n"
         f"LIVE CRICKET FAN DEBATES:\n{viral_buzz}\n\n"
@@ -317,13 +318,84 @@ def _today_ist_str() -> str:
     return datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %B %Y")
 
 
+def _fetch_live_current_cricket_reality() -> str:
+    """Fetches a LIVE ₹0 snapshot of current Indian cricket leadership (Test/ODI/T20I captains & coach)
+    directly from Wikipedia's India national cricket team infobox + Google News RSS so scripts NEVER
+    rely on outdated training memory (e.g., never asking 'who will be ODI/Test captain' when Gill already is!)."""
+    today_str = _today_ist_str()
+    headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (https://github.com/phillipajohnson35-coder/zero-noise-cricket)"}
+    lines: List[str] = [f"LIVE CRICKET REALITY SNAPSHOT (AS OF {today_str}):"]
+    try:
+        r = requests.get(
+            "https://en.wikipedia.org/w/api.php",
+            params={
+                "action": "query",
+                "titles": "India national cricket team",
+                "prop": "revisions",
+                "rvprop": "content",
+                "rvsection": "0",
+                "format": "json",
+            },
+            headers=headers,
+            timeout=9,
+        )
+        if r.status_code == 200:
+            pages = (r.json().get("query") or {}).get("pages") or {}
+            for pg in pages.values():
+                revs = pg.get("revisions") or []
+                if revs:
+                    wt = str(revs[0].get("*") or revs[0].get("slots", {}).get("main", {}).get("*") or "")
+                    for field, label in (
+                        ("test_captain", "Current India Test Captain"),
+                        ("odi_captain", "Current India ODI Captain"),
+                        ("t20i_captain", "Current India T20I Captain"),
+                        ("coach", "Current India Head Coach"),
+                    ):
+                        m = re.search(rf"\|\s*{field}\s*=\s*([^\n]+)", wt, flags=re.IGNORECASE)
+                        if m:
+                            val = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]+)\]\]", r"\1", m.group(1))
+                            val = re.sub(r"<ref[^>]*>.*?</ref>|<ref[^/]*/>|\{\{[^}]+\}\}", "", val)
+                            val = re.sub(r"\s+", " ", val).strip(" |*")
+                            if val:
+                                lines.append(f"- {label}: {val}")
+    except Exception:
+        pass
+    try:
+        q_enc = urllib.parse.quote("India cricket captain Test ODI T20I 2026")
+        rr = requests.get(
+            f"https://news.google.com/rss/search?q={q_enc}&hl=en-IN&gl=IN&ceid=IN:en",
+            headers=headers,
+            timeout=7,
+        )
+        if rr.status_code == 200:
+            root = ET.fromstring(rr.text)
+            for it in root.findall(".//item")[:4]:
+                t = (it.findtext("title") or "").strip()
+                pub = (it.findtext("pubDate") or "").strip()[:16]
+                if t:
+                    lines.append(f"- [Live News {pub}] {t}")
+    except Exception:
+        pass
+    lines.append(
+        "- HARD CONTEXT RULE: NEVER frame an already-appointed captain as a 'future/next captain candidate' "
+        "(e.g., if Shubman Gill is already India's ODI & Test captain, NEVER ask 'will Gill become ODI captain?'), "
+        "NEVER treat finished tournaments (like Champions Trophy 2025) as upcoming/recent, and NEVER treat "
+        "retired players as active in formats they have retired from."
+    )
+    return "\n".join(lines)
+
+
 def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) -> str:
     """Fetches LIVE, UP-TO-DATE cricket facts, career stats, and recent news for the chosen topic
     from Wikipedia (live updated cricketer bios/records) + Google News India RSS (₹0, zero API key).
     Prevents outdated training-memory stats (like quoting 82 centuries when a player has 88!)."""
     today_str = _today_ist_str()
     headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (https://github.com/phillipajohnson35-coder/zero-noise-cricket)"}
-    facts: List[str] = [f"TODAY'S LIVE DATE: {today_str} (NEVER use outdated 2024/2025 totals if newer numbers appear below!)"]
+    live_reality = _fetch_live_current_cricket_reality()
+    facts: List[str] = [
+        f"TODAY'S LIVE DATE: {today_str} (NEVER use outdated 2024/2025 totals if newer numbers appear below!)",
+        live_reality,
+    ]
 
     # Extract concise topic headline from brief
     first_line = (topic_brief.splitlines()[0] if topic_brief else "").split(":", 1)[-1].strip()
@@ -558,6 +630,11 @@ def _draft_three_scripts(
         "    * `badge_tag`: optional punchy stamp/ribbon (e.g., 'CAPTAIN', 'OUT', 'IN', 'ROUND 1', 'GADBAD #1').\n"
         "    * When `visual_type` is `vs_split` or `stat_bar`, populate `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val` (e.g., 'KOHLI', 'GILL', '818', '781').\n"
         "    * `player_query`: exact real cricketer full name + jersey (e.g., 'Virat Kohli India ODI jersey') — NEVER a city, temple, or generic object.\n"
+        "- EVERYDAY HINGLISH & CTA QUALITY RULE (CRITICAL!):\n"
+        "  * NEVER use formal Shuddh Hindi like 'दुर्घटना' (say 'accident' / 'एक्सीडेंट'), 'पुनरागमन' (say 'comeback'), or 'संकेत' (say 'hint'). Speak like a real young Indian cricket creator!\n"
+        "  * NEVER use `vs_split` when talking about teammates, captain+player, or coach+player supporting each other (e.g., NEVER put 'ROHIT VS PANT' when Rohit backed Pant!). Use `photo_polaroid`, `photo_frame`, or `editorial_letterbox` instead; reserve `vs_split` ONLY for genuine rivalries/comparisons.\n"
+        "  * NEVER ask viewers to 'COMMENT 1 YA 2' or write arbitrary numbers! Always use natural human CTAs (`YES YA NO`, `AGREE YA DISAGREE`, real player names like `DHONI YA KOHLI` — spell every player name accurately, NEVER typos like KODI!), and make sure the spoken closing sentence explicitly states those exact options.\n"
+        "  * FOR `three_hint_quiz`: Scene 1 MUST open with a clear 1-line game hook BEFORE Hint 1 (e.g., 'Sirf 3 hints mein is cricket legend ko pehchaano! Pehla hint...') so viewers immediately know it is a quiz! And on Hints 1, 2, and 3, set `reveal_locked: true` and `player_name_tag: \"MYSTERY PLAYER\"` — NEVER spoil the player's actual name on Hint cards before the Reveal scene!\n"
         "- VISUAL-SCRIPT COHERENCE & PRONUNCIATION RULE: Never use `odometer_stat_tiles` with fabricated before->after percentages not spoken in the narration. Never use `round_battle_card` for a single standalone scene (only use it when comparing 2+ explicit rounds). Never repeat Scene 1's hook verbatim in the final poll scene. In `spoken_tts`, write English loanwords cleanly so XTTS-v2 pronounces them naturally (e.g. 'अनमैच्ड' not 'अनमॅचड').\n"
         "- STRICT ANTI-STALE TOURNAMENT RULE: NEVER say 'Champions Trophy ke baad' or treat Champions Trophy 2025 or any past tournament as recent/upcoming! Anchor modern debates strictly to " + _today_ist_str() + " and upcoming 2027 cricket, OR explicitly dated historical stories.\n"
         "- MANDATORY FACTUAL ACCURACY (ZERO OUTDATED STATS!): Today is " + _today_ist_str() + ". ALWAYS pull career centuries, runs, wickets, match scores, dates, teams, and quotes from the LIVE VERIFIED FACT & STATS DOSSIER above. NEVER guess an outdated career total from memory (e.g., never say '82 hundreds' if the player's current tally is higher!). If an exact career total is NOT verified in the dossier, talk about the verified match/series/news facts instead of guessing a number.\n"
@@ -1012,6 +1089,39 @@ def _generate_dynamic_template_blueprint(
     return blueprint
 
 
+def _verify_script_factual_context(
+    topic: str,
+    full_narration: str,
+    fact_dossier: str,
+) -> tuple[bool, str]:
+    """Universal Context & Premise Sanity Gate (runs on ALL modes including evergreen_history & upcoming_milestone).
+    Catches outdated premises like asking 'who will be India's next ODI/Test captain?' when Shubman Gill
+    is already captain, or treating Champions Trophy 2025 as upcoming/recent."""
+    today_str = _today_ist_str()
+    prompt = (
+        f"TODAY'S EXACT DATE (IST): {today_str}\n"
+        f"LIVE VERIFIED REALITY & DOSSIER:\n{(fact_dossier or '')[:2600]}\n\n"
+        f"CANDIDATE REEL TOPIC: {topic}\n"
+        f"CANDIDATE NARRATION: {full_narration[:1400]}\n\n"
+        "STRICT CONTEXT & PREMISE AUDIT (return JSON only):\n"
+        "Set `context_valid=false` IMMEDIATELY if ANY of these are true:\n"
+        "  1) It asks 'who will become captain / next white-ball or Test/ODI captain?' about a role that is ALREADY filled according to the LIVE REALITY snapshot (e.g., Shubman Gill is already India's ODI & Test captain).\n"
+        "  2) It frames a finished past tournament (e.g. Champions Trophy 2025, T20 WC 2024) as 'upcoming', 'next', or 'after Champions Trophy' as if it just happened.\n"
+        "  3) It treats a player retired from a format as currently competing for a spot in that format.\n"
+        "Set `context_valid=true` for genuinely timeless dated historical stories (e.g. 2007/2011/2013/2019 throwbacks) or accurate current-era analysis matching LIVE REALITY.\n"
+        'Return ONLY JSON: {"context_valid": true|false, "reason": "short 10-word reason"}'
+    )
+    try:
+        obj = call_json(prompt, role="auditor")
+        if isinstance(obj, list) and obj and isinstance(obj[0], dict):
+            obj = obj[0]
+        if isinstance(obj, dict) and "context_valid" in obj:
+            return bool(obj["context_valid"]), str(obj.get("reason", ""))
+    except Exception:
+        pass
+    return True, "audit_skipped"
+
+
 def produce_reel_script_package(
     mode: Literal["live_explainer", "evergreen_history"],
     live_items: List[RawFeedItem],
@@ -1055,7 +1165,7 @@ def produce_reel_script_package(
     _future_angles = [
         "best Playing XI from the squad for an upcoming tournament or series (highlight tough bench calls)",
         "upcoming future milestone or world record about to be broken",
-        "key tactical matchup or captaincy dilemma heading into the next big series",
+        "key tactical player-vs-player matchup heading into India's next verified upcoming series (strictly matching current captains & active squads)",
     ]
     _past_angles = [
         "untold rising journey of an Indian cricketer from struggle to stardom",
@@ -1111,6 +1221,29 @@ def produce_reel_script_package(
             )
             win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
             chosen = scripts[win_idx]
+    # Universal Factual Context & Premise Gate (catches outdated captaincy/tournament premises even in evergreen mode!)
+    ok_ctx, ctx_reason = _verify_script_factual_context(
+        str(chosen.get("topic", topic_brief)),
+        " ".join(s.get("narration", "") for s in chosen.get("scenes", [])),
+        fact_dossier=fact_dossier,
+    )
+    print(f"[REEL] Factual-context gate: valid={ok_ctx} ({ctx_reason})", flush=True)
+    if not ok_ctx:
+        import random as _r_ctx
+        print(f"[REEL] Outdated premise detected ({ctx_reason}) — pivoting to timeless cricket history story!", flush=True)
+        mode = "evergreen_history"
+        _safe_past_angle = _r_ctx.choice(_past_angles)
+        topic_brief, picked_kws, picked_poll, comp_insp = _pick_evergreen_topic(
+            insights_ctx, viral_buzz, competitor_ctx, focus_angle=_safe_past_angle
+        )
+        fact_dossier = _fetch_live_topic_fact_dossier(topic_brief, picked_kws)
+        scripts = _draft_three_scripts(
+            mode, topic_brief, picked_kws, picked_poll, insights_ctx, trends,
+            fact_dossier=fact_dossier, qa_feedback=qa_feedback, competitor_ctx=competitor_ctx,
+        )
+        win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
+        chosen = scripts[win_idx]
+
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
     poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "COMMENT MEIN BATAO!").strip().upper()[:38]

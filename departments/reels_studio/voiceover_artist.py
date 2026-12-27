@@ -103,6 +103,47 @@ def _get_gemini_keys() -> List[str]:
     return [k.strip() for k in re.split(r"[,;\n\s]+", raw) if k.strip()]
 
 
+_XTTS_HINGLISH_FIXES = [
+    # Replace formal Shuddh Hindi with everyday spoken Hinglish
+    ("दुर्घटना", "एक्सीडेंट्"),
+    ("पुनरागमन", "कमबैक्"),
+    ("संकेत", "हिंट्"),
+    ("चुनौती", "चैलेंज्"),
+    # Fix XTTS-v2 trailing schwa ('hinta', 'testa', 'matcha', 'outa', 'shota') using halant
+    ("हिंट", "हिंट्"),
+    ("टेस्ट", "टेस्ट्"),
+    ("मैच", "मैच्"),
+    ("कैच", "कैच्"),
+    ("बैट", "बैट्"),
+    ("शॉट", "शॉट्"),
+    ("आउट", "आउट्"),
+    ("क्रिकेट", "क्रिकेट्"),
+    ("कमबैक", "कमबैक्"),
+    ("एक्सीडेंट", "एक्सीडेंट्"),
+    ("पॉइंट", "पॉइंट्"),
+    ("वर्ल्ड", "वर्ल्ड्"),
+    ("कप", "कप्"),
+    ("रिकॉर्ड", "रिकॉर्ड्"),
+    ("डिबेट", "डिबेट्"),
+    ("टॉप", "टॉप्"),
+    ("स्टार", "स्टार्"),
+    ("फैन", "फैन्"),
+    ("पोल", "पोल्"),
+    ("कमेंट", "कमेंट्"),
+    ("अनमॅचड", "अनमैच्ड्"),
+    ("अनमैचड", "अनमैच्ड्"),
+]
+
+
+def _fix_xtts_hindi_pronunciation(text: str) -> str:
+    out = text or ""
+    for src, dst in _XTTS_HINGLISH_FIXES:
+        out = out.replace(src, dst)
+    # Prevent double halants
+    out = out.replace("््", "्")
+    return out
+
+
 def prepare_tts_text(scene: ReelScene) -> str:
     """Prefers natural Devanagari/Hinglish `spoken_tts` when present so pronunciation is crisp."""
     raw = (scene.spoken_tts or scene.narration or "").strip()
@@ -507,21 +548,36 @@ def _synth_xtts_voice_clone(
             model = TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=False)
             tts_state["_xtts_model"] = model
         tmp_wav = out_mp3.with_suffix(".xtts.wav")
-        try:
-            model.tts_to_file(
-                text=text,
-                speaker_wav=str(ref_wav),
-                language="hi",
-                speed=1.10,
-                file_path=str(tmp_wav),
-            )
-        except TypeError:
-            model.tts_to_file(
-                text=text,
-                speaker_wav=str(ref_wav),
-                language="hi",
-                file_path=str(tmp_wav),
-            )
+        xtts_text = _fix_xtts_hindi_pronunciation(text)
+        # Retry once on cleaned text if a single scene hits a transient XTTS tokenizer quirk
+        last_err: Optional[Exception] = None
+        for attempt_txt in (xtts_text, re.sub(r"[^\w\s\u0900-\u097F.,?!'-]+", " ", xtts_text).strip()):
+            if not attempt_txt:
+                continue
+            try:
+                try:
+                    model.tts_to_file(
+                        text=attempt_txt,
+                        speaker_wav=str(ref_wav),
+                        language="hi",
+                        speed=1.10,
+                        file_path=str(tmp_wav),
+                    )
+                except TypeError:
+                    model.tts_to_file(
+                        text=attempt_txt,
+                        speaker_wav=str(ref_wav),
+                        language="hi",
+                        file_path=str(tmp_wav),
+                    )
+                if tmp_wav.exists() and tmp_wav.stat().st_size >= 1000:
+                    last_err = None
+                    break
+            except Exception as exc:
+                last_err = exc
+                continue
+        if last_err is not None and (not tmp_wav.exists() or tmp_wav.stat().st_size < 1000):
+            raise last_err
         if not tmp_wav.exists() or tmp_wav.stat().st_size < 1000:
             return False
         # XTTS-v2 defaults to a slow cadence on Hindi/Hinglish; apply crisp pitch-preserving tempo + dead-air trim
@@ -542,7 +598,7 @@ def _synth_xtts_voice_clone(
             ["ffmpeg", "-y", "-i", str(tmp_wav), "-af", af_chain, "-ar", "44100", "-ac", "2", "-b:a", "192k", str(out_mp3)],
             check=True,
             capture_output=True,
-            timeout=30,
+            timeout=60,
         )
         tmp_wav.unlink(missing_ok=True)
         return out_mp3.exists() and out_mp3.stat().st_size > 1000
@@ -590,6 +646,7 @@ def produce_mastered_voiceover(
         if _synth_xtts_voice_clone(spoken, mp3_path, voice_ref_wav, tts_state, voice_pacing=voice_pacing):
             ok = True
             engine_used = "coqui-xtts-v2 (custom voice clone)"
+            tts_state["_xtts_used_count"] = int(tts_state.get("_xtts_used_count", 0)) + 1
         elif _synth_gemini_native_tts(
             spoken,
             mp3_path,
@@ -614,6 +671,14 @@ def produce_mastered_voiceover(
             engine_used = "edge-tts-fallback"
 
         scene_mp3s.append(mp3_path)
+
+    # Single-Voice Lock: if XTTS succeeded on early scenes but failed mid-reel, re-synth ALL scenes with Edge fallback so voice NEVER switches mid-video!
+    if tts_state.get("xtts_disabled") and tts_state.get("_xtts_used_count", 0) > 0:
+        print("[REEL] XTTS failed mid-reel — re-synthesizing all scenes with uniform fallback voice (zero mid-video voice switch!)", flush=True)
+        for scene, mp3_path in zip(scenes, scene_mp3s):
+            spoken_fb = _fix_xtts_hindi_pronunciation(prepare_tts_text(scene))
+            asyncio.run(_synth_edge_fallback(spoken_fb, mp3_path, voice_pacing=voice_pacing, roman_text=scene.narration))
+        engine_used = "edge-tts-fallback (uniform)"
 
     if voice_ref_wav and voice_ref_wav.exists():
         voice_ref_wav.unlink(missing_ok=True)

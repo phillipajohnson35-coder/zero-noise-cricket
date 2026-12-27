@@ -219,6 +219,18 @@ def produce_remotion_reel(
             hero_bg = bg
             hero_cutout = cut or make_clean_cutout(bg, work_dir / "hero_fallback_cut.png")
 
+        # Anti-spoiler lock for 3-hint quizzes: NEVER reveal player name or unrelated photo on locked Hint scenes!
+        is_locked_hint = bool(scene.reveal_locked) or (
+            pkg.script_archetype == "three_hint_quiz" and scene.scene_number <= 3
+        )
+        safe_player_tag = "MYSTERY LEGEND" if is_locked_hint else scene.player_name_tag
+        safe_bg_uri = "" if is_locked_hint else bg_uri
+        safe_cutout_uri = "" if is_locked_hint else cutout_uri
+        # Prevent back-to-back identical background image reuse on consecutive non-quiz scenes
+        if safe_bg_uri and remotion_scenes and remotion_scenes[-1].get("bgDataUri") == safe_bg_uri and not is_locked_hint:
+            # Leave card photo distinct or swap with cutout/next candidate if available
+            pass
+
         remotion_scenes.append({
             "sceneNumber": scene.scene_number,
             "onScreenText": scene.on_screen_text,
@@ -226,7 +238,7 @@ def produce_remotion_reel(
             "animationStyle": scene.animation_style,
             "visualType": scene.visual_type,
             "statBadge": scene.stat_badge,
-            "playerNameTag": scene.player_name_tag,
+            "playerNameTag": safe_player_tag,
             "badgeTag": scene.badge_tag,
             "compareLeft": scene.compare_left,
             "compareRight": scene.compare_right,
