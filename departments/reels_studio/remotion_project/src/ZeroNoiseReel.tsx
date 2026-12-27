@@ -36,6 +36,7 @@ export interface SceneItem {
   leftPhotoDataUri?: string;
   rightPhotoDataUri?: string;
   clipPath?: string;
+  bwSetback?: boolean;
   customMotion?: {
     motion_kind?: string;
     primary_value?: string;
@@ -48,7 +49,9 @@ export interface ZeroNoiseReelProps {
   eyebrow: string;
   themeAccent: string;
   reelMode?: string;
-  visualTemplate?: "scrapbook_board" | "broadcast_dataviz" | "cinematic_doc" | "stadium_cutout_2d";
+  visualTemplate?: "scrapbook_board" | "broadcast_dataviz" | "cinematic_doc" | "stadium_cutout_2d" | "obsidian_breakdown" | "notebook_paper" | "maroon_stripe";
+  seriesBadge?: string;
+  endingStyle?: string;
   captionStyle?: "pill_red" | "bold_yellow";
   scriptArchetype?: string;
   chapterTabs?: string[];
@@ -2188,7 +2191,7 @@ const OdometerStatTilesCard: React.FC<{
           </div>
         );
       })}
-      {crossed ? (
+      {crossed && text.length >= 2 && /[₹$%A-Za-z]/.test(text) ? (
         <div
           style={{
             position: "absolute",
@@ -3090,11 +3093,833 @@ const HinglishCaptions: React.FC<{
   );
 };
 
+
+const ObsidianSplitScoreCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+}> = ({ scene, accent, frame, fps }) => {
+  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 150 } });
+  const leftLabel = scene.compareLeft || "SIDE A";
+  const rightLabel = scene.compareRight || "SIDE B";
+  const leftVal = scene.compareLeftVal || scene.statBadge || "—";
+  const rightVal = scene.compareRightVal || "—";
+  const leftImg = scene.leftPhotoDataUri || scene.bgDataUri;
+  const rightImg = scene.rightPhotoDataUri || scene.cutoutDataUri || scene.bgDataUri;
+
+  return (
+    <div
+      style={{
+        width: 940,
+        height: 680,
+        borderRadius: 28,
+        overflow: "hidden",
+        background: "#0B0D12",
+        border: `2px solid rgba(255,255,255,0.14)`,
+        boxShadow: "0 24px 60px rgba(0,0,0,0.65)",
+        display: "flex",
+        flexDirection: "column",
+        transform: `scale(${interpolate(enter, [0, 1], [0.94, 1])})`,
+      }}
+    >
+      <div style={{ flex: 1, display: "flex", position: "relative" }}>
+        {/* Left Split */}
+        <div style={{ flex: 1, position: "relative", overflow: "hidden", background: "#111622" }}>
+          {leftImg ? (
+            <Img
+              src={leftImg}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "top center",
+                filter: "contrast(1.08) brightness(0.86)",
+              }}
+            />
+          ) : null}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: "linear-gradient(180deg, rgba(11,13,18,0.12) 0%, rgba(11,13,18,0.88) 100%)",
+            }}
+          />
+          <div style={{ position: "absolute", bottom: 24, left: 24, right: 24 }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "#94A3B8", letterSpacing: 1.5, textTransform: "uppercase" }}>
+              {leftLabel}
+            </div>
+            <div style={{ fontSize: 52, fontWeight: 900, color: "#FFFFFF", marginTop: 4 }}>{leftVal}</div>
+          </div>
+        </div>
+
+        {/* Center Glowing Divider */}
+        <div
+          style={{
+            width: 5,
+            background: `linear-gradient(180deg, transparent 0%, ${accent} 50%, transparent 100%)`,
+            boxShadow: `0 0 22px ${accent}`,
+            zIndex: 3,
+          }}
+        />
+
+        {/* Right Split */}
+        <div style={{ flex: 1, position: "relative", overflow: "hidden", background: "#14101A" }}>
+          {rightImg ? (
+            <Img
+              src={rightImg}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "top center",
+                filter: "contrast(1.08) brightness(0.86)",
+              }}
+            />
+          ) : null}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: "linear-gradient(180deg, rgba(11,13,18,0.12) 0%, rgba(11,13,18,0.88) 100%)",
+            }}
+          />
+          <div style={{ position: "absolute", bottom: 24, left: 24, right: 24, textAlign: "right" }}>
+            <div style={{ fontSize: 22, fontWeight: 800, color: "#94A3B8", letterSpacing: 1.5, textTransform: "uppercase" }}>
+              {rightLabel}
+            </div>
+            <div style={{ fontSize: 52, fontWeight: 900, color: accent, marginTop: 4 }}>{rightVal}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Live Scoreboard Strip */}
+      <div
+        style={{
+          height: 92,
+          background: "#07090E",
+          borderTop: `2px solid ${accent}`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 30px",
+        }}
+      >
+        <span style={{ fontSize: 20, fontWeight: 900, color: "#FACC15", letterSpacing: 2 }}>
+          ● MATCH SNAPSHOT
+        </span>
+        <span style={{ fontSize: 28, fontWeight: 900, color: "#FFFFFF" }}>
+          {scene.statBadge || `${leftLabel} vs ${rightLabel}`}
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const CumulativeLineRaceCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, durationFrames, isLight }) => {
+  const prog = interpolate(frame, [4, Math.max(24, Math.round(durationFrames * 0.72))], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const items = (scene.visualItems && scene.visualItems.length >= 2
+    ? scene.visualItems.slice(0, 6)
+    : ["Start", "Phase 2", "Mid", "Peak", "Finish"]);
+  const leftVal = parseNumeric(scene.compareLeftVal) || 85;
+  const rightVal = parseNumeric(scene.compareRightVal) || 62;
+  const maxV = Math.max(leftVal, rightVal, 10);
+
+  const w = 820;
+  const h = 360;
+  const padX = 48;
+  const padY = 36;
+  const steps = Math.max(4, items.length);
+
+  const buildPts = (target: number, curveBias: number) => {
+    const pts: Array<[number, number]> = [];
+    for (let i = 0; i < steps; i++) {
+      const t = i / (steps - 1);
+      const val = target * Math.pow(t, curveBias);
+      const x = padX + t * (w - padX * 2);
+      const y = h - padY - (val / maxV) * (h - padY * 2);
+      pts.push([x, y]);
+    }
+    return pts;
+  };
+
+  const ptsA = buildPts(leftVal, 0.85);
+  const ptsB = buildPts(rightVal, 1.25);
+
+  const toPath = (pts: Array<[number, number]>, pFrac: number) => {
+    const maxIdx = pFrac * (pts.length - 1);
+    const out: string[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      if (i <= maxIdx) {
+        out.push(`${i === 0 ? "M" : "L"}${pts[i][0].toFixed(1)},${pts[i][1].toFixed(1)}`);
+      } else if (i - 1 < maxIdx) {
+        const seg = maxIdx - (i - 1);
+        const nx = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * seg;
+        const ny = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * seg;
+        out.push(`L${nx.toFixed(1)},${ny.toFixed(1)}`);
+      }
+    }
+    return out.join(" ");
+  };
+
+  const tipOf = (pts: Array<[number, number]>, pFrac: number) => {
+    const maxIdx = pFrac * (pts.length - 1);
+    const lo = Math.min(pts.length - 1, Math.floor(maxIdx));
+    const hi = Math.min(pts.length - 1, Math.ceil(maxIdx));
+    const seg = maxIdx - lo;
+    return [
+      pts[lo][0] + (pts[hi][0] - pts[lo][0]) * seg,
+      pts[lo][1] + (pts[hi][1] - pts[lo][1]) * seg,
+    ];
+  };
+
+  const tipA = tipOf(ptsA, prog);
+  const tipB = tipOf(ptsB, prog);
+  const fg = isLight ? "#111827" : "#F8FAFC";
+  const sub = isLight ? "#475569" : "#94A3B8";
+  const cardBg = isLight ? "rgba(255,255,255,0.92)" : "rgba(11,15,25,0.92)";
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "32px 36px",
+        borderRadius: 28,
+        background: cardBg,
+        border: `2px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}`,
+        boxShadow: "0 20px 52px rgba(0,0,0,0.35)",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+        <div style={{ display: "flex", gap: 22, alignItems: "center" }}>
+          <span style={{ fontSize: 24, fontWeight: 900, color: accent }}>● {scene.compareLeft || "LEADER"} ({scene.compareLeftVal || leftVal})</span>
+          <span style={{ fontSize: 24, fontWeight: 800, color: "#38BDF8" }}>● {scene.compareRight || "RIVAL"} ({scene.compareRightVal || rightVal})</span>
+        </div>
+        <span style={{ fontSize: 20, fontWeight: 800, color: sub }}>{scene.statBadge || "CUMULATIVE RACE"}</span>
+      </div>
+
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: "block", margin: "0 auto" }}>
+        {[0.25, 0.5, 0.75, 1].map((g, i) => {
+          const y = h - padY - g * (h - padY * 2);
+          return (
+            <line
+              key={i}
+              x1={padX}
+              y1={y}
+              x2={w - padX}
+              y2={y}
+              stroke={isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.12)"}
+              strokeDasharray="6 6"
+              strokeWidth={2}
+            />
+          );
+        })}
+        <path d={toPath(ptsB, prog)} fill="none" stroke="#38BDF8" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={toPath(ptsA, prog)} fill="none" stroke={accent} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx={tipB[0]} cy={tipB[1]} r={11} fill="#38BDF8" stroke={fg} strokeWidth={3} />
+        <circle cx={tipA[0]} cy={tipA[1]} r={13} fill={accent} stroke="#FFFFFF" strokeWidth={3} />
+      </svg>
+
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 14, padding: "0 20px" }}>
+        {items.map((lbl, idx) => (
+          <span key={idx} style={{ fontSize: 18, fontWeight: 800, color: sub }}>
+            {lbl}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const DualArcSpeedometerCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 120 } });
+  const v1 = parseNumeric(scene.compareLeftVal) || 142;
+  const v2 = parseNumeric(scene.compareRightVal) || 118;
+  const ceiling = Math.max(v1, v2, 100) * 1.15;
+  const p1 = Math.min(1, (v1 / ceiling) * enter);
+  const p2 = Math.min(1, (v2 / ceiling) * enter);
+  const arcLen = Math.PI * 140;
+  const cardBg = isLight ? "rgba(255,255,255,0.92)" : "rgba(11,15,25,0.92)";
+  const fg = isLight ? "#111827" : "#FFFFFF";
+  const sub = isLight ? "#475569" : "#94A3B8";
+
+  const renderGauge = (label: string, rawVal: string, pct: number, color: string) => (
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <svg width={340} height={210} viewBox="0 0 340 210">
+        <path
+          d="M 30 180 A 140 140 0 0 1 310 180"
+          fill="none"
+          stroke={isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}
+          strokeWidth={28}
+          strokeLinecap="round"
+        />
+        <path
+          d="M 30 180 A 140 140 0 0 1 310 180"
+          fill="none"
+          stroke={color}
+          strokeWidth={28}
+          strokeLinecap="round"
+          strokeDasharray={`${arcLen}`}
+          strokeDashoffset={`${arcLen * (1 - pct)}`}
+        />
+        <text x="170" y="158" textAnchor="middle" fill={fg} fontSize="54" fontWeight="900">
+          {rawVal}
+        </text>
+      </svg>
+      <div style={{ fontSize: 26, fontWeight: 900, color: fg, textTransform: "uppercase", marginTop: 6 }}>
+        {label}
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "36px 32px",
+        borderRadius: 28,
+        background: cardBg,
+        border: `2px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}`,
+        boxShadow: "0 20px 52px rgba(0,0,0,0.35)",
+      }}
+    >
+      <div style={{ textAlign: "center", fontSize: 22, fontWeight: 900, color: sub, letterSpacing: 2, marginBottom: 20 }}>
+        {scene.statBadge || "HEAD-TO-HEAD GAUGE"}
+      </div>
+      <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
+        {renderGauge(scene.compareLeft || "LEFT", scene.compareLeftVal || String(v1), p1, accent)}
+        {renderGauge(scene.compareRight || "RIGHT", scene.compareRightVal || String(v2), p2, "#38BDF8")}
+      </div>
+    </div>
+  );
+};
+
+const DotVsDotGridCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const n1 = Math.max(1, Math.min(50, Math.round(parseNumeric(scene.compareLeftVal) || 28)));
+  const n2 = Math.max(1, Math.min(50, Math.round(parseNumeric(scene.compareRightVal) || 14)));
+  const cardBg = isLight ? "rgba(255,255,255,0.92)" : "rgba(11,15,25,0.92)";
+  const fg = isLight ? "#111827" : "#FFFFFF";
+  const sub = isLight ? "#475569" : "#94A3B8";
+
+  const renderDots = (count: number, color: string, label: string, rawVal: string) => (
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <div style={{ fontSize: 26, fontWeight: 900, color: fg, marginBottom: 6 }}>{label}</div>
+      <div style={{ fontSize: 48, fontWeight: 900, color, marginBottom: 18 }}>{rawVal}</div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(5, 1fr)",
+          gap: 14,
+          padding: 18,
+          borderRadius: 20,
+          background: isLight ? "rgba(15,23,42,0.05)" : "rgba(255,255,255,0.05)",
+        }}
+      >
+        {Array.from({ length: count }).map((_, i) => {
+          const pop = spring({ frame: Math.max(0, frame - i * 0.7), fps, config: { damping: 12, stiffness: 200 } });
+          return (
+            <div
+              key={i}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 999,
+                background: color,
+                transform: `scale(${pop})`,
+                boxShadow: `0 0 10px ${color}66`,
+              }}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "32px 34px",
+        borderRadius: 28,
+        background: cardBg,
+        border: `2px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}`,
+      }}
+    >
+      <div style={{ textAlign: "center", fontSize: 20, fontWeight: 900, color: sub, letterSpacing: 2, marginBottom: 18 }}>
+        {scene.statBadge || "VISUAL COUNT COMPARISON"}
+      </div>
+      <div style={{ display: "flex", gap: 36, alignItems: "flex-start" }}>
+        {renderDots(n1, accent, scene.compareLeft || "SIDE A", scene.compareLeftVal || String(n1))}
+        {renderDots(n2, "#38BDF8", scene.compareRight || "SIDE B", scene.compareRightVal || String(n2))}
+      </div>
+    </div>
+  );
+};
+
+const OverBlockGridCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const total = Math.max(10, Math.min(50, scene.gridCount || 50));
+  const highlight = Math.max(1, Math.min(total, Math.round(parseNumeric(scene.statBadge) || Math.round(total * 0.36))));
+  const cardBg = isLight ? "rgba(255,255,255,0.92)" : "rgba(11,15,25,0.92)";
+  const fg = isLight ? "#111827" : "#FFFFFF";
+  const sub = isLight ? "#475569" : "#94A3B8";
+
+  return (
+    <div
+      style={{
+        width: 920,
+        padding: "32px 36px",
+        borderRadius: 28,
+        background: cardBg,
+        border: `2px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}`,
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 22 }}>
+        <span style={{ fontSize: 28, fontWeight: 900, color: fg }}>{scene.statBadge || `${highlight} / ${total} OVERS`}</span>
+        <span style={{ fontSize: 20, fontWeight: 800, color: sub }}>{scene.thresholdLabel || "OVER-BY-OVER PHASE MAP"}</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(10, 1fr)", gap: 12 }}>
+        {Array.from({ length: total }).map((_, idx) => {
+          const isActive = idx < highlight;
+          const pop = spring({ frame: Math.max(0, frame - idx * 0.55), fps, config: { damping: 14, stiffness: 180 } });
+          return (
+            <div
+              key={idx}
+              style={{
+                height: 62,
+                borderRadius: 12,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 20,
+                fontWeight: 900,
+                background: isActive ? accent : isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.08)",
+                color: isActive ? "#0B0D12" : sub,
+                transform: `scale(${pop})`,
+              }}
+            >
+              {idx + 1}
+            </div>
+          );
+        })}
+      </div>
+      {scene.visualItems && scene.visualItems.length > 0 ? (
+        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginTop: 22 }}>
+          {scene.visualItems.slice(0, 4).map((it, i) => (
+            <span
+              key={i}
+              style={{
+                padding: "8px 16px",
+                borderRadius: 999,
+                fontSize: 18,
+                fontWeight: 800,
+                background: isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.10)",
+                color: fg,
+              }}
+            >
+              {it}
+            </span>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const DonutShareRingCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const enter = spring({ frame, fps, config: { damping: 14, stiffness: 110 } });
+  const rawPct = parseNumeric(scene.compareLeftVal || scene.statBadge) || 68;
+  const pct = Math.max(5, Math.min(98, rawPct > 100 ? 68 : rawPct));
+  const r = 155;
+  const circ = 2 * Math.PI * r;
+  const dash = circ * (pct / 100) * enter;
+  const cardBg = isLight ? "rgba(255,255,255,0.92)" : "rgba(11,15,25,0.92)";
+  const fg = isLight ? "#111827" : "#FFFFFF";
+  const sub = isLight ? "#475569" : "#94A3B8";
+
+  return (
+    <div
+      style={{
+        width: 880,
+        padding: "36px 40px",
+        borderRadius: 28,
+        background: cardBg,
+        border: `2px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 36,
+      }}
+    >
+      <svg width={380} height={380} viewBox="0 0 380 380">
+        <circle
+          cx="190"
+          cy="190"
+          r={r}
+          fill="none"
+          stroke={isLight ? "rgba(15,23,42,0.12)" : "rgba(255,255,255,0.12)"}
+          strokeWidth={36}
+        />
+        <circle
+          cx="190"
+          cy="190"
+          r={r}
+          fill="none"
+          stroke={accent}
+          strokeWidth={36}
+          strokeLinecap="round"
+          strokeDasharray={`${dash} ${circ}`}
+          transform="rotate(-90 190 190)"
+        />
+        <text x="190" y="182" textAnchor="middle" fill={fg} fontSize="64" fontWeight="900">
+          {Math.round(pct * enter)}%
+        </text>
+        <text x="190" y="224" textAnchor="middle" fill={sub} fontSize="22" fontWeight="800">
+          {scene.compareLeft || "SHARE"}
+        </text>
+      </svg>
+
+      <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ fontSize: 34, fontWeight: 900, color: fg }}>{scene.statBadge || `${pct}% DOMINANCE`}</div>
+        {(scene.visualItems && scene.visualItems.length > 0
+          ? scene.visualItems.slice(0, 4)
+          : [`${scene.compareLeft || "Primary"}: ${pct}%`, `${scene.compareRight || "Rest"}: ${100 - pct}%`]
+        ).map((row, idx) => (
+          <div
+            key={idx}
+            style={{
+              padding: "14px 20px",
+              borderRadius: 16,
+              background: isLight ? "rgba(15,23,42,0.06)" : "rgba(255,255,255,0.08)",
+              borderLeft: `6px solid ${idx === 0 ? accent : "#38BDF8"}`,
+              fontSize: 24,
+              fontWeight: 800,
+              color: fg,
+            }}
+          >
+            {row}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const RedditHookCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+}> = ({ scene, accent, frame, fps }) => {
+  const enter = spring({ frame, fps, config: { damping: 13, stiffness: 160 } });
+  const upvotes = Math.round(interpolate(enter, [0, 1], [120, 4800]));
+  const body = (scene.visualItems && scene.visualItems[0]) || scene.statBadge || scene.narration.slice(0, 120);
+
+  return (
+    <div
+      style={{
+        width: 900,
+        padding: "36px 40px",
+        borderRadius: 28,
+        background: "#1A1A1B",
+        border: "2px solid #343536",
+        boxShadow: "0 24px 64px rgba(0,0,0,0.65)",
+        color: "#D7DADC",
+        transform: `scale(${interpolate(enter, [0, 1], [0.92, 1])})`,
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div
+            style={{
+              width: 48,
+              height: 48,
+              borderRadius: 999,
+              background: "#FF4500",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 26,
+              fontWeight: 900,
+              color: "#FFFFFF",
+            }}
+          >
+            r/
+          </div>
+          <div>
+            <div style={{ fontSize: 24, fontWeight: 900, color: "#FFFFFF" }}>r/Cricket • Viral Thread</div>
+            <div style={{ fontSize: 18, color: "#818384", fontWeight: 700 }}>Posted by Cricket Fan • Trending</div>
+          </div>
+        </div>
+        <div
+          style={{
+            padding: "8px 18px",
+            borderRadius: 999,
+            background: "rgba(255,69,0,0.18)",
+            border: "1.5px solid #FF4500",
+            color: "#FF6A33",
+            fontSize: 22,
+            fontWeight: 900,
+          }}
+        >
+          ▲ {(upvotes / 1000).toFixed(1)}k
+        </div>
+      </div>
+
+      <div style={{ fontSize: 40, fontWeight: 900, lineHeight: 1.18, color: "#FFFFFF", marginBottom: 20 }}>
+        {scene.onScreenText}
+      </div>
+
+      <div
+        style={{
+          padding: "20px 24px",
+          borderRadius: 18,
+          background: "#272729",
+          borderLeft: `6px solid ${accent}`,
+          fontSize: 26,
+          lineHeight: 1.35,
+          fontWeight: 700,
+          color: "#E2E8F0",
+        }}
+      >
+        “{body}”
+      </div>
+    </div>
+  );
+};
+
+const StackedTriptych3Panel: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+}> = ({ scene, accent, frame, fps }) => {
+  const imgs = [
+    scene.leftPhotoDataUri || scene.bgDataUri,
+    scene.bgDataUri || scene.cutoutDataUri,
+    scene.rightPhotoDataUri || scene.cutoutDataUri || scene.bgDataUri,
+  ];
+  const labels = scene.visualItems && scene.visualItems.length >= 3
+    ? scene.visualItems.slice(0, 3)
+    : ["BEAT 01", "BEAT 02", "BEAT 03"];
+
+  return (
+    <div style={{ width: 920, height: 700, display: "flex", flexDirection: "column", gap: 16 }}>
+      {imgs.map((srcImg, idx) => {
+        const enter = spring({ frame: Math.max(0, frame - idx * 5), fps, config: { damping: 14, stiffness: 150 } });
+        const shift = interpolate(enter, [0, 1], [idx % 2 === 0 ? -90 : 90, 0]);
+        return (
+          <div
+            key={idx}
+            style={{
+              flex: 1,
+              borderRadius: 22,
+              overflow: "hidden",
+              position: "relative",
+              background: "#111827",
+              border: `2px solid ${idx === 1 ? accent : "rgba(255,255,255,0.18)"}`,
+              transform: `translateX(${shift}px)`,
+              opacity: enter,
+            }}
+          >
+            {srcImg ? (
+              <Img
+                src={srcImg}
+                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 22%" }}
+              />
+            ) : null}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "linear-gradient(90deg, rgba(7,11,20,0.82) 0%, rgba(7,11,20,0.12) 60%)",
+                display: "flex",
+                alignItems: "center",
+                paddingLeft: 28,
+              }}
+            >
+              <span
+                style={{
+                  padding: "8px 20px",
+                  borderRadius: 12,
+                  background: idx === 1 ? accent : "rgba(15,23,42,0.85)",
+                  color: idx === 1 ? "#0B0D12" : "#FFFFFF",
+                  fontSize: 24,
+                  fontWeight: 900,
+                }}
+              >
+                {labels[idx]}
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const MilestoneLadderStripCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const rungs = (scene.visualItems && scene.visualItems.length >= 2
+    ? scene.visualItems.slice(0, 5)
+    : ["STEP 1 • DEBUT", "STEP 2 • BREAKOUT", "STEP 3 • PEAK", "STEP 4 • LEGEND"]);
+  const cardBg = isLight ? "rgba(255,255,255,0.92)" : "rgba(11,15,25,0.92)";
+  const fg = isLight ? "#111827" : "#FFFFFF";
+
+  return (
+    <div
+      style={{
+        width: 900,
+        padding: "32px 36px",
+        borderRadius: 28,
+        background: cardBg,
+        border: `2px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}`,
+        display: "flex",
+        flexDirection: "column",
+        gap: 16,
+      }}
+    >
+      {rungs.map((rung, idx) => {
+        const isTop = idx === rungs.length - 1;
+        const pop = spring({ frame: Math.max(0, frame - idx * 6), fps, config: { damping: 13, stiffness: 160 } });
+        return (
+          <div
+            key={idx}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 20,
+              padding: "18px 24px",
+              borderRadius: 18,
+              background: isTop
+                ? `linear-gradient(90deg, ${accent}33, ${accent}11)`
+                : isLight
+                ? "rgba(15,23,42,0.06)"
+                : "rgba(255,255,255,0.06)",
+              border: `2px solid ${isTop ? accent : "transparent"}`,
+              transform: `translateY(${interpolate(pop, [0, 1], [28, 0])}px)`,
+              opacity: pop,
+            }}
+          >
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 999,
+                background: isTop ? accent : isLight ? "#1E293B" : "#334155",
+                color: isTop ? "#0B0D12" : "#FFFFFF",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 22,
+                fontWeight: 900,
+                flexShrink: 0,
+              }}
+            >
+              {idx + 1}
+            </div>
+            <div style={{ fontSize: 28, fontWeight: 900, color: fg }}>{rung}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+const StumpsBallShatterCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  isLight: boolean;
+}> = ({ scene, accent, frame, fps, isLight }) => {
+  const impactFrame = 18;
+  const ballX = interpolate(frame, [0, impactFrame], [60, 440], { extrapolateRight: "clamp" });
+  const hit = frame >= impactFrame;
+  const shatter = hit ? spring({ frame: frame - impactFrame, fps, config: { damping: 10, stiffness: 150 } }) : 0;
+  const cardBg = isLight ? "rgba(255,255,255,0.92)" : "rgba(11,15,25,0.92)";
+  const fg = isLight ? "#111827" : "#FFFFFF";
+
+  return (
+    <div
+      style={{
+        width: 900,
+        padding: "32px 36px",
+        borderRadius: 28,
+        background: cardBg,
+        border: `2px solid ${isLight ? "rgba(15,23,42,0.14)" : "rgba(255,255,255,0.14)"}`,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+      }}
+    >
+      <svg width={760} height={360} viewBox="0 0 760 360">
+        {/* Pitch Line */}
+        <line x1="40" y1="310" x2="720" y2="310" stroke={isLight ? "#94A3B8" : "#334155"} strokeWidth={6} />
+        {/* 3 Stumps */}
+        <rect x="450" y="120" width="18" height="190" rx="6" fill="#F59E0B" transform={`rotate(${-shatter * 14} 459 310)`} />
+        <rect x="488" y="120" width="18" height="190" rx="6" fill="#FBBF24" transform={`translate(${shatter * 38}, ${-shatter * 16}) rotate(${shatter * 32} 497 220)`} />
+        <rect x="526" y="120" width="18" height="190" rx="6" fill="#F59E0B" transform={`rotate(${shatter * 18} 535 310)`} />
+        {/* Bails flying */}
+        <rect x="454" y="106" width="42" height="11" rx="5" fill="#FDE047" transform={`translate(${shatter * 40}, ${-shatter * 65}) rotate(${-shatter * 45} 475 111)`} />
+        <rect x="500" y="106" width="42" height="11" rx="5" fill="#FDE047" transform={`translate(${shatter * 85}, ${-shatter * 55}) rotate(${shatter * 60} 521 111)`} />
+        {/* Incoming Leather Ball */}
+        <circle cx={ballX} cy={225} r={22} fill="#DC2626" stroke="#FCA5A5" strokeWidth={4} />
+        {hit ? (
+          <circle cx={472} cy={220} r={24 + shatter * 52} fill="none" stroke={accent} strokeWidth={5} opacity={Math.max(0, 1 - shatter)} />
+        ) : null}
+      </svg>
+      <div style={{ fontSize: 38, fontWeight: 900, color: fg, marginTop: 10 }}>
+        {scene.statBadge || "TIMBER!"}
+      </div>
+    </div>
+  );
+};
+
 const AnimatedScene: React.FC<{
   scene: SceneItem;
   accent: string;
   eyebrow: string;
-  visualTemplate: "scrapbook_board" | "broadcast_dataviz" | "cinematic_doc" | "stadium_cutout_2d";
+  visualTemplate: "scrapbook_board" | "broadcast_dataviz" | "cinematic_doc" | "stadium_cutout_2d" | "obsidian_breakdown" | "notebook_paper" | "maroon_stripe";
+  seriesBadge?: string;
   captionStyle: "pill_red" | "bold_yellow";
   chapterTabs: string[];
   motionSeed: number;
@@ -3111,6 +3936,7 @@ const AnimatedScene: React.FC<{
   accent,
   eyebrow,
   visualTemplate,
+  seriesBadge,
   captionStyle,
   chapterTabs,
   motionSeed,
@@ -3130,7 +3956,10 @@ const AnimatedScene: React.FC<{
   // Instant Frame-0 Hook on Scene 1 + Procedural Entrance Physics on Scenes 2+
   const rawEnter = spring({ frame, fps, config: { damping: 13, stiffness: 140 } });
   const enter = isFirstScene ? 1 : rawEnter;
-  const isScrapbook = visualTemplate === "scrapbook_board" || (Boolean(templateBlueprint?.light_beats) && scene.sceneNumber % 2 === 1);
+  const isNotebook = visualTemplate === "notebook_paper";
+  const isObsidian = visualTemplate === "obsidian_breakdown";
+  const isMaroon = visualTemplate === "maroon_stripe";
+  const isScrapbook = visualTemplate === "scrapbook_board" || isNotebook || (Boolean(templateBlueprint?.light_beats) && scene.sceneNumber % 2 === 1);
   const isDoc = visualTemplate === "cinematic_doc";
 
   const entranceMode = Math.abs(motionSeed + scene.sceneNumber * 7) % 3;
@@ -3185,6 +4014,16 @@ const AnimatedScene: React.FC<{
     "pattern_interrupt_stop",
     "bw_color_flip",
     "redacted_proof_card",
+    "obsidian_split_score",
+    "cumulative_line_race",
+    "dual_arc_speedometer",
+    "dot_vs_dot_grid",
+    "over_block_grid",
+    "donut_share_ring",
+    "reddit_hook_card",
+    "stacked_triptych_3panel",
+    "milestone_ladder_strip",
+    "stumps_ball_shatter",
   ].includes(vType);
 
   const titleFontSize = scene.onScreenText.length > 28 ? 54 : scene.onScreenText.length > 18 ? 62 : 70;
@@ -3193,13 +4032,36 @@ const AnimatedScene: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: isScrapbook ? "#EFE8DC" : isDoc ? "#050608" : "#070B14",
-        backgroundImage: isScrapbook
+        backgroundColor: isNotebook
+          ? "#FAF6EE"
+          : isScrapbook
+          ? "#EFE8DC"
+          : isMaroon
+          ? "#2A0812"
+          : isObsidian
+          ? "#0B0D12"
+          : isDoc
+          ? "#050608"
+          : "#070B14",
+        backgroundImage: isNotebook
+          ? "linear-gradient(to bottom, rgba(56,189,248,0.20) 2px, transparent 2px), linear-gradient(to right, transparent 108px, rgba(239,68,68,0.28) 108px, rgba(239,68,68,0.28) 111px, transparent 111px)"
+          : isScrapbook
           ? "linear-gradient(to right, rgba(120,108,88,0.14) 2px, transparent 2px), linear-gradient(to bottom, rgba(120,108,88,0.14) 2px, transparent 2px)"
+          : isMaroon
+          ? "repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 18px, transparent 18px, transparent 42px)"
+          : isObsidian
+          ? "linear-gradient(to right, rgba(148,163,184,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.06) 1px, transparent 1px)"
           : undefined,
-        backgroundSize: isScrapbook ? "86px 86px" : undefined,
+        backgroundSize: isNotebook
+          ? "100% 56px, 100% 100%"
+          : isScrapbook
+          ? "86px 86px"
+          : isObsidian
+          ? "72px 72px"
+          : undefined,
         fontFamily: "Montserrat, Impact, Arial Black, sans-serif",
         color: isScrapbook ? "#111111" : "#FFFFFF",
+        filter: scene.bwSetback ? "grayscale(100%) contrast(1.22) brightness(0.92)" : undefined,
         transform: `translateX(${sceneShiftX}px) scale(${sceneScaleTrans})`,
         opacity: exitFade,
         clipPath: wipePct < 99.5 ? `polygon(0 0, ${wipePct}% 0, ${Math.min(100, wipePct + 12)}% 100%, 0 100%)` : undefined,
@@ -3299,15 +4161,34 @@ const AnimatedScene: React.FC<{
           <span style={{ opacity: 0.45 }}>|</span>
           <span>{eyebrow}</span>
         </div>
-        <div
-          style={{
-            fontSize: 22,
-            fontWeight: 900,
-            color: isScrapbook ? "#334155" : "#CBD5E1",
-            letterSpacing: 2,
-          }}
-        >
-          @ZERONOISECRICKET
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {seriesBadge ? (
+            <span
+              style={{
+                padding: "7px 14px",
+                borderRadius: 999,
+                background: isScrapbook ? "#111111" : "rgba(250,204,21,0.16)",
+                border: `1.5px solid ${isScrapbook ? "#111111" : "#FACC15"}`,
+                color: "#FACC15",
+                fontSize: 18,
+                fontWeight: 900,
+                letterSpacing: 1.5,
+                textTransform: "uppercase",
+              }}
+            >
+              {seriesBadge}
+            </span>
+          ) : null}
+          <div
+            style={{
+              fontSize: 22,
+              fontWeight: 900,
+              color: isScrapbook ? "#334155" : "#CBD5E1",
+              letterSpacing: 2,
+            }}
+          >
+            @ZERONOISECRICKET
+          </div>
         </div>
       </div>
 
@@ -3389,6 +4270,26 @@ const AnimatedScene: React.FC<{
           <BwColorFlipCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
         ) : vType === "redacted_proof_card" ? (
           <RedactedProofCard scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "obsidian_split_score" ? (
+          <ObsidianSplitScoreCard scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "cumulative_line_race" ? (
+          <CumulativeLineRaceCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} isLight={isScrapbook} />
+        ) : vType === "dual_arc_speedometer" ? (
+          <DualArcSpeedometerCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "dot_vs_dot_grid" ? (
+          <DotVsDotGridCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "over_block_grid" ? (
+          <OverBlockGridCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "donut_share_ring" ? (
+          <DonutShareRingCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "reddit_hook_card" ? (
+          <RedditHookCard scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "stacked_triptych_3panel" ? (
+          <StackedTriptych3Panel scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "milestone_ladder_strip" ? (
+          <MilestoneLadderStripCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
+        ) : vType === "stumps_ball_shatter" ? (
+          <StumpsBallShatterCard scene={scene} accent={accent} frame={frame} fps={fps} isLight={isScrapbook} />
         ) : vType === "procedural_motion_canvas" ? (
           <ProceduralMotionCanvasCard scene={scene} accent={templateBlueprint?.accent || accent} frame={frame} fps={fps} durationFrames={durationFrames} motionSeed={motionSeed} isLight={isScrapbook} />
         ) : vType === "silhouette_clue_constellation" ? (
@@ -3655,6 +4556,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
   themeAccent,
   reelMode,
   visualTemplate = "scrapbook_board",
+  seriesBadge = "",
   captionStyle = "pill_red",
   scriptArchetype = "standard_explainer",
   chapterTabs = [],
@@ -3671,7 +4573,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
 
   let cursor = 0;
   return (
-    <AbsoluteFill style={{ backgroundColor: visualTemplate === "scrapbook_board" ? "#EFE8DC" : "#070B14" }}>
+    <AbsoluteFill style={{ backgroundColor: visualTemplate === "notebook_paper" ? "#FAF6EE" : visualTemplate === "scrapbook_board" ? "#EFE8DC" : visualTemplate === "maroon_stripe" ? "#2A0812" : visualTemplate === "obsidian_breakdown" ? "#0B0D12" : "#070B14" }}>
       {scenes.map((scene, idx) => {
         const durFrames = Math.max(45, Math.round(scene.durationSec * (fps || 30)));
         const from = cursor;
@@ -3683,6 +4585,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
               accent={themeAccent}
               eyebrow={eyebrow}
               visualTemplate={visualTemplate}
+              seriesBadge={seriesBadge}
               captionStyle={captionStyle}
               chapterTabs={chapterTabs}
               motionSeed={motionSeed}
