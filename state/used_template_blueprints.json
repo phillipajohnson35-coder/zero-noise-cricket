@@ -48,5 +48,10 @@
     "palette_id": "newspaper_cream_ink",
     "pattern": "spotlight_cones",
     "card_style": "glass_neon"
+  },
+  {
+    "palette_id": "team_light_flip",
+    "pattern": "halftone_dots",
+    "card_style": "polaroid_tape"
   }
 ]
