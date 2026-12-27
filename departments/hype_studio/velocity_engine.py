@@ -622,12 +622,20 @@ def produce_hype_or_podcast_reel(
         cut_count = 0
         cursors = [0.0 for _ in banks]
 
+        # Strict No-Reuse Clip Schedule: every distinct clip plays AT MOST ONCE (monotonic 0 -> 1 -> ... -> N-1), NEVER looping back!
+        clip_switch_frames: set = set()
+        if len(banks) > 1:
+            post_drop_len = max(1, total_out_frames - drop_frame)
+            for k in range(1, len(banks)):
+                ideal_f = drop_frame + int((k - 1) * post_drop_len / max(1, len(banks) - 1)) if k > 1 else drop_frame
+                snapped = min(beat_frames, key=lambda bf: abs(bf - ideal_f)) if beat_frames else ideal_f
+                clip_switch_frames.add(snapped)
+
         for f_idx in range(total_out_frames):
-            # Switch to a DIFFERENT clip right on post-drop beats (clips only — never strobe-mix still images!)
             if f_idx in beat_set:
                 cut_count += 1
-                if len(banks) > 1:
-                    bank_idx = (bank_idx + 1) % len(banks)
+            if f_idx in clip_switch_frames and bank_idx + 1 < len(banks):
+                bank_idx += 1
 
             prev_beat = max((bf for bf in beat_frames if bf <= f_idx), default=drop_frame)
             next_beat = min((bf for bf in beat_frames if bf > f_idx), default=total_out_frames + 99)

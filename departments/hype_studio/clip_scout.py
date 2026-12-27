@@ -214,8 +214,59 @@ def _get_optional_yt_cookies_file() -> Optional[Path]:
         return None
 
 
+_BANNED_CLIP_TITLE_WORDS = (
+    "oneindia", "asianet", "aaj tak", "abp", "zee news", "hindi news", "telugu news",
+    "breaking news", "dream11", "fantasy", "playing 11", "playing xi", "pitch report",
+    "match preview", "press conference", "post match reaction", "live score", "squad announced",
+)
+
+
+def _is_banned_news_title(title: str) -> bool:
+    low = (title or "").lower()
+    return any(w in low for w in _BANNED_CLIP_TITLE_WORDS)
+
+
 def _clip_ok(path: Path) -> bool:
     return path.exists() and path.stat().st_size >= 100_000
+
+
+def _is_real_action_video(clip_path: Path) -> bool:
+    """Rejects static photo slideshows (e.g. OneIndia / Asianet Ken Burns news videos) using fast OpenCV motion check."""
+    try:
+        import cv2
+        import numpy as np
+
+        cap = cv2.VideoCapture(str(clip_path))
+        if not cap.isOpened():
+            return False
+        fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+        total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+        if total < int(fps * 3):
+            cap.release()
+            return False
+        diffs = []
+        for frac in (0.20, 0.40, 0.60, 0.80):
+            f0 = max(0, min(total - 10, int(total * frac)))
+            f1 = min(total - 1, f0 + max(4, int(fps * 0.25)))
+            cap.set(cv2.CAP_PROP_POS_FRAMES, f0)
+            ok0, im0 = cap.read()
+            cap.set(cv2.CAP_PROP_POS_FRAMES, f1)
+            ok1, im1 = cap.read()
+            if ok0 and ok1 and im0 is not None and im1 is not None:
+                h = im0.shape[0]
+                g0 = cv2.cvtColor(cv2.resize(im0[: int(h * 0.82)], (160, 90)), cv2.COLOR_BGR2GRAY)
+                g1 = cv2.cvtColor(cv2.resize(im1[: int(h * 0.82)], (160, 90)), cv2.COLOR_BGR2GRAY)
+                diffs.append(float(np.mean(np.abs(g0.astype(np.float32) - g1.astype(np.float32)))))
+        cap.release()
+        if not diffs:
+            return False
+        avg_diff = sum(diffs) / len(diffs)
+        if avg_diff < 2.6:
+            print(f"[Hype Clip] Rejected static slideshow (motion={avg_diff:.2f} < 2.6)", flush=True)
+            return False
+        return True
+    except Exception:
+        return True
 
 
 def _try_youtube_direct(query: str, out_path: Path, cookies_file: Optional[Path]) -> bool:
@@ -241,12 +292,12 @@ def _try_youtube_direct(query: str, out_path: Path, cookies_file: Optional[Path]
             "--extractor-args", client_arg,
             "-f", "best[height<=720][ext=mp4]/bestvideo[height<=720][ext=mp4]/best[height<=720]/best",
             "--merge-output-format", "mp4",
-            "--match-filter", "duration >= 4 & duration <= 260",
+            "--match-filter", "duration >= 4 & duration <= 240 & !is_live & title !~= '(?i)(oneindia|asianet|aaj tak|abp|zee news|hindi news|breaking news|dream11|fantasy|playing 11|pitch report|match preview|press conference)'",
             "-o", str(out_path),
         ]
         if cookies_file and cookies_file.exists():
             cmd.extend(["--cookies", str(cookies_file)])
-        cmd.append(f"ytsearch5:{query}")
+        cmd.append(f"ytsearch8:{query}")
         try:
             subprocess.run(cmd, check=False, capture_output=True, timeout=45)
             if _clip_ok(out_path):
@@ -354,8 +405,9 @@ def _try_dailymotion(query: str, out_path: Path) -> bool:
         items = r.json().get("list") or []
         for item in items:
             vid_id = str(item.get("id") or "").strip()
+            title = str(item.get("title") or "").strip()
             dur = int(item.get("duration") or 0)
-            if not vid_id or dur < 4 or dur > 420:
+            if not vid_id or dur < 4 or dur > 360 or _is_banned_news_title(title):
                 continue
             if out_path.exists():
                 out_path.unlink(missing_ok=True)
@@ -563,10 +615,12 @@ def _build_tiered_clip_queries(queries: List[str], player_name: str) -> List[str
             if jersey_tok in joined:
                 _add(f"{p_clean} {jersey_tok.upper()} jersey cricket highlights HD")
                 break
-        # Tier 3: Plain player relatable fallbacks (shorts + highlights for high hit rate)
+        # Tier 3: Rich multi-angle action fallbacks (edits + shorts + highlights for multiple distinct real clips)
+        _add(f"{p_clean} cricket edit 4k")
+        _add(f"{p_clean} sixes wickets slow motion")
         _add(f"{p_clean} cricket shorts")
-        _add(f"{p_clean} cricket wickets sixes edit")
-        _add(f"{p_clean} cricket batting bowling highlights HD")
+        _add(f"{p_clean} batting highlights HD")
+        _add(f"{p_clean} status video 4k cricket")
         _add(f"{p_clean} best cricket moments HD")
     return tiered
 
@@ -608,11 +662,15 @@ def download_verified_clips(
         except Exception:
             clip_hash = f"clip_{idx}"
 
+        if not _is_real_action_video(clip_path):
+            clip_path.unlink(missing_ok=True)
+            continue
+
         try:
-            # Verify a frame safely at ~1.5s via Vision (rejects video games / slideshows / unrelated clips)
+            # Verify a frame safely at ~2.0s via Vision (strictly rejects news slideshows, OneIndia/Asianet banners, video games!)
             frame_jpg = work_dir / f"verify_{idx}.jpg"
             subprocess.run(
-                ["ffmpeg", "-y", "-ss", "1.5", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
+                ["ffmpeg", "-y", "-ss", "2.0", "-i", str(clip_path), "-vframes", "1", str(frame_jpg)],
                 check=True,
                 capture_output=True,
                 timeout=20,
@@ -620,13 +678,16 @@ def download_verified_clips(
             if frame_jpg.exists():
                 check = _as_dict(
                     call_json(
-                        f"Is this a real cricket {mode} video frame featuring or closely related to {player_name} "
-                        f"(not a video game like Cricket 24, not a static slideshow thumbnail)? Return JSON: {{\"valid\": true|false}}",
+                        f"Inspect this video frame strictly for a cricket hype edit of {player_name}. "
+                        f'Return JSON: {{"valid": true|false}}. '
+                        f"Set valid=false IMMEDIATELY if: (1) it has ANY news channel logo/watermark (OneIndia, Asianet, Aaj Tak, ABP, Zee News), "
+                        f"(2) it has a bottom 'Please Like Share Subscribe' ticker or news graphic banner, "
+                        f"(3) it is a static photo slideshow or Cricket 24 video game, or (4) it is completely unrelated to cricket.",
                         role="auditor",
                         image_path=str(frame_jpg),
                     )
                 )
-                if check.get("valid", True):
+                if check.get("valid", False):
                     seen_hashes.add(clip_hash)
                     verified.append(clip_path)
                     print(f"[Hype Clip] Verified distinct clip #{len(verified)} [{src_name}]: {q}", flush=True)
