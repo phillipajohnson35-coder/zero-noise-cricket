@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-27T18:00:52.916731+00:00",
+  "updated_at": "2026-12-27T21:01:06.218722+00:00",
   "trends": [
     {
-      "trend_name": "PSL vs IPL Financial Flex",
+      "trend_name": "The 'Expectation vs Reality' IPL Auction",
       "category": "cricket",
-      "format_hint": "Comparison carousel showing PSL team budgets vs IPL bench player salaries with meme reaction images",
-      "cricket_angle": "Mocking the media debates on PSL's big-money gamble and unsustainable spending compared to IPL's financial empire",
-      "comment_joke_hook": "Bro IPL water boy makes more than the entire overseas star cast 💀"
+      "format_hint": "Reel using split screen with fast cuts and sound effect",
+      "cricket_angle": "Teams bidding 20+ crores for a player who ducks on the first ball vs finding a domestic gem.",
+      "comment_joke_hook": "Bro auctioneer ne toh rula hi diya 💀"
     },
     {
-      "trend_name": "Vaibhav Sooryavanshi Speed Run",
-      "category": "cricket",
-      "format_hint": "Fast-paced reel with choppy cuts matching a hyper-pop audio beat, tracking his record-breaking T20 fifties",
-      "cricket_angle": "Highlighting the teenage prodigy rewriting record books while veterans are still figuring out their stance",
-      "comment_joke_hook": "Bro is breaking records faster than my Wi-Fi disconnects during IPL"
-    },
-    {
-      "trend_name": "2026 Year-End Rewind One-Liners",
+      "trend_name": "Main Delusional Hoon (POV)",
       "category": "meme",
-      "format_hint": "Text-on-screen reel using trending viral one-liners from the 2026 news cycle paired with bizarre cricket moments",
-      "cricket_angle": "Translating chaotic Indian news one-liners into dramatic commentary for bizarre umpire decisions or match chokes",
-      "comment_joke_hook": "This sentence has more plot twists than a last-over thriller"
+      "format_hint": "POV Reel with slow text pop-ups and a trending melancholic Bollywood audio",
+      "cricket_angle": "Me genuinely believing RCB is winning the trophy this year despite zero squad balance.",
+      "comment_joke_hook": "Yeh dukh khatam kahe nahi hota bae 😭"
     },
     {
-      "trend_name": "Team India World Cup Suit Fitting",
+      "trend_name": "Emotional Damage / 'Ab toh aadat ho gayi hai'",
       "category": "pop_culture",
-      "format_hint": "Behind-the-scenes aesthetic reel focusing on custom tailoring spliced with slow-mo walk-ins on the field",
-      "cricket_angle": "Treating the World Cup suit fitting like a Met Gala red carpet event for the Men in Blue",
-      "comment_joke_hook": "Looking ready for the wedding baraat AND the trophy lift"
+      "format_hint": "Static carousel with 3 swipeable panels of pure pain",
+      "cricket_angle": "Indian fans watching middle-order collapse in an ICC tournament knockout match.",
+      "comment_joke_hook": "Personal attack band karo yaar 🤡"
     },
     {
-      "trend_name": "#OneWordReact Glove Drop",
+      "trend_name": "The Dramatic Transition Audio",
       "category": "audio_hook",
-      "format_hint": "Abrupt audio cut on a dramatic play, freezing the frame right as a keeper takes off his gloves or a batter drops his bat",
-      "cricket_angle": "Using the #OneWordReact trend for controversial umpiring calls or unexpected tactical masterclasses",
-      "comment_joke_hook": "Bro chose violence instead of DRS 😭"
+      "format_hint": "Reel starting casual and dropping the beat as a legendary shot appears",
+      "cricket_angle": "Comparing domestic players warming the bench vs their prime international highlights.",
+      "comment_joke_hook": "Background music makes everything 10x more cinematic 🔥"
+    },
+    {
+      "trend_name": "Strict Dad / Desi Auntie Reactions",
+      "category": "meme",
+      "format_hint": "Green screen reel acting out a relatable household scenario",
+      "cricket_angle": "Dad walking into the room just when you skipped college to watch a Test match.",
+      "comment_joke_hook": "Chappal aane wali hai background mein 💀"
     }
   ]
 }
