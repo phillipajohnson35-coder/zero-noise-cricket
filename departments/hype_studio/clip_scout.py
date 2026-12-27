@@ -9,10 +9,12 @@ platforms (Dailymotion, Reddit v.redd.it, Vimeo, Bilibili/Archive), and Vision-v
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import subprocess
 import tempfile
+import time
 import urllib.parse
 from pathlib import Path
 from typing import Any, List, Optional, Tuple
@@ -109,6 +111,10 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
         "  5) `contrast_comeback`: Bright/normal buildup (0-4.2s) -> hard cut to gritty high-contrast B&W/moody film slow-mo walkout & comeback dominance.\n"
         "  6) `emotional_montage`: Slowed+reverb Bollywood/epic nostalgia montage of iconic career moments.\n"
         "  7) `shots_compilation`: Crisp signature-shot / sixes montage (e.g., cover drives, pull shots, yorkers) with clean upper-third title + bottom aura stat.\n\n"
+        "  8) `one_word_flip`: Minimal 1-word italic white hook (`Clutch??`, `Finished??`) during 0-3.8s buildup -> flips to bold yellow (`Clutch!!`, `Unstoppable!!`) on the exact bass drop with `preserve_scorebar: true` on iconic chases.\n"
+        "  9) `stump_mic_drop`: Real original stump-mic/huddle audio (0-5s, small yellow bottom subtitles) -> slams into high-energy wicket/roar montage with `color_grade: \"cool_desat_film\"`.\n"
+        " 10) `signature_shot_loop`: Hypnotic single-shot aesthetic (e.g. Rohit pull shots, Jaiswal cover drives) with slowed+reverb audio, impact slow-mo freeze, and minimal text.\n"
+        " 11) `noir_commentary_percussion`: 1-second pure-black title card (player name white -> blood red) -> muffled commentary intro -> rapid-fire percussion cuts in `color_grade: \"sepia_noir\"`.\n\n"
         "NARRATIVE CLIP SEQUENCING RULE (FOR `clip_queries`):\n"
         "- Order your 4 `clip_queries` like a mini movie: (1) walkout / toss / tension buildup, (2) iconic six / wicket / impact shot, (3) roar / celebration / bat-talk, (4) crowd eruption / team huddle / opponent reaction.\n\n"
         "CHOOSE 1 OF THESE 6 VIRAL COVER POSTER STYLES:\n"
@@ -127,7 +133,7 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
         "  * For Abhishek Sharma: ['Abhishek Sharma sixes T20I highlights HD', 'Abhishek Sharma batting IPL sixes HD', 'Abhishek Sharma century celebration HD', 'Abhishek Sharma vs Sri Lanka T20I sixes']\n\n"
         "Return strict JSON:\n"
         '{"mode": "hype_velocity|podcast_interview", '
-        '"edit_archetype": "dialogue_drop|ego_flip|pressure_innings|commentary_drop|contrast_comeback|emotional_montage|shots_compilation", '
+        '"edit_archetype": "dialogue_drop|ego_flip|pressure_innings|commentary_drop|contrast_comeback|emotional_montage|shots_compilation|one_word_flip|stump_mic_drop|signature_shot_loop|noir_commentary_percussion", '
         '"use_original_dialogue": false, '
         '"original_dialogue_query": "OPTIONAL — leave empty string \"\" unless an iconic REAL movie, web-series, or cricket podcast audio dialogue genuinely fits this edit best (e.g. KGF Rocky Bhai dialogue status audio, Peaky Blinders cold quote audio, Virat Kohli podcast quote). NEVER invent AI dialogue and NEVER force dialogue into every edit!", '
         '"dialogue_line": "ONLY if use_original_dialogue is true, the short 3-8 word quote matching that real movie/series/podcast clip; otherwise empty string \"\"", '
@@ -135,7 +141,7 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
         '"flip_word": "optional 1-word flip for ego_flip (e.g. EGO or DOUBT)", '
         '"aura_bottom_line": "optional punchy 1-line FACT-VERIFIED stat/career context (max 14 words — NEVER invent fake auction/retention claims not in RECENT CRICKET BUZZ!)", '
         '"cover_style": "text_behind_neon|gta_mission_passed|gta_red_triptych|venom_metallic|dominance_bw_strips|comic_panels", '
-        '"audio_treatment": "bass_boost|slowed_reverb|clean_mix|contrast_switch", '
+        '"audio_treatment": "bass_boost|slowed_reverb|clean_mix|contrast_switch", "color_grade": "auto|sepia_noir|cool_desat_film|moody_contrast|raw_archive", "muffled_intro_sec": 0.0, "keep_match_ambience": true, "echo_outro_sec": 2.5, "preserve_scorebar": false, '
         '"player_name": "Full Cricketer Name", '
         '"mood": "cold_attitude|triumph_roar|clutch_ice|emotional_legacy|punjabi_banger|retro_perfection|podcast_real_talk", '
         '"cover_headline": "2-4 WORDS ALL CAPS (e.g. THE GOAT, VENOM, DOMINANCE, MISSION PASSED!)", '
@@ -189,6 +195,22 @@ def plan_hype_or_podcast_edit(live_items: List[RawFeedItem], trends: TrendBrief)
     data["dialogue_power_word"] = str(data.get("dialogue_power_word", "")).strip().upper()[:20]
     data["flip_word"] = re.sub(r"[^A-Za-z0-9 ]+", "", str(data.get("flip_word", "")).strip()).upper()[:18]
     data["aura_bottom_line"] = str(data.get("aura_bottom_line", "")).strip()[:120]
+    cg = str(data.get("color_grade", "auto")).strip()
+    if cg not in ("auto", "sepia_noir", "cool_desat_film", "moody_contrast", "raw_archive"):
+        cg = "sepia_noir" if data["edit_archetype"] == "noir_commentary_percussion" else (
+            "cool_desat_film" if data["edit_archetype"] == "stump_mic_drop" else "auto"
+        )
+    data["color_grade"] = cg
+    try:
+        data["muffled_intro_sec"] = max(0.0, min(8.0, float(data.get("muffled_intro_sec", 0.0) or 0.0)))
+    except (TypeError, ValueError):
+        data["muffled_intro_sec"] = 4.0 if data["edit_archetype"] in ("noir_commentary_percussion", "stump_mic_drop") else 0.0
+    data["keep_match_ambience"] = bool(data.get("keep_match_ambience", True))
+    try:
+        data["echo_outro_sec"] = max(0.0, min(4.5, float(data.get("echo_outro_sec", 2.5) or 2.5)))
+    except (TypeError, ValueError):
+        data["echo_outro_sec"] = 2.5
+    data["preserve_scorebar"] = bool(data.get("preserve_scorebar", False))
     data["clip_queries"] = [str(q).strip() for q in (data.get("clip_queries") or []) if str(q).strip()][:5] or [
         f"{data.get('player_name', 'Virat Kohli')} best cricket shots HD"
     ]
@@ -241,7 +263,9 @@ def _is_real_action_video(clip_path: Path) -> bool:
             return False
         fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
         total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-        if total < int(fps * 3):
+        vw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+        vh = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+        if total < int(fps * 3) or vw < 320 or vh < 240:
             cap.release()
             return False
         diffs = []
@@ -269,314 +293,406 @@ def _is_real_action_video(clip_path: Path) -> bool:
         return True
 
 
+YOUTUBE_BLOCKED = False
+_JOB_START_TIME = time.monotonic()
+_HARD_JOB_BUDGET_SEC = 18 * 60  # Stop starting new clip queries after 18 minutes
+_SEEN_IDS_FILE = Path("data/seen_clip_ids.json")
+_MAX_PERSISTED_SEEN_IDS = 500
+
+
+def _load_seen_video_ids() -> set:
+    try:
+        if _SEEN_IDS_FILE.exists():
+            data = json.loads(_SEEN_IDS_FILE.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return set(str(x) for x in data if x)
+    except Exception as exc:
+        print(f"[Hype Clip] Could not read {_SEEN_IDS_FILE}: {type(exc).__name__}: {exc}", flush=True)
+    return set()
+
+
+def _save_seen_video_id(video_key: str) -> None:
+    _SEEN_REMOTE_VIDEO_IDS.add(video_key)
+    try:
+        _SEEN_IDS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        persisted = []
+        if _SEEN_IDS_FILE.exists():
+            raw = json.loads(_SEEN_IDS_FILE.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                persisted = [str(x) for x in raw if x]
+        if video_key not in persisted:
+            persisted.append(video_key)
+        persisted = persisted[-_MAX_PERSISTED_SEEN_IDS:]
+        _SEEN_IDS_FILE.write_text(json.dumps(persisted, indent=2), encoding="utf-8")
+    except Exception as exc:
+        print(f"[Hype Clip] Could not persist seen ID {video_key}: {type(exc).__name__}: {exc}", flush=True)
+
+
+_SEEN_REMOTE_VIDEO_IDS: set = _load_seen_video_ids()
+
+
+def _job_budget_exceeded() -> bool:
+    elapsed = time.monotonic() - _JOB_START_TIME
+    if elapsed >= _HARD_JOB_BUDGET_SEC:
+        print(
+            f"[Hype Clip] Hard 18-minute job budget reached ({elapsed / 60:.1f}m elapsed) — skipping new queries.",
+            flush=True,
+        )
+        return True
+    return False
+
+
 def _try_youtube_direct(query: str, out_path: Path, cookies_file: Optional[Path]) -> bool:
     """
-    TIER 1A — YOUTUBE DIRECT (yt-dlp with IPv4 + rotating PO-token-free clients + --max-downloads 1).
+    Single fast YouTube probe (socket_timeout=8, retries=0).
+    No client rotation: if stderr matches 'Sign in to confirm', '403', or times out,
+    flips YOUTUBE_BLOCKED = True so every remaining query in this run skips YouTube in 0 ms.
     """
-    client_sets = [
-        "youtube:player_client=tv_embedded,android_vr",
-        "youtube:player_client=ios,mweb",
-        "youtube:player_client=android_vr",
+    global YOUTUBE_BLOCKED
+    if YOUTUBE_BLOCKED:
+        return False
+    if out_path.exists():
+        out_path.unlink(missing_ok=True)
+    cmd = [
+        "yt-dlp",
+        "--no-playlist",
+        "--force-ipv4",
+        "--no-warnings",
+        "--ignore-errors",
+        "--socket-timeout", "8",
+        "--retries", "0",
+        "--max-downloads", "1",
+        "--download-sections", "*0:00-0:45",
+        "-f", "best[height<=720][ext=mp4]/bestvideo[height<=720][ext=mp4]/best[height<=720]/best",
+        "--merge-output-format", "mp4",
+        "--match-filter", "duration >= 4 & duration <= 180 & !is_live & title !~= '(?i)(oneindia|asianet|aaj tak|abp|zee news|hindi news|breaking news|dream11|fantasy|playing 11|pitch report|match preview|press conference)'",
+        "-o", str(out_path),
+        f"ytsearch3:{query}",
     ]
-    for client_arg in client_sets:
-        if out_path.exists():
-            out_path.unlink(missing_ok=True)
-        cmd = [
-            "yt-dlp",
-            "--no-playlist",
-            "--force-ipv4",
-            "--geo-bypass",
-            "--no-warnings",
-            "--ignore-errors",
-            "--max-downloads", "1",
-            "--extractor-args", client_arg,
-            "-f", "best[height<=720][ext=mp4]/bestvideo[height<=720][ext=mp4]/best[height<=720]/best",
-            "--merge-output-format", "mp4",
-            "--match-filter", "duration >= 4 & duration <= 240 & !is_live & title !~= '(?i)(oneindia|asianet|aaj tak|abp|zee news|hindi news|breaking news|dream11|fantasy|playing 11|pitch report|match preview|press conference)'",
-            "-o", str(out_path),
-        ]
-        if cookies_file and cookies_file.exists():
-            cmd.extend(["--cookies", str(cookies_file)])
-        cmd.append(f"ytsearch8:{query}")
-        try:
-            subprocess.run(cmd, check=False, capture_output=True, timeout=45)
-            if _clip_ok(out_path):
-                print(f"[Hype Clip] Source=YouTube-Direct ({client_arg}) OK", flush=True)
-                return True
-        except Exception:
-            continue
+    try:
+        res = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=16)
+        if _clip_ok(out_path):
+            print(f"[Hype Clip] Source=YouTube-Direct OK ({query})", flush=True)
+            return True
+        err_txt = ((res.stderr or "") + "\n" + (res.stdout or "")).strip()
+        err_low = err_txt.lower()
+        if any(tok in err_low for tok in ("sign in to confirm", "403", "timed out", "timeout")):
+            YOUTUBE_BLOCKED = True
+            snippet = err_txt.splitlines()[-1][:180] if err_txt else "block/403/timeout"
+            print(f"[Hype Clip] YouTube blocked/timed out — setting YOUTUBE_BLOCKED=True ({snippet})", flush=True)
+        elif err_txt:
+            print(f"[Hype Clip] YouTube miss: {err_txt.splitlines()[-1][:180]}", flush=True)
+    except subprocess.TimeoutExpired:
+        YOUTUBE_BLOCKED = True
+        print("[Hype Clip] YouTube probe timed out — setting YOUTUBE_BLOCKED=True", flush=True)
+    except Exception as exc:
+        print(f"[Hype Clip] YouTube error: {type(exc).__name__}: {exc}", flush=True)
     return False
 
 
-def _try_youtube_via_piped_or_invidious(query: str, out_path: Path) -> bool:
-    """
-    TIER 1B — YOUTUBE VIA PUBLIC PIPED / INVIDIOUS RELAY APIs (₹0, zero auth).
-    Finds the real YouTube video ID and pulls its MP4 stream when GitHub Actions IP is soft-blocked by YouTube.
-    """
-    q_enc = urllib.parse.quote(query)
+_ACTION_POSITIVE_WORDS = (
+    "wicket", "yorker", "bowled", "six", "sixes", "four", "century", "hundred",
+    "catch", "run out", "runout", "stumped", "cover drive", "pull shot", "flick",
+    "highlights", "highlight", "edit", "status", "slow motion", "slowmo", "4k", "hd",
+    "best shot", "best ball", "hat trick", "hat-trick", "bowling", "batting", "finisher",
+    "ipl", "icc", "t20", "odi", "test match", "world cup", "champions",
+)
+_ACTION_NEGATIVE_WORDS = (
+    "interview", "reaction", "podcast", "preview", "review", "speech", "anthem",
+    "quiz", "trivia", "funny", "meme", "vlog", "house", "wife", "car collection",
+    "net worth", "salary", "biography", "lifestyle", "song", "lyrics", "dance",
+    "dream11", "fantasy", "playing 11", "playing xi", "pitch report", "press conference",
+)
 
-    # 1. Try Piped instances
-    for base in PIPED_INSTANCES:
-        try:
-            r = requests.get(f"{base}/search?q={q_enc}&filter=videos", headers=_HTTP_HEADERS, timeout=8)
-            if r.status_code != 200:
-                continue
-            items = (r.json() or {}).get("items") or []
-            for it in items[:4]:
-                dur = int(it.get("duration") or 0)
-                if dur < 4 or dur > 300:
-                    continue
-                url_part = str(it.get("url") or "")
-                m = re.search(r"v=([A-Za-z0-9_-]{11})", url_part)
-                if not m:
-                    continue
-                vid_id = m.group(1)
-                sr = requests.get(f"{base}/streams/{vid_id}", headers=_HTTP_HEADERS, timeout=8)
-                if sr.status_code != 200:
-                    continue
-                sdata = sr.json() or {}
-                vstreams = sdata.get("videoStreams") or []
-                # Prefer muxed MP4 <= 1080p, or video-only MP4 (we replace audio with hype track anyway!)
-                mp4s = [v for v in vstreams if "mp4" in str(v.get("mimeType", "")).lower() and v.get("url")]
-                mp4s.sort(key=lambda v: (not bool(v.get("videoOnly")), int(v.get("height") or 0)), reverse=True)
-                for vs in mp4s[:2]:
-                    stream_url = str(vs["url"])
-                    if out_path.exists():
-                        out_path.unlink(missing_ok=True)
-                    subprocess.run(
-                        ["ffmpeg", "-y", "-i", stream_url, "-t", "35", "-c:v", "copy", "-an", str(out_path)],
-                        check=True, capture_output=True, timeout=45,
-                    )
-                    if _clip_ok(out_path):
-                        print(f"[Hype Clip] Source=YouTube-Piped ({base}, id={vid_id}) OK", flush=True)
-                        return True
-        except Exception:
-            continue
 
-    # 2. Try Invidious instances
-    for base in INVIDIOUS_INSTANCES:
-        try:
-            r = requests.get(
-                f"{base}/api/v1/search?q={q_enc}&type=video",
-                headers=_HTTP_HEADERS, timeout=8,
-            )
-            if r.status_code != 200:
-                continue
-            items = r.json() or []
-            if not isinstance(items, list):
-                continue
-            for it in items[:4]:
-                dur = int(it.get("lengthSeconds") or 0)
-                vid_id = str(it.get("videoId") or "")
-                if not vid_id or dur < 4 or dur > 300:
-                    continue
-                vr = requests.get(f"{base}/api/v1/videos/{vid_id}", headers=_HTTP_HEADERS, timeout=8)
-                if vr.status_code != 200:
-                    continue
-                vdata = vr.json() or {}
-                fmts = (vdata.get("formatStreams") or []) + (vdata.get("adaptiveFormats") or [])
-                mp4s = [f for f in fmts if "video/mp4" in str(f.get("type", "")).lower() and f.get("url")]
-                for f_item in mp4s[:2]:
-                    if out_path.exists():
-                        out_path.unlink(missing_ok=True)
-                    subprocess.run(
-                        ["ffmpeg", "-y", "-i", str(f_item["url"]), "-t", "35", "-c:v", "copy", "-an", str(out_path)],
-                        check=True, capture_output=True, timeout=45,
-                    )
-                    if _clip_ok(out_path):
-                        print(f"[Hype Clip] Source=YouTube-Invidious ({base}, id={vid_id}) OK", flush=True)
-                        return True
-        except Exception:
-            continue
-    return False
+def _score_clip_candidate(title: str, dur: int, views: int = 0, is_sport_channel: bool = False) -> float:
+    low = (title or "").lower()
+    if _is_banned_news_title(low) or any(w in low for w in _ACTION_NEGATIVE_WORDS):
+        return -100.0
+    score = 0.0
+    if is_sport_channel:
+        score += 4.0
+    for w in _ACTION_POSITIVE_WORDS:
+        if w in low:
+            score += 2.0
+    if 8 <= dur <= 75:
+        score += 4.0
+    elif 76 <= dur <= 140:
+        score += 1.5
+    elif dur > 180 or dur < 4:
+        return -100.0
+    if views > 0:
+        score += min(4.0, (views ** 0.25) / 4.0)
+    return score
 
 
 def _try_dailymotion(query: str, out_path: Path) -> bool:
-    """FALLBACK PLATFORM #1 — Dailymotion via public REST API + yt-dlp (massive IPL/ICC library, zero bot-checks)."""
-    try:
-        r = requests.get(
-            "https://api.dailymotion.com/videos",
-            params={"search": query, "fields": "id,title,duration", "limit": 8, "sort": "relevance"},
-            headers=_HTTP_HEADERS,
-            timeout=10,
-        )
-        if r.status_code != 200:
+    """
+    Dailymotion public REST API + action-quality ranking + persistent ID dedup + FFmpeg 45s cap.
+    Queries sports channel first, scores candidates by cricket action keywords/duration/views,
+    and logs real failure reasons instead of swallowing exceptions.
+    """
+    if _job_budget_exceeded():
+        return False
+    query_variants = [
+        {"search": query, "fields": "id,title,duration,views_total,channel", "limit": 12, "sort": "relevance", "channel": "sport"},
+        {"search": query, "fields": "id,title,duration,views_total,channel", "limit": 12, "sort": "relevance"},
+    ]
+    ranked = []
+    seen_local = set()
+    for params in query_variants:
+        try:
+            r = requests.get(
+                "https://api.dailymotion.com/videos",
+                params=params,
+                headers=_HTTP_HEADERS,
+                timeout=8,
+            )
+            if r.status_code != 200:
+                print(f"[Hype Clip] Dailymotion API HTTP {r.status_code} for '{query}'", flush=True)
+                continue
+            for item in (r.json().get("list") or []):
+                vid_id = str(item.get("id") or "").strip()
+                dm_key = f"dm:{vid_id}"
+                if not vid_id or dm_key in seen_local or dm_key in _SEEN_REMOTE_VIDEO_IDS:
+                    continue
+                seen_local.add(dm_key)
+                title = str(item.get("title") or "").strip()
+                dur = int(item.get("duration") or 0)
+                views = int(item.get("views_total") or 0)
+                is_sport = str(item.get("channel") or "").lower() == "sport"
+                sc = _score_clip_candidate(title, dur, views=views, is_sport_channel=is_sport)
+                if sc >= 0.0:
+                    ranked.append((sc, vid_id, title, dur, dm_key))
+        except Exception as exc:
+            print(f"[Hype Clip] Dailymotion API error for '{query}': {type(exc).__name__}: {exc}", flush=True)
+        if len(ranked) >= 4:
+            break
+
+    ranked.sort(key=lambda x: x[0], reverse=True)
+    for sc, vid_id, title, dur, dm_key in ranked[:2]:
+        if _job_budget_exceeded():
             return False
-        items = r.json().get("list") or []
-        for item in items:
-            vid_id = str(item.get("id") or "").strip()
-            title = str(item.get("title") or "").strip()
-            dur = int(item.get("duration") or 0)
-            if not vid_id or dur < 4 or dur > 360 or _is_banned_news_title(title):
-                continue
-            if out_path.exists():
-                out_path.unlink(missing_ok=True)
-            cmd = [
-                "yt-dlp", "--no-playlist", "--force-ipv4", "--geo-bypass", "--no-warnings", "--ignore-errors", "--max-downloads", "1", "--no-warnings",
-                "-f", "best[height<=720][ext=mp4]/best[height<=720]/best",
-                "--merge-output-format", "mp4",
-                "-o", str(out_path),
-                f"https://www.dailymotion.com/video/{vid_id}",
-            ]
-            try:
-                subprocess.run(cmd, check=False, capture_output=True, timeout=45)
+        _save_seen_video_id(dm_key)
+        if out_path.exists():
+            out_path.unlink(missing_ok=True)
+        dm_url = f"https://www.dailymotion.com/video/{vid_id}"
+        try:
+            url_res = subprocess.run(
+                [
+                    "yt-dlp", "--no-playlist", "--force-ipv4", "--no-warnings",
+                    "--socket-timeout", "8", "--retries", "0",
+                    "-f", "best[height<=720][ext=mp4]/best[height<=720]/best",
+                    "--get-url", dm_url,
+                ],
+                check=False, capture_output=True, text=True, timeout=14,
+            )
+            stream_urls = [u.strip() for u in (url_res.stdout or "").splitlines() if u.strip().startswith("http")]
+            if stream_urls:
+                start_at = 2 if dur > 15 else 0
+                ff_cmd = [
+                    "ffmpeg", "-y", "-nostdin",
+                    "-ss", str(start_at),
+                    "-i", stream_urls[0],
+                    "-t", "45",
+                    "-c:v", "copy", "-an",
+                    str(out_path),
+                ]
+                ff_res = subprocess.run(ff_cmd, check=False, capture_output=True, text=True, timeout=30)
                 if _clip_ok(out_path):
-                    print(f"[Hype Clip] Source=Dailymotion-API (id={vid_id}, {dur}s) OK", flush=True)
+                    print(f"[Hype Clip] Source=Dailymotion-API (id={vid_id}, {dur}s, score={sc:.1f}, capped 45s) OK", flush=True)
                     return True
-            except Exception:
-                continue
-    except Exception:
-        pass
+                err_line = (ff_res.stderr or "").strip().splitlines()[-1][:180] if ff_res.stderr else f"rc={ff_res.returncode}"
+                print(f"[Hype Clip] Dailymotion FFmpeg failed (id={vid_id}): {err_line}", flush=True)
+            else:
+                err_line = (url_res.stderr or "").strip().splitlines()[-1][:180] if url_res.stderr else f"rc={url_res.returncode}"
+                print(f"[Hype Clip] Dailymotion stream URL failed (id={vid_id}): {err_line}", flush=True)
+        except subprocess.TimeoutExpired:
+            print(f"[Hype Clip] Dailymotion timeout (id={vid_id}, {dur}s)", flush=True)
+        except Exception as exc:
+            print(f"[Hype Clip] Dailymotion error (id={vid_id}): {type(exc).__name__}: {exc}", flush=True)
     return False
 
 
 def _try_reddit_video(query: str, out_path: Path) -> bool:
-    """FALLBACK PLATFORM #2 — Reddit (r/Cricket, r/IndianCricket, r/IPL) — catches live match clips within minutes."""
+    """
+    Reddit public video search (r/DeathrattlePorn, r/FrontFootPorn, r/Cricket, r/IndianCricket, r/IPL).
+    Pulls direct v.redd.it MP4 fallback_url first via FFmpeg -t 45 (fast, no yt-dlp overhead),
+    deduplicates post IDs persistently, ranks by score + action keywords, and logs real errors.
+    """
+    if _job_budget_exceeded():
+        return False
     q_enc = urllib.parse.quote(query)
     search_urls = [
-        f"https://www.reddit.com/r/Cricket+DeathrattlePorn+FrontFootPorn+IndianCricket+IPL+CricketShitpost/search.json?q={q_enc}&restrict_sr=1&sort=relevance&limit=10",
-        f"https://www.reddit.com/search.json?q={q_enc}+cricket&sort=relevance&limit=8",
+        f"https://www.reddit.com/r/DeathrattlePorn+FrontFootPorn+Cricket+IndianCricket+IPL/search.json?q={q_enc}&restrict_sr=1&sort=top&t=all&limit=15",
+        f"https://www.reddit.com/r/Cricket+IndianCricket+IPL/search.json?q={q_enc}&restrict_sr=1&sort=relevance&limit=12",
     ]
     headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (cricket video scout)"}
+    ranked = []
+    seen_local = set()
     for su in search_urls:
         try:
             r = requests.get(su, headers=headers, timeout=8)
             if r.status_code != 200:
+                print(f"[Hype Clip] Reddit search HTTP {r.status_code} for '{query}'", flush=True)
                 continue
             children = ((r.json() or {}).get("data") or {}).get("children") or []
             for ch in children:
                 d = ch.get("data") or {}
                 if not d.get("is_video"):
                     continue
-                perma = str(d.get("permalink") or "")
-                post_url = f"https://www.reddit.com{perma}" if perma else str(d.get("url") or "")
-                if not post_url:
+                post_id = str(d.get("id") or "").strip()
+                rd_key = f"rd:{post_id}"
+                if not post_id or rd_key in seen_local or rd_key in _SEEN_REMOTE_VIDEO_IDS:
                     continue
-                if out_path.exists():
-                    out_path.unlink(missing_ok=True)
-                cmd = [
-                    "yt-dlp", "--no-playlist", "--force-ipv4",
-                    "-f", "best[height<=1080][ext=mp4]/best",
-                    "--merge-output-format", "mp4",
-                    "-o", str(out_path),
-                    post_url,
-                ]
-                try:
-                    subprocess.run(cmd, check=True, capture_output=True, timeout=45)
-                    if _clip_ok(out_path):
-                        print(f"[Hype Clip] Source=Reddit-Video ({post_url[:60]}) OK", flush=True)
-                        return True
-                except Exception:
+                rv = ((d.get("secure_media") or {}).get("reddit_video") or (d.get("media") or {}).get("reddit_video") or {})
+                fallback_url = str(rv.get("fallback_url") or "").strip()
+                dur = int(rv.get("duration") or 0)
+                title = str(d.get("title") or "").strip()
+                upvotes = int(d.get("score") or 0)
+                if not fallback_url:
                     continue
-        except Exception:
-            continue
+                sc = _score_clip_candidate(title, dur, views=upvotes, is_sport_channel=True)
+                if sc >= 0.0:
+                    seen_local.add(rd_key)
+                    ranked.append((sc, rd_key, fallback_url, dur, post_id))
+        except Exception as exc:
+            print(f"[Hype Clip] Reddit API error for '{query}': {type(exc).__name__}: {exc}", flush=True)
+
+    ranked.sort(key=lambda x: x[0], reverse=True)
+    for sc, rd_key, fallback_url, dur, post_id in ranked[:2]:
+        if _job_budget_exceeded():
+            return False
+        _save_seen_video_id(rd_key)
+        if out_path.exists():
+            out_path.unlink(missing_ok=True)
+        try:
+            ff_cmd = [
+                "ffmpeg", "-y", "-nostdin",
+                "-headers", "User-Agent: ZeroNoiseCricketBot/2.0\r\n",
+                "-i", fallback_url,
+                "-t", "45",
+                "-c:v", "copy", "-an",
+                str(out_path),
+            ]
+            ff_res = subprocess.run(ff_cmd, check=False, capture_output=True, text=True, timeout=25)
+            if _clip_ok(out_path):
+                print(f"[Hype Clip] Source=Reddit-Video (id={post_id}, {dur}s, score={sc:.1f}) OK", flush=True)
+                return True
+            err_line = (ff_res.stderr or "").strip().splitlines()[-1][:180] if ff_res.stderr else f"rc={ff_res.returncode}"
+            print(f"[Hype Clip] Reddit FFmpeg failed (id={post_id}): {err_line}", flush=True)
+        except subprocess.TimeoutExpired:
+            print(f"[Hype Clip] Reddit download timeout (id={post_id})", flush=True)
+        except Exception as exc:
+            print(f"[Hype Clip] Reddit download error (id={post_id}): {type(exc).__name__}: {exc}", flush=True)
     return False
 
 
 def _try_vimeo(query: str, out_path: Path) -> bool:
-    """FALLBACK PLATFORM #3 — Vimeo (clean HD sports reels, zero bot wall)."""
+    """Vimeo public sports reels fallback with persistent ID dedup and 45s cap."""
+    if _job_budget_exceeded():
+        return False
     try:
         q_enc = urllib.parse.quote(query)
-        r = requests.get(f"https://vimeo.com/search?q={q_enc}", headers=_HTTP_HEADERS, timeout=10)
+        r = requests.get(f"https://vimeo.com/search?q={q_enc}", headers=_HTTP_HEADERS, timeout=8)
         if r.status_code != 200:
+            print(f"[Hype Clip] Vimeo search HTTP {r.status_code} for '{query}'", flush=True)
             return False
-        # Extract candidate Vimeo numeric video IDs from search HTML
         ids = []
-        for m in re.findall(r'vimeo\.com/(\d{7,11})', r.text):
-            if m not in ids:
+        for m in re.findall(r"vimeo\.com/(\d{7,11})", r.text):
+            vm_key = f"vm:{m}"
+            if m not in ids and vm_key not in _SEEN_REMOTE_VIDEO_IDS:
                 ids.append(m)
-        for vid_id in ids[:4]:
+        for vid_id in ids[:2]:
+            if _job_budget_exceeded():
+                return False
+            _save_seen_video_id(f"vm:{vid_id}")
             if out_path.exists():
                 out_path.unlink(missing_ok=True)
             cmd = [
-                "yt-dlp", "--no-playlist", "--force-ipv4",
-                "-f", "best[height<=1080][ext=mp4]/best",
+                "yt-dlp", "--no-playlist", "--force-ipv4", "--no-warnings",
+                "--socket-timeout", "8", "--retries", "0",
+                "--download-sections", "*0:00-0:45",
+                "-f", "best[height<=720][ext=mp4]/best",
                 "--merge-output-format", "mp4",
-                "--match-filter", "duration >= 4 & duration <= 300",
+                "--match-filter", "duration >= 4 & duration <= 180",
                 "-o", str(out_path),
                 f"https://vimeo.com/{vid_id}",
             ]
             try:
-                subprocess.run(cmd, check=True, capture_output=True, timeout=45)
+                res = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=28)
                 if _clip_ok(out_path):
-                    print(f"[Hype Clip] Source=Vimeo ({vid_id}) OK", flush=True)
+                    print(f"[Hype Clip] Source=Vimeo (id={vid_id}, capped 45s) OK", flush=True)
                     return True
-            except Exception:
-                continue
-    except Exception:
-        pass
+                err_line = (res.stderr or "").strip().splitlines()[-1][:180] if res.stderr else f"rc={res.returncode}"
+                print(f"[Hype Clip] Vimeo failed (id={vid_id}): {err_line}", flush=True)
+            except subprocess.TimeoutExpired:
+                print(f"[Hype Clip] Vimeo timeout (id={vid_id})", flush=True)
+            except Exception as exc:
+                print(f"[Hype Clip] Vimeo error (id={vid_id}): {type(exc).__name__}: {exc}", flush=True)
+    except Exception as exc:
+        print(f"[Hype Clip] Vimeo search error: {type(exc).__name__}: {exc}", flush=True)
     return False
 
 
 def _try_bilibili_or_archive(query: str, out_path: Path) -> bool:
-    """FALLBACK PLATFORM #4 — Bilibili (cricket edits & ICC clips) + Internet Archive (classic matches)."""
-    # 4A. Bilibili via yt-dlp native search
-    if out_path.exists():
-        out_path.unlink(missing_ok=True)
-    cmd = [
-        "yt-dlp", "--no-playlist", "--force-ipv4",
-        "-f", "best[height<=1080][ext=mp4]/best",
-        "--merge-output-format", "mp4",
-        "--match-filter", "duration >= 4 & duration <= 300",
-        "-o", str(out_path),
-        f"bilisearch2:{query}",
-    ]
-    try:
-        subprocess.run(cmd, check=True, capture_output=True, timeout=50)
-        if _clip_ok(out_path):
-            print("[Hype Clip] Source=Bilibili OK", flush=True)
-            return True
-    except Exception:
-        pass
-
-    # 4B. Internet Archive public video API
+    """Internet Archive (classic matches) + Bilibili fallback with persistent ID dedup and 45s cap."""
+    if _job_budget_exceeded():
+        return False
+    # 1. Internet Archive public video API (fast JSON, zero bot checks)
     try:
         q_enc = urllib.parse.quote(f"({query}) AND mediatype:movies")
         r = requests.get(
-            f"https://archive.org/advancedsearch.php?q={q_enc}&fl[]=identifier&rows=3&output=json",
+            f"https://archive.org/advancedsearch.php?q={q_enc}&fl[]=identifier,title&rows=5&output=json",
             headers=_HTTP_HEADERS, timeout=8,
         )
         if r.status_code == 200:
             docs = ((r.json() or {}).get("response") or {}).get("docs") or []
-            for doc in docs:
+            for doc in docs[:3]:
+                if _job_budget_exceeded():
+                    return False
                 ident = str(doc.get("identifier") or "").strip()
-                if not ident:
+                ia_key = f"ia:{ident}"
+                if not ident or ia_key in _SEEN_REMOTE_VIDEO_IDS:
                     continue
+                _save_seen_video_id(ia_key)
                 if out_path.exists():
                     out_path.unlink(missing_ok=True)
                 cmd_ia = [
-                    "yt-dlp", "--no-playlist", "--force-ipv4",
-                    "-f", "best[height<=1080][ext=mp4]/best",
+                    "yt-dlp", "--no-playlist", "--force-ipv4", "--no-warnings",
+                    "--socket-timeout", "8", "--retries", "0",
+                    "--download-sections", "*0:00-0:45",
+                    "-f", "best[height<=720][ext=mp4]/best",
                     "--merge-output-format", "mp4",
                     "-o", str(out_path),
                     f"https://archive.org/details/{ident}",
                 ]
                 try:
-                    subprocess.run(cmd_ia, check=True, capture_output=True, timeout=45)
+                    res = subprocess.run(cmd_ia, check=False, capture_output=True, text=True, timeout=28)
                     if _clip_ok(out_path):
-                        print(f"[Hype Clip] Source=InternetArchive ({ident}) OK", flush=True)
+                        print(f"[Hype Clip] Source=InternetArchive (id={ident}, capped 45s) OK", flush=True)
                         return True
-                except Exception:
-                    continue
-    except Exception:
-        pass
+                    err_line = (res.stderr or "").strip().splitlines()[-1][:180] if res.stderr else f"rc={res.returncode}"
+                    print(f"[Hype Clip] InternetArchive failed (id={ident}): {err_line}", flush=True)
+                except subprocess.TimeoutExpired:
+                    print(f"[Hype Clip] InternetArchive timeout (id={ident})", flush=True)
+                except Exception as exc:
+                    print(f"[Hype Clip] InternetArchive error (id={ident}): {type(exc).__name__}: {exc}", flush=True)
+    except Exception as exc:
+        print(f"[Hype Clip] InternetArchive search error: {type(exc).__name__}: {exc}", flush=True)
     return False
-
 
 def _download_clip_cascade(query: str, out_path: Path, cookies_file: Optional[Path]) -> Tuple[bool, str]:
     """
-    Strict priority cascade:
-      1. YouTube Direct (yt-dlp IPv4 + tv_embedded/android_vr/ios/mweb + optional cookies)
-      2. YouTube Relay (Piped / Invidious public APIs -> direct YouTube MP4 stream)
-      3. Fallback #1: Dailymotion
-      4. Fallback #2: Reddit Video (r/Cricket, r/IndianCricket, r/IPL)
-      5. Fallback #3: Vimeo
-      6. Fallback #4: Bilibili / Internet Archive
+    Timeout-safe clip cascade:
+      1. Single fast YouTube probe (flips YOUTUBE_BLOCKED=True immediately on 403/bot-check/timeout)
+      2. Dailymotion public API (persistent ID dedup + FFmpeg -t 45 cap)
+      3. Reddit / Vimeo / Internet Archive fallback
     """
+    if _job_budget_exceeded():
+        return False, "budget_exceeded"
     if _try_youtube_direct(query, out_path, cookies_file):
         return True, "youtube_direct"
-    if _try_youtube_via_piped_or_invidious(query, out_path):
-        return True, "youtube_relay"
     if _try_dailymotion(query, out_path):
         return True, "dailymotion"
     if _try_reddit_video(query, out_path):
@@ -631,6 +747,7 @@ def download_verified_clips(
     mode: str,
     work_dir: Path,
     max_clips: Optional[int] = None,
+    max_total_sec: Optional[float] = None,
 ) -> List[Path]:
     """
     Downloads up to `max_clips` DISTINCT real HD cricket clips using 3-tier exact scouting
@@ -641,11 +758,18 @@ def download_verified_clips(
     verified: List[Path] = []
     seen_hashes: set = set()
     cookies_file = _get_optional_yt_cookies_file()
+    started = time.monotonic()
+    budget_sec = float(max_total_sec) if max_total_sec is not None else (75.0 if max_clips == 1 else 210.0)
 
     all_queries = _build_tiered_clip_queries(queries, player_name)
+    if max_clips == 1:
+        all_queries = all_queries[:4]
 
     for idx, q in enumerate(all_queries):
         if max_clips is not None and len(verified) >= max_clips:
+            break
+        if _job_budget_exceeded() or (time.monotonic() - started) >= budget_sec:
+            print(f"[Hype Clip] Time budget reached with {len(verified)} verified clip(s) — moving on.", flush=True)
             break
         clip_path = work_dir / f"raw_clip_{idx}.mp4"
         ok, src_name = _download_clip_cascade(q, clip_path, cookies_file)
