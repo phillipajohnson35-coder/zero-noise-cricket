@@ -43,5 +43,10 @@
     "palette_id": "sunset_ipl_crimson",
     "pattern": "clean_minimal",
     "card_style": "brutalist_shadow"
+  },
+  {
+    "palette_id": "newspaper_cream_ink",
+    "pattern": "spotlight_cones",
+    "card_style": "glass_neon"
   }
 ]
