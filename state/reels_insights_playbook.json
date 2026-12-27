@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27T02:03:39.689159+00:00",
+  "updated_at": "2026-12-27T14:17:41.561349+00:00",
   "reels_analyzed": 4,
   "followers_count": 9,
   "top_reel_sample": [
@@ -8,45 +8,44 @@
       "media_type": "REELS",
       "timestamp": "2026-12-24T09:12:52+0000",
       "caption_head": "Virat Kohli aur Rohit Sharma ke beech IPL 2027 tak asli GOAT chase master kaun hai? Stats aur loyalty ka yeh clash Indian Cricket ke sabse b",
-      "likes": 47,
+      "likes": 48,
       "comments": 1,
-      "reach": 1254,
-      "views": 1447,
+      "reach": 1256,
+      "views": 1450,
       "saved": 2,
       "shares": 1,
-      "growth_score": 103.55
+      "growth_score": 104.62
     },
     {
       "id": "18113681765313559",
       "media_type": "REELS",
       "timestamp": "2026-12-26T09:42:55+0000",
       "caption_head": "Sirf 183 runs defend karne the aur Lord's par history badal gayi! Jab Kapil Dev ne wo legendary catch pakad ke India ko underdog se world ch",
-      "likes": 24,
+      "likes": 29,
       "comments": 1,
-      "reach": 559,
-      "views": 627,
-      "saved": 2,
+      "reach": 628,
+      "views": 702,
+      "saved": 3,
       "shares": 0,
-      "growth_score": 53.45
+      "growth_score": 64.58
     },
     {
       "id": "18051118607826482",
       "media_type": "REELS",
       "timestamp": "2026-12-26T12:43:48+0000",
       "caption_head": "When absolute dominance meets pure ice under pressure. Shreyanka Patil didn't just chase the target, she redefined the over. Drop a 👑 for th",
-      "likes": 14,
+      "likes": 15,
       "comments": 0,
-      "reach": 141,
-      "views": 176,
+      "reach": 152,
+      "views": 187,
       "saved": 0,
       "shares": 0,
-      "growth_score": 18.58
+      "growth_score": 19.91
     }
   ],
   "winning_topic_patterns": [
-    "Player vs Player GOAT debates (Virat Kohli vs Rohit Sharma)",
-    "Iconic historical Indian cricket moments and underdog World Cup wins (Kapil Dev 1983)",
-    "Women's cricket clutch performances and domestic rising stars (Shreyanka Patil)"
+    "Player vs player debates and legacy clashes (e.g., Virat Kohli vs Rohit Sharma)",
+    "Historical underdog moments and iconic World Cup memories (e.g., Kapil Dev 1983)"
   ],
   "winning_hooks": [
     "Virat Kohli aur Rohit Sharma ke beech IPL 2027 tak asli GOAT chase master kaun hai?",
@@ -54,29 +53,27 @@
   ],
   "winning_seo_keywords": [
     "Virat Kohli",
-    "Rohit Sharma",
     "IPL 2027",
+    "Rohit Sharma",
     "Indian Cricket",
     "Kapil Dev",
     "World Cup",
-    "Shreyanka Patil",
-    "Cricket edits"
+    "cricket edits",
+    "chase master"
   ],
   "engagement_triggers": [
-    "Debate-driven captions comparing two modern legends",
-    "Nostalgia and patriotic pride associated with historical cricket milestones",
-    "Calls to action asking users to drop an emoji for clutch players"
+    "Direct debates comparing two massive fan bases",
+    "Nostalgic historical cricket achievements that spark national pride"
   ],
   "avoid_patterns": [
-    "Posting obscure rising stars without massive mainstream narrative backing",
-    "Low-reach or shadowbanned posting windows that result in single-digit views"
+    "Low reach reels with insufficient metadata or improper initial algorithmic push (as seen in zero-view outliers)"
   ],
   "next_high_potential_topics": [
-    "MS Dhoni vs Rishabh Pant: Who is India's ultimate fearless modern wicketkeeper-batter in test cricket?",
-    "Jasprit Bumrah's deadliest spell in SENA countries that broke every opposition's backbone",
-    "The untold story of India's 2011 World Cup bench strength and how they won it for Sachin Tendulkar",
-    "Hardik Pandya vs Kapil Dev: Can India ever find a true fast-bowling all-rounder of that caliber again?",
-    "Smriti Mandhana's masterclass in overseas chases: Breaking down her technique under pressure"
+    "MS Dhoni vs Virat Kohli: Who holds the ultimate pressure crown in international run chases?",
+    "Babar Azam vs Virat Kohli in modern ODI cricket: Stats, pressure, and legacy breakdown",
+    "India's 2011 World Cup final win: Tactical masterclass behind Dhoni's promotion up the order",
+    "Jasprit Bumrah death bowling masterclass: Why modern batters still cannot decode his yorkers",
+    "IPL 2025 mega auction steals: Which uncapped youngster is going to shock Indian cricket next season?"
   ],
-  "summary": "To scale @zeronoisecricket, double down on high-heat player comparison debates and nostalgic World Cup history reels, as they trigger maximum reach and engagement. Optimize all future video descriptions with targeted Hinglish cricket SEO keywords like Virat Kohli, Rohit Sharma, and Indian Cricket."
+  "summary": "High-performing reels for @zeronoisecricket leverage polarizing player comparison debates and nostalgic Indian cricket history to maximize reach and saves. Leaning into high-volume search queries around Virat Kohli and historical World Cup moments will drive rapid follower acquisition from your current base of 9."
 }
