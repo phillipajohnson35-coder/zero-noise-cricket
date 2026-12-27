@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-27T14:17:41.561349+00:00",
-  "reels_analyzed": 4,
+  "updated_at": "2026-12-27T15:33:41.136919+00:00",
+  "reels_analyzed": 5,
   "followers_count": 9,
   "top_reel_sample": [
     {
@@ -36,16 +36,16 @@
       "caption_head": "When absolute dominance meets pure ice under pressure. Shreyanka Patil didn't just chase the target, she redefined the over. Drop a 👑 for th",
       "likes": 15,
       "comments": 0,
-      "reach": 152,
-      "views": 187,
+      "reach": 153,
+      "views": 188,
       "saved": 0,
       "shares": 0,
-      "growth_score": 19.91
+      "growth_score": 19.94
     }
   ],
   "winning_topic_patterns": [
-    "Player vs player debates and legacy clashes (e.g., Virat Kohli vs Rohit Sharma)",
-    "Historical underdog moments and iconic World Cup memories (e.g., Kapil Dev 1983)"
+    "GOAT comparisons and debates between massive fan-base players like Virat Kohli and Rohit Sharma",
+    "Historic underdog victory moments and legendary throwbacks like Kapil Dev's 1983 World Cup catch at Lord's"
   ],
   "winning_hooks": [
     "Virat Kohli aur Rohit Sharma ke beech IPL 2027 tak asli GOAT chase master kaun hai?",
@@ -57,23 +57,25 @@
     "Rohit Sharma",
     "Indian Cricket",
     "Kapil Dev",
-    "World Cup",
-    "cricket edits",
-    "chase master"
+    "Lord's Cricket Ground",
+    "Cricket edits",
+    "Shreyanka Patil"
   ],
   "engagement_triggers": [
-    "Direct debates comparing two massive fan bases",
-    "Nostalgic historical cricket achievements that spark national pride"
+    "Debates around stats and loyalty involving modern Indian cricket giants",
+    "Nostalgic historical cricket moments that evoke patriotic pride and save-worthy archives",
+    "Call-to-action prompts asking followers to drop specific emojis like a crown"
   ],
   "avoid_patterns": [
-    "Low reach reels with insufficient metadata or improper initial algorithmic push (as seen in zero-view outliers)"
+    "Extremely low-reach reels with zero initial distribution like untagged or unoptimized edits",
+    "Generic short-form slang captions without clear narrative context or strong historical backing"
   ],
   "next_high_potential_topics": [
-    "MS Dhoni vs Virat Kohli: Who holds the ultimate pressure crown in international run chases?",
-    "Babar Azam vs Virat Kohli in modern ODI cricket: Stats, pressure, and legacy breakdown",
-    "India's 2011 World Cup final win: Tactical masterclass behind Dhoni's promotion up the order",
-    "Jasprit Bumrah death bowling masterclass: Why modern batters still cannot decode his yorkers",
-    "IPL 2025 mega auction steals: Which uncapped youngster is going to shock Indian cricket next season?"
+    "MS Dhoni ki wo legendary 2011 World Cup final innings jo aaj bhi har Indian ke dil mein zinda hai",
+    "Jasprit Bumrah vs prime batters: Death overs mein unse bachna kyun namumkin ho jata hai?",
+    "WPL mein RCB ki thrilling comeback victories aur unka passionate fan base",
+    "Sachin Tendulkar ka wo 2003 World Cup ka iconic six jo Shoaib Akhtar ke khilaf mara gaya tha",
+    "Border-Gavaskar Trophy ke sabse brutal spells aur Test cricket ki asli kahaniyan"
   ],
-  "summary": "High-performing reels for @zeronoisecricket leverage polarizing player comparison debates and nostalgic Indian cricket history to maximize reach and saves. Leaning into high-volume search queries around Virat Kohli and historical World Cup moments will drive rapid follower acquisition from your current base of 9."
+  "summary": "High-performing reels for @zeronoisecricket rely heavily on iconic player rivalry debates and nostalgic historic cricket moments with strong Hinglish text hooks. Focusing on mainstream player stats and high-emotion archival footage will maximize reach and saves."
 }
