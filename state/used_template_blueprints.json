@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "team_light_flip",
-    "pattern": "speed_lines",
-    "card_style": "brutalist_shadow"
-  },
-  {
     "palette_id": "vintage_sepia_archive",
     "pattern": "halftone_dots",
     "card_style": "glass_neon"
@@ -58,5 +53,10 @@
     "palette_id": "team_light_flip",
     "pattern": "corkboard_grid",
     "card_style": "brutalist_shadow"
+  },
+  {
+    "palette_id": "editorial_noir_gold",
+    "pattern": "clean_minimal",
+    "card_style": "sharp_editorial"
   }
 ]
