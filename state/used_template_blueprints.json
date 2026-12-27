@@ -53,5 +53,10 @@
     "palette_id": "team_light_flip",
     "pattern": "halftone_dots",
     "card_style": "polaroid_tape"
+  },
+  {
+    "palette_id": "royal_stadium_blue",
+    "pattern": "stadium_skyline",
+    "card_style": "sharp_editorial"
   }
 ]
