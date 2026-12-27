@@ -84,38 +84,38 @@ ENGLISH_FALLBACK_VOICE = "en-IN-PrabhatNeural"
 
 PACING_PROFILES: Dict[str, Dict[str, object]] = {
     "breaking_news": {
-        "atempo": 1.05,
+        "atempo": 1.14,
         "edge_rate": "+12%",
         "sarvam_pace": 1.10,
-        "pad_sec": 0.14,
+        "pad_sec": 0.08,
         "style_cue": "crisp, natural young Indian male breaking cricket news creator speaking with steady confident energy and clear diction",
     },
     "documentary_slow": {
-        "atempo": 1.02,
+        "atempo": 1.11,
         "edge_rate": "+8%",
         "sarvam_pace": 1.06,
-        "pad_sec": 0.16,
+        "pad_sec": 0.08,
         "style_cue": "warm, engaging young Indian male cricket history storyteller speaking smoothly and clearly at a steady conversational pace",
     },
     "metronomic_ladder": {
-        "atempo": 1.04,
+        "atempo": 1.13,
         "edge_rate": "+10%",
         "sarvam_pace": 1.08,
-        "pad_sec": 0.15,
+        "pad_sec": 0.08,
         "style_cue": "sharp, rhythmic young Indian male cricket stats creator delivering clear clues at a steady consistent pace",
     },
     "high_energy": {
-        "atempo": 1.06,
+        "atempo": 1.14,
         "edge_rate": "+13%",
         "sarvam_pace": 1.12,
         "pad_sec": 0.12,
         "style_cue": "energetic, punchy young Indian male cricket Reels creator speaking clearly at a steady upbeat tempo",
     },
     "balanced": {
-        "atempo": 1.04,
+        "atempo": 1.13,
         "edge_rate": "+10%",
         "sarvam_pace": 1.08,
-        "pad_sec": 0.14,
+        "pad_sec": 0.08,
         "style_cue": "confident, natural young Indian male cricket YouTuber with smooth conversational Hinglish flow and steady speed",
     },
 }
@@ -278,6 +278,7 @@ def _synth_gemini_native_tts(
     key_offset: int = 0,
     locked_model: Optional[List[str]] = None,
     tts_state: Optional[Dict[str, object]] = None,
+    forced_voice: Optional[str] = None,
 ) -> bool:
     """Synthesizes ultra-human expressive Hinglish speech via Google Gemini Native Audio TTS."""
     keys = _get_gemini_keys()
@@ -317,12 +318,17 @@ def _synth_gemini_native_tts(
     dead_keys = state.setdefault("dead_keys", set())
     dead_voices = state.setdefault("dead_voices", set())
 
-    # Prefer locked voice & model from Scene 1 so timbre stays 100% uniform across all scenes
-    locked_voice = str(state.get("locked_voice") or "").strip()
-    if locked_voice and locked_voice not in dead_voices:
-        voices_to_try = [locked_voice]
+    # Strict Single-Voice Lock: when forced_voice is passed by the all-or-nothing waterfall, use ONLY that voice
+    if forced_voice:
+        if forced_voice in dead_voices:
+            return False
+        voices_to_try = [forced_voice]
     else:
-        voices_to_try = [v for v in GEMINI_VOICE_PRIORITY if v not in dead_voices]
+        locked_voice = str(state.get("locked_voice") or "").strip()
+        if locked_voice and locked_voice not in dead_voices:
+            voices_to_try = [locked_voice]
+        else:
+            voices_to_try = [v for v in GEMINI_VOICE_PRIORITY if v not in dead_voices]
 
     models_to_try = [m for m in GEMINI_TTS_MODELS if m not in dead_models]
     if locked_model and locked_model[0] in models_to_try:
@@ -437,9 +443,9 @@ def _synth_gemini_native_tts(
                     continue
             if voice_name in dead_voices:
                 break
-    # Circuit-breaker: if Gemini TTS failed across all allowed attempts, disable it for remaining scenes
-    state["gemini_disabled"] = True
-    print("[REEL] Gemini TTS unavailable/rate-limited — switching remaining scenes directly to fast fallback", flush=True)
+    if not forced_voice:
+        state["gemini_disabled"] = True
+    print(f"[REEL] Gemini TTS failed for voice={forced_voice or GEMINI_VOICE_NAME} — triggering clean full-Reel fallback.", flush=True)
     return False
 
 
@@ -632,53 +638,78 @@ def produce_mastered_voiceover(
     profile = PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])
     base_pad_sec = float(profile["pad_sec"])
 
-    locked_model: List[str] = []
-    tts_state: Dict[str, object] = {}
-    for idx, scene in enumerate(scenes):
-        spoken = prepare_tts_text(scene)
-        mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
-        active_voice = str(tts_state.get("locked_voice") or GEMINI_VOICE_PRIORITY[0])
+    # True All-or-Nothing Single-Voice Waterfall:
+    # Priority: #1 Achird -> #2 Orus -> #3 Fenrir -> Sarvam -> ElevenLabs -> Edge
+    # If ANY scene fails mid-video on a voice, discard partial clips and re-record the ENTIRE Reel
+    # from Scene 1 using the next fallback voice so the video NEVER switches voices midway!
+    voice_candidates: List[Tuple[str, str]] = [("gemini", v) for v in GEMINI_VOICE_PRIORITY]
+    if os.environ.get("SARVAM_API_KEY", "").strip():
+        voice_candidates.append(("sarvam", "bulbul-v2"))
+    if os.environ.get("ELEVENLABS_API_KEY", "").strip():
+        voice_candidates.append(("elevenlabs", "v2"))
+    voice_candidates.append(("edge", HINGLISH_FALLBACK_VOICE))
+
+    shared_dead_keys: set = set()
+    shared_dead_models: set = set()
+    shared_dead_voices: set = set()
+
+    for provider, voice_label in voice_candidates:
+        attempt_mp3s: List[Path] = []
+        locked_model: List[str] = []
+        tts_state: Dict[str, object] = {
+            "dead_keys": shared_dead_keys,
+            "dead_models": shared_dead_models,
+            "dead_voices": shared_dead_voices,
+        }
+        all_ok = True
         print(
-            f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)} "
-            f"(Gemini TTS priority: {' -> '.join(GEMINI_VOICE_PRIORITY)}, active={active_voice})...",
+            f"[REEL] Recording full Reel ({len(scenes)} scenes) in single locked voice: {provider}:{voice_label}...",
             flush=True,
         )
+        for idx, scene in enumerate(scenes):
+            spoken = prepare_tts_text(scene)
+            mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
+            mp3_path.unlink(missing_ok=True)
+            print(f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)} ({provider}:{voice_label})...", flush=True)
+            scene_ok = False
+            if provider == "gemini":
+                scene_ok = _synth_gemini_native_tts(
+                    spoken,
+                    mp3_path,
+                    mood=bgm_mood,
+                    voice_pacing=voice_pacing,
+                    script_archetype=script_archetype,
+                    key_offset=0,
+                    locked_model=locked_model,
+                    tts_state=tts_state,
+                    forced_voice=voice_label,
+                )
+            elif provider == "sarvam":
+                scene_ok = _synth_sarvam_tts(spoken, mp3_path, voice_pacing=voice_pacing)
+            elif provider == "elevenlabs":
+                scene_ok = _synth_elevenlabs_tts(spoken, mp3_path)
+            else:
+                asyncio.run(_synth_edge_fallback(spoken, mp3_path, voice_pacing=voice_pacing, roman_text=scene.narration))
+                scene_ok = mp3_path.exists() and mp3_path.stat().st_size > 1000
 
-        ok = False
-        if _synth_gemini_native_tts(
-            spoken,
-            mp3_path,
-            mood=bgm_mood,
-            voice_pacing=voice_pacing,
-            script_archetype=script_archetype,
-            key_offset=0,
-            locked_model=locked_model,
-            tts_state=tts_state,
-        ):
-            ok = True
-            used_voice = str(tts_state.get("locked_voice") or GEMINI_VOICE_NAME)
-            engine_used = f"gemini-tts ({used_voice})"
-        elif _synth_sarvam_tts(spoken, mp3_path, voice_pacing=voice_pacing):
-            ok = True
-            engine_used = "sarvam-bulbul-v2"
-        elif _synth_elevenlabs_tts(spoken, mp3_path):
-            ok = True
-            engine_used = "elevenlabs-v2"
+            if not scene_ok:
+                all_ok = False
+                print(
+                    f"[REEL] Voice {provider}:{voice_label} broke at scene {idx + 1}/{len(scenes)} — "
+                    "discarding partial scenes and re-recording ENTIRE Reel in next fallback voice!",
+                    flush=True,
+                )
+                for p_old in attempt_mp3s:
+                    p_old.unlink(missing_ok=True)
+                mp3_path.unlink(missing_ok=True)
+                break
+            attempt_mp3s.append(mp3_path)
 
-        if not ok:
-            asyncio.run(_synth_edge_fallback(spoken, mp3_path, voice_pacing=voice_pacing, roman_text=scene.narration))
-            engine_used = "edge-tts-fallback"
+        if all_ok and len(attempt_mp3s) == len(scenes):
+            scene_mp3s = attempt_mp3s
+            engine_used = f"{provider}-tts ({voice_label})"
+            break
 
-        scene_mp3s.append(mp3_path)
-
-    # Single-Voice Lock: if Gemini TTS succeeded on early scenes but hit rate-limit mid-reel,
-    # re-synth all scenes with uniform fallback so voice NEVER switches mid-video!
-    if tts_state.get("gemini_disabled") and int(tts_state.get("_gemini_used_count", 0)) > 0:
-        print("[REEL] Gemini TTS hit rate-limit mid-reel — re-synthesizing all scenes with uniform fallback voice (zero mid-video voice switch!)", flush=True)
-        for scene, mp3_path in zip(scenes, scene_mp3s):
-            spoken_fb = _fix_xtts_hindi_pronunciation(prepare_tts_text(scene))
-            asyncio.run(_synth_edge_fallback(spoken_fb, mp3_path, voice_pacing=voice_pacing, roman_text=scene.narration))
-        engine_used = "edge-tts-fallback (uniform)"
     print(
         f"[REEL] Voiceover synthesized {len(scenes)} Hinglish scenes via {engine_used} "
         f"(pacing={voice_pacing}, archetype={script_archetype})",
@@ -702,7 +733,8 @@ def produce_mastered_voiceover(
                 [
                     "ffmpeg", "-y", "-i", str(p),
                     "-af", (
-                        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-46dB"
+                        "silenceremove=start_periods=1:start_silence=0.03:start_threshold=-46dB"
+                        ":stop_periods=-1:stop_duration=0.16:stop_threshold=-46dB"
                         f",apad=pad_dur={pad_dur:.2f}"
                     ),
                     "-ar", "44100", "-ac", "2", str(nw),

@@ -272,7 +272,7 @@ def produce_remotion_reel(
     _PHOTO_REQUIRED_TYPES = {
         "stamp_polaroid", "poll_end", "dramatic_cutout", "locked_reveal_card",
         "pixel_mystery_reveal", "headline_card", "stat_callout", "vs_split",
-        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel",
+        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel", "motion_graphic_studio",
     }
     for s_idx, sc in enumerate(remotion_scenes):
         is_locked_sc = bool(sc.get("revealLocked")) or (

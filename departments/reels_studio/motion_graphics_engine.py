@@ -273,7 +273,7 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
         found.append({
             "display": f"{raw_num}{unit if unit == '%' else (' ' + unit.upper() if unit else '')}".strip(),
             "value": val,
-            "label": unit.upper() if unit else "METRIC",
+            "label": unit.upper() if unit else "",
         })
         if len(found) >= 4:
             break
@@ -462,7 +462,13 @@ def select_motion_graphic_for_scene(
     # Build grounded visual payload from real scene data (no fabricated stats)
     metrics = analysis["metrics"]
     primary_metric = metrics[0]["display"] if metrics else (str(scene_dict.get("statBadge") or "").strip() or str(scene_dict.get("onScreenText") or "")[:18])
-    primary_label = metrics[0]["label"] if metrics else (str(scene_dict.get("badgeTag") or "").strip() or target_cat.upper())
+    raw_lbl = (metrics[0]["label"] if metrics else "").strip()
+    badge_clean = str(scene_dict.get("badgeTag") or "").strip()
+    # Never display generic "METRIC" or repeat a unit already inside primary_metric (e.g. "9 YEARS" / "YEARS")
+    if not raw_lbl or raw_lbl.upper() == "METRIC" or raw_lbl.upper() in primary_metric.upper():
+        primary_label = badge_clean if (badge_clean and badge_clean.upper() not in primary_metric.upper()) else str(scene_dict.get("onScreenText") or target_cat).strip()[:26]
+    else:
+        primary_label = raw_lbl
     secondary_metric = metrics[1]["display"] if len(metrics) > 1 else ""
     secondary_label = metrics[1]["label"] if len(metrics) > 1 else ""
 

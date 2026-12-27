@@ -195,7 +195,7 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
         '"competitor_inspiration": "@handle or empty string", '
         '"visual_subject": "exact cricket player(s) + jersey for verified photo search", '
         '"seo_keywords": ["Exact Player", "Team", "Tournament/Format", "Indian Cricket"], '
-        '"poll_cta": "short 3-5 word Hinglish poll like COMMENT A YA B or COMMENT YES YA NO", '
+        '"poll_cta": "short 3-4 word engaging debate prompt like NAAM COMMENT KARO or KISKA COMEBACK BEST?", '
         '"key_questions_to_answer": ["Kya hua tha...", "Asli wajah kya thi...", "Kaunse exact stats prove karte hain..."]}'
     )
     try:
@@ -567,7 +567,9 @@ def _draft_three_scripts(
         "  * EXACT 1-TO-1 CTA PARITY: `on_screen_text`, `poll_cta`, and the spoken question in the final scene MUST use the EXACT same 2 short words (e.g. if headline says 'SPEND YA SAVE?', button MUST say 'COMMENT SPEND YA SAVE', NEVER 'COMMENT 1 / 2'!).\n"
         "  * NEVER PUT ABSTRACT CONCEPTS IN `vs_split` OR `podium_cutout_bars`: `vs_split` is ONLY for 2 real cricketers (NEVER 'DOMESTIC GRIND vs SHORTCUTS'!). For a player/expert quote (like Parthiv Patel), use `stamp_polaroid` or `stat_callout` with that person's real name. On `podium_cutout_bars`, list 3 concrete numbers/milestones, never vague phrases like 'PRESSURE HANDLING'.\n"
         "  * REAL CRICKETER NAMES ONLY IN `player_name_tag` & `player_query`: NEVER put a team, board, or group name ('PUNJAB KINGS', 'PBKS FANS', 'RCB', 'BCCI', 'MANAGEMENT') in `player_name_tag` or `player_query`! Always name a real cricketer featured in the story (e.g., 'Marco Jansen', 'Shreyas Iyer', 'Virat Kohli') so real player photos load instead of generic silhouettes.\n"
-        "  * EXACT CTA ALIGNMENT: The final scene's spoken question MUST match the exact 2 options inside `poll_cta` (never ask 'which player?' if the button says 'COMMENT 7 CRORE YA PASS' — instead ask 'Spend 7 crore now ya save for mega buy? Comment SPEND ya SAVE!').\n"
+        "  * STRICT 3-TO-4 SECOND SCENE LENGTH (MAX 11 WORDS/SCENE): Keep EVERY single scene narration to 7-11 sharp Hinglish words (3.0-4.0 seconds spoken, total Reel 24-34s). NEVER write 15-20 word marathon sentences — cut filler words ruthlessly!\n"
+"  * HIGH-ENGAGEMENT ENDING (NO BORING YES/NO!): NEVER ask generic 'Comment YES ya NO' or 'Comment 1 ya 2'. Either ask a real fan-debate / name-drop question (e.g. 'Aapko kya lagta hai — yeh greatest comeback tha, ya aapke dimaag mein koi aur khiladi hai? Naam batao!') OR end cleanly with a sharp mic-drop line (`ending_style: mic_drop_caption`)!\n"
+"  * EXACT CTA ALIGNMENT: The final scene's spoken question MUST match the exact 2 options inside `poll_cta` (never ask 'which player?' if the button says 'COMMENT 7 CRORE YA PASS' — instead ask 'Spend 7 crore now ya save for mega buy? Comment SPEND ya SAVE!').\n"
         "  * CLEAR MODE IDENTITY: If mode is `live_explainer`, set `cover_eyebrow` to a crisp news tag (`BREAKING NEWS`, `LATEST UPDATE`, `SQUAD ALERT`, `MATCH UPDATE`) and narrate in urgent breaking-news present tense. If mode is `evergreen_history`, set `cover_eyebrow` to an archival storytelling tag (`CRICKET ARCHIVE`, `UNTOLD STORY`, `HISTORY REWIND`, `LEGEND FILES`) and narrate as an unforgettable cricket story.\n"
         "  * STRICT SAME-UNIT STAT INTEGRITY (ZERO NONSENSE CHARTS!): NEVER compare incompatible units on `stat_bar`, `vs_split`, or `podium_cutout_bars` (e.g., NEVER put '88 TONS' vs 'NO.1 RANK' or '100+ WKTS' vs '8000+ RUNS' on a shared bar scale, and NEVER invent fake gaps like 'runs minus wickets'!). For batter-vs-bowler clashes, compare TRUE head-to-head stats (runs scored vs bowler, balls, strike rate, dismissals) OR same-unit rankings only.\n"
         "  * JERSEY & PHOTO MATCHING: Match `player_query` and `jersey_context` strictly to the topic's format/tournament (e.g. for IPL topics ALWAYS write 'Virat Kohli RCB IPL red jersey' / 'Jasprit Bumrah Mumbai Indians IPL jersey' — NEVER white Test kits on an IPL Reel!).\n"
@@ -644,7 +646,7 @@ def _draft_three_scripts(
         "  * NEVER use formal Shuddh Hindi like 'दुर्घटना' (say 'accident' / 'एक्सीडेंट'), 'पुनरागमन' (say 'comeback'), or 'संकेत' (say 'hint'). Speak like a real young Indian cricket creator!\n"
         "  * NEVER use `vs_split` when talking about teammates, captain+player, or coach+player supporting each other (e.g., NEVER put 'ROHIT VS PANT' when Rohit backed Pant!). Use `photo_polaroid`, `photo_frame`, or `editorial_letterbox` instead; reserve `vs_split` ONLY for genuine rivalries/comparisons.\n"
         "  * NEVER ask viewers to 'COMMENT 1 YA 2' or write arbitrary numbers! Always use natural human CTAs (`YES YA NO`, `AGREE YA DISAGREE`, real player names like `DHONI YA KOHLI` — spell every player name accurately, NEVER typos like KODI!), and make sure the spoken closing sentence explicitly states those exact options.\n"
-        "  * FOR `three_hint_quiz`: Scene 1 MUST open with a clear 1-line game hook BEFORE Hint 1 (e.g., 'Sirf 3 hints mein is cricket legend ko pehchaano! Pehla hint...') so viewers immediately know it is a quiz! And on Hints 1, 2, and 3, set `reveal_locked: true` and `player_name_tag: \"MYSTERY PLAYER\"` — NEVER spoil the player's actual name on Hint cards before the Reveal scene!\n"
+        "  * FOR `three_hint_quiz`: Scene 1 MUST open with a 1-line game hook AND IMMEDIATELY GIVE THE ACTUAL HINT 1 (NEVER end Scene 1 with just 'Pehla hint suno' and skip to Hint 2!). NEVER put giveaway nicknames (like MASTER BLASTER, KING KOHLI, CAPTAIN COOL, HITMAN) in clue chips or titles on Hints 1-3, and NEVER put 'HINT 1' inside `series_badge` (since `series_badge` stays visible on every scene). Every hint must state a real, logically accurate cricket fact (never nonsensical phrasing like 'ek hi innings mein bina zero par out hue'). FOR `three_hint_quiz`: Scene 1 MUST open with a clear 1-line game hook BEFORE Hint 1 (e.g., 'Sirf 3 hints mein is cricket legend ko pehchaano! Pehla hint...') so viewers immediately know it is a quiz! And on Hints 1, 2, and 3, set `reveal_locked: true` and `player_name_tag: \"MYSTERY PLAYER\"` — NEVER spoil the player's actual name on Hint cards before the Reveal scene!\n"
         "- STRICT CHRONOLOGY & ODOMETER UNIT RULE: Verify the EXACT chronological order of injuries, rehab, and tournaments (e.g., Mohammed Shami had his 24-wicket World Cup in Oct-Nov 2023 FIRST, and his ankle surgery + NCA rehab happened AFTER in 2024-2025!). NEVER put unrelated metrics like matches (7) vs wickets (24) inside `odometer_stat_tiles` — use `odometer_stat_tiles` ONLY for true before->after jumps of the SAME metric with explicit units (e.g. `₹2 CR` -> `₹18 CR`). In `narration`, use 100% Roman Latin script ONLY (NEVER leak Devanagari words like मैदान into `narration`!). In `spoken_tts`, spell English loanwords accurately (`एज` for age, NEVER `ऐज`).\n"
         "- VISUAL-SCRIPT COHERENCE & PRONUNCIATION RULE: Never use `odometer_stat_tiles` with fabricated before->after percentages not spoken in the narration. Never use `round_battle_card` for a single standalone scene (only use it when comparing 2+ explicit rounds). Never repeat Scene 1's hook verbatim in the final poll scene. In `spoken_tts`, write English loanwords cleanly so XTTS-v2 pronounces them naturally (e.g. 'अनमैच्ड' not 'अनमॅचड').\n"
         "- STRICT ANTI-STALE TOURNAMENT RULE: NEVER say 'Champions Trophy ke baad' or treat Champions Trophy 2025 or any past tournament as recent/upcoming! Anchor modern debates strictly to " + _today_ist_str() + " and upcoming 2027 cricket, OR explicitly dated historical stories.\n"
@@ -909,6 +911,14 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
             ch_idx = default_ch
     except (TypeError, ValueError):
         ch_idx = default_ch
+    # Hard-ban 'COMMENT 1 YA 2' / '1 for YES ya 2 for NO' at code level
+    on_screen = re.sub(r"COMMENT\s*1\s*(?:YA|OR)\s*2", "APNA NAAM BATAO", on_screen, flags=re.IGNORECASE)
+    narration = re.sub(r"(?:comment\s*)?1\s*(?:for\s*yes\s*)?(?:ya|or)\s*2(?:\s*for\s*no)?", "YES ya NO", narration, flags=re.IGNORECASE)
+    spoken_tts = re.sub(r"(?:कमेंट\s*|comment\s*)?(?:1|वन)\s*(?:फॉर\s*यस\s*|for\s*yes\s*)?(?:या|ya|or)\s*(?:2|टू)(?:\s*फॉर\s*नो|\s*for\s*no)?", "यस या नो", spoken_tts, flags=re.IGNORECASE)
+    # Prevent nonsensical 'MATCHES VS RUNS' vs_split cards
+    _metric_words = {"MATCHES", "RUNS", "WICKETS", "AVERAGE", "STRIKE RATE", "CENTURIES", "INNINGS", "FIFTY", "FIFTIES"}
+    if visual_type == "vs_split" and (compare_left.upper() in _metric_words or compare_right.upper() in _metric_words):
+        visual_type = "stat_callout"
     return ReelScene(
         scene_number=int(raw.get("scene_number", idx + 1) or (idx + 1)),
         narration=narr[:315],
@@ -1277,7 +1287,9 @@ def produce_reel_script_package(
 
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
-    poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "COMMENT MEIN BATAO!").strip().upper()[:38]
+    poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "NAAM COMMENT KARO!").strip().upper()[:38]
+    if any(bad in poll_cta for bad in ("YES YA NO", "1 YA 2", "YES OR NO")):
+        poll_cta = "KAUN HAI BEST? BATAO!"
 
     cap_data = _write_reel_caption(chosen, seo_keywords, poll_cta, mode, trends)
     hashtags = [str(h).strip() for h in cap_data.get("hashtags", []) if str(h).strip()][:5]
@@ -1354,6 +1366,14 @@ def produce_reel_script_package(
     template_blueprint = _generate_dynamic_template_blueprint(
         str(chosen.get('topic', '')), mode, script_archetype, str(chosen.get('theme_accent', '#F5B800')), motion_seed
     )
+
+    # Clean up boring binary YES/NO CTA headlines on the final scene
+    if scenes:
+        last_sc = scenes[-1]
+        if any(bad in last_sc.on_screen_text.upper() for bad in ("COMMENT YES", "YES YA NO", "1 YA 2")):
+            last_sc.on_screen_text = poll_cta[:40] if poll_cta else "AAPKA VERDICT?"
+        if any(bad in last_sc.badge_tag.upper() for bad in ("COMMENT POLL", "POLL CTA")):
+            last_sc.badge_tag = "FAN VERDICT"
 
     return ReelScriptPackage(
         mode=mode,
