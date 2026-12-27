@@ -3927,6 +3927,7 @@ const AnimatedScene: React.FC<{
   motionSeed: number;
   seoKeywords: string[];
   pollCta: string;
+  endingStyle?: string;
   isFirstScene: boolean;
   isLastScene: boolean;
   durationFrames: number;
@@ -3944,6 +3945,7 @@ const AnimatedScene: React.FC<{
   motionSeed,
   seoKeywords,
   pollCta,
+  endingStyle = "",
   isFirstScene,
   isLastScene,
   durationFrames,
@@ -4565,6 +4567,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
   reelMode,
   visualTemplate = "scrapbook_board",
   seriesBadge = "",
+  endingStyle = "",
   captionStyle = "pill_red",
   scriptArchetype = "standard_explainer",
   chapterTabs = [],
@@ -4602,6 +4605,7 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
               scriptArchetype={scriptArchetype}
               seoKeywords={seoKeywords}
               pollCta={pollCta}
+              endingStyle={endingStyle}
               isFirstScene={idx === 0}
               isLastScene={idx === scenes.length - 1}
               durationFrames={durFrames}
