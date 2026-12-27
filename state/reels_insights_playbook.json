@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T14:34:42.334278+00:00",
+  "updated_at": "2026-12-27T02:03:39.689159+00:00",
   "reels_analyzed": 4,
   "followers_count": 9,
   "top_reel_sample": [
@@ -10,48 +10,47 @@
       "caption_head": "Virat Kohli aur Rohit Sharma ke beech IPL 2027 tak asli GOAT chase master kaun hai? Stats aur loyalty ka yeh clash Indian Cricket ke sabse b",
       "likes": 47,
       "comments": 1,
-      "reach": 1253,
-      "views": 1446,
+      "reach": 1254,
+      "views": 1447,
       "saved": 2,
       "shares": 1,
-      "growth_score": 103.52
+      "growth_score": 103.55
     },
     {
       "id": "18113681765313559",
       "media_type": "REELS",
       "timestamp": "2026-12-26T09:42:55+0000",
       "caption_head": "Sirf 183 runs defend karne the aur Lord's par history badal gayi! Jab Kapil Dev ne wo legendary catch pakad ke India ko underdog se world ch",
-      "likes": 17,
+      "likes": 24,
       "comments": 1,
-      "reach": 378,
-      "views": 436,
-      "saved": 0,
+      "reach": 559,
+      "views": 627,
+      "saved": 2,
       "shares": 0,
-      "growth_score": 32.92
+      "growth_score": 53.45
     },
     {
       "id": "18051118607826482",
       "media_type": "REELS",
       "timestamp": "2026-12-26T12:43:48+0000",
       "caption_head": "When absolute dominance meets pure ice under pressure. Shreyanka Patil didn't just chase the target, she redefined the over. Drop a 👑 for th",
-      "likes": 12,
+      "likes": 14,
       "comments": 0,
-      "reach": 105,
-      "views": 140,
+      "reach": 141,
+      "views": 176,
       "saved": 0,
       "shares": 0,
-      "growth_score": 15.5
+      "growth_score": 18.58
     }
   ],
   "winning_topic_patterns": [
-    "Player rivalry and debate comparisons (e.g., Virat Kohli vs Rohit Sharma)",
-    "Iconic historical cricket moments and legendary comebacks (e.g., Kapil Dev 1983 World Cup)",
-    "Clutch pressure performances by rising stars (e.g., Shreyanka Patil)"
+    "Player vs Player GOAT debates (Virat Kohli vs Rohit Sharma)",
+    "Iconic historical Indian cricket moments and underdog World Cup wins (Kapil Dev 1983)",
+    "Women's cricket clutch performances and domestic rising stars (Shreyanka Patil)"
   ],
   "winning_hooks": [
     "Virat Kohli aur Rohit Sharma ke beech IPL 2027 tak asli GOAT chase master kaun hai?",
-    "Sirf 183 runs defend karne the aur Lord's par history badal gayi!",
-    "When absolute dominance meets pure ice under pressure."
+    "Sirf 183 runs defend karne the aur Lord's par history badal gayi!"
   ],
   "winning_seo_keywords": [
     "Virat Kohli",
@@ -59,25 +58,25 @@
     "IPL 2027",
     "Indian Cricket",
     "Kapil Dev",
-    "Lords 1983",
+    "World Cup",
     "Shreyanka Patil",
-    "cricket edits"
+    "Cricket edits"
   ],
   "engagement_triggers": [
-    "Debate-driven captions that force fans to pick a side in the comments",
-    "Nostalgia and patriotic pride around historical World Cup wins",
-    "Direct call-to-action asking followers to drop an emoji for a player"
+    "Debate-driven captions comparing two modern legends",
+    "Nostalgia and patriotic pride associated with historical cricket milestones",
+    "Calls to action asking users to drop an emoji for clutch players"
   ],
   "avoid_patterns": [
-    "Uploading reels with zero initial distribution or shadow-banned metadata tags",
-    "Using overly generic captions without a strong emotional or debate hook"
+    "Posting obscure rising stars without massive mainstream narrative backing",
+    "Low-reach or shadowbanned posting windows that result in single-digit views"
   ],
   "next_high_potential_topics": [
-    "MS Dhoni ki captaincy vs current modern era captains: Asli mastermind kaun?",
-    "Jasprit Bumrah ka deadly yorker spell jo test cricket ka rukh badal deta hai",
-    "Border-Gavaskar Trophy mein Australia ki dhulai: Sabse bade moments",
-    "Sachin Tendulkar ka 200 vs South Africa: ODI history ka pehla double ton",
-    "Women's Premier League (WPL) ke sabse khatarnak finishers jo match palat dete hain"
+    "MS Dhoni vs Rishabh Pant: Who is India's ultimate fearless modern wicketkeeper-batter in test cricket?",
+    "Jasprit Bumrah's deadliest spell in SENA countries that broke every opposition's backbone",
+    "The untold story of India's 2011 World Cup bench strength and how they won it for Sachin Tendulkar",
+    "Hardik Pandya vs Kapil Dev: Can India ever find a true fast-bowling all-rounder of that caliber again?",
+    "Smriti Mandhana's masterclass in overseas chases: Breaking down her technique under pressure"
   ],
-  "summary": "Current data shows that high-energy player rivalries (Virat vs Rohit) and nostalgic historical triumphs (Kapil Dev 1983) drive the highest reach and engagement. Focus on debate-style Hinglish hooks paired with strong Instagram SEO keywords to scale beyond your current follower base."
+  "summary": "To scale @zeronoisecricket, double down on high-heat player comparison debates and nostalgic World Cup history reels, as they trigger maximum reach and engagement. Optimize all future video descriptions with targeted Hinglish cricket SEO keywords like Virat Kohli, Rohit Sharma, and Indian Cricket."
 }
