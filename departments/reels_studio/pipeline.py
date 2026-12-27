@@ -55,6 +55,7 @@ def produce_remotion_reel(
         voice_pacing=pkg.voice_pacing,
         script_archetype=pkg.script_archetype,
         reel_mode=pkg.mode,
+        ending_style=getattr(pkg, "ending_style", "named_poll"),
     )
     for scene, dur in zip(pkg.scenes, scene_durations):
         scene.duration_sec = max(1.8, float(dur))  # Exact audio-locked duration (never cut off voiceover!)
@@ -223,6 +224,8 @@ def produce_remotion_reel(
         is_locked_hint = bool(scene.reveal_locked) or (
             pkg.script_archetype == "three_hint_quiz" and scene.scene_number <= 3
         )
+        bg_uri = _to_data_uri(bg)
+        cutout_uri = _to_data_uri(cut)
         safe_player_tag = "MYSTERY LEGEND" if is_locked_hint else scene.player_name_tag
         safe_bg_uri = "" if is_locked_hint else bg_uri
         safe_cutout_uri = "" if is_locked_hint else cutout_uri
@@ -252,9 +255,10 @@ def produce_remotion_reel(
             "roundWinner": scene.round_winner,
             "revealLocked": scene.reveal_locked,
             "chapterIndex": scene.chapter_index,
+            "bwSetback": bool(getattr(scene, "bw_setback", False)),
             "durationSec": scene.duration_sec,
-            "bgDataUri": _to_data_uri(bg),
-            "cutoutDataUri": _to_data_uri(cut),
+            "bgDataUri": safe_bg_uri,
+            "cutoutDataUri": safe_cutout_uri,
             "leftPhotoDataUri": "",
             "rightPhotoDataUri": "",
             "clipPath": "",
@@ -266,7 +270,7 @@ def produce_remotion_reel(
     _PHOTO_REQUIRED_TYPES = {
         "stamp_polaroid", "poll_end", "dramatic_cutout", "locked_reveal_card",
         "pixel_mystery_reveal", "headline_card", "stat_callout", "vs_split",
-        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas",
+        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel",
     }
     for s_idx, sc in enumerate(remotion_scenes):
         if not sc["bgDataUri"]:
@@ -437,6 +441,8 @@ def produce_remotion_reel(
         "templateBlueprint": pkg.template_blueprint or {},
         "seoKeywords": pkg.seo_keywords[:4],
         "pollCta": pkg.poll_cta,
+        "seriesBadge": getattr(pkg, "series_badge", ""),
+        "endingStyle": getattr(pkg, "ending_style", "named_poll"),
         "totalFrames": total_frames,
         "fps": fps,
         "scenes": remotion_scenes,
