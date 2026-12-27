@@ -135,8 +135,80 @@ _XTTS_HINGLISH_FIXES = [
 ]
 
 
+_DEVANAGARI_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
+_ONES_HI_EN = [
+    "जीरो", "वन", "टू", "थ्री", "फोर", "फाइव", "सिक्स", "सेवन", "एट", "नाइन",
+    "टेन", "इलेवन", "ट्वेल्व", "थर्टीन", "फोर्टीन", "फिफ्टीन", "सिक्सटीन",
+    "सेवनटीन", "एटीन", "नाइनटीन",
+]
+_TENS_HI_EN = [
+    "", "", "ट्वेंटी", "थर्टी", "फोर्टी", "फिफ्टी", "सिक्सटी", "सेवनटी", "एटी", "नाइनटी",
+]
+_ORDINALS_HI_EN = {
+    "1st": "फर्स्ट", "2nd": "सेकंड", "3rd": "थर्ड", "4th": "फोर्थ", "5th": "फिफ्थ",
+    "6th": "सिक्स्थ", "7th": "सेवंथ", "8th": "एट्थ", "9th": "नाइंथ", "10th": "टेंथ",
+    "11th": "इलेवंथ", "12th": "ट्वेल्थ", "13th": "थर्टींथ", "14th": "फोर्टींथ",
+    "15th": "फिफ्टींथ", "16th": "सिक्सटींथ", "17th": "सेवनटींथ", "18th": "एटींथ",
+    "19th": "नाइनटींथ", "20th": "ट्वेंटिएथ",
+}
+
+
+def _int_to_hinglish_words(n: int) -> str:
+    if n < 0:
+        return "माइनस " + _int_to_hinglish_words(-n)
+    if n < 20:
+        return _ONES_HI_EN[n]
+    if n < 100:
+        t, r = divmod(n, 10)
+        return _TENS_HI_EN[t] + (f" {_ONES_HI_EN[r]}" if r else "")
+    if 1900 <= n <= 2099:
+        hi, lo = divmod(n, 100)
+        if lo == 0:
+            return f"{_int_to_hinglish_words(hi)} हंड्रेड"
+        if lo < 10:
+            return f"{_int_to_hinglish_words(hi)} ओ {_ONES_HI_EN[lo]}"
+        return f"{_int_to_hinglish_words(hi)} {_int_to_hinglish_words(lo)}"
+    if n < 1000:
+        h, r = divmod(n, 100)
+        return f"{_ONES_HI_EN[h]} हंड्रेड" + (f" {_int_to_hinglish_words(r)}" if r else "")
+    if n < 1_000_000:
+        th, r = divmod(n, 1000)
+        return f"{_int_to_hinglish_words(th)} थाउजेंड" + (f" {_int_to_hinglish_words(r)}" if r else "")
+    return " ".join(_ONES_HI_EN[int(ch)] for ch in str(n))
+
+
+def _expand_numbers_for_xtts(text: str) -> str:
+    """Replaces all ASCII/Devanagari digits, ordinals, decimals, scores, and symbols with spoken words
+    so Coqui XTTS-v2 (language='hi') never triggers num2words NotImplementedError."""
+    out = (text or "").translate(_DEVANAGARI_DIGITS)
+    # Remove thousands commas inside numbers (e.g. 10,000 -> 10000)
+    out = re.sub(r"(?<=\d),(?=\d)", "", out)
+    # Ordinals (1st, 2nd, 3rd...)
+    out = re.sub(
+        r"\b(" + "|".join(_ORDINALS_HI_EN.keys()) + r")\b",
+        lambda m: _ORDINALS_HI_EN[m.group(1).lower()],
+        out,
+        flags=re.IGNORECASE,
+    )
+    # Cricket score format like 349/6 -> 349 for 6
+    out = re.sub(r"(\d+)\s*/\s*(\d+)", r"\1 फॉर \2", out)
+    # Percentages & currency symbols
+    out = out.replace("%", " परसेंट ")
+    out = out.replace("₹", " रुपये ").replace("$", " डॉलर ").replace("&", " और ")
+    out = out.replace("—", ", ").replace("–", ", ").replace("+", " प्लस ")
+    # Decimals (e.g. 145.6)
+    def _dec_repl(m: re.Match) -> str:
+        whole = _int_to_hinglish_words(int(m.group(1)))
+        frac = " ".join(_ONES_HI_EN[int(d)] for d in m.group(2))
+        return f"{whole} पॉइंट {frac}"
+    out = re.sub(r"(\d+)\.(\d+)", _dec_repl, out)
+    # Remaining integers
+    out = re.sub(r"\d+", lambda m: _int_to_hinglish_words(int(m.group(0))), out)
+    return re.sub(r"\s+", " ", out).strip()
+
+
 def _fix_xtts_hindi_pronunciation(text: str) -> str:
-    out = text or ""
+    out = _expand_numbers_for_xtts(text or "")
     for src, dst in _XTTS_HINGLISH_FIXES:
         out = out.replace(src, dst)
     # Prevent double halants
@@ -560,14 +632,14 @@ def _synth_xtts_voice_clone(
                         text=attempt_txt,
                         speaker_wav=str(ref_wav),
                         language="hi",
-                        speed=1.10,
                         file_path=str(tmp_wav),
                     )
-                except TypeError:
+                except (TypeError, NotImplementedError):
                     model.tts_to_file(
                         text=attempt_txt,
                         speaker_wav=str(ref_wav),
                         language="hi",
+                        split_sentences=False,
                         file_path=str(tmp_wav),
                     )
                 if tmp_wav.exists() and tmp_wav.stat().st_size >= 1000:
@@ -615,6 +687,7 @@ def produce_mastered_voiceover(
     voice_pacing: str = "balanced",
     script_archetype: str = "standard_explainer",
     reel_mode: str = "live_explainer",
+    ending_style: str = "named_poll",
 ) -> Tuple[Path, List[float]]:
     """
     Synthesizes per-scene human-like Hinglish voiceover clips (Gemini Native Audio TTS -> Sarvam -> ElevenLabs -> Edge),
@@ -745,16 +818,44 @@ def produce_mastered_voiceover(
         capture_output=True,
     )
 
+    # Batch 2 Upgrade: Optional 2.8s music-takeover swell outro on emotional/revenge stories
+    outro_swell_sec = 2.8 if ending_style == "music_swell_outro" else 0.0
+    if outro_swell_sec > 0.0 and durations:
+        durations[-1] = round(durations[-1] + outro_swell_sec, 2)
     total_sec = sum(durations)
     bgm_wav = work_dir / "bgm_bed.wav"
     sfx_wav = work_dir / "whoosh_sfx.wav"
-    has_bgm = _generate_procedural_bgm(total_sec, bgm_mood, bgm_wav)
+    has_bgm = _generate_procedural_bgm(total_sec + 0.5, bgm_mood, bgm_wav)
     has_sfx = _generate_transition_sfx(sfx_wav)
 
     if has_bgm:
         try:
             cmd = ["ffmpeg", "-y", "-i", str(vo_clean), "-i", str(bgm_wav)]
-            filter_parts = ["[0:a]volume=1.0[vo]", "[1:a]volume=0.68[bgm]"]
+            # Batch 2 Dynamic BGM Arc:
+            # 1) Brief 0.35s silence drop right before Scene 1 hook punchline
+            # 2) Subtle crescendo in final 35% of the reel
+            # 3) Full-volume emotional music swell during outro_swell_sec if ending_style == 'music_swell_outro'
+            s1_end = max(1.6, float(durations[0]) if durations else 3.2)
+            dip_start = max(0.8, s1_end - 0.55)
+            dip_end = max(dip_start + 0.30, s1_end - 0.18)
+            climax_t = max(s1_end + 1.0, total_sec * 0.65)
+            vo_end_t = max(2.0, total_sec - outro_swell_sec)
+            if outro_swell_sec > 0.0:
+                bgm_vol_expr = (
+                    f"if(between(t,{dip_start:.2f},{dip_end:.2f}),0.08,"
+                    f"if(gte(t,{vo_end_t:.2f}),1.18,"
+                    f"if(gte(t,{climax_t:.2f}),0.78,0.62)))"
+                )
+            else:
+                bgm_vol_expr = (
+                    f"if(between(t,{dip_start:.2f},{dip_end:.2f}),0.08,"
+                    f"if(gte(t,{climax_t:.2f}),0.76,0.62))"
+                )
+            vo_filter = f"[0:a]apad=pad_dur={outro_swell_sec:.2f},volume=1.0[vo]" if outro_swell_sec > 0.0 else "[0:a]volume=1.0[vo]"
+            filter_parts = [
+                vo_filter,
+                f"[1:a]atrim=0:{total_sec:.2f},volume='{bgm_vol_expr}':eval=frame,afade=t=out:st={max(1.0, total_sec - 0.9):.2f}:d=0.9[bgm]",
+            ]
             mix_inputs = ["[vo]", "[bgm]"]
 
             if has_sfx and len(durations) > 1:
@@ -769,7 +870,7 @@ def produce_mastered_voiceover(
             fc = (
                 ";".join(filter_parts)
                 + f";{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:duration=first:dropout_transition=0:normalize=0,"
-                + "loudnorm=I=-14:TP=-1.5:LRA=9[out]"
+                + "loudnorm=I=-15.5:TP=-1.2:LRA=8[out]"
             )
             cmd.extend(["-filter_complex", fc, "-map", "[out]", "-b:a", "192k", str(mastered)])
             subprocess.run(cmd, check=True, capture_output=True)
