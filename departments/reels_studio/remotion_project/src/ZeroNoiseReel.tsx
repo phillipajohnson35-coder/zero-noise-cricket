@@ -8,6 +8,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { MotionGraphicsStudioCard, MotionGraphicSpec } from "./MotionGraphicsLibrary";
 
 export interface SceneItem {
   sceneNumber: number;
@@ -43,6 +44,7 @@ export interface SceneItem {
     secondary_label?: string;
     accent_hex?: string;
   };
+  motionGraphic?: MotionGraphicSpec;
 }
 
 export interface ZeroNoiseReelProps {
@@ -4162,7 +4164,7 @@ const AnimatedScene: React.FC<{
           <span>{eyebrow}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {seriesBadge ? (
+          {seriesBadge && !/hint\s*\d/i.test(seriesBadge) && seriesBadge.toUpperCase() !== eyebrow.toUpperCase() ? (
             <span
               style={{
                 padding: "7px 14px",
@@ -4272,6 +4274,8 @@ const AnimatedScene: React.FC<{
           <RedactedProofCard scene={scene} accent={accent} frame={frame} fps={fps} />
         ) : vType === "obsidian_split_score" ? (
           <ObsidianSplitScoreCard scene={scene} accent={accent} frame={frame} fps={fps} />
+        ) : vType === "motion_graphic_studio" ? (
+          <MotionGraphicsStudioCard scene={scene} accent={templateBlueprint?.accent || accent} frame={frame} fps={fps} durationFrames={durationFrames} isLight={isScrapbook} />
         ) : vType === "cumulative_line_race" ? (
           <CumulativeLineRaceCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} isLight={isScrapbook} />
         ) : vType === "dual_arc_speedometer" ? (
