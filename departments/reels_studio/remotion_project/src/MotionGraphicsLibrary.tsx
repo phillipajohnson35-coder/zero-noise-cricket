@@ -600,6 +600,70 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
         );
       }
 
+      case "news_fact_cutout_engine": {
+        const clipPoints =
+          scene.visualItems && scene.visualItems.length > 0
+            ? scene.visualItems.slice(0, 3)
+            : points.slice(0, 3).map((p) =>
+                p.label && !p.display.toUpperCase().includes(p.label.toUpperCase())
+                  ? `${p.display} ${p.label}`
+                  : p.display
+              );
+        return (
+          <div
+            style={{
+              width: "100%",
+              background: "#FAF6EE",
+              color: "#111827",
+              borderRadius: 12,
+              padding: "22px 24px",
+              boxShadow: "0 22px 46px rgba(0,0,0,0.52)",
+              transform: `rotate(${interpolate(progress, [0, 1], [-4, -1.2])}deg)`,
+              borderTop: `6px solid ${fxColor}`,
+              position: "relative",
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "2px solid #E5DFD3", paddingBottom: 8 }}>
+              <span style={{ fontSize: 14, fontWeight: 900, letterSpacing: 2.2, color: "#B91C1C" }}>
+                {(scene.stampText || "VERIFIED FACT CLIPPING").toUpperCase().slice(0, 26)}
+              </span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: "#64748B" }}>
+                ZERO NOISE DESK
+              </span>
+            </div>
+            <div style={{ fontSize: 32, fontWeight: 900, lineHeight: 1.15, color: "#0F172A" }}>
+              <span style={{ background: `${fxColor}66`, padding: "2px 8px", borderRadius: 4 }}>
+                {mg.primaryMetric}
+              </span>{" "}
+              {scene.onScreenText}
+            </div>
+            {clipPoints.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 4 }}>
+                {clipPoints.map((pt, idx) => (
+                  <div
+                    key={idx}
+                    style={{
+                      fontSize: 19,
+                      fontWeight: 800,
+                      color: "#1E293B",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 10,
+                    }}
+                  >
+                    <span style={{ color: "#B91C1C", fontWeight: 900 }}>▸</span>
+                    <span>{pt}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        );
+      }
+
       case "verdict_stamp_engine": {
         return (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, textAlign: "center", width: "100%" }}>
@@ -665,14 +729,14 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
               <div
                 style={{
                   width: "100%",
-                  height: 220,
+                  height: 255,
                   borderRadius: 18,
                   overflow: "hidden",
                   border: `2px solid ${fxColor}66`,
                   marginBottom: 4,
                 }}
               >
-                <Img src={photoUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }} />
+                <Img src={photoUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 18%" }} />
               </div>
             ) : null}
             <div
@@ -705,8 +769,10 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                       color: textPrimary,
                     }}
                   >
-                    <span style={{ color: fxColor }}>{p.display}</span>{" "}
-                    <span style={{ color: textMuted, fontSize: 16 }}>{p.label}</span>
+                    <span style={{ color: fxColor }}>{p.display}</span>
+                    {p.label && p.label.toUpperCase() !== "METRIC" && !p.display.toUpperCase().includes(p.label.toUpperCase()) ? (
+                      <> <span style={{ color: textMuted, fontSize: 16 }}>{p.label}</span></>
+                    ) : null}
                   </div>
                 ))}
               </div>

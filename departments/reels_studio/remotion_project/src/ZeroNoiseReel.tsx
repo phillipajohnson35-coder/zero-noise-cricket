@@ -4527,7 +4527,7 @@ const AnimatedScene: React.FC<{
           gap: 18,
         }}
       >
-        {isLastScene && pollCta && vType !== "comment_bubble_poll" && endingStyle !== "mic_drop_caption" && pollCta.toUpperCase() !== scene.onScreenText.toUpperCase() ? (
+        {isLastScene && pollCta && vType !== "comment_bubble_poll" && endingStyle !== "mic_drop_callback" && endingStyle !== "music_swell_outro" && pollCta.toUpperCase() !== scene.onScreenText.toUpperCase() && (scene.narration.includes("?") || /batao|comment|kaun|kiska|vote/i.test(scene.narration)) ? (
           <div
             style={{
               display: "inline-flex",
