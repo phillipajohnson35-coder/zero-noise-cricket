@@ -323,7 +323,7 @@ class ReelScriptPackage(BaseModel):
     chapter_tabs: List[str] = Field(default_factory=list, max_length=3)
     motion_seed: int = Field(default=0, ge=0, le=999999)
     competitor_inspiration: str = ""
-    scenes: List[ReelScene] = Field(..., min_length=3, max_length=10)
+    scenes: List[ReelScene] = Field(..., min_length=3, max_length=12)
     caption: str = Field(..., min_length=40, max_length=1800)
     hashtags: List[str] = Field(default_factory=list)
     seo_keywords: List[str] = Field(default_factory=list)
