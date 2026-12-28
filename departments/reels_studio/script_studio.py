@@ -176,12 +176,13 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
     recent_block = "\n".join(f"- {u}" for u in used[-18:]) or "None yet."
 
     prompt = (
-        "You are an elite Indian Cricket Reels Strategist for @zeronoisecricket (inspired by 5.8M-view Indian cricket pages).\n"
-        "INVENT or DISCOVER ONE ultra-engaging, viral-ready Hinglish evergreen cricket Reel topic.\n"
+        "You are an elite Global Cricket Reels Strategist for @zeronoisecricket (narrating in crisp Hinglish for cricket fans everywhere).\n"
+        "INVENT or DISCOVER ONE ultra-engaging, viral-ready Hinglish evergreen cricket Reel topic about ANY top player, team, or match from across world cricket (India, Australia, England, South Africa, Pakistan, New Zealand, West Indies, Sri Lanka, Afghanistan, Bangladesh, or IPL/global leagues) — NEVER limit topics to Indian players only; pick whoever has the strongest, most gripping story!\n"
         "Prioritize PROVEN viral formats:\n"
         "  1) COMPETITOR OUTLIER RE-ANGLE (if a strong outlier pattern is listed below, adapt it fresh with better stats!)\n"
         "  2) UNTOLD CRICKET MYSTERY / CONSPIRACY (e.g., '2011 WC Final Double Toss', 'Gambhir/Sehwag vs Dhoni', 'Why Pak Players Left IPL', 'Rohit's IPL Hat-Trick')\n"
-        "  3) COMEBACK / UNDERDOG STORY (e.g., 'Ban se ₹6 Crore tak ka safar', 'Dropped to Legend')\n"
+        "  3) COMEBACK / UNDERDOG STORY — ALWAYS NAME THE REAL CRICKETER! (e.g., 'Glenn Maxwell: Mental Break se 201* WC Miracle', 'Rashid Khan: Refugee Camp se T20 Legend', 'T. Natarajan: Tennis-Ball se India Debut', 'Yashasvi Jaiswal: Tent se IPL Star')\n"
+        "  MANDATORY NAMED-PLAYER RULE: Unless format_type is `three_hint_quiz` or a pure ICC Rule explainer, `topic` AND `visual_subject` MUST explicitly name the REAL cricketer(s) and exact tournament/year/stat — NEVER pick a generic anonymous title like 'Gully Cricket se IPL Auction Tak' without naming the actual player!\n"
         f"TODAY'S EXACT DATE (IST): {_today_ist_str()}. STRICT TEMPORAL RULE: NEVER frame past tournaments (like Champions Trophy 2025 or already-finished World Cups) as 'upcoming', 'next', or 'after Champions Trophy'! Only reference upcoming series/tournaments after {_today_ist_str()} OR explicitly dated historical throwbacks (e.g., 2011, 2013, 2019).\n"
         "  4) BEST PLAYING XI FROM SQUAD FOR UPCOMING TOURNAMENT/SERIES (e.g., 'Best Playing XI for Next India Bilateral Series / IPL 2027 — Who Gets Dropped?')\n"        "  5) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n""  6) 3-HINT FACELESS GUESS-THE-PLAYER QUIZ (3 pts / 2 pts / 1 pt escalating stat clues -> mystery reveal).\n""  7) #4 TO #1 RANKED COUNTDOWN STORY (e.g., net bowlers who became IPL stars, wild comebacks, forgotten debuts).\n\n"        f"{live_reality or _fetch_live_current_cricket_reality()}\n\n"
         f"FOCUS ANGLE FOR THIS RUN (prioritize this angle if provided): {focus_angle or 'Auto-select best non-repeating viral angle'}\n\n"
@@ -249,8 +250,8 @@ def _pick_upcoming_topic(
     recent_block = "\n".join(f"- {u}" for u in used_upcoming[-18:]) or "None yet."
 
     prompt = (
-        "You are an elite Indian Cricket Reels Strategist for @zeronoisecricket.\n"
-        "INVENT or DISCOVER ONE ultra-clickable Hinglish cricket Reel topic engineered for massive comments, shares, and follows.\n"
+        "You are an elite Global Cricket Reels Strategist for @zeronoisecricket (narrating in crisp Hinglish).\n"
+        "INVENT or DISCOVER ONE ultra-clickable Hinglish cricket Reel topic engineered for massive comments, shares, and follows, covering ANY best player, team, series, or tournament across world cricket (India, Australia, England, South Africa, Pakistan, New Zealand, West Indies, Sri Lanka, Afghanistan, Bangladesh, ICC events, and IPL/global leagues) — never restrict to Indian players only.\n"
         "Choose the #1 highest-virality angle across these 5 engines:\n"
         "  1) BREAKING / TODAY'S VERIFIED CRICKET NEWS ONLY (highest priority — MUST come from LIVE NEWS SIGNALS below, NEVER from an old 5-14 day competitor Reel topic!)\n"
         "     Use COMPETITOR OUTLIER PATTERNS ONLY for hook style, pacing, and motion-graphics blueprint — NEVER copy an old news event!\n"
@@ -559,11 +560,12 @@ def _draft_three_scripts(
         "  * HOOK 2 (Text): 3-5 word curiosity-gap on-screen text readable in 0.8s on mute.\n"
         "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
-        "  * FAST 2-TO-4 SECOND SCENE PACING (7-10 PUNCHY SCENES — ZERO BOREDOM!): Keep EVERY scene's `narration` to 6-11 crisp Hinglish words (~2.2-3.8s spoken) across 7-10 fast-cutting scenes so the visual changes every 2-4 seconds and the audience NEVER gets bored!\n"
+        "  * DYNAMIC SCRIPT-DRIVEN SCENE COUNT (5 TO 12 SCENES — FIT THE STORY, NEVER FIXED!): Choose whatever number of scenes (between 5 and 12) fits the story best — e.g., 5-6 scenes for a sharp stat twist/quiz, 7-8 scenes for a rivalry/rule/comeback story, or 9-12 scenes for a rich #4-to-#1 countdown or over-by-over breakdown. Keep EVERY scene's `narration` to 6-11 crisp Hinglish words (~2.2-3.8s spoken) so cuts stay fast without padding filler or cramping the payoff!\n"
         "  * IMAGES + CLIPS PAIRED WITH MOTION GRAPHICS (NOT MOTION-ONLY!): At least 50% of scenes MUST use photo/clip-forward visual types (`editorial_letterbox`, `photo_frame`, `stamp_polaroid`, `photo_cutout`, `vs_split`) alternating with motion graphics (`odometer_stat_tiles`, `procedural_motion_canvas`, `scoreboard`, `round_battle_card`, `silhouette_clue_constellation`, `bidding_bar_break`) so real visuals and animations flow together seamlessly!\n"
         "  * 3-TIER EXACT SCOUTING QUERIES IN `player_query` & `jersey_context`: (1) For a specific iconic scene/moment (e.g. MS Dhoni 2019 SF runout, Kapil Dev 1983 catch), write that EXACT detailed moment in `player_query`! (2) For a player in a specific jersey, write `<Player> <Team/Format> jersey`! (3) For a plain player shot, write just `<Player Name>`.\n"
         "  * ZERO QUIZ SPOILERS & CLEAN ODOMETERS: On `three_hint_quiz`, NEVER reveal the answer player's name in `on_screen_text` or `seo_keywords` before the final reveal scene! On `odometer_stat_tiles`, `compare_left_val` MUST be a numeric stat (e.g. `50/1` -> `140/10`), NEVER a plain word like `PLAYOFF`!\n"
         "  * ZERO PLACEHOLDER NAMES: NEVER invent fake names like 'FRANCHISE A', 'FRANCHISE B', 'TEAM C', 'OPTION 1', or 'PLAYER X'! Use ONLY real IPL teams/players (e.g., RCB, MI, CSK, PBKS) or skip the podium chart.\n"
+        "  * MANDATORY NAMED PROTAGONIST & RICH DETAILS (ZERO ANONYMOUS STORIES!): Unless `script_archetype` is `three_hint_quiz`, NEVER write a nameless generic story saying 'is khiladi ne...' or 'gully cricket to IPL' without naming the real cricketer! Name the exact player, franchise/country, year, venue, and verified numbers/price in Scenes 1-2, and keep EVERY scene's `player_query` locked to that real player (or a real named teammate/rival in the story) so random unrelated players NEVER appear in photos!\n"
         "  * ZERO UNNAMED MYSTERY REVEALS & HOOK-TO-PROOF LOCK (CRITICAL!): On ANY `countdown_4_to_1`, `locked_reveal_card`, or mystery reveal, #1 MUST reveal a REAL, verified cricketer's name and exact stat/price (e.g., Jasprit Bumrah, Varun Chakravarthy, Rinku Singh, T. Natarajan) — NEVER write `MYSTERY STAR`, `TOP BARGAIN`, `UNKNOWN STAR`, or `ASLI UNDERDOG` as the revealed name or `player_query`! EVERY hook claim MUST be proven by the scenes (if Scene 1 says `Net bowler se 10 crore`, at least one named player in the Reel MUST have a verified ₹10+ Cr IPL deal; NEVER call an already-established international star like 2013 Rohit Sharma an `unknown talent` or `rookie`!).\n"
         "  * ZERO FRAME-1 SPOILERS ON MYSTERY HOOKS: If Scene 1-2 teases a mystery (`Kaunsa player?`, `Kaun tha?`, `Guess karo`), NEVER print the answer player's name in Scene 1 `player_name_tag`, `on_screen_text`, or `seo_keywords` before the reveal! Conversely, if you show the player in Frame 1, name them directly in Scene 1 narration instead of faking a mystery.\n"
         "  * FORCED A-VS-B COMMENT CTAs (HIGH COMMENT RATE): Whenever `ending_style` is `named_poll`, ALWAYS pit 2 REAL named players, innings, or options against each other (e.g., `Rohit 177 vs Dhawan 187 — better Test debut? Comment ROHIT ya DHAWAN!` or `Best IPL steal: Bumrah ya Rinku?`) — NEVER ask a vague open-ended question like `asli debut king kaun hai?` without naming the rivals!\n"
@@ -663,7 +665,7 @@ def _draft_three_scripts(
         "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler/bridges like 'Numbers kuch aur hi kehte hain', 'Advanced clutch stats dekho', 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai' — ALWAYS speak the actual numbers out loud in the same sentence!\n"
         "- TOURNAMENT & RECENCY ACCURACY: NEVER claim a player starred in a recent tournament (like the last 2 T20 World Cups) unless verified in the dossier! Only compare players in formats/tournaments where BOTH actually played and have real verified numbers.\n"
         "- DO YOUR OWN CRICKET MATH (RECORDS, GAPS & UPCOMING PROBABILITIES): Using the verified numbers gathered from ESPNcricinfo, Cricbuzz, CREX, ICC, and Wikipedia above, actively CALCULATE exact gaps, milestones, and realistic upcoming probabilities yourself! Examples: (a) Gap-to-record math (e.g., '88 centuries ho chuke hain, Sachin ke 100 ke liye exact 12 aur chahiye'), (b) Upcoming match/schedule pace math (how many matches/innings are left in the next series/IPL and what rate is needed to break the record), or (c) Head-to-head / venue win probability logic. Always verify your arithmetic cleanly and speak the exact calculation out loud!\n"
-        "- FAST 7-TO-10 BEAT STORY STRUCTURE (every scene 2-4 seconds / 6-11 words, total ~24-36s): Scene 1 = Frame-0 Hook; Scene 2-3 = Exact match/context + real photo moment; Scene 4-5 = Concrete Stat Proof #1 & #2 (alternating real photo + motion graphic); Scene 6-7 = The Twist / Supporting Real Cast / Counter-stat; Scene 8-9 = Clear Payoff/Verdict answering Scene 1; Final Scene = Matched Debate Poll CTA (exact 1-to-1 wording with `poll_cta`).\n"
+        "- DYNAMIC STORY-FIRST SCENE STRUCTURE (5 to 12 scenes — match the exact natural beat count of the story, never force 7!): Scene 1 = Frame-0 Hook; Middle Scenes = Exact match/context, concrete stat proofs, real photos alternating with motion graphics, and the key twist (as many beats as the story genuinely needs); Penultimate Scene = Clear Payoff/Verdict answering Scene 1; Final Scene = Matched Debate Poll CTA (or clean mic-drop).\n"
         "- MATCHED POLL CTA RULE: `poll_cta` and the final scene MUST ONLY name players or teams who were ACTUALLY discussed in Scenes 1-5. NEVER introduce a random unmentioned person in the final scene!\n"
         "- MULTI-PLAYER VISUAL VARIETY: Across the 6 scenes, feature at least 2-3 DISTINCT cricketers (or vary `player_query` with specific match/jersey contexts like 'Virat Kohli RCB IPL batting', 'Rajat Patidar RCB captain', 'Shreyas Iyer PBKS IPL') so the Reel and Cover never repeat the exact same portrait 3-4 times.\n"
         "- VIRAL HOOK & STORYTELLING PLAYBOOK (ROTATE ACROSS REELS!):\n"
@@ -721,7 +723,8 @@ def _audit_three_scripts(scripts: List[dict], insights_ctx: str, fact_dossier: s
         "  - CTA Consistency (HEAVILY PENALIZE if the final poll names a player/person never mentioned in Scenes 1-5!)\n"
         "  - 0-2 Second Curiosity Hook & Natural Hinglish Flow\n"
         "  - Single-Topic Consistency (CRITICAL: PENALIZE < 3/10 if Scene 1 promises one rule/topic like Wide Ball and Scenes 2-6 switch to a DIFFERENT rule/topic like Fielder Movement, OR uses vulgar typos like `bawasir`!)\n"
-        "  - Fast 2-4s Pacing (HEAVILY PENALIZE < 5/10 if script has fewer than 8 scenes or scenes > 12 words! Must have 8-10 fast scenes of 6-11 words each.)\n"
+        "  - Named Protagonist & Concrete Details (CRITICAL: PENALIZE < 3/10 if a non-quiz script never names a real cricketer, says 'is khiladi' generically, or omits exact real scores/prices/teams!)\n"
+        "  - Dynamic Script-Driven Pacing (5 to 12 punchy scenes of 6-11 words each matching whatever length fits the story best — penalize filler padding or rushed/incomplete stories, NEVER force a fixed scene count!)\n"
         "  - Visual Variety (at least 2-3 distinct players/visuals, real numeric stats on odometers & shot_arc_parabola, not the same photo repeated)\n"
         f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:9000]}\n\n"
         'Return strict JSON: {"winner_index": 0, "scores": [8.6, 9.3, 8.1], "rationale": "..."}'
@@ -1125,7 +1128,7 @@ def _ensure_min_scenes(
     seo_keywords: List[str],
 ) -> List[ReelScene]:
     """Guarantees at least 4 well-formed scenes so Pydantic validation never crashes if the LLM returns 3."""
-    result = list(scenes)[:10]
+    result = list(scenes)[:12]
     primary_kw = (seo_keywords[0] if seo_keywords else "CRICKET").strip()
     if not result:
         result.append(
@@ -1193,7 +1196,7 @@ def _classify_and_verify_topic_freshness(topic: str, summary: str, mode: str, fa
         import random as _rand
         _evergreen_angles = [
             "upcoming milestone / world record about to be broken",
-            "untold rising journey of an Indian cricketer from struggle to stardom",
+            "untold rising journey of any world cricketer (India, AUS, ENG, SA, PAK, NZ, WI, SL, AFG, or IPL) from struggle to stardom",
             "iconic player comeback after injury or being dropped",
             "unforgettable international debut story",
             "hidden cricket rule or tactical mystery explained",
@@ -1375,16 +1378,16 @@ def produce_reel_script_package(
     _future_angles = [
         "best Playing XI from the squad for an upcoming tournament or series (highlight tough bench calls)",
         "upcoming future milestone or world record about to be broken",
-        "key tactical player-vs-player matchup heading into India's next verified upcoming series (strictly matching current captains & active squads)",
+        "key tactical player-vs-player matchup heading into the next verified upcoming international series or ICC tournament (any major cricketing nations, strictly matching current captains & active squads)",
     ]
     _past_angles = [
-        "untold rising journey of an Indian cricketer from struggle to stardom",
-        "iconic player comeback after injury or being dropped",
-        "unforgettable international debut story",
+        "untold rising journey of any world cricketer (India, AUS, ENG, SA, PAK, NZ, WI, SL, AFG, or IPL) from struggle to stardom",
+        "iconic world cricketer comeback after injury, setback, or being dropped (any cricket nation)",
+        "unforgettable international debut story from any cricket nation",
         "hidden cricket rule or tactical mystery explained",
         "classic match over-by-over turning point from cricket history",
-        "3-hint faceless guess-the-player cricket quiz (3 pts / 2 pts / 1 pt escalating stat clues)",
-        "#4 to #1 ranked countdown of underrated cricket stories (net bowlers turned stars, wild bargains, comebacks)",
+        "3-hint faceless guess-the-player cricket quiz (3 pts / 2 pts / 1 pt escalating stat clues — any global cricket star or legend)",
+        "#4 to #1 ranked countdown of underrated world cricket & IPL stories (net bowlers turned stars, wild bargains, comebacks from any nation)",
     ]
     _focus_angle = _r_ang.choice(_future_angles) if chosen_pillar == "upcoming_milestone" else _r_ang.choice(_past_angles)
     if mode == "evergreen_history":
@@ -1503,7 +1506,7 @@ def produce_reel_script_package(
     if bgm_mood not in {"hype", "suspense", "debate", "triumph"}:
         bgm_mood = "debate"
 
-    raw_scenes = chosen.get("scenes", [])[:7]
+    raw_scenes = chosen.get("scenes", [])[:12]
     scenes = [_safe_scene(s, i, total_scenes=max(4, len(raw_scenes))) for i, s in enumerate(raw_scenes)]
     scenes = _ensure_min_scenes(scenes, str(chosen.get("topic", "Cricket Deep Dive")), poll_cta, seo_keywords)
 
