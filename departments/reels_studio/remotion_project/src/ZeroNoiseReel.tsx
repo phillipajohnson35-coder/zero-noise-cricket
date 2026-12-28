@@ -446,7 +446,7 @@ const LockedRevealCard: React.FC<{
               🔓 REVEALED
             </div>
             <div style={{ fontSize: 52, fontWeight: 900, color: "#FFFFFF", lineHeight: 1.08 }}>
-              {scene.playerNameTag || scene.onScreenText}
+              {(scene.playerNameTag && !/^(mystery|unknown|secret)\s*(star|player)|top\s*bargain|asli\s*underdog$/i.test(scene.playerNameTag.trim())) ? scene.playerNameTag : (scene.compareLeft || scene.onScreenText)}
             </div>
             <div
               style={{
@@ -3965,6 +3965,19 @@ const AnimatedScene: React.FC<{
   const isMaroon = visualTemplate === "maroon_stripe";
   const isScrapbook = visualTemplate === "scrapbook_board" || isNotebook || (Boolean(templateBlueprint?.light_beats) && scene.sceneNumber % 2 === 1);
   const isDoc = visualTemplate === "cinematic_doc";
+  const _activeBgHex = templateBlueprint?.pattern
+    ? ((Boolean(templateBlueprint?.light_beats) && scene.sceneNumber % 2 === 1)
+        ? (templateBlueprint.bg_primary || "#F8FAFC")
+        : (templateBlueprint.bg_alt || templateBlueprint.bg_primary || "#070B14"))
+    : (isNotebook ? "#FAF6EE" : isScrapbook ? "#EFE8DC" : "#070B14");
+  const isLightBg = (() => {
+    const h = String(_activeBgHex || "").replace("#", "");
+    if (h.length !== 6) return isScrapbook;
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 155;
+  })();
 
   const entranceMode = Math.abs(motionSeed + scene.sceneNumber * 7) % 3;
   const transitionKind = Math.abs(motionSeed + scene.sceneNumber * 5) % 5; // 0: whip_slide, 1: zoom_flash, 2: cross_wipe, 3: iris_pop, 4: film_burn
@@ -4133,16 +4146,18 @@ const AnimatedScene: React.FC<{
         )
       ) : null}
 
-      {/* Top Brand & Eyebrow Bar */}
+      {/* Top Brand & Eyebrow Bar (v2.0 Single-Row No-Overlap + Auto-Contrast) */}
       <div
         style={{
           position: "absolute",
-          top: 86,
-          left: 56,
-          right: 56,
+          top: 84,
+          left: 52,
+          right: 52,
           display: "flex",
+          flexWrap: "nowrap",
           justifyContent: "space-between",
           alignItems: "center",
+          gap: 14,
           zIndex: 8,
         }}
       >
@@ -4151,13 +4166,16 @@ const AnimatedScene: React.FC<{
             display: "flex",
             alignItems: "center",
             gap: 10,
-            background: isLiveNews ? "#DC2626" : isScrapbook ? "#111111" : "#1E293B",
+            maxWidth: 580,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            background: isLiveNews ? "#DC2626" : "#0F172A",
             color: isLiveNews ? "#FFFFFF" : "#FACC15",
             border: isLiveNews ? "2px solid #FCA5A5" : "2px solid #FACC15",
             fontWeight: 900,
-            fontSize: 23,
-            letterSpacing: 2,
-            padding: "10px 22px",
+            fontSize: 22,
+            letterSpacing: 1.8,
+            padding: "9px 20px",
             borderRadius: 10,
           }}
         >
@@ -4165,38 +4183,24 @@ const AnimatedScene: React.FC<{
           {eyebrow && !/archive|live/i.test(eyebrow) ? (
             <>
               <span style={{ opacity: 0.45 }}>|</span>
-              <span>{eyebrow}</span>
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+                {eyebrow.slice(0, 22)}
+              </span>
             </>
           ) : null}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          {seriesBadge && !/hint\s*\d|episode\s*\d|archive/i.test(seriesBadge) && seriesBadge.toUpperCase() !== eyebrow.toUpperCase() ? (
-            <span
-              style={{
-                padding: "7px 14px",
-                borderRadius: 999,
-                background: isScrapbook ? "#111111" : "rgba(250,204,21,0.16)",
-                border: `1.5px solid ${isScrapbook ? "#111111" : "#FACC15"}`,
-                color: "#FACC15",
-                fontSize: 18,
-                fontWeight: 900,
-                letterSpacing: 1.5,
-                textTransform: "uppercase",
-              }}
-            >
-              {seriesBadge}
-            </span>
-          ) : null}
-          <div
-            style={{
-              fontSize: 22,
-              fontWeight: 900,
-              color: isScrapbook ? "#334155" : "#CBD5E1",
-              letterSpacing: 2,
-            }}
-          >
-            @ZERONOISECRICKET
-          </div>
+        <div
+          style={{
+            fontSize: 21,
+            fontWeight: 900,
+            whiteSpace: "nowrap",
+            flexShrink: 0,
+            color: isLightBg ? "#1E293B" : "#F1F5F9",
+            textShadow: isLightBg ? "none" : "0 2px 10px rgba(0,0,0,0.65)",
+            letterSpacing: 1.8,
+          }}
+        >
+          @ZERONOISECRICKET
         </div>
       </div>
 
@@ -4219,12 +4223,12 @@ const AnimatedScene: React.FC<{
               marginBottom: 14,
               padding: "7px 20px",
               borderRadius: 999,
-              background: isScrapbook ? "rgba(17,17,17,0.08)" : "rgba(12,19,34,0.82)",
-              border: `1.5px solid ${isScrapbook ? "#111" : accent}`,
-              fontSize: 20,
+              background: isLightBg ? "rgba(17,17,17,0.08)" : "rgba(12,19,34,0.86)",
+              border: `1.5px solid ${isLightBg ? "#111" : accent}`,
+              fontSize: 19,
               fontWeight: 800,
-              letterSpacing: 1.8,
-              color: isScrapbook ? "#111" : accent,
+              letterSpacing: 1.6,
+              color: isLightBg ? "#111" : accent,
             }}
           >
             {kwLine}
