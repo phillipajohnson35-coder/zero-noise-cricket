@@ -302,7 +302,14 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
 
     reangled_ideas: List[Dict[str, Any]] = []
     if top_raw:
+        _today_str = datetime.now(timezone.utc).strftime("%B %d, %Y")
         prompt = (
+            f"TODAY'S REAL DATE: {_today_str}.\n"
+            "CRITICAL TEMPORAL REALITY RULE (ZERO FAKE FUTURE MATCHES!):\n"
+            "  * ANY tournament or match scheduled AFTER today (e.g. IPL 2027, World Cup 2027) HAS NOT HAPPENED YET!\n"
+            "  * NEVER write past-tense match recaps or fake last-over analyses for upcoming tournaments "
+            "(FORBIDDEN: 'World Cup 2027 final last-over nail-biter analysis', 'Kya rookie ne veteran ko dhool chata di?' for IPL 2027).\n"
+            "  * For upcoming tournaments, frame ideas strictly as previews, squad/retention debates, auctions, predictions, or comparisons to REAL past editions (e.g. '2011/2023 World Cup' or 'IPL 2024-2026')!\n\n"
             "You are the Viral Cricket Reels Creative Director & Motion-Design Strategist for @zeronoisecricket (a FACELESS Hinglish cricket channel).\n"
             "Below are REAL COMPETITOR OUTLIER REELS from their latest 2-4 Reels that just outperformed their channel medians by 2x-10x+:\n"
             f"{json.dumps(top_raw, indent=2)}\n\n"
@@ -320,7 +327,7 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
             " 11. Ending (balanced synthesis + irresistible scenario question that makes viewers want to comment — no lazy flat CTAs)\n\n"
             "Then rewrite and recreate 4 ORIGINAL, FRESH Hinglish Reel blueprints in @zeronoisecricket's faceless style "
             "(NEVER copy word-for-word — elevate them with sharper live stats and our modular Remotion widgets: "
-            "locked_reveal_card, round_battle_card, dot_matrix_counter, bidding_bar_break, stamp_polaroid, checklist_card, "
+            "locked_reveal_card, round_battle_card, dot_matrix_counter, bidding_bar_break, stamp_polaroid, motion_graphic_studio, "
             "leaderboard_circle, balance_scale, combined_grid_2x2, pixel_mystery_reveal, podium_cutout_bars, comment_bubble_poll, "
             "scoreboard, timeline, trophy_grid, vs_split, stat_bar, photo_cutout).\n\n"
             'Return strict JSON: {"blueprints": [{"source_handle": "@...", "outlier_multiplier": 3.4, '
@@ -352,6 +359,24 @@ def scout_competitor_outliers(force: bool = False, notify: bool = False) -> Dict
                 reangled_ideas = [x for x in raw_bp if isinstance(x, dict)][:4] if isinstance(raw_bp, list) else []
         except Exception:
             pass
+
+    # Code-level Temporal Reality Filter: drop impossible future-match "final/last-over recap" blueprints
+    _cur_yr = datetime.now(timezone.utc).year
+    _clean_bps = []
+    for _bp in reangled_ideas:
+        _blob = f"{_bp.get('original_topic', '')} {_bp.get('two_sec_hinglish_hook', '')}".lower()
+        _future_yr_match = any(f"20{y}" in _blob for y in range((_cur_yr % 100) + 1, (_cur_yr % 100) + 5))
+        _past_recap_claim = any(
+            bad in _blob for bad in (
+                "last-over nail-biter analysis", "last over nail-biter analysis", "final last-over",
+                "final last over", "dhool chata di", "ne hara diya", "match analysis", "post-match",
+            )
+        )
+        if _future_yr_match and _past_recap_claim:
+            continue
+        _clean_bps.append(_bp)
+    if _clean_bps:
+        reangled_ideas = _clean_bps
 
     result = {
         "updated_at": datetime.now(timezone.utc).isoformat(),
