@@ -567,7 +567,10 @@ def _draft_three_scripts(
         "  * EXACT 1-TO-1 CTA PARITY: `on_screen_text`, `poll_cta`, and the spoken question in the final scene MUST use the EXACT same 2 short words (e.g. if headline says 'SPEND YA SAVE?', button MUST say 'COMMENT SPEND YA SAVE', NEVER 'COMMENT 1 / 2'!).\n"
         "  * NEVER PUT ABSTRACT CONCEPTS IN `vs_split` OR `podium_cutout_bars`: `vs_split` is ONLY for 2 real cricketers (NEVER 'DOMESTIC GRIND vs SHORTCUTS'!). For a player/expert quote (like Parthiv Patel), use `stamp_polaroid` or `stat_callout` with that person's real name. On `podium_cutout_bars`, list 3 concrete numbers/milestones, never vague phrases like 'PRESSURE HANDLING'.\n"
         "  * REAL CRICKETER NAMES ONLY IN `player_name_tag` & `player_query`: NEVER put a team, board, or group name ('PUNJAB KINGS', 'PBKS FANS', 'RCB', 'BCCI', 'MANAGEMENT') in `player_name_tag` or `player_query`! Always name a real cricketer featured in the story (e.g., 'Marco Jansen', 'Shreyas Iyer', 'Virat Kohli') so real player photos load instead of generic silhouettes.\n"
-        "  * REAL DATA, NEWS & FACT CUTOUTS (ZERO FAKE RULES!): Whenever a story is stronger with concrete verified stats, scorecards, exact match facts, or real news headlines, include those exact grounded numbers/facts in `stat_badge` & `visual_items` (and NEVER invent fake ICC rule numbers or scramble pre-injury vs post-injury stats!). Use `stamp_text` for newspaper/fact cutout stamps (e.g. 'OFFICIAL RECORD', 'NEWS CLIPPING', 'FACT CHECK').\n"
+        "  * STRICT SINGLE-TOPIC THREAD LOCK (ZERO TOPIC DRIFT!): EVERY single scene (Scenes 1 through final scene) MUST stay on the EXACT same single topic, match, player, or ICC/MCC Law introduced in Scene 1! NEVER hook with Wide Ball (Law 22) and switch to Fielder Movement (Law 41.5) or Dead Ball mid-video. If explaining a rule, verify the exact MCC Law number (Law 21=No Ball, Law 22=Wide Ball, Law 41=Unfair Play/Fielder Movement, Law 42=Player Conduct).\n"
+"  * NO REPETITIVE CHECKLIST CARDS: Do NOT default to `checklist_card` on every Reel — prefer diverse stat/data/news-cutout/match-board visuals (`motion_graphic_studio`, `odometer_stat_tiles`, `scoreboard`, `donut_share_ring`, `cumulative_line_race`, `stumps_ball_shatter`, `photo_polaroid`).\n"
+"  * CLEAN HINGLISH SLANG ONLY: Use crisp cricket Hinglish like `bawaal`, `hungama`, `controversy`, `shock` — NEVER use vulgar or medical words like `bawasir`.\n"
+"  * REAL DATA, NEWS & FACT CUTOUTS (ZERO FAKE RULES!): Whenever a story is stronger with concrete verified stats, scorecards, exact match facts, or real news headlines, include those exact grounded numbers/facts in `stat_badge` & `visual_items` (and NEVER invent fake ICC rule numbers or scramble pre-injury vs post-injury stats!). Use `stamp_text` for newspaper/fact cutout stamps (e.g. 'OFFICIAL RECORD', 'NEWS CLIPPING', 'FACT CHECK').\n"
 "  * STRICT 3-TO-4 SECOND SCENE LENGTH (MAX 11 WORDS/SCENE): Keep EVERY single scene narration to 7-11 sharp Hinglish words (3.0-4.0 seconds spoken, total Reel 24-34s). NEVER write 15-20 word marathon sentences — cut filler words ruthlessly!\n"
 "  * HIGH-ENGAGEMENT ENDING (NO BORING YES/NO!): NEVER ask generic 'Comment YES ya NO' or 'Comment 1 ya 2'. Either ask a real fan-debate / name-drop question (e.g. 'Aapko kya lagta hai — yeh greatest comeback tha, ya aapke dimaag mein koi aur khiladi hai? Naam batao!') OR end cleanly with a sharp mic-drop line (`ending_style: mic_drop_caption`)!\n"
 "  * EXACT CTA ALIGNMENT: The final scene's spoken question MUST match the exact 2 options inside `poll_cta` (never ask 'which player?' if the button says 'COMMENT 7 CRORE YA PASS' — instead ask 'Spend 7 crore now ya save for mega buy? Comment SPEND ya SAVE!').\n"
@@ -712,6 +715,7 @@ def _audit_three_scripts(scripts: List[dict], insights_ctx: str, fact_dossier: s
         "  - Real Storytelling, Depth & Comment-Magnet Conclusion (HEAVILY PENALIZE < 4/10 if scenes use vague hype filler, lack concrete verified stats, force a lazy biased take, OR end with a flat generic question instead of synthesizing the key contrast into a specific scenario that compels viewers to comment!)\n"
         "  - CTA Consistency (HEAVILY PENALIZE if the final poll names a player/person never mentioned in Scenes 1-5!)\n"
         "  - 0-2 Second Curiosity Hook & Natural Hinglish Flow\n"
+        "  - Single-Topic Consistency (CRITICAL: PENALIZE < 3/10 if Scene 1 promises one rule/topic like Wide Ball and Scenes 2-6 switch to a DIFFERENT rule/topic like Fielder Movement, OR uses vulgar typos like `bawasir`!)\n"
         "  - Fast 2-4s Pacing (HEAVILY PENALIZE < 5/10 if script has fewer than 8 scenes or scenes > 12 words! Must have 8-10 fast scenes of 6-11 words each.)\n"
         "  - Visual Variety (at least 2-3 distinct players/visuals, real numeric stats on odometers & shot_arc_parabola, not the same photo repeated)\n"
         f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:9000]}\n\n"
@@ -1051,6 +1055,15 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
             ch_idx = default_ch
     except (TypeError, ValueError):
         ch_idx = default_ch
+    # Hinglish brand-safety sanitizer: fix LLM slang hallucinations (e.g. 'bawasir' -> 'bawaal')
+    _slang_fixes = [
+        (r"\bbawas+ir\b", "bawaal"),
+        (r"\bबवासीर\b", "बवाल"),
+        (r"\banusaasan\b", "anushasan"),
+    ]
+    for _pat, _rep in _slang_fixes:
+        narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
+        ost = re.sub(_pat, _rep, ost, flags=re.IGNORECASE)
     # Hard-ban 'COMMENT 1 YA 2' / '1 for YES ya 2 for NO' at code level using exact local vars
     ost = re.sub(r"COMMENT\s*1\s*(?:YA|OR)\s*2", "APNA NAAM BATAO", ost, flags=re.IGNORECASE)
     narr = re.sub(r"(?:comment\s*)?1\s*(?:for\s*yes\s*)?(?:ya|or)\s*2(?:\s*for\s*no)?", "comment mein naam batao", narr, flags=re.IGNORECASE)
@@ -1066,6 +1079,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     cmp_right = str(raw.get("compare_right", "")).strip().upper()[:24]
     if vis == "vs_split" and (cmp_left in _metric_words or cmp_right in _metric_words):
         vis = "motion_graphic_studio"
+    for _pat, _rep in _slang_fixes:
+        clean_spoken = re.sub(_pat, _rep, clean_spoken, flags=re.IGNORECASE)
     return ReelScene(
         scene_number=int(raw.get("scene_number", idx + 1) or (idx + 1)),
         narration=narr[:315],
@@ -1434,9 +1449,12 @@ def produce_reel_script_package(
 
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
-    poll_cta = str(chosen.get("poll_cta", "") or picked_poll or "NAAM COMMENT KARO!").strip().upper()[:38]
+    _topic_low = str(chosen.get("topic", "") or "").lower()
+    _is_rule_or_fact = any(k in _topic_low for k in ("rule", "law", "mcc", "icc", "wide", "no ball", "penalty", "dead ball", "secret", "fact", "umpire"))
+    _default_cta = "YEH RULE FAIR HAI? BATAO!" if _is_rule_or_fact else "KAUN HAI BEST? BATAO!"
+    poll_cta = str(chosen.get("poll_cta", "") or picked_poll or _default_cta).strip().upper()[:38]
     if any(bad in poll_cta for bad in ("YES YA NO", "1 YA 2", "YES OR NO")):
-        poll_cta = "KAUN HAI BEST? BATAO!"
+        poll_cta = _default_cta
 
     cap_data = _write_reel_caption(chosen, seo_keywords, poll_cta, mode, trends)
     hashtags = [str(h).strip() for h in cap_data.get("hashtags", []) if str(h).strip()][:5]

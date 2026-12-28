@@ -446,7 +446,9 @@ def select_motion_graphic_for_scene(
         elif preset["renderer_family"] in used_fams:
             score -= 3.0
         if preset["id"] in recent_ids:
-            score -= 4.5
+            score -= 7.5
+        if preset["renderer_family"] == "checklist_rank_engine" and recent_ids:
+            score -= 3.5
 
         # Deterministic tie-breaker spread across the 120 catalog
         tie_hash = (sum(ord(c) for c in (preset["id"] + str(scene_dict.get("onScreenText", "")))) + scene_index * 17) % 100
@@ -530,7 +532,7 @@ def assign_motion_graphics_for_reel(
         "timeline", "trophy_grid", "ball_tiles", "jersey_2d",
         "cumulative_line_race", "dual_arc_speedometer", "dot_vs_dot_grid",
         "over_block_grid", "donut_share_ring", "milestone_ladder_strip",
-        "procedural_motion_canvas", "vs_split",
+        "procedural_motion_canvas", "vs_split", "checklist_card", "balance_scale",
     }
 
     for idx, sc in enumerate(remotion_scenes):
