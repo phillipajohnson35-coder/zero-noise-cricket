@@ -336,7 +336,7 @@ def _synth_gemini_native_tts(
         models_to_try = [locked_model[0]] + [m for m in models_to_try if m != locked_model[0]]
 
     attempts = 0
-    max_attempts = 6
+    max_attempts = max(6, len(keys))
     for voice_name in voices_to_try:
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -364,7 +364,7 @@ def _synth_gemini_native_tts(
                 attempts += 1
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
                 try:
-                    r = requests.post(url, json=payload, timeout=(10, 65))
+                    r = requests.post(url, json=payload, timeout=(8, 28))
                     if r.status_code == 404:
                         dead_models.add(model)
                         print(f"[REEL] Gemini TTS model {model} returned HTTP 404 — skipping model", flush=True)
