@@ -52,7 +52,7 @@ BANNED_DOMAINS = (
 
 BANNED_URL_KEYWORDS = (
     ".svg", ".gif", ".ico", "logo", "favicon", "default_og", "placeholder",
-    "cartoon", "illustration", "clipart", "vector", "drawing", "sketch",
+    "cartoon", "illustration", "clipart", "vector", "diagram", "neuron", "myelin", "axon", "nucleus", "anatomy", "biology", "moon", "lunar", "crater", "planet", "galaxy", "microscope", "clipart", "infographic", "flowchart", "map_of", "drawing", "sketch",
     "caricature", "anime", "manga", "fanart", "wallpaper", "chibi", "avatar",
     "meme", "funny", "stock-photo", "product", "monitor", "laptop", "garden",
     "plant", "rosemary", "flower", "recipe", "fashion", "hairstyle", "beauty",
@@ -411,7 +411,7 @@ def _try_download_candidates(
 ) -> Optional[Path]:
     vision_checks = 0
     trusted_fallback: Optional[Tuple[Path, str]] = None
-    _trusted_photo_hosts = ("wikimedia.org", "espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "gettyimages")
+    _trusted_photo_hosts = ("espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "gettyimages")
     for u in urls:
         if exclude_urls is not None and u in exclude_urls:
             continue
