@@ -149,7 +149,7 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
   const surfaceBg = isLight ? "rgba(255, 252, 245, 0.94)" : "rgba(12, 18, 34, 0.92)";
   const innerBg = isLight ? "rgba(241, 234, 218, 0.85)" : "rgba(22, 32, 58, 0.85)";
   const textPrimary = isLight ? "#141926" : "#F8FAFC";
-  const textMuted = isLight ? "#475569" : "#94A3B8";
+  const textMuted = isLight ? "#334155" : "#94A3B8";
   const borderCol = isLight ? "rgba(20, 25, 38, 0.14)" : `${fxColor}55`;
 
   const entranceStyle = computeEntranceStyle(mg.entranceMotion, frame, fps);
@@ -200,11 +200,19 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 y={132}
                 textAnchor="middle"
                 fill={textPrimary}
-                fontSize={44}
+                fontSize={
+                  (mg.primaryMetric || "").length > 10
+                    ? 22
+                    : (mg.primaryMetric || "").length > 7
+                    ? 28
+                    : (mg.primaryMetric || "").length > 5
+                    ? 34
+                    : 44
+                }
                 fontWeight={900}
                 fontFamily="system-ui, sans-serif"
               >
-                {mg.primaryMetric}
+                {(mg.primaryMetric || "").slice(0, 14)}
               </text>
               <text
                 x={135}
@@ -240,6 +248,45 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
 
       case "bar_chart_engine": {
         const bars = points.slice(0, 4);
+        // When there is only 1 metric (e.g. "264 RUNS"), render a punchy 0 -> N animated count-up odometer
+        // instead of a lonely 1-bar chart!
+        if (bars.length <= 1) {
+          const rawDisp = mg.primaryMetric || bars[0]?.display || "0";
+          const mNum = rawDisp.match(/\d+(?:,\d+)*(?:\.\d+)?/);
+          const targetNum = mNum ? parseFloat(mNum[0].replace(/,/g, "")) : 0;
+          const curNum = targetNum > 0 ? Math.round(targetNum * progress) : 0;
+          const animatedDisp =
+            mNum && targetNum > 0
+              ? rawDisp.replace(mNum[0], curNum.toLocaleString("en-IN"))
+              : rawDisp;
+          return (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, width: "100%", padding: "18px 0" }}>
+              {photoUri ? (
+                <div style={{ width: "100%", height: 220, borderRadius: 18, overflow: "hidden", border: `2px solid ${fxColor}66`, marginBottom: 4 }}>
+                  <Img src={photoUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 18%" }} />
+                </div>
+              ) : null}
+              <div
+                style={{
+                  fontSize: 84,
+                  fontWeight: 900,
+                  color: fxColor,
+                  lineHeight: 1,
+                  fontVariantNumeric: "tabular-nums",
+                  textShadow: isLight ? "none" : `0 0 32px ${fxColor}55`,
+                }}
+              >
+                {animatedDisp}
+              </div>
+              <div style={{ width: "78%", height: 14, borderRadius: 999, background: innerBg, overflow: "hidden" }}>
+                <div style={{ width: `${Math.max(8, progress * 100)}%`, height: "100%", borderRadius: 999, background: `linear-gradient(90deg, ${fxColor}, #FFFFFF)` }} />
+              </div>
+              <div style={{ fontSize: 22, fontWeight: 800, color: textPrimary, letterSpacing: 1.8 }}>
+                {(scene.badgeTag || mg.primaryLabel || "RECORD").toUpperCase()}
+              </div>
+            </div>
+          );
+        }
         const isHorizontal =
           mg.layoutVariant.includes("horizontal") ||
           mg.layoutVariant.includes("percentile") ||
@@ -437,32 +484,38 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 </div>
               ) : null}
             </div>
-            <div style={{ display: "flex", gap: 10, justifyContent: "space-between" }}>
-              {[1, 2, 3, 4, 5, 6].map((ball, i) => {
-                const bSp = spring({ frame: Math.max(0, frame - 8 - i * 3), fps, config: { damping: 14 } });
-                return (
-                  <div
-                    key={ball}
-                    style={{
-                      flex: 1,
-                      height: 52,
-                      borderRadius: 12,
-                      background: i >= 4 ? `${fxColor}33` : innerBg,
-                      border: `1.5px solid ${i >= 4 ? fxColor : borderCol}`,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 18,
-                      fontWeight: 900,
-                      color: textPrimary,
-                      transform: `scale(${bSp})`,
-                    }}
-                  >
-                    OV {ball}
-                  </div>
-                );
-              })}
-            </div>
+            {/\bover/i.test(`${scene.onScreenText} ${scene.narration}`) ? (
+              <div style={{ display: "flex", gap: 10, justifyContent: "space-between" }}>
+                {[1, 2, 3, 4, 5, 6].map((ball, i) => {
+                  const bSp = spring({ frame: Math.max(0, frame - 8 - i * 3), fps, config: { damping: 14 } });
+                  return (
+                    <div
+                      key={ball}
+                      style={{
+                        flex: 1,
+                        height: 52,
+                        borderRadius: 12,
+                        background: i >= 4 ? `${fxColor}33` : innerBg,
+                        border: `1.5px solid ${i >= 4 ? fxColor : borderCol}`,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 18,
+                        fontWeight: 900,
+                        color: textPrimary,
+                        transform: `scale(${bSp})`,
+                      }}
+                    >
+                      OV {ball}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div style={{ fontSize: 20, fontWeight: 700, color: textMuted, textAlign: "center" }}>
+                {scene.onScreenText}
+              </div>
+            )}
           </div>
         );
       }
@@ -769,7 +822,7 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                       color: textPrimary,
                     }}
                   >
-                    <span style={{ color: fxColor }}>{p.display}</span>
+                    <span style={{ color: isLight ? "#0F172A" : fxColor }}>{p.display}</span>
                     {p.label && p.label.toUpperCase() !== "METRIC" && !p.display.toUpperCase().includes(p.label.toUpperCase()) ? (
                       <> <span style={{ color: textMuted, fontSize: 16 }}>{p.label}</span></>
                     ) : null}
