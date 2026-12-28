@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-27T21:01:06.218722+00:00",
+  "updated_at": "2026-12-28T00:00:54.245022+00:00",
   "trends": [
     {
-      "trend_name": "The 'Expectation vs Reality' IPL Auction",
-      "category": "cricket",
-      "format_hint": "Reel using split screen with fast cuts and sound effect",
-      "cricket_angle": "Teams bidding 20+ crores for a player who ducks on the first ball vs finding a domestic gem.",
-      "comment_joke_hook": "Bro auctioneer ne toh rula hi diya 💀"
-    },
-    {
-      "trend_name": "Main Delusional Hoon (POV)",
-      "category": "meme",
-      "format_hint": "POV Reel with slow text pop-ups and a trending melancholic Bollywood audio",
-      "cricket_angle": "Me genuinely believing RCB is winning the trophy this year despite zero squad balance.",
-      "comment_joke_hook": "Yeh dukh khatam kahe nahi hota bae 😭"
-    },
-    {
-      "trend_name": "Emotional Damage / 'Ab toh aadat ho gayi hai'",
+      "trend_name": "2026 Rewind & Nostalgia Core",
       "category": "pop_culture",
-      "format_hint": "Static carousel with 3 swipeable panels of pure pain",
-      "cricket_angle": "Indian fans watching middle-order collapse in an ICC tournament knockout match.",
-      "comment_joke_hook": "Personal attack band karo yaar 🤡"
+      "format_hint": "Fast-paced photo carousel or transition reel compiling the biggest viral moments of the year.",
+      "cricket_angle": "Mapping the wildest cricket moments of 2026 alongside internet memes, like unexpected centuries and fan meltdowns.",
+      "comment_joke_hook": "Bro lived through 2026 and chose violence 💀"
     },
     {
-      "trend_name": "The Dramatic Transition Audio",
+      "trend_name": "IPL vs PSL Financial Tug-of-War",
+      "category": "cricket",
+      "format_hint": "POV meme or talking-head breakdown reel comparing budgets, star casts, and priorities.",
+      "cricket_angle": "Using the high-stakes financial debate between IPL and PSL to roast team management and massive overseas contracts.",
+      "comment_joke_hook": "Bro calculating league budgets while sitting in a local tapri ☕"
+    },
+    {
+      "trend_name": "Vaibhav Sooryavanshi Speed Run",
+      "category": "cricket",
+      "format_hint": "Speed-ramped edit highlighting explosive batting records with heavy bass-boosted audio.",
+      "cricket_angle": "Celebrating young prodigies breaking records faster than Wi-Fi downloads in India.",
+      "comment_joke_hook": "Bro reached his fifty before my Zomato order arrived 🏎️"
+    },
+    {
+      "trend_name": "Cut The Foolery Reaction Hook",
       "category": "audio_hook",
-      "format_hint": "Reel starting casual and dropping the beat as a legendary shot appears",
-      "cricket_angle": "Comparing domestic players warming the bench vs their prime international highlights.",
-      "comment_joke_hook": "Background music makes everything 10x more cinematic 🔥"
+      "format_hint": "Reel using a dramatic pause or sudden cut to a hilarious blooper or player reaction.",
+      "cricket_angle": "Applying it to bizarre umpire decisions, dropped catches, or funny fielding lapses.",
+      "comment_joke_hook": "Me watching my fantasy team captain get out on a golden duck 🤡"
     },
     {
-      "trend_name": "Strict Dad / Desi Auntie Reactions",
+      "trend_name": "One Word React / Glove Drop",
       "category": "meme",
-      "format_hint": "Green screen reel acting out a relatable household scenario",
-      "cricket_angle": "Dad walking into the room just when you skipped college to watch a Test match.",
-      "comment_joke_hook": "Chappal aane wali hai background mein 💀"
+      "format_hint": "Short-form meme reel featuring a dramatic single-word caption over shocking match moments.",
+      "cricket_angle": "Reacting to sudden tactical shifts, explosive press conferences, or star players walking off the pitch.",
+      "comment_joke_hook": "Bro thought he cooked with that one-word caption 😭"
     }
   ]
 }
