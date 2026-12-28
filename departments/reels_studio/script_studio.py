@@ -567,7 +567,8 @@ def _draft_three_scripts(
         "  * EXACT 1-TO-1 CTA PARITY: `on_screen_text`, `poll_cta`, and the spoken question in the final scene MUST use the EXACT same 2 short words (e.g. if headline says 'SPEND YA SAVE?', button MUST say 'COMMENT SPEND YA SAVE', NEVER 'COMMENT 1 / 2'!).\n"
         "  * NEVER PUT ABSTRACT CONCEPTS IN `vs_split` OR `podium_cutout_bars`: `vs_split` is ONLY for 2 real cricketers (NEVER 'DOMESTIC GRIND vs SHORTCUTS'!). For a player/expert quote (like Parthiv Patel), use `stamp_polaroid` or `stat_callout` with that person's real name. On `podium_cutout_bars`, list 3 concrete numbers/milestones, never vague phrases like 'PRESSURE HANDLING'.\n"
         "  * REAL CRICKETER NAMES ONLY IN `player_name_tag` & `player_query`: NEVER put a team, board, or group name ('PUNJAB KINGS', 'PBKS FANS', 'RCB', 'BCCI', 'MANAGEMENT') in `player_name_tag` or `player_query`! Always name a real cricketer featured in the story (e.g., 'Marco Jansen', 'Shreyas Iyer', 'Virat Kohli') so real player photos load instead of generic silhouettes.\n"
-        "  * STRICT 3-TO-4 SECOND SCENE LENGTH (MAX 11 WORDS/SCENE): Keep EVERY single scene narration to 7-11 sharp Hinglish words (3.0-4.0 seconds spoken, total Reel 24-34s). NEVER write 15-20 word marathon sentences — cut filler words ruthlessly!\n"
+        "  * REAL DATA, NEWS & FACT CUTOUTS (ZERO FAKE RULES!): Whenever a story is stronger with concrete verified stats, scorecards, exact match facts, or real news headlines, include those exact grounded numbers/facts in `stat_badge` & `visual_items` (and NEVER invent fake ICC rule numbers or scramble pre-injury vs post-injury stats!). Use `stamp_text` for newspaper/fact cutout stamps (e.g. 'OFFICIAL RECORD', 'NEWS CLIPPING', 'FACT CHECK').\n"
+"  * STRICT 3-TO-4 SECOND SCENE LENGTH (MAX 11 WORDS/SCENE): Keep EVERY single scene narration to 7-11 sharp Hinglish words (3.0-4.0 seconds spoken, total Reel 24-34s). NEVER write 15-20 word marathon sentences — cut filler words ruthlessly!\n"
 "  * HIGH-ENGAGEMENT ENDING (NO BORING YES/NO!): NEVER ask generic 'Comment YES ya NO' or 'Comment 1 ya 2'. Either ask a real fan-debate / name-drop question (e.g. 'Aapko kya lagta hai — yeh greatest comeback tha, ya aapke dimaag mein koi aur khiladi hai? Naam batao!') OR end cleanly with a sharp mic-drop line (`ending_style: mic_drop_caption`)!\n"
 "  * EXACT CTA ALIGNMENT: The final scene's spoken question MUST match the exact 2 options inside `poll_cta` (never ask 'which player?' if the button says 'COMMENT 7 CRORE YA PASS' — instead ask 'Spend 7 crore now ya save for mega buy? Comment SPEND ya SAVE!').\n"
         "  * CLEAR MODE IDENTITY: If mode is `live_explainer`, set `cover_eyebrow` to a crisp news tag (`BREAKING NEWS`, `LATEST UPDATE`, `SQUAD ALERT`, `MATCH UPDATE`) and narrate in urgent breaking-news present tense. If mode is `evergreen_history`, set `cover_eyebrow` to an archival storytelling tag (`CRICKET ARCHIVE`, `UNTOLD STORY`, `HISTORY REWIND`, `LEGEND FILES`) and narrate as an unforgettable cricket story.\n"
@@ -1477,7 +1478,7 @@ def produce_reel_script_package(
     if bgm_mood not in {"hype", "suspense", "debate", "triumph"}:
         bgm_mood = "debate"
 
-    raw_scenes = chosen.get("scenes", [])[:8]
+    raw_scenes = chosen.get("scenes", [])[:7]
     scenes = [_safe_scene(s, i, total_scenes=max(4, len(raw_scenes))) for i, s in enumerate(raw_scenes)]
     scenes = _ensure_min_scenes(scenes, str(chosen.get("topic", "Cricket Deep Dive")), poll_cta, seo_keywords)
 
@@ -1523,13 +1524,28 @@ def produce_reel_script_package(
         str(chosen.get('topic', '')), mode, script_archetype, str(chosen.get('theme_accent', '#F5B800')), motion_seed
     )
 
-    # Clean up boring binary YES/NO CTA headlines on the final scene
+    # Clean up boring binary YES/NO CTA headlines AND auto-align poll_cta with actual final narration
+    _valid_endings = {"named_poll", "music_swell_outro", "mic_drop_callback", "prediction_cta", "tribal_follow"}
+    _resolved_ending = (
+        str(chosen.get("ending_style", "named_poll")).strip()
+        if str(chosen.get("ending_style", "")).strip() in _valid_endings
+        else ("music_swell_outro" if script_archetype == "revenge_comeback_arc" else "named_poll")
+    )
     if scenes:
         last_sc = scenes[-1]
-        if any(bad in last_sc.on_screen_text.upper() for bad in ("COMMENT YES", "YES YA NO", "1 YA 2")):
-            last_sc.on_screen_text = poll_cta[:40] if poll_cta else "AAPKA VERDICT?"
-        if any(bad in last_sc.badge_tag.upper() for bad in ("COMMENT POLL", "POLL CTA")):
-            last_sc.badge_tag = "FAN VERDICT"
+        last_narr = (last_sc.narration or "").lower()
+        has_real_question = ("?" in last_narr) or any(
+            q in last_narr for q in ("batao", "comment", "kaun", "kiska", "kisne", "aapke hisaab", "your pick", "kya lagta")
+        )
+        if not has_real_question:
+            # Final scene is a dramatic mic-drop statement — do NOT slap a mismatched poll pill on screen!
+            _resolved_ending = "mic_drop_callback"
+            poll_cta = ""
+        else:
+            if any(bad in last_sc.on_screen_text.upper() for bad in ("COMMENT YES", "YES YA NO", "1 YA 2")):
+                last_sc.on_screen_text = poll_cta[:40] if poll_cta else "AAPKA VERDICT?"
+            if any(bad in last_sc.badge_tag.upper() for bad in ("COMMENT POLL", "POLL CTA")):
+                last_sc.badge_tag = "FAN VERDICT"
 
     return ReelScriptPackage(
         mode=mode,
@@ -1555,11 +1571,7 @@ def produce_reel_script_package(
         seo_keywords=seo_keywords,
         poll_cta=poll_cta,
         series_badge=str(chosen.get("series_badge", "")).strip().upper()[:42],
-        ending_style=(
-            str(chosen.get("ending_style", "named_poll")).strip()
-            if str(chosen.get("ending_style", "")).strip() in {"named_poll", "music_swell_outro", "mic_drop_callback", "prediction_cta", "tribal_follow"}
-            else ("music_swell_outro" if script_archetype == "revenge_comeback_arc" else "named_poll")
-        ),  # type: ignore
+        ending_style=_resolved_ending,  # type: ignore
         script_score=win_score,
         template_blueprint=template_blueprint,
         trend_used=str(chosen.get("trend_used", "")),

@@ -341,7 +341,7 @@ def _synth_gemini_native_tts(
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "responseModalities": ["AUDIO"],
-                "temperature": 0.15,
+                "temperature": 0.05,
                 "speechConfig": {
                     "voiceConfig": {
                         "prebuiltVoiceConfig": {
@@ -726,7 +726,8 @@ def produce_mastered_voiceover(
             scenes[i + 1].visual_type in ("locked_reveal_card", "pixel_mystery_reveal")
             or scenes[i + 1].reveal_locked
         )
-        pad_dur = 0.22 if next_is_reveal else base_pad_sec
+        is_final_scene = (i == len(scenes) - 1)
+        pad_dur = 0.35 if is_final_scene else (0.20 if next_is_reveal else base_pad_sec)
         # Keep EVERY scene at one uniform speed (zero mid-video speed-up) and NEVER chop sentence tails
         try:
             subprocess.run(
@@ -734,7 +735,6 @@ def produce_mastered_voiceover(
                     "ffmpeg", "-y", "-i", str(p),
                     "-af", (
                         "silenceremove=start_periods=1:start_silence=0.03:start_threshold=-46dB"
-                        ":stop_periods=-1:stop_duration=0.16:stop_threshold=-46dB"
                         f",apad=pad_dur={pad_dur:.2f}"
                     ),
                     "-ar", "44100", "-ac", "2", str(nw),

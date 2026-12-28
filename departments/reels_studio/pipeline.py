@@ -138,7 +138,7 @@ def produce_remotion_reel(
             "BCCI", "ICC", "TEAM INDIA", "INDIAN CRICKET", "MANAGEMENT", "AUCTION", "SQUAD",
             "PURSE", "OLD PURSE", "NEW PURSE", "VERDICT", "STATS", "RECORD",
             "SHORTCUTS", "DOMESTIC GRIND", "GRIND", "COMEBACK", "CAPTAIN", "JHARKHAND CAPTAIN",
-            "TEMPERAMENT", "PRESSURE", "VISION", "READINESS", "BIG MATCH",
+            "TEMPERAMENT", "PRESSURE", "VISION", "READINESS", "BIG MATCH", "BYLAW", "MATCH RULES", "RULE", "RULE 16.3", "RESERVE DAY", "TACTICAL DELAY", "CLOCK KILLED", "MATCH VALIDATED", "TEAM INDIA", "TACTICS", "SURGERY PHASE", "FITNESS TRANSFORMATION", "REHAB", "POLL", "VOTE", "DEBATE", "FACT", "NEWS",
         )
         _fallback_players = [
             kw.strip() for kw in (pkg.seo_keywords or [])
@@ -146,20 +146,28 @@ def produce_remotion_reel(
             and not any(bad in kw.upper() for bad in ("IPL", "CRICKET", "CUP", "TROPHY", "KINGS", "INDIANS", "ROYALS", "KNIGHT", "SUPER", "CAPITALS", "TITANS", "GIANTS", "SUNRISERS", "STATS", "AUCTION", "PURSE", "FANS"))
         ]
         raw_q = (scene.player_query or scene.player_name_tag or "").strip()
-        if (not raw_q) or any(raw_q.upper() == bad or raw_q.upper().endswith(" FANS") for bad in _NON_PLAYER_TERMS):
-            query_name = _fallback_players[idx % len(_fallback_players)] if _fallback_players else ""
+        _match_anchor_m = re.search(r"(?:19\d\d|20\d\d)\s+(?:champions\s+trophy|world\s+cup|ipl|asia\s+cup|ashes|bgt|final)[^,:;]*", pkg.topic or "", flags=re.IGNORECASE)
+        _match_anchor = _match_anchor_m.group(0).strip() if _match_anchor_m else ""
+        if (not raw_q) or any(raw_q.upper() == bad or bad in raw_q.upper() or raw_q.upper().endswith(" FANS") for bad in _NON_PLAYER_TERMS):
+            if _match_anchor and idx % 2 == 1:
+                query_name = f"{_match_anchor} cricket match action"
+            elif _fallback_players:
+                query_name = f"{_fallback_players[idx % len(_fallback_players)]} {_match_anchor}".strip()
+            else:
+                query_name = _match_anchor or pkg.topic[:60]
         else:
             query_name = raw_q
         clean_lbl = _clean_player_label(scene.player_name_tag, scene.player_query)
         if query_name and query_name.upper() not in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
             # Vary photo angle/action per scene so the Reel uses distinct images instead of repeating 1 portrait
+            # Prioritize genuine IN-GAME match action photos (bowling/batting/wickets/celebrations) — never studio/press portraits
             angle_hints = [
-                "match action batting bowling",
-                "celebration stadium crowd",
-                "press conference captaincy",
-                "trophy IPL match moment",
-                "fielding dugout focus",
-                "close up cricket action",
+                "in game match action cricket",
+                "bowling batting live match stadium",
+                "wicket celebration india match",
+                "cricket match action shot pitch",
+                "team celebration stadium match",
+                "trophy match moment cricket",
             ]
             # 3-Tier Scouting: preserve detailed iconic moment queries verbatim; split combined 'A & B' only when not a match moment
             _moment_kws = ("runout", "run out", "catch", "final", "semifinal", "sf ", "world cup", "1983", "2007", "2011", "2019", "2022", "2023", "2024", "2025", "2026", "2027", "sixes", "century", "hat-trick")
