@@ -1,40 +1,33 @@
 {
-  "updated_at": "2026-12-28T06:00:54.234216+00:00",
+  "updated_at": "2026-12-28T09:00:51.754259+00:00",
   "trends": [
     {
-      "trend_name": "PSL vs IPL Financial Flex",
-      "category": "cricket",
-      "format_hint": "Side-by-side meme comparison reel or expectation vs reality carousel",
-      "cricket_angle": "Mocking PSL paying big-money gamble salaries without IPL-level financial muscle, comparing it to buying a sports car on a scooter budget.",
-      "comment_joke_hook": "Budget me Lamborghini khareedne ki koshish 💀"
-    },
-    {
-      "trend_name": "Vaibhav Sooryavanshi Speed Run",
-      "category": "cricket",
-      "format_hint": "Fast-paced highlight edit synced with a trending aggressive phonk audio",
-      "cricket_angle": "Highlighting 19-year-old/teen prodigy Vaibhav Sooryavanshi smashing fastest fifties in T20s while others are still finishing school homework.",
-      "comment_joke_hook": "Bhai ki age abhi board exam ki hai aur ye bowler ki uda raha hai 📈"
-    },
-    {
-      "trend_name": "Deepak Chahar IPL Secret Spill",
-      "category": "meme",
-      "format_hint": "POV Reel using a trending 'spilling the tea' or whisper audio format",
-      "cricket_angle": "Reacting to Deepak Chahar letting out IPL auction/team secrets like a typical neighborhood uncle spilling family gossip.",
-      "comment_joke_hook": "Chahar bhai ne auction ka raaz aise khola jaise colony ki aunty ne naya gossip ☕"
-    },
-    {
-      "trend_name": "2026 Viral Rewind Nostalgia",
-      "category": "pop_culture",
-      "format_hint": "Photo dump carousel or 'People who went viral' retrospective reel",
-      "cricket_angle": "Recapping the craziest cricket moments, unexpected comebacks, and viral memes that took over Indian feeds in 2026.",
-      "comment_joke_hook": "2026 aate aate internet ne humein kya kya dikha diya bhai 🤯"
-    },
-    {
-      "trend_name": "#TSRCutTheFoolery Moves",
+      "trend_name": "Cut The Foolery (#TSRCutTheFoolery)",
       "category": "audio_hook",
-      "format_hint": "Transition Reel starting with a smooth dance move or swagger walk into a hilarious cricket blunder",
-      "cricket_angle": "Using the 'Cut the foolery' trend to call out comical fielding drops or hilarious run-out mix-ups in local/international matches.",
-      "comment_joke_hook": "Jab fielder bole 'mai catch pakad lunga' aur fir comedy shuru ho jaye 🤡"
+      "format_hint": "Instagram Reel showing a batter playing an absurd, ugly slog sweep or a bowler appealing for a plumb LBW that the umpire turns down.",
+      "cricket_angle": "Use when a tailender tries a reverse ramp against Jasprit Bumrah or when third-umpire makes a bizarre howler decision.",
+      "comment_joke_hook": "Bro really thought he is Suryakumar Yadav 💀"
+    },
+    {
+      "trend_name": "The '6-7' & Viral Meme Rewind",
+      "category": "meme",
+      "format_hint": "Carousel post breaking down bizarre cricket stats or fielding blunders using 2026 recap meme formats.",
+      "cricket_angle": "Ranking the top 6 comical fielding drops or reviewing RCB's traditional trophy-less season timeline.",
+      "comment_joke_hook": "Still a better love story than RCB's auction strategy 📉"
+    },
+    {
+      "trend_name": "PSL vs IPL Status Quo Digs",
+      "category": "pop_culture",
+      "format_hint": "POV Reel using dramatic movie villain audio reacting to administrative claims and big statements.",
+      "cricket_angle": "Mocking official statements about shaking up global leagues when the actual cricket on field has dramatic collapses.",
+      "comment_joke_hook": "Bro dropped the quote of the year just to get bundled out under 120 😭"
+    },
+    {
+      "trend_name": "'One Word React' Glove Drop",
+      "category": "audio_hook",
+      "format_hint": "Reel focusing on a wicketkeeper pulling off a lightning-fast stumping or an outfielder taking a screamer, freezing on impact.",
+      "cricket_angle": "MS Dhoni or Rishabh Pant stumping speed matched with the 'He took off his gloves' dramatic slow-mo edit.",
+      "comment_joke_hook": "Bro unlocked lightning speed in settings ⚡"
     }
   ]
 }
