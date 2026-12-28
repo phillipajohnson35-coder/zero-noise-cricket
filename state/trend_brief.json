@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-28T18:03:41.429142+00:00",
+  "updated_at": "2026-12-28T21:01:10.283234+00:00",
   "trends": [
     {
-      "trend_name": "Cross‑League Ownership Hype",
+      "trend_name": "IPL Franchise Global Expansion Takeover",
       "category": "cricket",
-      "format_hint": "Fast‑paced reel with split‑screen IPL vs BBL logos, quick cuts of owners, fan reactions; carousel of ‘What if?’ infographics",
-      "cricket_angle": "Tie the buzz around IPL owners eyeing Melbourne Renegades to upcoming franchise synergies, player swaps, and brand cross‑promotion for Indian fans",
-      "comment_joke_hook": "When your IPL boss starts eyeing Aussie sunsets 🌅🏏 #GlobalCricket"
+      "format_hint": "Carousel breaking down IPL owners buying teams like Melbourne Renegades in BBL, with a World Domination map graphic.",
+      "cricket_angle": "IPL owners are buying up global leagues like BBL. Soon every tournament will just be the Indian Premier League in a different timezone.",
+      "comment_joke_hook": "Bro next year IPL auction will happen in Melbourne and London simultaneously 💀"
     },
     {
-      "trend_name": "2026 Meme Quote Remix",
+      "trend_name": "Trent Boult BBL Speed Surge",
+      "category": "cricket",
+      "format_hint": "Side-by-side comparison reel: Trent Boult chilling in his prime vs. him hitting nearly 150kph in BBL for PBKS ahead of IPL 2027.",
+      "cricket_angle": "Trent Boult aging like fine wine and suddenly turning into a express pacer in Australia just to terrorize batters.",
+      "comment_joke_hook": "Bro found the fountain of youth in New Zealand milk and chose violence 😭"
+    },
+    {
+      "trend_name": "RCB Three-Peat Hype & Delusion",
       "category": "meme",
-      "format_hint": "Carousel of viral 2026 celebrity quotes over iconic Indian cricket moments; add text‑to‑speech audio for Reels",
-      "cricket_angle": "Apply the punchy quote to a recent match event (e.g., a six, a wicket) to make the moment meme‑ready and shareable",
-      "comment_joke_hook": "If [celebrity] said this after that six, we'd all be like 🤣 #QuoteCricket"
+      "format_hint": "POV meme format using current viral 2026 'rewind' audio where RCB fans are already crowning themselves champions for the third time.",
+      "cricket_angle": "RCB fans calling themselves overwhelming favorites for a three-peat before a single ball of the auction is even bowled.",
+      "comment_joke_hook": "Bro even astrologers are scared to predict RCB's season at this point 📉"
     },
     {
-      "trend_name": "Political Wedding Drama Meets Cricket",
+      "trend_name": "Turkish Ice-Cream Stall Viral Queue Sufferers",
       "category": "pop_culture",
-      "format_hint": "Short Reel stitching wedding procession clips with stadium crowd waves; use trending wedding hashtags for discoverability",
-      "cricket_angle": "Compare the fan frenzy at a big match to the high‑profile Niranjan Reddy wedding celebrations, highlighting ‘celebration culture’ in cricket",
-      "comment_joke_hook": "When the stadium turns into a wedding procession, you know it's a #ReddyRally! 🎉🏏"
+      "format_hint": "Reel pasting the viral Turkish ice-cream prank video over a caption about fans waiting for Pakistan cricket priorities to fix themselves.",
+      "cricket_angle": "Fans standing in the queue watching Pakistan cricket administration make decisions, wishing someone would air-lift them out of there.",
+      "comment_joke_hook": "Bro the guys waiting in that queue have more stability than Pakistan cricket strategy 💀"
     },
     {
-      "trend_name": "Audio Hook: ‘Cut The Foolery’ Beat",
+      "trend_name": "Parth Jindal's 20 More IPL Matches Demand",
       "category": "audio_hook",
-      "format_hint": "Use the #TSRCutTheFoolery audio for 15‑sec reels of cricket bloopers, missed catches, and funny fan reactions synced to the beat",
-      "cricket_angle": "Showcase light‑hearted on‑field mishaps and fan fails, encouraging users to post their own #CutTheFoolery moments",
-      "comment_joke_hook": "Missed that yorker? Cut the foolery and replay! 🎧😂"
-    },
-    {
-      "trend_name": "Speed Demon Spotlight: Near 150kph Bowling",
-      "category": "cricket",
-      "format_hint": "Carousel of speed‑ometer graphics + Reel of slow‑mo bowling clips with hype captions; include poll for ‘Who’s faster?’",
-      "cricket_angle": "Capitalize on the buzz around Trent Boult’s speed and PBKS’ new fast‑bowler signing to hype the upcoming IPL fast‑bowling race",
-      "comment_joke_hook": "When your bowler’s speed hits 150kph, even the sun needs sunglasses! 😎🏏"
+      "format_hint": "Meme video using a dramatic trending dialogue track reacting to team owners wanting an infinitely long IPL season.",
+      "cricket_angle": "Team owners wanting 20 more IPL matches until cricketers are playing test matches in their sleep year-round.",
+      "comment_joke_hook": "Bro at this point players will retire, get married, and have grandkids all within one single IPL season 😭"
     }
   ]
 }
