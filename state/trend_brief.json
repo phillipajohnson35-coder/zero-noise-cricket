@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-28T00:00:54.245022+00:00",
+  "updated_at": "2026-12-28T03:00:56.404367+00:00",
   "trends": [
     {
-      "trend_name": "2026 Rewind & Nostalgia Core",
-      "category": "pop_culture",
-      "format_hint": "Fast-paced photo carousel or transition reel compiling the biggest viral moments of the year.",
-      "cricket_angle": "Mapping the wildest cricket moments of 2026 alongside internet memes, like unexpected centuries and fan meltdowns.",
-      "comment_joke_hook": "Bro lived through 2026 and chose violence 💀"
-    },
-    {
-      "trend_name": "IPL vs PSL Financial Tug-of-War",
+      "trend_name": "IPL vs PSL Financial Flex",
       "category": "cricket",
-      "format_hint": "POV meme or talking-head breakdown reel comparing budgets, star casts, and priorities.",
-      "cricket_angle": "Using the high-stakes financial debate between IPL and PSL to roast team management and massive overseas contracts.",
-      "comment_joke_hook": "Bro calculating league budgets while sitting in a local tapri ☕"
+      "format_hint": "Side-by-side comparison meme or high-energy breakdown reel",
+      "cricket_angle": "Mocking the comparisons between PSL big-money spending and IPL's organic dominance",
+      "comment_joke_hook": "Bro trying to match IPL budget with pocket money 💀"
     },
     {
-      "trend_name": "Vaibhav Sooryavanshi Speed Run",
+      "trend_name": "Virat's Wildlife/Kabini Escape",
       "category": "cricket",
-      "format_hint": "Speed-ramped edit highlighting explosive batting records with heavy bass-boosted audio.",
-      "cricket_angle": "Celebrating young prodigies breaking records faster than Wi-Fi downloads in India.",
-      "comment_joke_hook": "Bro reached his fifty before my Zomato order arrived 🏎️"
+      "format_hint": "Aesthetic travel/nature reel with unexpected cricket stat twist",
+      "cricket_angle": "When ministers question India's obsession with Kohli, but Kohli is just chilling in the jungle plotting his next century",
+      "comment_joke_hook": "Man left Test captaincy to become a National Geographic host 🐅👑"
     },
     {
-      "trend_name": "Cut The Foolery Reaction Hook",
-      "category": "audio_hook",
-      "format_hint": "Reel using a dramatic pause or sudden cut to a hilarious blooper or player reaction.",
-      "cricket_angle": "Applying it to bizarre umpire decisions, dropped catches, or funny fielding lapses.",
-      "comment_joke_hook": "Me watching my fantasy team captain get out on a golden duck 🤡"
+      "trend_name": "Vaibhav Sooryavanshi Speedrun",
+      "category": "cricket",
+      "format_hint": "Speedrun timer video format or hyper-fast edit",
+      "cricket_angle": "Highlighting teenage phenom Vaibhav Sooryavanshi breaking T20 and IPL-level records like it's a video game",
+      "comment_joke_hook": "Bro is finishing powerplays before his school homework 😭"
     },
     {
-      "trend_name": "One Word React / Glove Drop",
+      "trend_name": "2026 Future Rewind / Nostalgia Core",
       "category": "meme",
-      "format_hint": "Short-form meme reel featuring a dramatic single-word caption over shocking match moments.",
-      "cricket_angle": "Reacting to sudden tactical shifts, explosive press conferences, or star players walking off the pitch.",
-      "comment_joke_hook": "Bro thought he cooked with that one-word caption 😭"
+      "format_hint": "Photo dump carousel with zero-context captions",
+      "cricket_angle": "Looking back at the wild memes and unexpected cricket moments that already defined the year",
+      "comment_joke_hook": "Timeline is moving faster than a Bumrah yorker ngl"
+    },
+    {
+      "trend_name": "Cut The Foolery Audio/Reaction",
+      "category": "audio_hook",
+      "format_hint": "Point-of-view reel calling out absurd cricket takes",
+      "cricket_angle": "Reacting to pundit opinions that make zero logical sense about player performance or team management",
+      "comment_joke_hook": "Bro really thought we wouldn't notice this absolute clownery 🤡"
     }
   ]
 }
