@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-28T12:00:54.409401+00:00",
+  "updated_at": "2026-12-28T18:03:41.429142+00:00",
   "trends": [
     {
-      "trend_name": "RCB Three-Peat Dominance",
+      "trend_name": "Cross‑League Ownership Hype",
       "category": "cricket",
-      "format_hint": "Domination transition reel or high-energy POV carousel",
-      "cricket_angle": "Focus on RCB being overwhelming favorites for a three-peat and how fans are handling the pressure of expectations.",
-      "comment_joke_hook": "Bro RCB fans starting the calculator in March itself 💀"
+      "format_hint": "Fast‑paced reel with split‑screen IPL vs BBL logos, quick cuts of owners, fan reactions; carousel of ‘What if?’ infographics",
+      "cricket_angle": "Tie the buzz around IPL owners eyeing Melbourne Renegades to upcoming franchise synergies, player swaps, and brand cross‑promotion for Indian fans",
+      "comment_joke_hook": "When your IPL boss starts eyeing Aussie sunsets 🌅🏏 #GlobalCricket"
     },
     {
-      "trend_name": "Naveen Polishetty Vibe Check",
-      "category": "pop_culture",
-      "format_hint": "A wholesome or chaotic stadium reaction reel using his viral birthday singing energy",
-      "cricket_angle": "Relating his infectious party energy to cricketers celebrating milestones or team wins in the dressing room.",
-      "comment_joke_hook": "Bro is living every single main character moment effortlessly 😂"
-    },
-    {
-      "trend_name": "Blinkit Delivery Hero Wholesome Moments",
+      "trend_name": "2026 Meme Quote Remix",
       "category": "meme",
-      "format_hint": "Text on screen meme or wholesome carousel appreciating unsung heroes",
-      "cricket_angle": "Comparing the dedication of quick-commerce delivery partners stopping for animals to lower-order batters grinding out gritty partnerships.",
-      "comment_joke_hook": "Bro delivers faster than our top order collapses 😭"
+      "format_hint": "Carousel of viral 2026 celebrity quotes over iconic Indian cricket moments; add text‑to‑speech audio for Reels",
+      "cricket_angle": "Apply the punchy quote to a recent match event (e.g., a six, a wicket) to make the moment meme‑ready and shareable",
+      "comment_joke_hook": "If [celebrity] said this after that six, we'd all be like 🤣 #QuoteCricket"
     },
     {
-      "trend_name": "PSL vs IPL Status Quo Digs",
-      "category": "cricket",
-      "format_hint": "Sarcastic POV reel or 'Things that keep me up at night' meme format",
-      "cricket_angle": "Mocking the off-field administrative banter and high-stakes statements coming from across the border regarding league dominance.",
-      "comment_joke_hook": "Bro woke up and chose pure unadulterated comedy 🍿"
+      "trend_name": "Political Wedding Drama Meets Cricket",
+      "category": "pop_culture",
+      "format_hint": "Short Reel stitching wedding procession clips with stadium crowd waves; use trending wedding hashtags for discoverability",
+      "cricket_angle": "Compare the fan frenzy at a big match to the high‑profile Niranjan Reddy wedding celebrations, highlighting ‘celebration culture’ in cricket",
+      "comment_joke_hook": "When the stadium turns into a wedding procession, you know it's a #ReddyRally! 🎉🏏"
     },
     {
-      "trend_name": "2026 Viral Rewind & K-Pop Crossover",
+      "trend_name": "Audio Hook: ‘Cut The Foolery’ Beat",
       "category": "audio_hook",
-      "format_hint": "Fast-paced aesthetic reel combining viral year-ender moments with cricket highlights",
-      "cricket_angle": "Blending unexpected 2026 internet trends and K-pop global takeover aesthetics with iconic Indian cricket viral moments.",
-      "comment_joke_hook": "Never thought I'd see this crossover in my 2026 bingo card 📈"
+      "format_hint": "Use the #TSRCutTheFoolery audio for 15‑sec reels of cricket bloopers, missed catches, and funny fan reactions synced to the beat",
+      "cricket_angle": "Showcase light‑hearted on‑field mishaps and fan fails, encouraging users to post their own #CutTheFoolery moments",
+      "comment_joke_hook": "Missed that yorker? Cut the foolery and replay! 🎧😂"
+    },
+    {
+      "trend_name": "Speed Demon Spotlight: Near 150kph Bowling",
+      "category": "cricket",
+      "format_hint": "Carousel of speed‑ometer graphics + Reel of slow‑mo bowling clips with hype captions; include poll for ‘Who’s faster?’",
+      "cricket_angle": "Capitalize on the buzz around Trent Boult’s speed and PBKS’ new fast‑bowler signing to hype the upcoming IPL fast‑bowling race",
+      "comment_joke_hook": "When your bowler’s speed hits 150kph, even the sun needs sunglasses! 😎🏏"
     }
   ]
 }
