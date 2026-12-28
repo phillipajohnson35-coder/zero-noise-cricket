@@ -564,6 +564,9 @@ def _draft_three_scripts(
         "  * 3-TIER EXACT SCOUTING QUERIES IN `player_query` & `jersey_context`: (1) For a specific iconic scene/moment (e.g. MS Dhoni 2019 SF runout, Kapil Dev 1983 catch), write that EXACT detailed moment in `player_query`! (2) For a player in a specific jersey, write `<Player> <Team/Format> jersey`! (3) For a plain player shot, write just `<Player Name>`.\n"
         "  * ZERO QUIZ SPOILERS & CLEAN ODOMETERS: On `three_hint_quiz`, NEVER reveal the answer player's name in `on_screen_text` or `seo_keywords` before the final reveal scene! On `odometer_stat_tiles`, `compare_left_val` MUST be a numeric stat (e.g. `50/1` -> `140/10`), NEVER a plain word like `PLAYOFF`!\n"
         "  * ZERO PLACEHOLDER NAMES: NEVER invent fake names like 'FRANCHISE A', 'FRANCHISE B', 'TEAM C', 'OPTION 1', or 'PLAYER X'! Use ONLY real IPL teams/players (e.g., RCB, MI, CSK, PBKS) or skip the podium chart.\n"
+        "  * ZERO UNNAMED MYSTERY REVEALS & HOOK-TO-PROOF LOCK (CRITICAL!): On ANY `countdown_4_to_1`, `locked_reveal_card`, or mystery reveal, #1 MUST reveal a REAL, verified cricketer's name and exact stat/price (e.g., Jasprit Bumrah, Varun Chakravarthy, Rinku Singh, T. Natarajan) — NEVER write `MYSTERY STAR`, `TOP BARGAIN`, `UNKNOWN STAR`, or `ASLI UNDERDOG` as the revealed name or `player_query`! EVERY hook claim MUST be proven by the scenes (if Scene 1 says `Net bowler se 10 crore`, at least one named player in the Reel MUST have a verified ₹10+ Cr IPL deal; NEVER call an already-established international star like 2013 Rohit Sharma an `unknown talent` or `rookie`!).\n"
+        "  * ZERO FRAME-1 SPOILERS ON MYSTERY HOOKS: If Scene 1-2 teases a mystery (`Kaunsa player?`, `Kaun tha?`, `Guess karo`), NEVER print the answer player's name in Scene 1 `player_name_tag`, `on_screen_text`, or `seo_keywords` before the reveal! Conversely, if you show the player in Frame 1, name them directly in Scene 1 narration instead of faking a mystery.\n"
+        "  * FORCED A-VS-B COMMENT CTAs (HIGH COMMENT RATE): Whenever `ending_style` is `named_poll`, ALWAYS pit 2 REAL named players, innings, or options against each other (e.g., `Rohit 177 vs Dhawan 187 — better Test debut? Comment ROHIT ya DHAWAN!` or `Best IPL steal: Bumrah ya Rinku?`) — NEVER ask a vague open-ended question like `asli debut king kaun hai?` without naming the rivals!\n"
         "  * EXACT 1-TO-1 CTA PARITY: `on_screen_text`, `poll_cta`, and the spoken question in the final scene MUST use the EXACT same 2 short words (e.g. if headline says 'SPEND YA SAVE?', button MUST say 'COMMENT SPEND YA SAVE', NEVER 'COMMENT 1 / 2'!).\n"
         "  * NEVER PUT ABSTRACT CONCEPTS IN `vs_split` OR `podium_cutout_bars`: `vs_split` is ONLY for 2 real cricketers (NEVER 'DOMESTIC GRIND vs SHORTCUTS'!). For a player/expert quote (like Parthiv Patel), use `stamp_polaroid` or `stat_callout` with that person's real name. On `podium_cutout_bars`, list 3 concrete numbers/milestones, never vague phrases like 'PRESSURE HANDLING'.\n"
         "  * REAL CRICKETER NAMES ONLY IN `player_name_tag` & `player_query`: NEVER put a team, board, or group name ('PUNJAB KINGS', 'PBKS FANS', 'RCB', 'BCCI', 'MANAGEMENT') in `player_name_tag` or `player_query`! Always name a real cricketer featured in the story (e.g., 'Marco Jansen', 'Shreyas Iyer', 'Virat Kohli') so real player photos load instead of generic silhouettes.\n"
@@ -1545,6 +1548,33 @@ def produce_reel_script_package(
     template_blueprint = _generate_dynamic_template_blueprint(
         str(chosen.get('topic', '')), mode, script_archetype, str(chosen.get('theme_accent', '#F5B800')), motion_seed
     )
+
+    # v2.0 Viral Guard: strip unnamed MYSTERY STAR placeholders & prevent Frame-1 mystery spoilers
+    _PLACEHOLDER_NAMES = {
+        "MYSTERY STAR", "UNKNOWN STAR", "TOP BARGAIN", "ASLI UNDERDOG",
+        "MYSTERY PLAYER", "SECRET PLAYER", "UNKNOWN PLAYER", "MYSTERY",
+    }
+    _real_named_players = [
+        sc.player_name_tag.strip()
+        for sc in scenes
+        if sc.player_name_tag and sc.player_name_tag.strip().upper() not in _PLACEHOLDER_NAMES
+    ]
+    for sc in scenes:
+        if sc.player_name_tag and sc.player_name_tag.strip().upper() in _PLACEHOLDER_NAMES:
+            sc.player_name_tag = _real_named_players[-1] if (_real_named_players and sc == scenes[-1]) else ""
+        if sc.player_query and sc.player_query.strip().upper() in _PLACEHOLDER_NAMES:
+            sc.player_query = _real_named_players[0] if _real_named_players else ""
+    if len(scenes) >= 2:
+        _s1_narr = (scenes[0].narration or "").lower()
+        _s2_narr = (scenes[1].narration or "").lower()
+        _is_mystery_open = any(
+            kw in _s1_narr or kw in _s2_narr
+            for kw in ("kaunsa", "kaun tha", "unknown talent", "mystery star", "guess karo")
+        )
+        if _is_mystery_open and scenes[0].player_name_tag:
+            _ans_name = scenes[0].player_name_tag.strip().lower()
+            scenes[0].player_name_tag = ""
+            seo_keywords = [kw for kw in seo_keywords if _ans_name not in kw.lower()]
 
     # Clean up boring binary YES/NO CTA headlines AND auto-align poll_cta with actual final narration
     _valid_endings = {"named_poll", "music_swell_outro", "mic_drop_callback", "prediction_cta", "tribal_follow"}
