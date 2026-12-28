@@ -1,33 +1,40 @@
 {
-  "updated_at": "2026-12-28T09:00:51.754259+00:00",
+  "updated_at": "2026-12-28T12:00:54.409401+00:00",
   "trends": [
     {
-      "trend_name": "Cut The Foolery (#TSRCutTheFoolery)",
-      "category": "audio_hook",
-      "format_hint": "Instagram Reel showing a batter playing an absurd, ugly slog sweep or a bowler appealing for a plumb LBW that the umpire turns down.",
-      "cricket_angle": "Use when a tailender tries a reverse ramp against Jasprit Bumrah or when third-umpire makes a bizarre howler decision.",
-      "comment_joke_hook": "Bro really thought he is Suryakumar Yadav 💀"
+      "trend_name": "RCB Three-Peat Dominance",
+      "category": "cricket",
+      "format_hint": "Domination transition reel or high-energy POV carousel",
+      "cricket_angle": "Focus on RCB being overwhelming favorites for a three-peat and how fans are handling the pressure of expectations.",
+      "comment_joke_hook": "Bro RCB fans starting the calculator in March itself 💀"
     },
     {
-      "trend_name": "The '6-7' & Viral Meme Rewind",
+      "trend_name": "Naveen Polishetty Vibe Check",
+      "category": "pop_culture",
+      "format_hint": "A wholesome or chaotic stadium reaction reel using his viral birthday singing energy",
+      "cricket_angle": "Relating his infectious party energy to cricketers celebrating milestones or team wins in the dressing room.",
+      "comment_joke_hook": "Bro is living every single main character moment effortlessly 😂"
+    },
+    {
+      "trend_name": "Blinkit Delivery Hero Wholesome Moments",
       "category": "meme",
-      "format_hint": "Carousel post breaking down bizarre cricket stats or fielding blunders using 2026 recap meme formats.",
-      "cricket_angle": "Ranking the top 6 comical fielding drops or reviewing RCB's traditional trophy-less season timeline.",
-      "comment_joke_hook": "Still a better love story than RCB's auction strategy 📉"
+      "format_hint": "Text on screen meme or wholesome carousel appreciating unsung heroes",
+      "cricket_angle": "Comparing the dedication of quick-commerce delivery partners stopping for animals to lower-order batters grinding out gritty partnerships.",
+      "comment_joke_hook": "Bro delivers faster than our top order collapses 😭"
     },
     {
       "trend_name": "PSL vs IPL Status Quo Digs",
-      "category": "pop_culture",
-      "format_hint": "POV Reel using dramatic movie villain audio reacting to administrative claims and big statements.",
-      "cricket_angle": "Mocking official statements about shaking up global leagues when the actual cricket on field has dramatic collapses.",
-      "comment_joke_hook": "Bro dropped the quote of the year just to get bundled out under 120 😭"
+      "category": "cricket",
+      "format_hint": "Sarcastic POV reel or 'Things that keep me up at night' meme format",
+      "cricket_angle": "Mocking the off-field administrative banter and high-stakes statements coming from across the border regarding league dominance.",
+      "comment_joke_hook": "Bro woke up and chose pure unadulterated comedy 🍿"
     },
     {
-      "trend_name": "'One Word React' Glove Drop",
+      "trend_name": "2026 Viral Rewind & K-Pop Crossover",
       "category": "audio_hook",
-      "format_hint": "Reel focusing on a wicketkeeper pulling off a lightning-fast stumping or an outfielder taking a screamer, freezing on impact.",
-      "cricket_angle": "MS Dhoni or Rishabh Pant stumping speed matched with the 'He took off his gloves' dramatic slow-mo edit.",
-      "comment_joke_hook": "Bro unlocked lightning speed in settings ⚡"
+      "format_hint": "Fast-paced aesthetic reel combining viral year-ender moments with cricket highlights",
+      "cricket_angle": "Blending unexpected 2026 internet trends and K-pop global takeover aesthetics with iconic Indian cricket viral moments.",
+      "comment_joke_hook": "Never thought I'd see this crossover in my 2026 bingo card 📈"
     }
   ]
 }
