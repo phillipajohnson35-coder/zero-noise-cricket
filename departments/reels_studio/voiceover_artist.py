@@ -21,6 +21,7 @@ import asyncio
 import base64
 import os
 import re
+import time
 import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -363,7 +364,7 @@ def _synth_gemini_native_tts(
                 attempts += 1
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
                 try:
-                    r = requests.post(url, json=payload, timeout=(10, 42))
+                    r = requests.post(url, json=payload, timeout=(10, 65))
                     if r.status_code == 404:
                         dead_models.add(model)
                         print(f"[REEL] Gemini TTS model {model} returned HTTP 404 — skipping model", flush=True)
@@ -679,7 +680,7 @@ def produce_mastered_voiceover(
                     mood=bgm_mood,
                     voice_pacing=voice_pacing,
                     script_archetype=script_archetype,
-                    key_offset=0,
+                    key_offset=idx,
                     locked_model=locked_model,
                     tts_state=tts_state,
                     forced_voice=voice_label,
@@ -704,6 +705,8 @@ def produce_mastered_voiceover(
                 mp3_path.unlink(missing_ok=True)
                 break
             attempt_mp3s.append(mp3_path)
+            if provider == "gemini" and idx < len(scenes) - 1:
+                time.sleep(2.2)
 
         if all_ok and len(attempt_mp3s) == len(scenes):
             scene_mp3s = attempt_mp3s
