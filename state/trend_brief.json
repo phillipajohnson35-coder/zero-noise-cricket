@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-29T15:00:54.169026+00:00",
+  "updated_at": "2026-12-29T18:01:01.255641+00:00",
   "trends": [
     {
       "trend_name": "Vaibhav Sooryavanshi IPL Salary Debate",
       "category": "cricket",
-      "format_hint": "Carousel breaking down teen prodigy earnings vs. seasoned domestic players, with Harsha Bhogle's quote template.",
-      "cricket_angle": "Relating young sensation Vaibhav Sooryavanshi's massive 1.10 crore IPL pay check to what engineers/students make at his age.",
-      "comment_joke_hook": "Bro is making more at 14 than my entire joint family's 5-year savings 💀"
-    },
-    {
-      "trend_name": "Year Ender 2026 Viral Meme Punchlines",
-      "category": "meme",
-      "format_hint": "Reel using audio mashups of 2026 viral movie/celebrity dialogues ('Sonam, it's done, bro', 'Jaldi the late') applied to cricket scenarios.",
-      "cricket_angle": "Mapping viral 2026 quotes to cricket moments like a batsman getting out on 99 or a tactical review gone wrong.",
-      "comment_joke_hook": "RCB management every auction: 'Sonam, it's done, bro' (Spoiler: It was not done)"
+      "format_hint": "Carousel breaking down teenage prodigies vs veteran salaries with a humorous comparison chart",
+      "cricket_angle": "Relating Vaibhav Sooryavanshi's massive Rs 1.10 crore IPL price tag and Harsha Bhogle's fairness debate to school/college life financial struggles",
+      "comment_joke_hook": "Bhai 14 ki umar mein 1.10 crore? Hum 14 ki umar mein mummy se 10 rupye ke liye negotiation karte the."
     },
     {
       "trend_name": "IPL Franchise Buying Melbourne Renegades",
       "category": "cricket",
-      "format_hint": "Quick news-break Reel discussing IPL expansion into the Big Bash League, with a POV meme on global cricket takeover.",
-      "cricket_angle": "IPL owners expanding globally and buying BBL teams like Melbourne Renegades — Indian cricket economy conquering the world.",
-      "comment_joke_hook": "Next thing you know, Ambani will buy the moon and rename it Reliance Renegades"
+      "format_hint": "Meme reel using a boardroom/boss template representing IPL owners expanding globally",
+      "cricket_angle": "IPL team owners expanding their empires to buy Big Bash League teams like Melbourne Renegades, turning cricket into a global franchise monopoly",
+      "comment_joke_hook": "IPL owners on their way to buy the entire universe's cricket leagues."
     },
     {
-      "trend_name": "Google Maps Timeline Trend",
-      "category": "pop_culture",
-      "format_hint": "Instagram Reel showing a stylized map layout of a fan's chaotic travel journey just to watch an RCB or CSK away match.",
-      "cricket_angle": "Mapping out the insane distances Indian cricket fans travel just to see their idol hit a single boundary.",
-      "comment_joke_hook": "My Google Maps timeline is literally just Airport -> Stadium -> Hospital (after heart attack due to middle-order collapse)"
-    },
-    {
-      "trend_name": "Varanasi Cricket Stadium Inauguration Hype",
+      "trend_name": "Varanasi Cricket Stadium Inauguration",
       "category": "cricket",
-      "format_hint": "Aesthetic architectural showcase Reel mixed with fan excitement for the new international stadium.",
-      "cricket_angle": "PM Modi inaugurating the new Varanasi stadium and what it means for upcoming international fixtures and local fans.",
-      "comment_joke_hook": "New stadium unlocked! Can't wait for rain to wash out the match here too 🌧️"
+      "format_hint": "POV Reel showing a fan booking tickets or imagining matches at the new venue",
+      "cricket_angle": "PM Modi inaugurating the swanky new Varanasi cricket stadium, sparking excitement for international cricket matches in UP",
+      "comment_joke_hook": "Varanasi stadium ready hai, bas ab Rohit-Virat ke sixes ka intezaar hai."
+    },
+    {
+      "trend_name": "Viral 2026 Meme Punchlines ('Sonam, it's done, bro' / 'Jaldi the late')",
+      "category": "meme",
+      "format_hint": "Text-on-screen Reel matching 2026 catchphrases with hilarious cricket fielding bloopers or slow over-rates",
+      "cricket_angle": "Applying viral 2026 celebrity meme punchlines and Ravi Kishan-style dialogue delivery to comical on-field cricket moments",
+      "comment_joke_hook": "Pakistan fielding coach to his team before every match: 'Jaldi the late'."
+    },
+    {
+      "trend_name": "Simone Ashley Singing 'Jeena Jeena'",
+      "category": "audio_hook",
+      "format_hint": "Esthetic transition Reel using Bridgerton star Simone Ashley's viral cover of 'Jeena Jeena' as background audio",
+      "cricket_angle": "Using the emotional, trending acoustic audio for a nostalgic tribute video dedicated to legendary cricket retirements or classic match-winning partnerships",
+      "comment_joke_hook": "Me listening to this audio while crying over RCB's trophy drought."
     }
   ]
 }
