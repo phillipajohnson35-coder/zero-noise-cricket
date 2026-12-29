@@ -62,6 +62,14 @@ CRICKET_PHONETIC_MAP = {
     r"\bKKR\b": "के के आर",
     r"\bLSG\b": "एल एस जी",
     r"\bPSL\b": "पी एस एल",
+    r"\bBazball\b": "बैज़बॉल",
+    r"\bAshes\b": "ऐशेज़",
+    r"\bHeadingley\b": "हेडिंग्ले",
+    r"\bLord'?s\b": "लॉर्ड्स",
+    r"\bGabba\b": "गाबा",
+    r"\bYorker\b": "यॉर्कर",
+    r"\bClutch\b": "क्लच",
+    r"\bAura\b": "ऑरा",
 }
 
 GEMINI_TTS_MODELS = [
@@ -247,6 +255,16 @@ def _fix_xtts_hindi_pronunciation(text: str) -> str:
 def prepare_tts_text(scene: ReelScene) -> str:
     """Prefers natural Devanagari/Hinglish `spoken_tts` when present so pronunciation is crisp."""
     raw = (scene.spoken_tts or scene.narration or "").strip()
+    raw = re.sub(r"\bउत्तर\s*[:\-–]?", "सही जवाब है ", raw)
+    raw = (
+        raw.replace("कप्तानी", "कैप्टेंसी")
+        .replace("पुनरागमन", "कमबैक")
+        .replace("दुर्घटना", "एक्सीडेंट")
+        .replace("बाज़बॉल", "बैज़बॉल")
+        .replace("बाजबॉल", "बैज़बॉल")
+        .replace("बाज बॉल", "बैज़बॉल")
+        .replace("बाज़ बॉल", "बैज़बॉल")
+    )
     txt = re.sub(r"\[[^\]]+\]", "", raw)
     txt = re.sub(r"[🔥⚡🏏🤯👇🚀💥🎯🔒]", "", txt)
     for pat, repl in CRICKET_PHONETIC_MAP.items():
@@ -288,12 +306,15 @@ def _synth_gemini_native_tts(
     pacing_cue = str(profile["style_cue"])
 
     archetype_hint = {
-        "deadpan_sarcasm": "Use subtle dry irony and deliberate pause before the punchline.",
-        "four_vs_one_mystery": "Build mystery like a viral cricket trivia countdown before the big reveal.",
-        "stat_ladder_reveal": "Deliver each stat clue cleanly like a tight ladder leading to one unforgettable name.",
-        "over_by_over_story": "Narrate like live tension unfolding ball-by-ball with vivid storytelling energy.",
-        "strawman_flip": "State the popular myth calmly, then flip it with crisp authority on the real numbers.",
-    }.get(script_archetype, "Deliver crisp, punchy Hinglish cricket storytelling with natural human emphasis.")
+        "deadpan_sarcasm": "Use sharp dry comedy, playful sarcasm, and a crisp comedic beat before the punchline.",
+        "reverse_psych_praise": "Start with mock-serious playful disbelief, then flip into impressed, energetic punchy praise.",
+        "four_vs_one_mystery": "Build thriller-level suspense like a viral cricket mystery before dropping the big reveal.",
+        "three_hint_quiz": "Sound like an exciting, charismatic quiz host building real suspense on each clue.",
+        "stat_ladder_reveal": "Deliver each stat clue with rising tension like a thriller countdown leading to one unforgettable name.",
+        "over_by_over_story": "Narrate like a nail-biting live thriller unfolding ball-by-ball with rising drama and goosebumps.",
+        "revenge_comeback_arc": "Start tense and cinematic during the setback, then swell with goosebumps pride on the comeback payoff.",
+        "strawman_flip": "State the popular myth with playful skepticism, then flip it dramatically with crisp authority.",
+    }.get(script_archetype, "Deliver dramatic, expressive Hinglish cricket storytelling with real suspense, punchy emphasis, and zero robotic flatness.")
 
     mood_cue = {
         "hype": "high-energy, punchy",

@@ -146,6 +146,8 @@ def produce_remotion_reel(
             and not any(bad in kw.upper() for bad in ("IPL", "CRICKET", "CUP", "TROPHY", "KINGS", "INDIANS", "ROYALS", "KNIGHT", "SUPER", "CAPITALS", "TITANS", "GIANTS", "SUNRISERS", "STATS", "AUCTION", "PURSE", "FANS"))
         ]
         raw_q = (scene.player_query or scene.player_name_tag or "").strip()
+        if any(m in raw_q.upper() for m in ("MYSTERY", "UNKNOWN", "???", "GUESS")) and scene.player_name_tag and not any(m in scene.player_name_tag.upper() for m in ("MYSTERY", "UNKNOWN", "???", "GUESS")):
+            raw_q = f"{scene.player_name_tag.strip()} cricket match action"
         _match_anchor_m = re.search(r"(?:19\d\d|20\d\d)\s+(?:champions\s+trophy|world\s+cup|ipl|asia\s+cup|ashes|bgt|final)[^,:;]*", pkg.topic or "", flags=re.IGNORECASE)
         _match_anchor = _match_anchor_m.group(0).strip() if _match_anchor_m else ""
         if (not raw_q) or any(raw_q.upper() == bad or bad in raw_q.upper() or raw_q.upper().endswith(" FANS") for bad in _NON_PLAYER_TERMS):

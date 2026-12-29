@@ -88,7 +88,7 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
             )
             if r.status_code == 200:
                 root = ET.fromstring(r.text)
-                for it in root.findall(".//item")[:4]:
+                for it in root.findall(".//item")[:6]:
                     t = (it.findtext("title") or "").strip()
                     if t:
                         items.append(f"[Viral Cricket Buzz] {t[:130]}")
@@ -416,13 +416,14 @@ def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) ->
     targeted_queries: List[str] = []
     if first_line:
         targeted_queries.append(f"{first_line[:75]} {cricket_sites_filter}")
-        targeted_queries.append(f"{first_line[:75]} stats records upcoming matches")
+        targeted_queries.append(f"{first_line[:75]} stats records scorecard venue")
+        targeted_queries.append(f"{first_line[:75]} news headline viral controversy reaction")
     for kw in (seo_keywords or [])[:2]:
         clean = kw.strip()
         if clean and clean.lower() not in ("indian cricket", "cricket analysis", "cricket reels", "t20 cricket", "odi", "test cricket"):
             targeted_queries.append(f"{clean} stats records schedule {cricket_sites_filter}")
 
-    for q in targeted_queries[:4]:
+    for q in targeted_queries[:5]:
         try:
             q_enc = urllib.parse.quote(q)
             r = requests.get(
@@ -438,7 +439,7 @@ def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) ->
                     src = (it.findtext("source") or "").strip()
                     desc_raw = (it.findtext("description") or "").strip()
                     desc = re.sub(r"<[^>]+>", " ", desc_raw)
-                    desc = re.sub(r"\s+", " ", desc).strip()[:180]
+                    desc = re.sub(r"\s+", " ", desc).strip()[:280]
                     if t and t.lower() not in seen_titles:
                         seen_titles.add(t.lower())
                         tag = f"{src} | {pub}" if src else pub
@@ -459,7 +460,7 @@ def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) ->
                 for it in root.findall(".//item")[:10]:
                     t = (it.findtext("title") or "").strip()
                     desc = re.sub(r"<[^>]+>", " ", (it.findtext("description") or "").strip())
-                    desc = re.sub(r"\s+", " ", desc).strip()[:160]
+                    desc = re.sub(r"\s+", " ", desc).strip()[:240]
                     combined = f"{t} {desc}".lower()
                     if t and t.lower() not in seen_titles and (not kw_lowers or any(k in combined for k in kw_lowers)):
                         seen_titles.add(t.lower())
@@ -563,7 +564,7 @@ def _draft_three_scripts(
         "  * VIRAL CLOSER & ZERO AWKWARD SPOKEN LABELS: NEVER put literal `COMMENT:` or `POLL:` prefixes inside `narration` or `spoken_tts`, and NEVER write nonsense polls like `NET BOWLER YA STAR`! End with either (a) a real named rival A-vs-B debate (`Bumrah vs Malinga — asli yorker king kaun?`), (b) a sharp poetic identity closer (`Mr. IPL wasn't a name, it was a job description`), or (c) a specific fan-memory prompt (`Raina ka favourite IPL moment kaunsa hai?`).\n"
         "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
-        "  * DYNAMIC SCRIPT-DRIVEN SCENE COUNT (5 TO 12 SCENES — FIT THE STORY, NEVER FIXED!): Choose whatever number of scenes (between 5 and 12) fits the story best — e.g., 5-6 scenes for a sharp stat twist/quiz, 7-8 scenes for a rivalry/rule/comeback story, or 9-12 scenes for a rich #4-to-#1 countdown or over-by-over breakdown. Keep EVERY scene's `narration` to 6-11 crisp Hinglish words (~2.2-3.8s spoken) so cuts stay fast without padding filler or cramping the payoff!\n"
+        "  * DYNAMIC SCRIPT-DRIVEN SCENE COUNT (5 TO 12 SCENES — FIT THE STORY, NEVER FIXED!): Choose whatever number of scenes (between 5 and 12) fits the story best — e.g., 5-6 scenes for a sharp stat twist/quiz, 7-8 scenes for a rivalry/rule/comeback story, or 9-12 scenes for a rich #4-to-#1 countdown or over-by-over breakdown. Give EVERY scene 14-24 vivid, detail-packed Hinglish words (95-185 words total, ~35-65s) so every beat has real substance without filler!\n"
         "  * IMAGES + CLIPS PAIRED WITH MOTION GRAPHICS (NOT MOTION-ONLY!): At least 50% of scenes MUST use photo/clip-forward visual types (`editorial_letterbox`, `photo_frame`, `stamp_polaroid`, `photo_cutout`, `vs_split`) alternating with motion graphics (`odometer_stat_tiles`, `procedural_motion_canvas`, `scoreboard`, `round_battle_card`, `silhouette_clue_constellation`, `bidding_bar_break`) so real visuals and animations flow together seamlessly!\n"
         "  * 3-TIER EXACT SCOUTING QUERIES IN `player_query` & `jersey_context`: (1) For a specific iconic scene/moment (e.g. MS Dhoni 2019 SF runout, Kapil Dev 1983 catch), write that EXACT detailed moment in `player_query`! (2) For a player in a specific jersey, write `<Player> <Team/Format> jersey`! (3) For a plain player shot, write just `<Player Name>`.\n"
         "  * ZERO QUIZ SPOILERS & CLEAN ODOMETERS: On `three_hint_quiz`, NEVER reveal the answer player's name in `on_screen_text` or `seo_keywords` before the final reveal scene! On `odometer_stat_tiles`, `compare_left_val` MUST be a numeric stat (e.g. `50/1` -> `140/10`), NEVER a plain word like `PLAYOFF`!\n"
@@ -581,7 +582,7 @@ def _draft_three_scripts(
 "  * CLEAN HINGLISH SLANG ONLY: Use crisp cricket Hinglish like `bawaal`, `hungama`, `controversy`, `shock` — NEVER use vulgar or medical words like `bawasir`.\n"
 "  * RICH SCORES, BOUNDARY SPLITS & NEWS HEADLINE CUTOUTS: Whenever grounded in the topic dossier, include EXACT match scores (e.g. 'IND 404/5', '264 (173 balls, 33x4, 9x6)', '209 (158 balls, 12x4, 16x6)'), venue, year, and opponent. When a breaking/historic moment suits a newspaper or website clipping, set `stamp_text` to a crisp source label like 'ESPNCRICINFO HEADLINE', 'CRICBUZZ REPORT', or 'OFFICIAL SCORECARD' and populate `visual_items` with 2-3 punchy verified headline facts!\n"
 "  * REAL DATA, NEWS & FACT CUTOUTS (ZERO FAKE RULES!): Whenever a story is stronger with concrete verified stats, scorecards, exact match facts, or real news headlines, include those exact grounded numbers/facts in `stat_badge` & `visual_items` (and NEVER invent fake ICC rule numbers or scramble pre-injury vs post-injury stats!). Use `stamp_text` for newspaper/fact cutout stamps (e.g. 'OFFICIAL RECORD', 'NEWS CLIPPING', 'FACT CHECK').\n"
-"  * STRICT 3-TO-4 SECOND SCENE LENGTH (MAX 11 WORDS/SCENE): Keep EVERY single scene narration to 7-11 sharp Hinglish words (3.0-4.0 seconds spoken, total Reel 24-34s). NEVER write 15-20 word marathon sentences — cut filler words ruthlessly!\n"
+"  * DETAILED NEWS, HEADLINES, DATA & STATS DENSITY (BOTH LIVE & EVERGREEN ERA-TRENDING NEWS!): Pack every Reel with rich, verified cricket detail from the Fact Dossier — cite real dated news headlines & sources naturally (`ESPNcricinfo ki report ke mutabiq...`, `ICC ke official stats dekho...`), full scorecards (runs, balls, 4s/6s, strike rate, bowling figures like `3/35`, overs, venue, date/year, opponent, win margin), and concrete turning points. CRUCIAL FOR EVERGREEN TOPICS TOO: Whenever covering a historic/evergreen match, comeback, or controversy, ALWAYS weave in the massive news headlines, newspaper front pages, pundit reactions, or viral controversies that trended EXTREMELY at THAT exact time (e.g., what Australian/British/Indian media & fans were screaming right after that match or incident — plus any current viral tie-in if it is trending again today!). Use optional news-headline cutout cards (`stamp_text` like `ESPNCRICINFO HEADLINE` / `2019 NEWS ARCHIVE` / `VIRAL THEN` / `OFFICIAL SCORECARD`) whenever they genuinely elevate the Reel!\n"
 "  * HIGH-ENGAGEMENT ENDING (NO BORING YES/NO!): NEVER ask generic 'Comment YES ya NO' or 'Comment 1 ya 2'. Either ask a real fan-debate / name-drop question (e.g. 'Aapko kya lagta hai — yeh greatest comeback tha, ya aapke dimaag mein koi aur khiladi hai? Naam batao!') OR end cleanly with a sharp mic-drop line (`ending_style: mic_drop_caption`)!\n"
 "  * EXACT CTA ALIGNMENT: The final scene's spoken question MUST match the exact 2 options inside `poll_cta` (never ask 'which player?' if the button says 'COMMENT 7 CRORE YA PASS' — instead ask 'Spend 7 crore now ya save for mega buy? Comment SPEND ya SAVE!').\n"
         "  * CLEAR MODE IDENTITY: If mode is `live_explainer`, set `cover_eyebrow` to a crisp news tag (`BREAKING NEWS`, `LATEST UPDATE`, `SQUAD ALERT`, `MATCH UPDATE`) and narrate in urgent breaking-news present tense. If mode is `evergreen_history`, set `cover_eyebrow` to an archival storytelling tag (`CRICKET ARCHIVE`, `UNTOLD STORY`, `HISTORY REWIND`, `LEGEND FILES`) and narrate as an unforgettable cricket story.\n"
@@ -604,6 +605,10 @@ def _draft_three_scripts(
         "  * Use natural Indian Gen-Z Hinglish wording & cricket slang in roughly 50-60% of scenes/lines wherever it genuinely fits the vibe (if a serious or emotional moment doesn't fit slang, keep it clean and natural—never force it).\n"
         "  * Mix sharp Desi street Hinglish ('Toh bhai', 'scene set hai', 'akela', 'hatthe le lena', 'lapetna', 'thoka hai', 'shatir', 'kifayati', 'khaatma', 'badla poora', 'bhai alag hi level') with clean Gen-Z cricket slang ('aura', 'cooked', 'cold', 'clutch', 'no cap', 'peak', 'lowkey', 'rent-free', 'main character energy', 'unreal', 'crazy scenes'). STRICTLY ZERO abusive words or direct gaalis.\n"
         "  * In `spoken_tts`, place '...' right before a big stat reveal or twist so the voiceover pauses naturally for suspense!\n"
+        "ENTERTAINMENT & EMOTIONAL HOOK ENGINE (DRAMA, THRILLER, SUSPENSE, REVERSE HUMOR & COMEDY — APPLY ONLY WHERE IT SUITS!):\n"
+        "  * Choose ONLY the entertainment tone that genuinely fits this specific story (NEVER force comedy or jokes onto serious injuries, tragedies, or emotional tributes!): (1) THRILLER/SUSPENSE for tight finishes, finals, mysteries & quizzes (paint sensory stadium tension, pin-drop silence, last-over stakes, micro-cliffhangers like 'Par agle hi over mein jo hua...'), (2) REVERSE HUMOR / PLAYFUL COMEDY only when it fits wild records, critics-proved-wrong, or cheeky banter (mock-accusation opens like 'Yeh banda literally cheat code laga ke khel raha tha...', deadpan irony — zero gaalis!), or (3) GOOSEBUMPS CINEMATIC DRAMA for comebacks, underdogs, and iconic rivalries (locker-room doubt, rival sledging, unlikely teammate hero).\n"
+        "  * Plant 1-2 micro-cliffhangers between middle scenes so viewers CANNOT scroll away before the twist/payoff!\n"
+        "  * In `spoken_tts`, spell `Bazball` as `बैज़बॉल` (NEVER `बाज़बॉल`), `Ashes` as `ऐशेज़`, and `Headingley` as `हेडिंग्ले` so pronunciation is 100% authentic!\n"
         "Write 3 DISTINCT, ULTRA-ENGAGING **HINGLISH** Instagram Reel scripts using 3 DIFFERENT visual themes (do NOT default everything to scrapbook_board!):\n"
         "  1) Scrapbook Mystery / Shock Breakdown (best for squad shocks, untold stories, fan-war twists -> visual_template='scrapbook_board', cover_template='scrapbook_polaroid')\n"
         "  2) Broadcast Data-Viz / VS Round-by-Round Proof (best for comparisons, rankings, IPL stats -> visual_template='broadcast_dataviz', cover_template='dramatic_cutout' or 'broadcast_gold')\n"
@@ -614,6 +619,12 @@ def _draft_three_scripts(
         "    * `narration`: Clean Roman Hinglish (used for on-screen word-by-word captions, zero emojis, zero stage directions).\n"
         "    * `spoken_tts`: The EXACT same sentence written in natural Devanagari Hindi + crisp English cricket terms (e.g., '2011 वर्ल्ड कप फाइनल में एक नहीं, दो बार टॉस हुआ था! और असली वजह सुनके आप चौंक जाओगे।') so hi-IN-MadhurNeural pronounces it with 100% authentic Indian creator energy!\n"
         "- 0-2 SECOND HOOK: Scene 1 MUST start mid-action with a shocking question, controversy, or big number. NEVER say 'Hello dosto' or 'Aaj hum baat karenge'.\n"
+        "- MANDATORY SPOKEN DEPTH & COMPLETENESS (ZERO TELEGRAPHIC 5-WORD SCENES!):\n"
+        "  * Every scene MUST be a complete, vivid spoken storytelling beat of 14-26 words (total Reel narration: 95-185 words, ~35-65 seconds).\n"
+        "  * STRICTLY BAN lazy 3-7 word bullet fragments like 'Sirf 3 hints!', 'Dusra clue: Headingley 2019 match-winning knock!', or 'Teesra clue: Bazball captaincy!'. Always speak full natural sentences with venue, opponent, year, exact runs/balls/wickets, and match stakes!\n"
+        "  * SUPERLATIVE FACT-CHECK RULE: NEVER claim 'fastest / sabse tez / only / pehla' unless 100% certain it is the #1 all-time record (e.g., Nathan Astle holds the fastest Test 200 in 153 balls; Ben Stokes's 258 in 163 balls is 2nd-fastest!). If unsure of #1 rank, state the exact balls/runs cleanly instead of guessing 'fastest'.\n"
+        "  * NATURAL HINGLISH ONLY (ZERO SHUDDH HINDI): Say 'sahi jawab hai' / 'answer hai' (NEVER 'उत्तर:'), say 'captaincy' (NEVER 'कप्तानी'), say 'comeback' (NEVER 'पुनरागमन'), and keep `spoken_tts` 100% conversational Indian cricket creator Hinglish!\n"
+        "  * QUIZ REVEAL & CTA LOGIC: On `three_hint_quiz`, NEVER reveal the player on a buildup/question scene while still asking 'Kaun hai yeh?', and NEVER say 'Naam comment karo' AFTER already giving the answer! Instead, reveal the player ONLY on the Reveal scene (with a 1-sentence legacy punchline + real player `player_query` so their real photo appears), and close the final CTA by asking: 'Aapne kaunse hint pe pehchaan liya — Hint 1, Hint 2 ya Hint 3? Comment mein batao!'\n"
         "- COVER COPY: `cover_headline` must be 3-6 PUNCHY words (e.g., 'NO GILL, RAHUL?!' or 'BAN SE ₹6 CRORE' or 'KYUN JALTE HAIN?!'), `cover_highlight` is the 1-3 word shock phrase to highlight in yellow/red, `cover_stamp` is a 1-2 word badge (e.g., 'CAPTAIN', 'BANNED', 'OUT', 'SHOCKING'), `cover_stat_pill` is a short stat pill (e.g., 'GILL 172* • KOHLI 107*' or 'LAST 24 HOURS').\n"
         "- PER-SCENE VISUAL FIELDS:\n"
         "    * `visual_type`: ROTATE across rich faceless motion graphics every scene (NEVER repeat the same visual_type back-to-back, and NEVER rely only on `stat_bar`!). Choose from:\n"
@@ -727,7 +738,7 @@ def _audit_three_scripts(scripts: List[dict], insights_ctx: str, fact_dossier: s
         "  - 0-2 Second Curiosity Hook & Natural Hinglish Flow\n"
         "  - Single-Topic Consistency (CRITICAL: PENALIZE < 3/10 if Scene 1 promises one rule/topic like Wide Ball and Scenes 2-6 switch to a DIFFERENT rule/topic like Fielder Movement, OR uses vulgar typos like `bawasir`!)\n"
         "  - Named Protagonist & Concrete Details (CRITICAL: PENALIZE < 3/10 if a non-quiz script never names a real cricketer, says 'is khiladi' generically, or omits exact real scores/prices/teams!)\n"
-        "  - Dynamic Script-Driven Pacing (5 to 12 punchy scenes of 6-11 words each matching whatever length fits the story best — penalize filler padding or rushed/incomplete stories, NEVER force a fixed scene count!)\n"
+        "  - Dynamic Script-Driven Pacing & Spoken Depth (5 to 12 scenes of 14-26 vivid spoken words each, 95-185 words total — HEAVILY PENALIZE < 4/10 for telegraphic 3-7 word bullet scenes, rushed < 25s scripts, or boring Wikipedia-style tone lacking drama, suspense, or humor!)\n"
         "  - Visual Variety (at least 2-3 distinct players/visuals, real numeric stats on odometers & shot_arc_parabola, not the same photo repeated)\n"
         f"SCRIPTS:\n{json.dumps(scripts, indent=2)[:9000]}\n\n"
         'Return strict JSON: {"winner_index": 0, "scores": [8.6, 9.3, 8.1], "rationale": "..."}'
@@ -1320,33 +1331,57 @@ def _verify_script_factual_context(
     topic: str,
     full_narration: str,
     fact_dossier: str,
-) -> tuple[bool, str]:
-    """Universal Context & Premise Sanity Gate (runs on ALL modes including evergreen_history & upcoming_milestone).
-    Catches outdated premises like asking 'who will be India's next ODI/Test captain?' when Shubman Gill
-    is already captain, or treating Champions Trophy 2025 as upcoming/recent."""
+    scenes: Optional[List[dict]] = None,
+) -> tuple[bool, str, List[dict]]:
+    """Universal Deep Fact-Check, Timeline & Auto-Repair Gate (runs on ALL modes).
+    Cross-checks EVERY claim — dates/years/time, stats, superlatives (fastest/only/first),
+    batting positions, match scorecards, venues, opponents, captains, and live news —
+    against TODAY'S IST timestamp + LIVE FACT DOSSIER + verified cricket history.
+    Returns (context_valid, reason, scene_patches) so minor factual slips (e.g. #4 vs #5,
+    fastest vs 2nd-fastest) are auto-corrected in place before TTS runs!"""
     today_str = _today_ist_str()
+    scene_dump = ""
+    if scenes:
+        compact = [
+            {
+                "scene_number": s.get("scene_number", idx + 1),
+                "on_screen_text": s.get("on_screen_text", ""),
+                "stat_badge": s.get("stat_badge", ""),
+                "narration": s.get("narration", ""),
+                "spoken_tts": s.get("spoken_tts", ""),
+            }
+            for idx, s in enumerate(scenes)
+            if isinstance(s, dict)
+        ]
+        scene_dump = json.dumps(compact, ensure_ascii=False)[:4200]
     prompt = (
-        f"TODAY'S EXACT DATE (IST): {today_str}\n"
-        f"LIVE VERIFIED REALITY & DOSSIER:\n{(fact_dossier or '')[:2600]}\n\n"
+        f"TODAY'S EXACT DATE & TIME (IST): {today_str}\n"
+        f"LIVE VERIFIED REALITY & FACT DOSSIER:\n{(fact_dossier or '')[:3200]}\n\n"
         f"CANDIDATE REEL TOPIC: {topic}\n"
-        f"CANDIDATE NARRATION: {full_narration[:1400]}\n\n"
-        "STRICT CONTEXT & PREMISE AUDIT (return JSON only):\n"
-        "Set `context_valid=false` IMMEDIATELY if ANY of these are true:\n"
-        "  1) It asks 'who will become captain / next white-ball or Test/ODI captain?' about a role that is ALREADY filled according to the LIVE REALITY snapshot (e.g., Shubman Gill is already India's ODI & Test captain).\n"
-        "  2) It frames a finished past tournament (e.g. Champions Trophy 2025, T20 WC 2024) as 'upcoming', 'next', or 'after Champions Trophy' as if it just happened.\n"
-        "  3) It treats a player retired from a format as currently competing for a spot in that format.\n"
-        "Set `context_valid=true` for genuinely timeless dated historical stories (e.g. 2007/2011/2013/2019 throwbacks) or accurate current-era analysis matching LIVE REALITY.\n"
-        'Return ONLY JSON: {"context_valid": true|false, "reason": "short 10-word reason"}'
+        f"CANDIDATE NARRATION: {full_narration[:1800]}\n"
+        + (f"SCENES JSON:\n{scene_dump}\n\n" if scene_dump else "\n")
+        + "STRICT FULL FACT-CHECK & AUTO-REPAIR AUDIT (return JSON only):\n"
+        "1. PREMISE & TIMELINE CHECK — Set `context_valid=false` ONLY if the ENTIRE premise is broken/outdated:\n"
+        "   - Asks 'who will become captain?' for a role already filled per LIVE REALITY.\n"
+        "   - Frames a finished past tournament (e.g. CT 2025, T20 WC 2024) as upcoming/just-ended.\n"
+        "   - Treats a retired player as currently competing for that format, OR invents a completely fake match/news event.\n"
+        "2. CLAIM-BY-CLAIM FACT CHECK (stats, dates, years, venues, opponents, batting order, superlatives, news):\n"
+        "   - Verify EVERY stat, run/ball/wicket figure, batting position (e.g. Dhoni batted #5 in 2011 WC Final, Kohli was #4),\n"
+        "     venue/stadium, opponent, date/year, and superlative ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest).\n"
+        "   - If the premise is valid (`context_valid=true`) but ANY scene has a factual slip, wrong superlative, wrong venue/year/batting order, or wrong stat, return exact corrected fields in `scene_patches` (matching `scene_number`) so we auto-fix it cleanly!\n"
+        'Return ONLY JSON: {"context_valid": true|false, "reason": "short 12-word summary", "scene_patches": [{"scene_number": 2, "on_screen_text": "...", "stat_badge": "...", "narration": "...", "spoken_tts": "..."}]}'
     )
     try:
         obj = call_json(prompt, role="auditor")
         if isinstance(obj, list) and obj and isinstance(obj[0], dict):
             obj = obj[0]
         if isinstance(obj, dict) and "context_valid" in obj:
-            return bool(obj["context_valid"]), str(obj.get("reason", ""))
+            patches = obj.get("scene_patches") if isinstance(obj.get("scene_patches"), list) else []
+            clean_patches = [p for p in patches if isinstance(p, dict) and p.get("scene_number")]
+            return bool(obj["context_valid"]), str(obj.get("reason", "")), clean_patches
     except Exception:
         pass
-    return True, "audit_skipped"
+    return True, "audit_skipped", []
 
 
 def produce_reel_script_package(
@@ -1448,13 +1483,31 @@ def produce_reel_script_package(
             )
             win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
             chosen = scripts[win_idx]
-    # Universal Factual Context & Premise Gate (catches outdated captaincy/tournament premises even in evergreen mode!)
-    ok_ctx, ctx_reason = _verify_script_factual_context(
+    def _apply_fact_patches(target_script: dict, patches: List[dict]) -> None:
+        if not patches or not isinstance(target_script.get("scenes"), list):
+            return
+        patch_by_num = {int(p["scene_number"]): p for p in patches if str(p.get("scene_number", "")).isdigit()}
+        for idx_s, sc_item in enumerate(target_script["scenes"]):
+            if not isinstance(sc_item, dict):
+                continue
+            snum = int(sc_item.get("scene_number") or (idx_s + 1))
+            if snum in patch_by_num:
+                p = patch_by_num[snum]
+                for field in ("on_screen_text", "stat_badge", "narration", "spoken_tts"):
+                    if p.get(field) and str(p[field]).strip():
+                        sc_item[field] = str(p[field]).strip()
+                print(f"[REEL] Deep Fact-Check auto-repaired Scene {snum} cleanly!", flush=True)
+
+    # Universal Deep Fact-Check, Timeline & Auto-Repair Gate (stats, dates/years, venues, opponents, superlatives, news!)
+    ok_ctx, ctx_reason, fact_patches = _verify_script_factual_context(
         str(chosen.get("topic", topic_brief)),
         " ".join(str(s.get("narration", "")) for s in (chosen.get("scenes") or []) if isinstance(s, dict)),
         fact_dossier=fact_dossier,
+        scenes=chosen.get("scenes") or [],
     )
-    print(f"[REEL] Factual-context gate: valid={ok_ctx} ({ctx_reason})", flush=True)
+    print(f"[REEL] Deep Fact-Check Gate: valid={ok_ctx} | patches={len(fact_patches)} ({ctx_reason})", flush=True)
+    if ok_ctx and fact_patches:
+        _apply_fact_patches(chosen, fact_patches)
     if not ok_ctx:
         import random as _r_ctx
         print(f"[REEL] Outdated premise detected ({ctx_reason}) — pivoting to timeless cricket history story!", flush=True)
@@ -1470,6 +1523,15 @@ def produce_reel_script_package(
         )
         win_idx, win_score = _audit_three_scripts(scripts, insights_ctx, fact_dossier=fact_dossier)
         chosen = scripts[win_idx]
+        ok_ctx2, ctx_reason2, fact_patches2 = _verify_script_factual_context(
+            str(chosen.get("topic", topic_brief)),
+            " ".join(str(s.get("narration", "")) for s in (chosen.get("scenes") or []) if isinstance(s, dict)),
+            fact_dossier=fact_dossier,
+            scenes=chosen.get("scenes") or [],
+        )
+        print(f"[REEL] Deep Fact-Check Gate (pivot): valid={ok_ctx2} | patches={len(fact_patches2)} ({ctx_reason2})", flush=True)
+        if ok_ctx2 and fact_patches2:
+            _apply_fact_patches(chosen, fact_patches2)
 
     script_kws = [str(k).strip() for k in chosen.get("seo_keywords", []) if str(k).strip()]
     seo_keywords = (script_kws or picked_kws or ["Indian Cricket", "Cricket Analysis"])[:5]
