@@ -377,29 +377,33 @@ def _is_color_and_high_res(img: Image.Image, min_w: int = 420, min_h: int = 320)
     return True, "ok"
 
 
-def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "") -> bool:
-    """Fast Vision sanity gate: confirms the downloaded image is actually a real cricket photo."""
+def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", source_url: str = "") -> bool:
+    """Strict Vision sanity gate: confirms the downloaded image is a real cricket photo matching the expected player/team."""
+    _pure_cricket_hosts = ("espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk")
+    is_pure_cricket_host = any(h in (source_url or "").lower() for h in _pure_cricket_hosts)
     try:
         from core.key_pool import call_json
 
         prompt = (
-            "Inspect this image STRICTLY for an Indian cricket media channel.\n"
+            "Inspect this image STRICTLY for a cricket media channel.\n"
             f"EXPECTED SUBJECT: {subject_hint or 'cricket player or cricket match'}\n"
             "Return strict JSON: {\"is_cricket_photo\": true/false, \"reason\": \"short 5-word reason\"}\n"
             "Set is_cricket_photo=false IMMEDIATELY if:\n"
-            "  - It is a YouTube clickbait thumbnail, news channel logo/card (e.g. 'Indian Express LIVE', 'World News Today'), or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
+            "  - It is a red-carpet event, gown, tuxedo, paparazzi photo, movie still, actor, actress, singer, pop star, politician, or ANY non-cricket celebrity.\n"
+            "  - It is a YouTube clickbait thumbnail, news channel logo/card, or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
             "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
-            "  - It is a singer, pop star, actor, actress, politician, or random non-cricket celebrity.\n"
-            "  - It shows a completely WRONG non-cricket person or unrelated object (stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
+            "  - It shows a DIFFERENT national team or completely wrong cricketer (e.g., Indian blue jersey players when EXPECTED SUBJECT is Glenn Maxwell / Australia, or an IPL jersey when an international match is expected).\n"
+            "  - It shows a completely unrelated object (stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
-            "IMPORTANT: Set is_cricket_photo=true if it is a real cricket photograph of the expected player (in ANY of their India, IPL, or domestic jerseys, training, bowling, batting, or celebrating) or real cricket match action — minor TV corner bugs, normal stadium sponsor boards, or tiny agency marks are OK."
+            "IMPORTANT: Set is_cricket_photo=true ONLY if it is clearly a real cricket photograph matching the expected player/team or real cricket match action — minor TV corner bugs or normal stadium sponsor boards are OK."
         )
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
             return bool(res["is_cricket_photo"])
-        return True
+        return is_pure_cricket_host
     except Exception:
-        return True
+        # Fail CLOSED on generic/web hosts (Bing/Google/Getty) so non-cricket celebrities NEVER slip through!
+        return is_pure_cricket_host
 
 
 def _try_download_candidates(
@@ -411,7 +415,7 @@ def _try_download_candidates(
 ) -> Optional[Path]:
     vision_checks = 0
     trusted_fallback: Optional[Tuple[Path, str]] = None
-    _trusted_photo_hosts = ("espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "gettyimages")
+    _trusted_photo_hosts = ("espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk")
     for u in urls:
         if exclude_urls is not None and u in exclude_urls:
             continue
@@ -432,7 +436,7 @@ def _try_download_candidates(
                     dest.unlink(missing_ok=True)
                     break
                 vision_checks += 1
-                if not verify_cricket_photo_with_vision(dest, subject_hint=subject_hint):
+                if not verify_cricket_photo_with_vision(dest, subject_hint=subject_hint, source_url=u):
                     if trusted_fallback is None and any(h in u.lower() for h in _trusted_photo_hosts):
                         fb_dest = out_dir / f"fb_{digest}.jpg"
                         dest.replace(fb_dest)
