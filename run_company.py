@@ -27,6 +27,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -236,6 +237,7 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
     final_mp4, final_cover, final_pkg, verdict = None, None, None, None
     best_fallback = None  # (score, mp4, cover, pkg, verdict)
 
+    cycle_start_ts = time.monotonic()
     for attempt in range(1, MAX_QA_RETRIES + 1):
         print(f"[REEL] Starting attempt {attempt} ({mode})...", flush=True)
         mp4, cover, pkg = produce_remotion_reel(mode, items, trends, work_dir / f"attempt_{attempt}", qa_feedback=qa_feedback)
@@ -246,6 +248,14 @@ def run_reel_studio_cycle(mode: Literal["live_explainer", "evergreen_history"], 
             best_fallback = (verdict.overall_score, mp4, cover, pkg, verdict)
         if verdict.passed:
             final_mp4, final_cover, final_pkg = mp4, cover, pkg
+            break
+        elapsed_min = (time.monotonic() - cycle_start_ts) / 60.0
+        if attempt < MAX_QA_RETRIES and elapsed_min >= 8.5:
+            print(
+                f"[REEL] Attempt {attempt} took {elapsed_min:.1f}m — skipping full Attempt {attempt + 1} re-render "
+                "to prevent GitHub Actions job timeout (delivering Attempt 1 draft to Telegram for your Approve/Reject review).",
+                flush=True,
+            )
             break
         qa_feedback = verdict.regeneration_feedback
 
