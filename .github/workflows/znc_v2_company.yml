@@ -71,7 +71,7 @@ permissions:
 jobs:
   execute-department:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     env:
       JOB_NAME: ${{ github.event.action || github.event.inputs.job }}
       GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS }}
