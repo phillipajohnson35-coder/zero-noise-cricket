@@ -296,6 +296,9 @@ def prepare_edited_audio(
     clip_audio_src: Optional[Path] = None,
     commentary_intro: bool = False,
     dialogue_audio: Optional[Path] = None,
+    muffled_intro_sec: float = 0.0,
+    keep_match_ambience: bool = True,
+    echo_outro_sec: float = 2.5,
 ) -> Path:
     """
     Slices the real track cleanly around its peak bass drop, applies studio FFmpeg treatment
@@ -331,8 +334,9 @@ def prepare_edited_audio(
         af = (
             "equalizer=f=62:t=q:w=1.2:g=5.5,"
             "acompressor=threshold=-16dB:ratio=3:attack=8:release=80,"
-            f"afade=t=in:st=0:d=0.25,afade=t=out:st={max(2.0, duration_sec - 1.0):.2f}:d=1.0,"
-            "loudnorm=I=-13:TP=-1.2:LRA=8"
+            + (f"lowpass=f=680:enable='lt(t,{muffled_intro_sec:.2f})'," if muffled_intro_sec > 0.3 else "")
+            + f"afade=t=in:st=0:d=0.25,afade=t=out:st={max(2.0, duration_sec - max(1.0, echo_outro_sec)):.2f}:d={max(1.0, echo_outro_sec):.2f},"
+            + "loudnorm=I=-13:TP=-1.2:LRA=8"
         )
 
     subprocess.run(
@@ -379,7 +383,7 @@ def prepare_edited_audio(
             pass
 
     # 2. Optionally layer original match audio (bat-on-ball + crowd roar, or 0-3.5s commentary intro!)
-    if clip_audio_src and clip_audio_src.exists():
+    if clip_audio_src and clip_audio_src.exists() and (commentary_intro or keep_match_ambience):
         layered = work_dir / "audio_mastered.mp3"
         try:
             if commentary_intro:
@@ -394,7 +398,7 @@ def prepare_edited_audio(
                 # Subtle bat-crack + crowd roar at 18% under the full-power beat
                 fc = (
                     "[0:a]volume=1.0[m];"
-                    "[1:a]highpass=f=260,volume=0.18[c];"
+                    "[1:a]highpass=f=260,volume=0.22[c];"
                     "[m][c]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
                     "loudnorm=I=-13:TP=-1.2:LRA=8[out]"
                 )
