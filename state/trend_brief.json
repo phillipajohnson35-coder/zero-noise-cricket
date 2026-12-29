@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-29T18:01:01.255641+00:00",
+  "updated_at": "2026-12-29T21:00:51.301182+00:00",
   "trends": [
     {
       "trend_name": "Vaibhav Sooryavanshi IPL Salary Debate",
       "category": "cricket",
-      "format_hint": "Carousel breaking down teenage prodigies vs veteran salaries with a humorous comparison chart",
-      "cricket_angle": "Relating Vaibhav Sooryavanshi's massive Rs 1.10 crore IPL price tag and Harsha Bhogle's fairness debate to school/college life financial struggles",
-      "comment_joke_hook": "Bhai 14 ki umar mein 1.10 crore? Hum 14 ki umar mein mummy se 10 rupye ke liye negotiation karte the."
+      "format_hint": "Instagram Reel with split screen showing school books vs crore-pati auction card, captioned with Harsha Bhogle's take.",
+      "cricket_angle": "Relating the 1.10 crore IPL salary of teenager Vaibhav Sooryavanshi to what normal 14-year-olds are doing (studying fractions vs hitting pacers).",
+      "comment_joke_hook": "Bro is earning crores at 14 while my pocket money is still pending from last month 💀"
     },
     {
-      "trend_name": "IPL Franchise Buying Melbourne Renegades",
-      "category": "cricket",
-      "format_hint": "Meme reel using a boardroom/boss template representing IPL owners expanding globally",
-      "cricket_angle": "IPL team owners expanding their empires to buy Big Bash League teams like Melbourne Renegades, turning cricket into a global franchise monopoly",
-      "comment_joke_hook": "IPL owners on their way to buy the entire universe's cricket leagues."
-    },
-    {
-      "trend_name": "Varanasi Cricket Stadium Inauguration",
-      "category": "cricket",
-      "format_hint": "POV Reel showing a fan booking tickets or imagining matches at the new venue",
-      "cricket_angle": "PM Modi inaugurating the swanky new Varanasi cricket stadium, sparking excitement for international cricket matches in UP",
-      "comment_joke_hook": "Varanasi stadium ready hai, bas ab Rohit-Virat ke sixes ka intezaar hai."
-    },
-    {
-      "trend_name": "Viral 2026 Meme Punchlines ('Sonam, it's done, bro' / 'Jaldi the late')",
+      "trend_name": "2026 Viral Meme Punchlines ('Sonam, it's done')",
       "category": "meme",
-      "format_hint": "Text-on-screen Reel matching 2026 catchphrases with hilarious cricket fielding bloopers or slow over-rates",
-      "cricket_angle": "Applying viral 2026 celebrity meme punchlines and Ravi Kishan-style dialogue delivery to comical on-field cricket moments",
-      "comment_joke_hook": "Pakistan fielding coach to his team before every match: 'Jaldi the late'."
+      "format_hint": "Meme template reel using famous 2026 year-ender quotes paired with hilarious cricket collapses.",
+      "cricket_angle": "Using 'Sonam, it's done, bro' or 'Jaldi the late' reactions for teams choking in the final overs or getting all out under 100.",
+      "comment_joke_hook": "RCB fans seeing their team's bowling lineup every season: Sonam, it's done bro 😂"
     },
     {
-      "trend_name": "Simone Ashley Singing 'Jeena Jeena'",
+      "trend_name": "IPL Owners Buying Melbourne Renegades",
+      "category": "cricket",
+      "format_hint": "Carousel post showing the global expansion map of IPL franchises taking over the world leagues.",
+      "cricket_angle": "Discussing how IPL franchise owners are basically colonizing global T20 leagues, now eyeing BBL's Melbourne Renegades.",
+      "comment_joke_hook": "Very soon IPL owners will buy the entire Australia and rename it to 'Mumbai Indians South'."
+    },
+    {
+      "trend_name": "Simone Ashley 'Jeena Jeena' Cover",
       "category": "audio_hook",
-      "format_hint": "Esthetic transition Reel using Bridgerton star Simone Ashley's viral cover of 'Jeena Jeena' as background audio",
-      "cricket_angle": "Using the emotional, trending acoustic audio for a nostalgic tribute video dedicated to legendary cricket retirements or classic match-winning partnerships",
-      "comment_joke_hook": "Me listening to this audio while crying over RCB's trophy drought."
+      "format_hint": "Aesthetic slow-mo reel of legendary cricket cover drives or emotional retirement moments set to Simone Ashley singing 'Jeena Jeena'.",
+      "cricket_angle": "Pairing the Bridgerton star's soulful Hindi vocals with vintage MS Dhoni or Virat Kohli batting highlights.",
+      "comment_joke_hook": "Me crying watching old highlights because modern cricket is not giving the same peace 😭❤️"
+    },
+    {
+      "trend_name": "Varanasi Cricket Stadium Hype",
+      "category": "cricket",
+      "format_hint": "Transition Reel showing architectural renders of the new stadium upgraded with epic drone shots and fan hype music.",
+      "cricket_angle": "Highlighting the new state-of-the-art Varanasi stadium inauguration and what it means for upcoming international matches.",
+      "comment_joke_hook": "Banaras stadium ready to witness another Rohit Sharma masterclass 🔥"
     }
   ]
 }
