@@ -203,25 +203,52 @@ const IllustratedJerseyCard: React.FC<{
     DRAVID: { num: "19", color: "#1D4ED8" },
     LAXMAN: { num: "28", color: "#1D4ED8" },
     SEHWAG: { num: "44", color: "#1D4ED8" },
+    STOKES: { num: "55", color: "#1E3A8A" },
+    ROOT: { num: "66", color: "#1E3A8A" },
+    BUTTLER: { num: "63", color: "#1E3A8A" },
+    ANDERSON: { num: "09", color: "#1E3A8A" },
+    BROAD: { num: "08", color: "#1E3A8A" },
+    SMITH: { num: "49", color: "#CA8A04" },
+    WARNER: { num: "31", color: "#CA8A04" },
+    MAXWELL: { num: "32", color: "#CA8A04" },
+    PONTING: { num: "14", color: "#CA8A04" },
+    WARNE: { num: "23", color: "#CA8A04" },
+    WILLIAMSON: { num: "22", color: "#111827" },
+    BOULT: { num: "18", color: "#111827" },
+    MCCULLUM: { num: "42", color: "#111827" },
+    BABAR: { num: "56", color: "#15803D" },
+    SHAHEEN: { num: "10", color: "#15803D" },
+    AFRIDI: { num: "10", color: "#15803D" },
+    VILLIERS: { num: "17", color: "#15803D" },
+    KLAASEN: { num: "45", color: "#15803D" },
+    RABADA: { num: "25", color: "#15803D" },
+    GAYLE: { num: "333", color: "#7F1D1D" },
+    POORAN: { num: "29", color: "#7F1D1D" },
+    SANGAKKARA: { num: "11", color: "#1D4ED8" },
+    MURALI: { num: "800", color: "#1D4ED8" },
   };
+  const isMystery = /MYSTERY|UNKNOWN|\?\?\?|GUESS/.test(upperName);
   let matched = null as { num: string; color: string } | null;
-  for (const key of Object.keys(JERSEY_MAP)) {
-    if (upperName.includes(key)) {
-      matched = JERSEY_MAP[key];
-      break;
+  if (!isMystery) {
+    for (const key of Object.keys(JERSEY_MAP)) {
+      if (upperName.includes(key)) {
+        matched = JERSEY_MAP[key];
+        break;
+      }
     }
   }
-  const fallbackNums = ["18", "45", "07", "77", "93", "33", "63", "17"];
-  const fallbackColors = ["#1D4ED8", "#DC2626", "#CA8A04", "#0284C7", "#1E3A8A"];
-  const num = matched ? matched.num : fallbackNums[(sceneNumber - 1) % fallbackNums.length];
-  const jColor = matched ? matched.color : fallbackColors[(sceneNumber - 1) % fallbackColors.length];
-  const label = (name || "TEAM INDIA").toUpperCase().slice(0, 18);
+  const fallbackColors = ["#1E293B", "#0F172A", "#1E3A8A", "#334155"];
+  const num = isMystery ? "?" : (matched ? matched.num : "★");
+  const jColor = isMystery ? "#1E293B" : (matched ? matched.color : fallbackColors[(sceneNumber - 1) % fallbackColors.length]);
+  const label = isMystery ? "" : (name || "CRICKET STAR").toUpperCase().slice(0, 18);
 
   return (
     <div
       style={{
-        width: 560,
-        height: 580,
+        width: "100%",
+        maxWidth: 560,
+        height: "100%",
+        maxHeight: 580,
         borderRadius: lightMode ? 12 : 28,
         background: lightMode
           ? "linear-gradient(180deg, #DBEAFE 0%, #BFDBFE 100%)"
@@ -265,18 +292,20 @@ const IllustratedJerseyCard: React.FC<{
         >
           {num}
         </text>
-        <text
-          x="210"
-          y="386"
-          textAnchor="middle"
-          fill={accent}
-          fontFamily="Montserrat, Arial, sans-serif"
-          fontSize="24"
-          fontWeight="900"
-          letterSpacing="3"
-        >
-          {label}
-        </text>
+        {label && !lightMode ? (
+          <text
+            x="210"
+            y="386"
+            textAnchor="middle"
+            fill={accent}
+            fontFamily="Montserrat, Arial, sans-serif"
+            fontSize="24"
+            fontWeight="900"
+            letterSpacing="3"
+          >
+            {label}
+          </text>
+        ) : null}
       </svg>
       {badge ? (
         <div
@@ -1201,8 +1230,8 @@ const PixelMysteryRevealCard: React.FC<{
   durationFrames: number;
   motionSeed: number;
 }> = ({ scene, accent, frame, fps, durationFrames, motionSeed }) => {
-  const revealAt = Math.max(16, Math.round(durationFrames * 0.42));
-  const revealed = frame >= revealAt;
+  const revealAt = Math.max(18, Math.round(durationFrames * 0.62));
+  const revealed = !scene.revealLocked && frame >= revealAt;
   const blurPx = interpolate(frame, [revealAt - 4, revealAt + 6], [26, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const pop = spring({ frame: Math.max(0, frame - revealAt), fps, config: { damping: 11, stiffness: 140 } });
 
@@ -1233,13 +1262,15 @@ const PixelMysteryRevealCard: React.FC<{
               transform: `scale(${revealed ? 1.0 + 0.04 * pop : 1.08})`,
             }}
           />
-        ) : (
+        ) : revealed ? (
           <IllustratedJerseyCard
-            name={revealed ? (scene.playerNameTag || "LEGEND") : "???"}
+            name={scene.playerNameTag || "LEGEND"}
             badge=""
             accent={accent}
             sceneNumber={scene.sceneNumber}
           />
+        ) : (
+          <div style={{ width: "100%", height: "100%", background: "radial-gradient(circle at 50% 40%, #1E293B 0%, #090D16 75%)" }} />
         )}
         {!revealed ? (
           <div
@@ -1277,7 +1308,7 @@ const PixelMysteryRevealCard: React.FC<{
             <div style={{ fontSize: 38, fontWeight: 900, color: "#FFFFFF" }}>
               {scene.playerNameTag || scene.onScreenText}
             </div>
-            {scene.statBadge ? (
+            {scene.statBadge && scene.statBadge.trim().toUpperCase() !== (scene.playerNameTag || scene.onScreenText || "").trim().toUpperCase() ? (
               <div style={{ fontSize: 30, fontWeight: 900, color: accent, marginTop: 4 }}>
                 {scene.statBadge}
               </div>
@@ -2401,7 +2432,7 @@ const EditorialLetterboxCard: React.FC<{
           <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <IllustratedJerseyCard
               name={scene.playerNameTag || scene.onScreenText}
-              badge={scene.badgeTag || ""}
+              badge=""
               accent={accent}
               sceneNumber={scene.sceneNumber}
             />
