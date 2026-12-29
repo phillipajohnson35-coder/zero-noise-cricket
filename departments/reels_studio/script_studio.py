@@ -1367,7 +1367,7 @@ def _verify_script_factual_context(
         "   - Treats a retired player as currently competing for that format, OR invents a completely fake match/news event.\n"
         "2. CLAIM-BY-CLAIM FACT CHECK (stats, dates, years, venues, opponents, batting order, superlatives, news):\n"
         "   - Verify EVERY stat, run/ball/wicket figure, batting position (e.g. Dhoni batted #5 in 2011 WC Final, Kohli was #4),\n"
-        "     venue/stadium, opponent, date/year, and superlative ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest).\n"
+        "     venue/stadium, opponent, date/year, partnership arithmetic (e.g., if chasing 292 from 91/7, Maxwell+Cummins partnership was 202*, NEVER 291*!), exact year gaps of off-field events (e.g., Maxwell's mental health break was Oct 2019, 4 years before Nov 2023 WC — NEVER 'kuch mahine pehle'!), and superlatives ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest).\n"
         "   - If the premise is valid (`context_valid=true`) but ANY scene has a factual slip, wrong superlative, wrong venue/year/batting order, or wrong stat, return exact corrected fields in `scene_patches` (matching `scene_number`) so we auto-fix it cleanly!\n"
         'Return ONLY JSON: {"context_valid": true|false, "reason": "short 12-word summary", "scene_patches": [{"scene_number": 2, "on_screen_text": "...", "stat_badge": "...", "narration": "...", "spoken_tts": "..."}]}'
     )

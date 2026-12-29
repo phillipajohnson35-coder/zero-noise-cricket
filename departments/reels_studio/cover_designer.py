@@ -273,19 +273,35 @@ def _build_dramatic_cutout_cover(
             seen_ch.add(h)
             uniq_cuts.append(_uri(cp))
 
-    lbls = [l.strip().upper()[:20] for l in (player_labels or []) if l and l.strip()]
+    _BAD_COVER_LABELS = {
+        "YES", "NO", "VOTE", "POLL", "VERDICT", "BREAKDOWN", "RECORD", "ARCHIVE",
+        "CRICKET", "HISTORIC", "SHOCK", "TWIST", "LEGEND", "STAR", "RIVAL", "UNKNOWN",
+        "MYSTERY", "MYSTERY LEGEND", "MYSTERY PLAYER", "FACT", "NEWS", "COMEBACK",
+    }
+    lbls = [
+        l.strip().upper()[:20]
+        for l in (player_labels or [])
+        if l and l.strip() and l.strip().upper() not in _BAD_COVER_LABELS
+    ]
     if len(lbls) < 2:
         for kw in (pkg.seo_keywords or []):
             clean_k = kw.strip().upper()[:20]
-            if clean_k and clean_k not in lbls and not any(x in clean_k for x in ("IPL", "CRICKET", "ODI", "T20", "TEST", "TEAM")):
+            if (
+                clean_k
+                and clean_k not in lbls
+                and clean_k not in _BAD_COVER_LABELS
+                and " VS " not in f" {clean_k} "
+                and not any(x in clean_k for x in ("IPL", "CRICKET", "ODI", "T20", "TEST", "TEAM", "WORLD CUP", "CUP"))
+            ):
                 lbls.append(clean_k)
             if len(lbls) >= 2:
                 break
     left_lbl = lbls[0] if len(lbls) >= 1 else name_bar
-    right_lbl = lbls[1] if len(lbls) >= 2 else "RIVAL"
+    right_lbl = lbls[1] if len(lbls) >= 2 else ""
 
     reel_mode = getattr(pkg, "mode", "live_explainer")
-    is_vs_cover = bool(re.search(r"\bVS\b", f"{pkg.cover_headline} {pkg.topic}", re.IGNORECASE))
+    # Only render a 2-player VS cover when the cover headline itself is a head-to-head VS/YA debate AND we have 2 valid distinct player names!
+    is_vs_cover = bool(re.search(r"\b(?:VS|YA)\b", pkg.cover_headline or "", re.IGNORECASE)) and bool(right_lbl) and right_lbl != left_lbl
     if is_vs_cover and len(uniq_cuts) >= 2:
         hero_html = (
             '<div class="dual-cutouts">'
