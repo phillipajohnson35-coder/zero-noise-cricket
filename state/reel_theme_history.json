@@ -1,5 +1,4 @@
 [
-  "broadcast_dataviz",
   "cinematic_doc",
   "obsidian_breakdown",
   "stadium_cutout_2d",
@@ -10,5 +9,6 @@
   "broadcast_dataviz",
   "cinematic_doc",
   "notebook_paper",
-  "scrapbook_board"
+  "scrapbook_board",
+  "broadcast_dataviz"
 ]
