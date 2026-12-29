@@ -451,6 +451,8 @@ def select_motion_graphic_for_scene(
             # Never stuff plain text (e.g. GUJARAT DOMESTIC) into a circular radial dial
             continue
         if preset["renderer_family"] == "match_board_engine":
+            if any(k in blob for k in ("no. 4", "no. 3", "no. 2", "no. 1", "number 4", "number 3", "number 2", "number 1", "net bowler", "auction", "contract", "crore deal", "crorepat")):
+                continue
             _has_over_ctx = any(k in blob for k in ("over", "ball", "chase", "target", "run rate", "powerplay", "innings", "scorecard"))
             if not (_has_over_ctx and analysis["metrics"]):
                 continue

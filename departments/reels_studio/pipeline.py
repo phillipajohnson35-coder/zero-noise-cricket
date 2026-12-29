@@ -158,7 +158,7 @@ def produce_remotion_reel(
             else:
                 query_name = _match_anchor or pkg.topic[:60]
         else:
-            query_name = raw_q
+            query_name = re.sub(r"\b([A-Za-z])\.\s*", r"\1 ", raw_q).strip()
         clean_lbl = _clean_player_label(scene.player_name_tag, scene.player_query)
         if query_name and query_name.upper() not in ("ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL"):
             # Vary photo angle/action per scene so the Reel uses distinct images instead of repeating 1 portrait
@@ -175,7 +175,12 @@ def produce_remotion_reel(
             _moment_kws = ("runout", "run out", "catch", "final", "semifinal", "sf ", "world cup", "1983", "2007", "2011", "2019", "2022", "2023", "2024", "2025", "2026", "2027", "sixes", "century", "hat-trick")
             is_moment_q = any(mk in query_name.lower() for mk in _moment_kws)
             single_query = query_name if is_moment_q else (re.split(r"\s+(?:vs|&|and)\s+", query_name, maxsplit=1, flags=re.IGNORECASE)[0].strip() or query_name)
-            varied_jersey = scene.jersey_context.strip() if is_moment_q else f"{scene.jersey_context} {angle_hints[idx % len(angle_hints)]}".strip()
+            _topic_low_pl = (pkg.topic or "").lower()
+            _is_intl_topic = any(k in _topic_low_pl for k in (" vs ", "t20i", "odi", "test ", "world cup", "champions trophy", "asia cup", "sri lanka", "australia", "england", "south africa", "new zealand", "pakistan")) and "ipl" not in _topic_low_pl
+            _base_jc = scene.jersey_context.strip()
+            if _is_intl_topic and "ipl" not in _base_jc.lower():
+                _base_jc = f"{_base_jc} international jersey".strip()
+            varied_jersey = _base_jc if is_moment_q else f"{_base_jc} {angle_hints[idx % len(angle_hints)]}".strip()
             pseudo = ClassifiedStory(
                 category=StoryCategory.STAT_RECORD,
                 badge_label="REEL",
@@ -296,14 +301,21 @@ def produce_remotion_reel(
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
             if cached and not _can_use_media(cached):
                 cached = None
-            if not cached and verified_photos and sc.get("visualType") in _PHOTO_REQUIRED_TYPES:
+            _sc_tag_up = (sc.get("playerNameTag") or "").strip().upper()
+            _sc_title_up = (sc.get("onScreenText") or "").strip().upper()
+            _has_specific_player = bool(_sc_tag_up) and not any(
+                g in _sc_tag_up for g in ("CRICKET", "MYSTERY", "UNKNOWN", "POLL", "VOTE", "ZERONOISE", "DEBATE", "FANS", "ARCHIVE", "RECORD")
+            ) and (" VS " not in f" {_sc_tag_up} ") and (" YA " not in f" {_sc_tag_up} ")
+            _is_countdown_bio = bool(re.search(r"\b(?:NO\.?\s*[1-4]|#[1-4]|NUMBER\s+[1-4])\b", _sc_title_up))
+            # NEVER swap a DIFFERENT cricketer's face onto a single-player bio/countdown scene (e.g. Bumrah on T. Natarajan)!
+            if not cached and verified_photos and sc.get("visualType") in _PHOTO_REQUIRED_TYPES and not _has_specific_player and not _is_countdown_bio:
                 # Pick first verified photo that has NOT exceeded the strict max-2x reuse limit
                 for offset in range(len(verified_photos)):
                     fb_idx = (s_idx + offset) % len(verified_photos)
                     cand = verified_photos[fb_idx]
                     if _can_use_media(cand):
                         cached = cand
-                        if fb_idx < len(verified_photo_labels) and verified_photo_labels[fb_idx]:
+                        if fb_idx < len(verified_photo_labels) and verified_photo_labels[fb_idx] and not _sc_tag_up:
                             sc["playerNameTag"] = verified_photo_labels[fb_idx]
                         break
             if cached and cached.exists() and _can_use_media(cached):

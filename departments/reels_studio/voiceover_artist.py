@@ -256,6 +256,8 @@ def prepare_tts_text(scene: ReelScene) -> str:
     """Prefers natural Devanagari/Hinglish `spoken_tts` when present so pronunciation is crisp."""
     raw = (scene.spoken_tts or scene.narration or "").strip()
     raw = re.sub(r"\bउत्तर\s*[:\-–]?", "सही जवाब है ", raw)
+    raw = raw.replace("दशमलव", "पॉइंट")
+    raw = re.sub(r"(?<!\d)(\d+)\.(\d+)(?!\d)", r"\1 पॉइंट \2", raw)
     raw = (
         raw.replace("कप्तानी", "कैप्टेंसी")
         .replace("पुनरागमन", "कमबैक")
@@ -264,6 +266,9 @@ def prepare_tts_text(scene: ReelScene) -> str:
         .replace("बाजबॉल", "बैज़बॉल")
         .replace("बाज बॉल", "बैज़बॉल")
         .replace("बाज़ बॉल", "बैज़बॉल")
+        .replace("आक्रामक", "अग्रैसिव")
+        .replace("गेंदबाज़", "बॉलर")
+        .replace("गेंदबाज", "बॉलर")
     )
     txt = re.sub(r"\[[^\]]+\]", "", raw)
     txt = re.sub(r"[🔥⚡🏏🤯👇🚀💥🎯🔒]", "", txt)
