@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "newspaper_cream_ink",
-    "pattern": "spotlight_cones",
-    "card_style": "pill_broadcast"
-  },
-  {
     "palette_id": "cyber_broadcast_cyan",
     "pattern": "diagonal_stripes",
     "card_style": "polaroid_tape"
@@ -58,5 +53,10 @@
     "palette_id": "sunset_ipl_crimson",
     "pattern": "halftone_dots",
     "card_style": "brutalist_shadow"
+  },
+  {
+    "palette_id": "vintage_sepia_archive",
+    "pattern": "spotlight_cones",
+    "card_style": "polaroid_tape"
   }
 ]
