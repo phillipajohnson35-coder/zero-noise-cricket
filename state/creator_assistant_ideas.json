@@ -1,55 +1,59 @@
 {
   "ideas": [
     {
-      "title": "Part-2 Sequel: Rohit Sharma ka 264 ya 2015 World Cup Final? Kaunsi innings asli GOAT opener banati hai",
-      "why_it_works": "Leverages our highest-performing GOAT comparison format by pitting Rohit Sharma's two iconic knocks against each other to force an instant comment war.",
-      "two_sec_hook": "Rohit Sharma ka 264 run record ya 2015 ki wo knock? Asli GOAT innings kaunsi hai bhai?",
+      "title": "IPL 2027 GOAT Chase Part 2: Kohli vs Rohit 5 Stats Showdown",
+      "why_it_works": "Builds directly on our top-performing reel (1452 views) by using proven Head-to-Head comparison metrics that force immediate binary comments.",
+      "two_sec_hook": "Virat aur Rohit ke beech IPL 2027 tak asli GOAT chase master kaun hai? 5 stats dekho!",
       "visual_template": "broadcast_dataviz",
-      "cover_template": "broadcast_gold",
-      "on_screen_poll": "Comment 264 ya 2015",
+      "cover_template": "dramatic_cutout",
+      "on_screen_poll": "Comment KOHLI ya ROHIT",
       "seo_keywords": [
+        "Virat Kohli",
         "Rohit Sharma",
-        "Indian Cricket",
-        "cricket stats"
+        "IPL 2027",
+        "GOAT"
       ]
     },
     {
-      "title": "Squad Shock: RCB vs SRH Mega Auction Purse Battle for IPL 2027",
-      "why_it_works": "Taps into hardcore franchise rivalry and high-stakes budget math, combining team loyalties with our proven debate-framing insights.",
-      "two_sec_hook": "IPL 2027 ke auction mein RCB ya SRH, kaun banayega sabse dangerous squad?",
+      "title": "IPL 2027 Mega Squad Shock: No Room for Big Legends?",
+      "why_it_works": "Leverages squad shock and fan-war debate archetypes using Polaroid scrapbook aesthetics to trigger high share rates.",
+      "two_sec_hook": "Kyun hai bhai sabki jali? Jab IPL 2027 ke squad se yeh bada naam bahar ho gaya!",
       "visual_template": "scrapbook_board",
       "cover_template": "scrapbook_polaroid",
-      "on_screen_poll": "Comment RCB ya SRH",
+      "on_screen_poll": "Comment RIGHT ya WRONG",
       "seo_keywords": [
         "IPL 2027",
-        "RCB",
-        "SRH"
+        "Squad Shock",
+        "BCCI",
+        "Auction"
       ]
     },
     {
-      "title": "IPL vs PSL Financial War: Is Pakistan Cricket Losing Its Core Players in the Big-Money Battle?",
-      "why_it_works": "Capitalizes on live viral buzz regarding PSL pay gaps and league offers, driving massive curiosity and debate among South Asian cricket fans.",
-      "two_sec_hook": "PSL ke bade offers aur player revolt ne kya IPL ki dominance ko hila diya hai?",
+      "title": "IPL 2027 Financial Tussle: The Crore-Rupee Purse Math",
+      "why_it_works": "Taps into live viral buzz around league financial growth, player salaries, and purse adjustments with clear data-viz math.",
+      "two_sec_hook": "Sirf ek player aur ₹7 crore ka purse wapas? Yeh IPL 2027 ka sabse bada masterstroke hai!",
       "visual_template": "broadcast_dataviz",
       "cover_template": "broadcast_gold",
-      "on_screen_poll": "Comment YES ya NO",
+      "on_screen_poll": "Comment FAIR ya RIGGED",
       "seo_keywords": [
         "IPL 2027",
-        "cricket stats",
-        "Indian Cricket"
+        "BCCI",
+        "Purse",
+        "Auction"
       ]
     },
     {
-      "title": "Untold Cricket Mystery: Marco Jansen's 7 Cr PBKS Purse Restoration Ahead of 2027 Auction",
-      "why_it_works": "Exploits fresh breaking news about BCCI restoring Marco Jansen's massive fee, creating an insider-knowledge gap that stops the scroll instantly.",
-      "two_sec_hook": "BCCI ne Marco Jansen ke 7 crore PBKS purse mein wapas kyun dal diye? Bada raaz!",
+      "title": "Untold Cricket Mystery: The Ban, The Comeback and The ₹6 Crore Price Tag",
+      "why_it_works": "Combines a comeback/untold mystery storyline with high-retention cinematic pacing that drives massive save values.",
+      "two_sec_hook": "Ban se seedha ₹6 crore tak ka safar? Yeh cricket history ka sabse pagal comeback hai!",
       "visual_template": "cinematic_doc",
       "cover_template": "dramatic_cutout",
-      "on_screen_poll": "Comment 1 ya 2",
+      "on_screen_poll": "Comment COMEBACK ya LUCK",
       "seo_keywords": [
+        "Cricket Mystery",
+        "Comeback",
         "IPL 2027",
-        "Indian Cricket",
-        "cricket stats"
+        "BCCI"
       ]
     }
   ]
