@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "sunset_ipl_crimson",
-    "pattern": "pitch_contours",
-    "card_style": "glass_neon"
-  },
-  {
     "palette_id": "team_light_flip",
     "pattern": "corkboard_grid",
     "card_style": "sharp_editorial"
@@ -58,5 +53,10 @@
     "palette_id": "vintage_sepia_archive",
     "pattern": "spotlight_cones",
     "card_style": "pill_broadcast"
+  },
+  {
+    "palette_id": "cricket_turf_emerald",
+    "pattern": "corkboard_grid",
+    "card_style": "polaroid_tape"
   }
 ]
