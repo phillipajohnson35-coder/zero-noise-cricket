@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "vintage_sepia_archive",
-    "pattern": "pitch_contours",
-    "card_style": "sharp_editorial"
-  },
-  {
     "palette_id": "sunset_ipl_crimson",
     "pattern": "halftone_dots",
     "card_style": "sharp_editorial"
@@ -55,8 +50,13 @@
     "card_style": "polaroid_tape"
   },
   {
-    "palette_id": "cyber_broadcast_cyan",
-    "pattern": "diagonal_stripes",
-    "card_style": "pill_broadcast"
+    "palette_id": "editorial_noir_gold",
+    "pattern": "pitch_contours",
+    "card_style": "glass_neon"
+  },
+  {
+    "palette_id": "royal_stadium_blue",
+    "pattern": "corkboard_grid",
+    "card_style": "glass_neon"
   }
 ]
