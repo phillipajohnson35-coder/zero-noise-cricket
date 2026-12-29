@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T14:26:41.994024+00:00",
+  "updated_at": "2026-12-29T02:02:03.286694+00:00",
   "reels_analyzed": 5,
   "followers_count": 9,
   "top_reel_sample": [
@@ -23,11 +23,11 @@
       "caption_head": "Jab ICC rule book ka scene set hai toh Captain Cool ka cold masterclass dekhna banta hai! Champions Trophy 2013 final mein MS Dhoni ke us ta",
       "likes": 25,
       "comments": 0,
-      "reach": 1196,
-      "views": 1704,
+      "reach": 1202,
+      "views": 1710,
       "saved": 1,
       "shares": 2,
-      "growth_score": 79.96
+      "growth_score": 80.14
     },
     {
       "id": "18113681765313559",
@@ -44,37 +44,49 @@
     }
   ],
   "winning_topic_patterns": [
-    "High-stakes player comparison debates (e.g., Virat Kohli vs Rohit Sharma)",
-    "Nostalgic iconic Indian cricket moments and tactical masterclasses (e.g., MS Dhoni 2013, Kapil Dev 1983)"
+    "Head-to-head GOAT debates between two Indian legends (Kohli vs Rohit) — highest reach (1257) + highest likes (48) + top growth score (104.66); comparison content forces comments and shares",
+    "Nostalgic 'iconic moment' storytelling from ICC history (Champions Trophy 2013 final, Dhoni) — highest views (1710) and highest shares (2), nostalgia = shareable",
+    "Underdog / history-making moment reels with a specific stat anchor (Kapil Dev, 183 runs defend, Lord's 1983) — highest saves (3), meaning 'worth rewatching' value",
+    "Single-hero player spotlight reels written in Hinglish with a dramatic narrative arc (setup → pressure → moment → legacy)",
+    "Legacy + stats + emotion combo beats pure edit content: every reel with a story-driven Hinglish caption outperformed the caption-less edit reel by 100x reach"
   ],
   "winning_hooks": [
-    "Direct debate-style hook focusing on stats, legacy, and rivalry (e.g., 'Asli GOAT chase master kaun hai?')",
-    "Story-driven tactical hook revisiting legendary wins (e.g., 'Jab ICC rule book ka scene set hai toh Captain Cool ka cold masterclass dekhna banta hai!')"
+    "Comparison question hook: 'X aur Y ke beech... asli GOAT chase master kaun hai?' — forces the viewer to pick a side",
+    "Number + place + stakes hook: 'Sirf 183 runs defend karne the aur Lord's par history badal gayi!' — specific numbers create credibility and saves",
+    "Tension-then-payoff hook: 'Jab ICC rule book ka scene set hai toh Captain Cool ka cold masterclass dekhna banta hai!' — sets up a moment before showing it",
+    "Hinglish power-phrase hooks: 'asli GOAT chase', 'history badal gayi', 'cold masterclass', 'Do Bhai' style desi shorthand",
+    "Direct CTA in caption: 'Drop a 👑 for the...' — simple emoji CTA that invites low-effort comments"
   ],
   "winning_seo_keywords": [
     "Virat Kohli",
     "Rohit Sharma",
     "IPL 2027",
     "MS Dhoni",
+    "Captain Cool",
     "Champions Trophy 2013",
     "Kapil Dev",
-    "Lord's 1983",
-    "Indian Cricket"
+    "1983 World Cup"
   ],
   "engagement_triggers": [
-    "Asking a polarizing question in the caption and opening to drive comments and debate",
-    "Focusing on high-emotion historical cricket milestones that prompt saves and shares"
+    "Asking a binary 'kaun jeeta?' question in the first line — drives comments and share-to-a-friend behaviour",
+    "Nostalgia triggers (2011/2013 era moments) — highest reach and shares, older fans rewatch and tag friends",
+    "Concrete stats in the hook (183 runs, 264 runs, 48 ODIs) — drives saves because it feels like reference value",
+    "Underdog / pressure-moment framing — 'defend 183', 'cold masterclass' — emotional payoff drives likes",
+    "Emoji CTA ('Drop a 👑') — lowest-friction comment trigger for a 9-follower account"
   ],
   "avoid_patterns": [
-    "Over-reliance on very niche rising stars without broader emotional or historical context",
-    "Low distribution reels that fail to break past single-digit reach due to poor early algorithm pickup"
+    "Generic 'Do Bhai Dono Tabahi🔥🔥' edit reels with no story, no stat and no hook — flopped at 1 reach / 2 views",
+    "Hashtag-stuffed captions (Cricket, cricket edits, virat...) instead of a keyword-rich first line",
+    "Tagging other accounts (@vaibhav_sooryavanshi09) as the main distribution strategy — zero organic reach",
+    "Full-English captions with no desi flavour — Shreyanka Patil reel got only 158 reach vs 1200+ for Hinglish reels",
+    "Reels with no clear player-vs-player or moment-vs-moment framing"
   ],
   "next_high_potential_topics": [
-    "MS Dhoni vs Virat Kohli: Who has the highest pressure run-chase average in ICC knockouts?",
-    "The untold story of India's 1983 World Cup final turnaround from 183/all out",
-    "Rohit Sharma's tactical captaincy blueprint in high-pressure tournament finals",
-    "Jasprit Bumrah's death-over execution compared to legendary pacers of the 90s",
-    "IPL 2027 mega auction predictions: Which franchise will build the ultimate dynasty?"
+    "IPL 2027 GOAT Chase Part 2: 'Kohli vs Rohit — 5 stats jo IPL 2027 tak GOAT ka faisla karenge' (runs, strike rate, playoffs, loyalty, captaincy) with a 'Comment KOHLI ya ROHIT' CTA",
+    "Clutch Kings comparison: 'MS Dhoni ka 2011 World Cup six vs Virat Kohli ka 2023 World Cup knock — dono ne India bachaya, kaunzyada ice-under-pressure tha?'",
+    "Underdog Captain masterclass: 'Kapil Dev 1983 vs MS Dhoni 2011 — do underdog captains, do legendary finals, kaunsi captaincy better thi?' (saves-friendly legacy breakdown)",
+    "Underrated innings debate: 'Rohit ka 264 vs Kohli ka 254* — Indian cricket ki sabse underrated knock kaunsi?' with stat cards and a poll CTA",
+    "Hinglish women's cricket spotlight: 'Smriti Mandhana aur Shreyanka Patil — Indian cricket ki next big stars, unke 3 moments jo future ka batashen batayenge' (rewritten in Hinglish with a desi hook)"
   ],
-  "summary": "Your top-performing reels leverage high-energy player debates and nostalgia around iconic Indian cricket moments, pulling thousands of views. Double down on rivalry stats and legendary historical contexts while maximizing Hinglish SEO keywords to scale beyond your current follower base."
+  "summary": "Aapke top reels wahi hain jahan Hinglish caption mein do legends ka comparison ya ek iconic nostalgic moment ho — Kohli vs Rohit debate aur Dhoni 2013 nostalgia ne sabse zyada reach, likes aur shares diye. Aage 'GOAT debate + stats + emoji CTA' formula ko har hafte repeat karo, aur generic hashtag-stuffed edits se bacho."
 }
