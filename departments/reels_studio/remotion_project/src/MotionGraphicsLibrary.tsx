@@ -201,10 +201,12 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 textAnchor="middle"
                 fill={textPrimary}
                 fontSize={
-                  (mg.primaryMetric || "").length > 10
-                    ? 22
+                  (mg.primaryMetric || "").length > 13
+                    ? 16
+                    : (mg.primaryMetric || "").length > 10
+                    ? 20
                     : (mg.primaryMetric || "").length > 7
-                    ? 28
+                    ? 26
                     : (mg.primaryMetric || "").length > 5
                     ? 34
                     : 44
@@ -212,7 +214,7 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 fontWeight={900}
                 fontFamily="system-ui, sans-serif"
               >
-                {(mg.primaryMetric || "").slice(0, 14)}
+                {(mg.primaryMetric || "").slice(0, 18)}
               </text>
               <text
                 x={135}
@@ -770,6 +772,146 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 </div>
               );
             })}
+          </div>
+        );
+      }
+
+      case "milestone_grid_engine": {
+        const rawNum = parseInt(String(mg.primaryMetric || "").replace(/[^0-9]/g, ""), 10);
+        const totalCells = Number.isFinite(rawNum) && rawNum > 1 ? Math.min(48, Math.max(7, rawNum)) : 24;
+        const filledCount = Math.max(1, Math.round(totalCells * progress));
+        const cols = totalCells <= 10 ? totalCells : totalCells <= 24 ? 8 : 12;
+        return (
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, width: "100%" }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
+              <span style={{ fontSize: 68, fontWeight: 900, color: fxColor, lineHeight: 1, fontFamily: "Georgia, serif" }}>
+                {mg.primaryMetric}
+              </span>
+              <span style={{ fontSize: 22, fontWeight: 700, color: textPrimary, fontStyle: "italic", fontFamily: "Georgia, serif" }}>
+                {(mg.primaryLabel || "MILESTONE").slice(0, 22)}
+              </span>
+            </div>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: `repeat(${cols}, 1fr)`,
+                gap: 8,
+                width: "100%",
+                padding: "16px 18px",
+                borderRadius: 18,
+                background: innerBg,
+                border: `1.5px solid ${borderCol}`,
+              }}
+            >
+              {Array.from({ length: totalCells }).map((_, idx) => {
+                const active = idx < filledCount;
+                return (
+                  <div
+                    key={idx}
+                    style={{
+                      height: totalCells <= 12 ? 38 : 24,
+                      borderRadius: 5,
+                      background: active ? fxColor : "rgba(148,163,184,0.16)",
+                      boxShadow: active ? `0 0 10px ${fxColor}55` : "none",
+                      transition: "all 0.15s ease",
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+
+      case "legend_strikethrough_engine": {
+        const items = (scene.visualItems && scene.visualItems.length >= 2)
+          ? scene.visualItems.slice(0, 3)
+          : (points.length >= 2 ? points.slice(0, 3).map((p) => p.display) : [mg.primaryMetric, mg.secondaryMetric || "THE REST"].filter(Boolean));
+        return (
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, width: "100%", padding: "8px 10px" }}>
+            {items.map((lbl, idx) => {
+              const strikeProg = Math.min(1, Math.max(0, (progress * 1.4) - idx * 0.22));
+              return (
+                <div key={idx} style={{ position: "relative", display: "inline-flex", alignItems: "center", padding: "6px 0" }}>
+                  <span
+                    style={{
+                      fontSize: 44,
+                      fontWeight: 900,
+                      color: textPrimary,
+                      fontFamily: "Georgia, serif",
+                      opacity: strikeProg > 0.7 ? 0.52 : 1,
+                    }}
+                  >
+                    {String(lbl).slice(0, 26)}
+                  </span>
+                  <svg
+                    width="100%"
+                    height="14"
+                    viewBox="0 0 420 14"
+                    preserveAspectRatio="none"
+                    style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
+                  >
+                    <path
+                      d="M 4 8 Q 210 2 416 9"
+                      fill="none"
+                      stroke={fxColor}
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray={420}
+                      strokeDashoffset={420 * (1 - strikeProg)}
+                    />
+                  </svg>
+                </div>
+              );
+            })}
+            <div style={{ marginTop: 6, fontSize: 24, fontWeight: 800, color: fxColor, fontStyle: "italic", fontFamily: "Georgia, serif" }}>
+              {(mg.primaryLabel && mg.primaryLabel.toUpperCase() !== "METRIC") ? mg.primaryLabel : scene.onScreenText}
+            </div>
+          </div>
+        );
+      }
+
+      case "filmstrip_sheet_engine": {
+        const ringDash = 520;
+        const ringOffset = ringDash * (1 - Math.min(1, progress * 1.25));
+        return (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 14,
+              width: "100%",
+              padding: "14px 16px",
+              borderRadius: 16,
+              background: "#0B0D12",
+              border: `2px dashed ${fxColor}88`,
+            }}
+          >
+            {photoUri ? (
+              <div style={{ position: "relative", width: "100%", height: 265, borderRadius: 12, overflow: "hidden", border: `2px solid ${fxColor}55` }}>
+                <Img src={photoUri} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 18%" }} />
+                <svg width="100%" height="100%" viewBox="0 0 400 220" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+                  <ellipse
+                    cx="200"
+                    cy="110"
+                    rx="145"
+                    ry="86"
+                    fill="none"
+                    stroke={fxColor}
+                    strokeWidth="5"
+                    strokeDasharray={ringDash}
+                    strokeDashoffset={ringOffset}
+                  />
+                </svg>
+              </div>
+            ) : null}
+            <div style={{ fontSize: 40, fontWeight: 900, color: "#FFFFFF", fontFamily: "Georgia, serif", textAlign: "center", lineHeight: 1.08 }}>
+              {mg.primaryMetric}
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: fxColor, letterSpacing: 1.5, textTransform: "uppercase" }}>
+              {(scene.playerNameTag || mg.primaryLabel || "ICONIC ERA").slice(0, 28)}
+            </div>
           </div>
         );
       }
