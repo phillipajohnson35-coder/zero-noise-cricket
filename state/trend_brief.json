@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-29T03:01:05.573510+00:00",
+  "updated_at": "2026-12-29T06:00:44.991789+00:00",
   "trends": [
     {
-      "trend_name": "The 'Expectation vs. Reality' Auction Blues",
-      "category": "meme",
-      "format_hint": "Quick-cut transition reel using a trending dramatic audio",
-      "cricket_angle": "Relating how fans plan their fantasy XI vs what franchises actually bid for in the mega auction",
-      "comment_joke_hook": "Bro RCB management definitely made this reel while sleeping 💀"
-    },
-    {
-      "trend_name": "Main Character Energy Walk",
-      "category": "audio_hook",
-      "format_hint": "Slow-motion carousel or reel with text overlay",
-      "cricket_angle": "Showing up to the turf on Sunday morning acting like prime MS Dhoni walking out to bat",
-      "comment_joke_hook": "Bro thinks he's playing the World Cup final against Australia 😭"
-    },
-    {
-      "trend_name": "The 'Main Toh Toot Gaya' Meltdown",
-      "category": "pop_culture",
-      "format_hint": "Meme template using a sad expression followed by instant cut to comedy",
-      "cricket_angle": "Fan reaction when their favorite player gets out on a duck in the first over",
-      "comment_joke_hook": "Every RCB fan's mental state after the first 6 overs of every season 💔"
-    },
-    {
-      "trend_name": "POV: You Tried to Play a Reverse Sweep",
+      "trend_name": "IPL Franchise Global Expansion / BBL Takeover",
       "category": "cricket",
-      "format_hint": "POV video format showing someone getting bowled and looking shocked",
-      "cricket_angle": "Batter tries a fancy shot in local gully cricket and gets clean bowled by a medium pacer",
-      "comment_joke_hook": "Bro watched too much Suryakumar Yadav reels last night 😭"
+      "format_hint": "Carousel breaking down IPL team owners buying Melbourne Renegades with financial meme overlay",
+      "cricket_angle": "IPL owners buying BBL teams means soon we will see RCB fans chanting 'Ee Sala Cup Namde' in Melbourne too.",
+      "comment_joke_hook": "Bro thinks buying Melbourne Renegades will finally get them an overseas trophy 💀"
     },
     {
-      "trend_name": "The 'Unlimited Potential' Paradox",
+      "trend_name": "RCB Three-Peat Hype & Overconfidence",
+      "category": "cricket",
+      "format_hint": "Reel using a dramatic movie dialogue audio transitioning into RCB's trophy cabinet preparation",
+      "cricket_angle": "Treating RCB as overwhelming favourites for a three-peat before the auction even settles.",
+      "comment_joke_hook": "Scriptwriters already writing the 'How RCB lost it in the eliminator' video in advance 😭"
+    },
+    {
+      "trend_name": "Viral Meme Punchlines Year Ender (2026 Edition)",
       "category": "meme",
-      "format_hint": "Text-on-screen carousel breaking down a funny cricket paradox",
-      "cricket_angle": "Discussing players who look like world-beaters in nets but disappear under pressure",
-      "comment_joke_hook": "Bro has 1000 Instagram edit reels, 0 clutch innings 📉"
+      "format_hint": "Reel format mapping viral 2026 pop culture punchlines to classic cricket reactions (like Rohit Sharma press conferences)",
+      "cricket_angle": "Relating viral internet catchphrases ('Teri chachi thodi hai' / meme dialogues) to cricketers reacting to DRS reviews.",
+      "comment_joke_hook": "Umpire: *gives not out* \nKohli: 'Teri chachi thodi hai' 😭"
+    },
+    {
+      "trend_name": "Brother's Sacrifice & Emotional Backstories",
+      "category": "pop_culture",
+      "format_hint": "Text-on-screen aesthetic transition reel highlighting domestic cricketers making it big through family sacrifices",
+      "cricket_angle": "Focusing on breakout IPL uncapped stars like Kounain Quraishi and the raw family struggles behind the scenes.",
+      "comment_joke_hook": "Bro went from local grounds to hitting sixes just to make his older brother proud ❤️"
+    },
+    {
+      "trend_name": "The Chaotic Turkish Ice-Cream Queue Vibe",
+      "category": "meme",
+      "format_hint": "Meme template showing chaotic crowds waiting endlessly, captioned about Indian fans waiting for the IPL schedule",
+      "cricket_angle": "Comparing the dramatic viral Turkish ice-cream stall queues to fans waiting for BCCI to announce the actual IPL dates.",
+      "comment_joke_hook": "Me standing in the queue waiting for RCB to win just one trophy since 2008"
     }
   ]
 }
