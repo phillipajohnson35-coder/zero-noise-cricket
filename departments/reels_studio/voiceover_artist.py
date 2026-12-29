@@ -1,15 +1,11 @@
 """
 Zero Noise Cricket v2.0 — Dept 3B: Human-Like Hinglish Voiceover Artist & Audio Mastering
-4-Tier Expressive Hinglish Voice Engine (₹0/month, Zero Credit Card):
-  Tier 1 (PRIMARY — Already connected via GEMINI_API_KEYS!):
-    Google Gemini Native Audio TTS (`gemini-2.5-flash-preview-tts` / `gemini-3.1-flash-tts-preview`)
-    using locked Gemini Native Audio TTS voice priority (#1 Achird, #2 Orus, #3 Fenrir) with archetype-driven pacing & natural Hinglish delivery.
-  Tier 2 (Optional — if SARVAM_API_KEY is set in GitHub Secrets):
-    Sarvam.ai Bulbul v2 (Indian-built Hinglish voice engine, ₹1000 free credits, zero card).
-  Tier 3 (Optional — if ELEVENLABS_API_KEY is set in GitHub Secrets):
-    ElevenLabs `eleven_multilingual_v2` creator voice.
-  Tier 4 (Zero-fail fallback):
-    Microsoft Edge-TTS (`hi-IN-MadhurNeural` -> `en-IN-PrabhatNeural`) only if all Tier 1-3 keys are busy.
+Strict 3-Voice Gemini Native Audio TTS Engine (₹0/month, Zero Credit Card):
+  Locked Gemini Native Audio TTS voice priority: #1 Achird -> #2 Orus -> #3 Fenrir
+  across GEMINI_API_KEYS + 3 Gemini TTS models (gemini-2.5-flash-preview-tts,
+  gemini-3.1-flash-tts-preview, gemini-2.5-pro-preview-tts) with fast-fail
+  model circuit breaker (2 consecutive timeouts -> immediate model switch) and
+  ZERO robotic MadhurNeural / Edge TTS fallback.
 
 Also mixes a subtle, 100% copyright-free procedural mood BGM bed + soft scene-cut SFX and
 masters the final audio to broadcast -14 LUFS.
@@ -70,8 +66,8 @@ CRICKET_PHONETIC_MAP = {
 
 GEMINI_TTS_MODELS = [
     "gemini-2.5-flash-preview-tts",
-    "gemini-2.5-pro-preview-tts",
     "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-pro-preview-tts",
 ]
 GEMINI_DEFAULT_VOICES: List[str] = ["Achird", "Orus", "Fenrir"]
 _env_gemini_voice = os.environ.get("GEMINI_TTS_VOICE", "").strip()
@@ -320,6 +316,8 @@ def _synth_gemini_native_tts(
     dead_keys = state.setdefault("dead_keys", set())
     dead_voices = state.setdefault("dead_voices", set())
     cooldown_keys: Dict[str, float] = state.setdefault("cooldown_keys", {})
+    cooldown_models: Dict[str, float] = state.setdefault("cooldown_models", {})
+    deadline_ts = float(state.get("deadline_ts") or 0.0)
 
     # Strict Single-Voice Lock: when forced_voice is passed by the all-or-nothing waterfall, use ONLY that voice
     if forced_voice:
@@ -333,12 +331,16 @@ def _synth_gemini_native_tts(
         else:
             voices_to_try = [v for v in GEMINI_VOICE_PRIORITY if v not in dead_voices]
 
-    models_to_try = [m for m in GEMINI_TTS_MODELS if m not in dead_models]
+    now = time.time()
+    models_to_try = [m for m in GEMINI_TTS_MODELS if m not in dead_models and cooldown_models.get(m, 0.0) <= now]
+    if not models_to_try:
+        # If all models are on brief timeout cooldown, try the least-recently-cooled models
+        models_to_try = [m for m in GEMINI_TTS_MODELS if m not in dead_models]
     if locked_model and locked_model[0] in models_to_try:
         models_to_try = [locked_model[0]] + [m for m in models_to_try if m != locked_model[0]]
 
     attempts = 0
-    max_attempts = max(12, len(keys) * max(1, len(models_to_try)))
+    max_attempts = min(10, max(6, len(keys) * max(1, len(models_to_try))))
     for voice_name in voices_to_try:
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -357,9 +359,15 @@ def _synth_gemini_native_tts(
         for model in models_to_try:
             if model in dead_models:
                 continue
+            if deadline_ts and time.time() >= deadline_ts:
+                print(f"[REEL] Gemini TTS wall-clock budget reached for voice={voice_name}.", flush=True)
+                return False
+            consec_model_timeouts = 0
             for i in range(len(keys)):
                 if attempts >= max_attempts:
                     break
+                if deadline_ts and time.time() >= deadline_ts:
+                    return False
                 api_key = keys[(key_offset + i) % len(keys)]
                 if api_key in dead_keys:
                     continue
@@ -368,7 +376,7 @@ def _synth_gemini_native_tts(
                 attempts += 1
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
                 try:
-                    r = requests.post(url, json=payload, timeout=(10, 42))
+                    r = requests.post(url, json=payload, timeout=(8, 22))
                     if r.status_code == 404:
                         dead_models.add(model)
                         print(f"[REEL] Gemini TTS model {model} returned HTTP 404 — skipping model", flush=True)
@@ -448,7 +456,12 @@ def _synth_gemini_native_tts(
                         state["_gemini_used_count"] = int(state.get("_gemini_used_count", 0)) + 1
                         return True
                 except Exception as exc:
+                    consec_model_timeouts += 1
                     print(f"[REEL] Gemini TTS timeout/error on {model} ({voice_name}): {str(exc)[:80]}", flush=True)
+                    if consec_model_timeouts >= 2:
+                        cooldown_models[model] = time.time() + 90.0
+                        print(f"[REEL] Model {model} timed out 2x in a row — switching immediately to next Gemini TTS model!", flush=True)
+                        break
                     continue
             if voice_name in dead_voices:
                 break
@@ -658,14 +671,20 @@ def produce_mastered_voiceover(
     shared_dead_models: set = set()
     shared_dead_voices: set = set()
     shared_cooldown_keys: Dict[str, float] = {}
+    shared_cooldown_models: Dict[str, float] = {}
+    tts_deadline_ts = time.time() + 240.0  # Hard 4-min TTS ceiling so GitHub Actions never hits job timeout
 
     for pass_idx, (provider, voice_label) in enumerate(voice_candidates):
+        if time.time() >= tts_deadline_ts:
+            print("[REEL] Reached 4-minute Gemini TTS budget ceiling — stopping retries cleanly.", flush=True)
+            break
         if pass_idx == len(GEMINI_VOICE_PRIORITY):
-            print("[REEL] Pass 1 hit transient Gemini TTS congestion — waiting 12s before Pass 2 (Achird -> Orus -> Fenrir)...", flush=True)
+            print("[REEL] Pass 1 hit transient Gemini TTS congestion — waiting 8s before Pass 2 (Achird -> Orus -> Fenrir)...", flush=True)
             shared_cooldown_keys.clear()
-            time.sleep(12.0)
+            shared_cooldown_models.clear()
+            time.sleep(8.0)
         elif pass_idx > 0:
-            time.sleep(4.0)
+            time.sleep(2.5)
         attempt_mp3s: List[Path] = []
         locked_model: List[str] = []
         tts_state: Dict[str, object] = {
@@ -673,6 +692,8 @@ def produce_mastered_voiceover(
             "dead_models": shared_dead_models,
             "dead_voices": shared_dead_voices,
             "cooldown_keys": shared_cooldown_keys,
+            "cooldown_models": shared_cooldown_models,
+            "deadline_ts": tts_deadline_ts,
         }
         all_ok = True
         print(
@@ -695,10 +716,10 @@ def produce_mastered_voiceover(
                 tts_state=tts_state,
                 forced_voice=voice_label,
             )
-            if not scene_ok:
-                # Save already-recorded scenes by giving this single scene one clean 8s retry on rotated keys!
-                print(f"[REEL] Scene {idx + 1}/{len(scenes)} timed out in {voice_label} — waiting 8s for clean single-scene retry...", flush=True)
-                time.sleep(8.0)
+            if not scene_ok and idx > 0 and time.time() < tts_deadline_ts:
+                # Save already-recorded scenes by giving this single scene one clean 5s retry on rotated keys!
+                print(f"[REEL] Scene {idx + 1}/{len(scenes)} timed out in {voice_label} — waiting 5s for clean single-scene retry...", flush=True)
+                time.sleep(5.0)
                 scene_ok = _synth_gemini_native_tts(
                     spoken,
                     mp3_path,
