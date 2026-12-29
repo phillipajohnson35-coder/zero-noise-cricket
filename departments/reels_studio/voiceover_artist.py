@@ -70,6 +70,7 @@ CRICKET_PHONETIC_MAP = {
 
 GEMINI_TTS_MODELS = [
     "gemini-2.5-flash-preview-tts",
+    "gemini-2.5-pro-preview-tts",
     "gemini-3.1-flash-tts-preview",
 ]
 GEMINI_DEFAULT_VOICES: List[str] = ["Achird", "Orus", "Fenrir"]
@@ -318,6 +319,7 @@ def _synth_gemini_native_tts(
     dead_models = state.setdefault("dead_models", set())
     dead_keys = state.setdefault("dead_keys", set())
     dead_voices = state.setdefault("dead_voices", set())
+    cooldown_keys: Dict[str, float] = state.setdefault("cooldown_keys", {})
 
     # Strict Single-Voice Lock: when forced_voice is passed by the all-or-nothing waterfall, use ONLY that voice
     if forced_voice:
@@ -336,7 +338,7 @@ def _synth_gemini_native_tts(
         models_to_try = [locked_model[0]] + [m for m in models_to_try if m != locked_model[0]]
 
     attempts = 0
-    max_attempts = max(6, len(keys))
+    max_attempts = max(12, len(keys) * max(1, len(models_to_try)))
     for voice_name in voices_to_try:
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
@@ -361,10 +363,12 @@ def _synth_gemini_native_tts(
                 api_key = keys[(key_offset + i) % len(keys)]
                 if api_key in dead_keys:
                     continue
+                if cooldown_keys.get(api_key, 0.0) > time.time():
+                    continue
                 attempts += 1
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
                 try:
-                    r = requests.post(url, json=payload, timeout=(8, 28))
+                    r = requests.post(url, json=payload, timeout=(10, 42))
                     if r.status_code == 404:
                         dead_models.add(model)
                         print(f"[REEL] Gemini TTS model {model} returned HTTP 404 — skipping model", flush=True)
@@ -378,9 +382,13 @@ def _synth_gemini_native_tts(
                         dead_models.add(model)
                         print(f"[REEL] Gemini TTS model {model} returned HTTP 400 — skipping model", flush=True)
                         break
-                    if r.status_code in (401, 403, 429):
+                    if r.status_code in (401, 403):
                         dead_keys.add(api_key)
-                        print(f"[REEL] Gemini TTS key #{(key_offset + i) % len(keys) + 1} hit HTTP {r.status_code} — skipping key", flush=True)
+                        print(f"[REEL] Gemini TTS key #{(key_offset + i) % len(keys) + 1} invalid (HTTP {r.status_code}) — disabling key", flush=True)
+                        continue
+                    if r.status_code == 429:
+                        cooldown_keys[api_key] = time.time() + 35.0
+                        print(f"[REEL] Gemini TTS key #{(key_offset + i) % len(keys) + 1} hit HTTP 429 — 35s cooldown, rotating key", flush=True)
                         continue
                     if r.status_code != 200:
                         continue
@@ -639,32 +647,36 @@ def produce_mastered_voiceover(
     profile = PACING_PROFILES.get(voice_pacing, PACING_PROFILES["balanced"])
     base_pad_sec = float(profile["pad_sec"])
 
-    # True All-or-Nothing Single-Voice Waterfall:
-    # Priority: #1 Achird -> #2 Orus -> #3 Fenrir -> Sarvam -> ElevenLabs -> Edge
-    # If ANY scene fails mid-video on a voice, discard partial clips and re-record the ENTIRE Reel
-    # from Scene 1 using the next fallback voice so the video NEVER switches voices midway!
+    # Strict Gemini 3-Voice Only Waterfall (ZERO MadhurNeural / Edge fallback!):
+    # Priority: #1 Achird -> #2 Orus -> #3 Fenrir (up to 2 resilient passes with per-scene retry & cooldown).
+    # If ANY scene still fails after retry, discard partial clips and re-record the ENTIRE Reel
+    # from Scene 1 in the next Gemini studio voice so the video NEVER switches voices midway!
     voice_candidates: List[Tuple[str, str]] = [("gemini", v) for v in GEMINI_VOICE_PRIORITY]
-    if os.environ.get("SARVAM_API_KEY", "").strip():
-        voice_candidates.append(("sarvam", "bulbul-v2"))
-    if os.environ.get("ELEVENLABS_API_KEY", "").strip():
-        voice_candidates.append(("elevenlabs", "v2"))
-    voice_candidates.append(("edge", HINGLISH_FALLBACK_VOICE))
+    voice_candidates += [("gemini", v) for v in GEMINI_VOICE_PRIORITY]  # Pass 2 after transient congestion clears
 
     shared_dead_keys: set = set()
     shared_dead_models: set = set()
     shared_dead_voices: set = set()
+    shared_cooldown_keys: Dict[str, float] = {}
 
-    for provider, voice_label in voice_candidates:
+    for pass_idx, (provider, voice_label) in enumerate(voice_candidates):
+        if pass_idx == len(GEMINI_VOICE_PRIORITY):
+            print("[REEL] Pass 1 hit transient Gemini TTS congestion — waiting 12s before Pass 2 (Achird -> Orus -> Fenrir)...", flush=True)
+            shared_cooldown_keys.clear()
+            time.sleep(12.0)
+        elif pass_idx > 0:
+            time.sleep(4.0)
         attempt_mp3s: List[Path] = []
         locked_model: List[str] = []
         tts_state: Dict[str, object] = {
             "dead_keys": shared_dead_keys,
             "dead_models": shared_dead_models,
             "dead_voices": shared_dead_voices,
+            "cooldown_keys": shared_cooldown_keys,
         }
         all_ok = True
         print(
-            f"[REEL] Recording full Reel ({len(scenes)} scenes) in single locked voice: {provider}:{voice_label}...",
+            f"[REEL] Recording full Reel ({len(scenes)} scenes) in single locked voice: {provider}:{voice_label} (pass {1 if pass_idx < len(GEMINI_VOICE_PRIORITY) else 2})...",
             flush=True,
         )
         for idx, scene in enumerate(scenes):
@@ -672,32 +684,38 @@ def produce_mastered_voiceover(
             mp3_path = work_dir / f"vo_scene_{scene.scene_number:02d}.mp3"
             mp3_path.unlink(missing_ok=True)
             print(f"[REEL] Synthesizing VO scene {idx + 1}/{len(scenes)} ({provider}:{voice_label})...", flush=True)
-            scene_ok = False
-            if provider == "gemini":
+            scene_ok = _synth_gemini_native_tts(
+                spoken,
+                mp3_path,
+                mood=bgm_mood,
+                voice_pacing=voice_pacing,
+                script_archetype=script_archetype,
+                key_offset=idx + pass_idx,
+                locked_model=locked_model,
+                tts_state=tts_state,
+                forced_voice=voice_label,
+            )
+            if not scene_ok:
+                # Save already-recorded scenes by giving this single scene one clean 8s retry on rotated keys!
+                print(f"[REEL] Scene {idx + 1}/{len(scenes)} timed out in {voice_label} — waiting 8s for clean single-scene retry...", flush=True)
+                time.sleep(8.0)
                 scene_ok = _synth_gemini_native_tts(
                     spoken,
                     mp3_path,
                     mood=bgm_mood,
                     voice_pacing=voice_pacing,
                     script_archetype=script_archetype,
-                    key_offset=idx,
+                    key_offset=idx + pass_idx + 2,
                     locked_model=locked_model,
                     tts_state=tts_state,
                     forced_voice=voice_label,
                 )
-            elif provider == "sarvam":
-                scene_ok = _synth_sarvam_tts(spoken, mp3_path, voice_pacing=voice_pacing)
-            elif provider == "elevenlabs":
-                scene_ok = _synth_elevenlabs_tts(spoken, mp3_path)
-            else:
-                asyncio.run(_synth_edge_fallback(spoken, mp3_path, voice_pacing=voice_pacing, roman_text=scene.narration))
-                scene_ok = mp3_path.exists() and mp3_path.stat().st_size > 1000
 
             if not scene_ok:
                 all_ok = False
                 print(
                     f"[REEL] Voice {provider}:{voice_label} broke at scene {idx + 1}/{len(scenes)} — "
-                    "discarding partial scenes and re-recording ENTIRE Reel in next fallback voice!",
+                    "discarding partial scenes and re-recording ENTIRE Reel in next Gemini voice!",
                     flush=True,
                 )
                 for p_old in attempt_mp3s:
@@ -705,13 +723,19 @@ def produce_mastered_voiceover(
                 mp3_path.unlink(missing_ok=True)
                 break
             attempt_mp3s.append(mp3_path)
-            if provider == "gemini" and idx < len(scenes) - 1:
-                time.sleep(2.2)
+            if idx < len(scenes) - 1:
+                time.sleep(1.8)
 
         if all_ok and len(attempt_mp3s) == len(scenes):
             scene_mp3s = attempt_mp3s
             engine_used = f"{provider}-tts ({voice_label})"
             break
+
+    if not scene_mp3s or len(scene_mp3s) != len(scenes):
+        raise RuntimeError(
+            "Gemini TTS (Achird -> Orus -> Fenrir) could not complete all scenes after 2 full passes; "
+            "aborting instead of falling back to robotic MadhurNeural."
+        )
 
     print(
         f"[REEL] Voiceover synthesized {len(scenes)} Hinglish scenes via {engine_used} "
