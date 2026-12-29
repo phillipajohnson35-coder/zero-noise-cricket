@@ -558,6 +558,9 @@ def _draft_three_scripts(
         "3-HOOK FORMULA + DEPTH-FIRST PACING (MANDATORY!):\n"
         "  * HOOK 1 (Visual): Frame-0 impact visual (vs_split, scoreboard, or photo_cutout).\n"
         "  * HOOK 2 (Text): 3-5 word curiosity-gap on-screen text readable in 0.8s on mute.\n"
+        "  * 4 PROVEN 50K+ VIRAL HOOK FORMULAS (ROTATE THESE — ZERO GENERIC INTROS!): (1) Stat Escalation Ladder ('Pakistan 21... SA 22... Australia 24... aur Virat Kohli akele: 30!'), (2) Bait-and-Switch Flip (list the famous stat like 52 ODI tons or 6 sixes, then snap 'Tumhe laga yeh legacy hai? Nahi!'), (3) Universal-Rule Exception ('Kohli, Rohit, Dhoni, ABD sab roye... bas EK naam exceptional hai: Kane Williamson'), (4) Climax-First Cold Open (start at the exact turning point, then rewind to explain how it happened).\n"
+        "  * STRICT ASCENDING COUNTDOWN ORDER (#4 -> #1): On ANY `countdown_4_to_1` Reel, every step from #4 to #1 MUST strictly escalate in auction price, stat, or shock value (NEVER drop from ₹2 Cr at #4 to ₹1.2 Cr at #3!) and #1 MUST have the single biggest verified price/stat!\n"
+        "  * VIRAL CLOSER & ZERO AWKWARD SPOKEN LABELS: NEVER put literal `COMMENT:` or `POLL:` prefixes inside `narration` or `spoken_tts`, and NEVER write nonsense polls like `NET BOWLER YA STAR`! End with either (a) a real named rival A-vs-B debate (`Bumrah vs Malinga — asli yorker king kaun?`), (b) a sharp poetic identity closer (`Mr. IPL wasn't a name, it was a job description`), or (c) a specific fan-memory prompt (`Raina ka favourite IPL moment kaunsa hai?`).\n"
         "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
         "  * DYNAMIC SCRIPT-DRIVEN SCENE COUNT (5 TO 12 SCENES — FIT THE STORY, NEVER FIXED!): Choose whatever number of scenes (between 5 and 12) fits the story best — e.g., 5-6 scenes for a sharp stat twist/quiz, 7-8 scenes for a rivalry/rule/comeback story, or 9-12 scenes for a rich #4-to-#1 countdown or over-by-over breakdown. Keep EVERY scene's `narration` to 6-11 crisp Hinglish words (~2.2-3.8s spoken) so cuts stay fast without padding filler or cramping the payoff!\n"
@@ -1091,6 +1094,17 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         vis = "motion_graphic_studio"
     for _pat, _rep in _slang_fixes:
         clean_spoken = re.sub(_pat, _rep, clean_spoken, flags=re.IGNORECASE)
+    # v2.0 Viral Caption & TTS Hygiene: strip stray underscores (crore_pati -> crorepati), Devanagari leaks, typos, & spoken COMMENT: prefixes
+    narr = re.sub(r"([A-Za-z])_([A-Za-z])", r"\1\2", narr)
+    narr = re.sub(r"\bHYPEREXTENTION\b", "HYPEREXTENSION", narr, flags=re.IGNORECASE)
+    ost = re.sub(r"\bHYPEREXTENTION\b", "HYPEREXTENSION", ost, flags=re.IGNORECASE)
+    ost = re.sub(r"([A-Za-z])_([A-Za-z])", r"\1\2", ost)
+    for _dev, _rom in [("तीनों", "teeno"), ("दोनों", "dono"), ("मैदान", "maidan"), ("खिलाड़ी", "khiladi"), ("विकेट", "wicket")]:
+        narr = narr.replace(_dev, _rom)
+    narr = re.sub(r"[\u0900-\u097F]+", "", narr)
+    narr = re.sub(r"\s*COMMENT\s*:\s*[^?!.]*[?!.]?$", "", narr, flags=re.IGNORECASE).strip()
+    clean_spoken = re.sub(r"\s*COMMENT\s*:\s*[^?!।.]*[?!।.]?$", "", clean_spoken, flags=re.IGNORECASE).strip()
+    narr = re.sub(r"\s{2,}", " ", narr).strip()
     return ReelScene(
         scene_number=int(raw.get("scene_number", idx + 1) or (idx + 1)),
         narration=narr[:315],
@@ -1412,7 +1426,7 @@ def produce_reel_script_package(
     if mode == "live_explainer":
         ok_fresh, fresh_note = _classify_and_verify_topic_freshness(
             str(chosen.get("topic", topic_brief)),
-            " ".join(s.get("narration", "") for s in chosen.get("scenes", [])),
+            " ".join(str(s.get("narration", "")) for s in (chosen.get("scenes") or []) if isinstance(s, dict)),
             mode,
             fact_dossier=fact_dossier,
         )
@@ -1437,7 +1451,7 @@ def produce_reel_script_package(
     # Universal Factual Context & Premise Gate (catches outdated captaincy/tournament premises even in evergreen mode!)
     ok_ctx, ctx_reason = _verify_script_factual_context(
         str(chosen.get("topic", topic_brief)),
-        " ".join(s.get("narration", "") for s in chosen.get("scenes", [])),
+        " ".join(str(s.get("narration", "")) for s in (chosen.get("scenes") or []) if isinstance(s, dict)),
         fact_dossier=fact_dossier,
     )
     print(f"[REEL] Factual-context gate: valid={ok_ctx} ({ctx_reason})", flush=True)
@@ -1506,7 +1520,7 @@ def produce_reel_script_package(
     if bgm_mood not in {"hype", "suspense", "debate", "triumph"}:
         bgm_mood = "debate"
 
-    raw_scenes = chosen.get("scenes", [])[:12]
+    raw_scenes = [s for s in (chosen.get("scenes") or []) if isinstance(s, dict)][:12]
     scenes = [_safe_scene(s, i, total_scenes=max(4, len(raw_scenes))) for i, s in enumerate(raw_scenes)]
     scenes = _ensure_min_scenes(scenes, str(chosen.get("topic", "Cricket Deep Dive")), poll_cta, seo_keywords)
 

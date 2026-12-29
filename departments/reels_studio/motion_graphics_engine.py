@@ -156,6 +156,10 @@ _RAW_PRESET_SPECS: List[Tuple[str, str, str, str, str, str, str, Tuple[str, ...]
     ("MG_118", "Record-Alert Flash Banner", "narrative_debate", "verdict_stamp_engine", "record_alert", "floodlight_pulse", "gold_shimmer", ("alert", "shattered", "broken", "record", "historic"), False, True),
     ("MG_119", "GOAT-Tier Pyramid", "narrative_debate", "checklist_rank_engine", "goat_pyramid", "spring_pop", "gold_shimmer", ("tier", "goat", "elite", "league of his own", "top"), False, True),
     ("MG_120", "Zero-Noise Final Verdict", "narrative_debate", "verdict_stamp_engine", "final_verdict", "broadcast_slide", "gold_shimmer", ("verdict", "conclusion", "bottom line", "zero noise", "final"), False, True),
+    # ===================== 7. EDITORIAL VIRAL METAPHORS (MG_121 - MG_123) =====================
+    ("MG_121", "Milestone Square Grid", "stats", "milestone_grid_engine", "square_grid", "spring_pop", "gold_shimmer", ("consecutive", "streak", "matches", "seasons", "in a row", "straight", "first ever", "record"), False, True),
+    ("MG_122", "Legend Strikethrough Proof", "narrative_debate", "legend_strikethrough_engine", "strikethrough_proof", "kinetic_wipe", "gold_shimmer", ("never", "only", "kohli", "rohit", "dhoni", "alone", "unmatched", "exceptional", "greater"), False, True),
+    ("MG_123", "35mm Filmstrip Contact Sheet", "players", "filmstrip_sheet_engine", "contact_sheet_3x3", "glass_float", "gold_shimmer", ("legacy", "era", "favourite", "moment", "journey", "iconic", "career", "goat", "aura"), True, False),
 ]
 
 MOTION_GRAPHICS_CATALOG: List[Dict[str, Any]] = [
@@ -250,6 +254,16 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
     combined = f"{stat_badge} {text}".strip()
     found: List[Dict[str, Any]] = []
     seen: set[str] = set()
+    # Preserve bowling figures like '3/35', '3 / 35 WICKETS', '6/19' intact so '3/35' NEVER becomes '35 WICKETS'!
+    bowl_pat = re.compile(r"\b(\d{1,2})\s*/\s*(\d{1,3})\s*(?:wickets?|wkts?)?\b", re.IGNORECASE)
+    for bm in bowl_pat.finditer(combined):
+        w, r_con = bm.group(1), bm.group(2)
+        if int(w) <= 10:
+            fig = f"{w}/{r_con}"
+            if fig not in seen:
+                seen.add(fig)
+                found.append({"display": fig, "value": float(w), "label": "FIGURES"})
+    combined = bowl_pat.sub(" ", combined)
     # Match patterns like '15,921 runs', '200 matches', '53.78 avg', '142.5 SR', '24 wickets', '88%'
     pattern = re.compile(
         r"\b(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%|runs?|wickets?|wkts?|matches?|innings?|centuries|hundreds|fifties|years?|overs?|balls?|kmph|mph|sr|avg|econ|titles?|trophies|sixes|fours|cr)?\b",
@@ -331,7 +345,12 @@ def analyze_scene_visual_need(
     form_tokens = _extract_form_tokens(f"{headline} {narration}", visual_items)
 
     # Guard against nonsensical 'MATCHES VS RUNS' compare pairs
-    bad_vs_pair = {compare_left.upper(), compare_right.upper()}.issubset({"MATCHES", "RUNS", "INNINGS", "WICKETS", "AVERAGE"})
+    _NON_VS_TOKENS = {"MATCHES", "RUNS", "INNINGS", "WICKETS", "AVERAGE", "NETS", "TRIALS", "DEAL", "BID", "AUCTION", "DOMESTIC", "GULLY"}
+    bad_vs_pair = (
+        {compare_left.upper(), compare_right.upper()}.issubset(_NON_VS_TOKENS)
+        or compare_left.upper() in _NON_VS_TOKENS
+        or compare_right.upper() in _NON_VS_TOKENS
+    )
     has_valid_compare = bool(compare_left and compare_right and not bad_vs_pair)
 
     scores: Dict[str, float] = {cat: 0.0 for cat in _CATEGORY_KEYWORDS}
@@ -421,9 +440,19 @@ def select_motion_graphic_for_scene(
             continue
         if preset["requires_photo"] and not has_photo:
             continue
-        if preset["renderer_family"] == "h2h_split_engine" and not has_valid_compare and target_cat != "narrative_debate":
-            # Only allow h2h split when there is a genuine comparison or myth-vs-fact/before-after
-            if preset["layout_variant"] not in ("myth_vs_fact", "peak_vs_slump", "what_if_split", "home_away_grid", "pace_vs_spin", "pp_vs_death"):
+        if preset["renderer_family"] == "h2h_split_engine" and not has_valid_compare:
+            # Never show a VS card (e.g. NETS VS 4.0 CR) unless there is a true valid comparison
+            if target_cat != "narrative_debate" or preset["layout_variant"] not in ("myth_vs_fact", "peak_vs_slump", "what_if_split"):
+                continue
+        if preset["renderer_family"] == "line_wave_engine" and len(analysis["metrics"]) < 2:
+            # Never render a 6-dot cumulative line curve for a single scalar stat
+            continue
+        if preset["renderer_family"] == "radial_gauge_engine" and not analysis["metrics"]:
+            # Never stuff plain text (e.g. GUJARAT DOMESTIC) into a circular radial dial
+            continue
+        if preset["renderer_family"] == "match_board_engine":
+            _has_over_ctx = any(k in blob for k in ("over", "ball", "chase", "target", "run rate", "powerplay", "innings", "scorecard"))
+            if not (_has_over_ctx and analysis["metrics"]):
                 continue
 
         score = 0.0
