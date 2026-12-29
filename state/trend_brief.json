@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-29T00:00:45.274899+00:00",
+  "updated_at": "2026-12-29T03:01:05.573510+00:00",
   "trends": [
     {
-      "trend_name": "IPL Owners Buying Everything",
-      "category": "cricket",
-      "format_hint": "Carousel showing IPL franchise logos taking over global leagues like BBL, captioned 'BCCI is colonizing world cricket'",
-      "cricket_angle": "Connecting the Melbourne Renegades potential sale to IPL owners and Parth Jindal's demand for 20 more matches",
-      "comment_joke_hook": "Next news: IPL franchise buys the Moon and renames it 'Ambani XI' 💀"
-    },
-    {
-      "trend_name": "Trent Boult's Speed Upgrade",
-      "category": "cricket",
-      "format_hint": "Before/After meme reel comparing Boult swinging it at 135kph to suddenly clocking 150kph in BBL for PBKS",
-      "cricket_angle": "Analysing Trent Boult's terrifying new pace in BBL ahead of IPL 2027",
-      "comment_joke_hook": "Bro downloaded the 150kph update at age 37 😭⚡"
-    },
-    {
-      "trend_name": "Turkish Ice-Cream Queue Torture",
+      "trend_name": "The 'Expectation vs. Reality' Auction Blues",
       "category": "meme",
-      "format_hint": "POV meme using the viral Turkish ice-cream stall video where men are crying in line waiting",
-      "cricket_angle": "Comparing RCB fans waiting for their team to finally win a trophy or Pakistan cricket's current state",
-      "comment_joke_hook": "Me waiting for RCB to have a normal, stress-free season 🍦😭"
+      "format_hint": "Quick-cut transition reel using a trending dramatic audio",
+      "cricket_angle": "Relating how fans plan their fantasy XI vs what franchises actually bid for in the mega auction",
+      "comment_joke_hook": "Bro RCB management definitely made this reel while sleeping 💀"
     },
     {
-      "trend_name": "2026 Internet Slang ('Teri chachi thodi hai')",
+      "trend_name": "Main Character Energy Walk",
+      "category": "audio_hook",
+      "format_hint": "Slow-motion carousel or reel with text overlay",
+      "cricket_angle": "Showing up to the turf on Sunday morning acting like prime MS Dhoni walking out to bat",
+      "comment_joke_hook": "Bro thinks he's playing the World Cup final against Australia 😭"
+    },
+    {
+      "trend_name": "The 'Main Toh Toot Gaya' Meltdown",
       "category": "pop_culture",
-      "format_hint": "Text-on-screen reel using viral 2026 meme phrases to react to hilarious cricket moments",
-      "cricket_angle": "Using trending pop culture slang to roast strategic timeouts and strange umpire decisions",
-      "comment_joke_hook": "Umpire giving out a plumb LBW not out: 'Bhai, DRS teri chachi ka hai kya?' 😭"
+      "format_hint": "Meme template using a sad expression followed by instant cut to comedy",
+      "cricket_angle": "Fan reaction when their favorite player gets out on a duck in the first over",
+      "comment_joke_hook": "Every RCB fan's mental state after the first 6 overs of every season 💔"
     },
     {
-      "trend_name": "RCB Three-Peat Hype",
+      "trend_name": "POV: You Tried to Play a Reverse Sweep",
       "category": "cricket",
-      "format_hint": "Over-the-top hype edit featuring RCB players with dramatic background music and 'Overwhelming Favourites' headlines",
-      "cricket_angle": "Capitalizing on media predictions naming RCB overwhelming favourites for a three-peat",
-      "comment_joke_hook": "Anulo Mufa immediately before RCB plays their first match 🛑🧿"
+      "format_hint": "POV video format showing someone getting bowled and looking shocked",
+      "cricket_angle": "Batter tries a fancy shot in local gully cricket and gets clean bowled by a medium pacer",
+      "comment_joke_hook": "Bro watched too much Suryakumar Yadav reels last night 😭"
+    },
+    {
+      "trend_name": "The 'Unlimited Potential' Paradox",
+      "category": "meme",
+      "format_hint": "Text-on-screen carousel breaking down a funny cricket paradox",
+      "cricket_angle": "Discussing players who look like world-beaters in nets but disappear under pressure",
+      "comment_joke_hook": "Bro has 1000 Instagram edit reels, 0 clutch innings 📉"
     }
   ]
 }
