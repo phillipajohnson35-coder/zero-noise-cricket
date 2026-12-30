@@ -486,7 +486,7 @@ def produce_remotion_reel(
             if cached and cached.exists() and (_can_use_media(cached) or _has_specific_player):
                 _register_media_use(cached)
                 sc["bgDataUri"] = _to_data_uri(cached)
-                if not sc["cutoutDataUri"] and sc.get("visualType") in ("poll_end", "dramatic_cutout", "headline_card"):
+                if not sc["cutoutDataUri"] and sc.get("visualType") in ("dramatic_cutout",):
                     cut_fb = make_clean_cutout(cached, work_dir / f"s{sc['sceneNumber']}_fb_cut.png")
                     if cut_fb:
                         sc["cutoutDataUri"] = _to_data_uri(cut_fb)
@@ -508,6 +508,8 @@ def produce_remotion_reel(
                 cached_p = _find_cached_photo(clean_s, player_photo_cache)
                 if cached_p and cached_p.exists():
                     return cached_p
+                if time.time() > scout_deadline_ts:
+                    return None
                 side_story = ClassifiedStory(
                     category=StoryCategory.STAT_RECORD,
                     badge_label="REEL",
@@ -556,8 +558,10 @@ def produce_remotion_reel(
     # Clip fallback (ONLY when no real image was found for a scene):
     # Images always run first. If a scene still has no image, fetch 1 real main-moment clip via clip_scout.py,
     # hard-trim it to strictly <= 4.5s (inside the 3-5s cap, muted), and extract a crisp keyframe still.
-    if os.environ.get("ZNC_ENABLE_REEL_YT_CLIPS", "1").strip() != "0":
+    print(f"[REEL] Second-pass photo gallery complete ({len(verified_photos)} unique verified photos).", flush=True)
+    if os.environ.get("ZNC_ENABLE_REEL_YT_CLIPS", "1").strip() != "0" and time.time() < scout_deadline_ts + 40.0:
         try:
+            clip_deadline_ts = time.time() + 45.0
             def _trim_clip_max_5s(src_clip: Path, out_clip: Path, out_still: Path, max_sec: float = 4.5) -> bool:
                 dur = 0.0
                 try:
@@ -593,7 +597,7 @@ def produce_remotion_reel(
             MAX_REEL_CLIPS = 3
             clips_used = 0
             for sc_obj, sc_dict in zip(pkg.scenes, remotion_scenes):
-                if clips_used >= MAX_REEL_CLIPS:
+                if clips_used >= MAX_REEL_CLIPS or time.time() > clip_deadline_ts:
                     break  # Strict v2.0 rule: max 3 distinct short (3-5s) clips per Reel
                 if sc_dict.get("bgDataUri") or sc_obj.reveal_locked or (pkg.script_archetype == "three_hint_quiz" and sc_obj.scene_number <= 3):
                     continue  # Image already found or locked quiz hint (never spoil!)
@@ -668,6 +672,7 @@ def produce_remotion_reel(
     silent_mp4 = work_dir / "reel_video_silent.mp4"
     final_mp4 = work_dir / "reel_final.mp4"
 
+    print(f"[REEL] Starting Remotion render ({len(remotion_scenes)} scenes, {total_frames} frames @ {fps}fps)...", flush=True)
     subprocess.run(
         [
             "npx", "remotion", "render", "src/index.ts", "ZeroNoiseReel",
@@ -675,9 +680,11 @@ def produce_remotion_reel(
             f"--props={props_path.resolve()}",
             "--codec=h264",
             "--pixel-format=yuv420p",
+            "--concurrency=2",
         ],
         cwd=str(REMOTION_DIR),
         check=True,
+        timeout=360,
     )
 
     print("[REEL] Remotion render complete — muxing mastered audio via FFmpeg...", flush=True)
