@@ -240,7 +240,7 @@ const IllustratedJerseyCard: React.FC<{
   const fallbackColors = ["#1E293B", "#0F172A", "#1E3A8A", "#334155"];
   const num = isMystery ? "?" : (matched ? matched.num : "★");
   const jColor = isMystery ? "#1E293B" : (matched ? matched.color : fallbackColors[(sceneNumber - 1) % fallbackColors.length]);
-  const label = isMystery ? "" : (name || "CRICKET STAR").toUpperCase().slice(0, 18);
+  const label = isMystery ? "" : (name || "CRICKET STAR").toUpperCase().slice(0, 26);
 
   return (
     <div
@@ -299,9 +299,9 @@ const IllustratedJerseyCard: React.FC<{
             textAnchor="middle"
             fill={accent}
             fontFamily="Montserrat, Arial, sans-serif"
-            fontSize="24"
+            fontSize={label.length > 17 ? "18" : "24"}
             fontWeight="900"
-            letterSpacing="3"
+            letterSpacing={label.length > 17 ? "1.5" : "3"}
           >
             {label}
           </text>
