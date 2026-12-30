@@ -197,13 +197,14 @@ def produce_remotion_reel(
         if _mh and _mh.split()[0] not in _qn.lower():
             _qn = f"{_qn} {_mh} {_match_anchor_pre or _topic_ctx_pre}".strip()[:110]
         _dedup_k = _qn.lower()[:65]
-        # Allow up to 2 distinct scrapes per identical query; extra scenes reuse verified gallery
-        if _seen_prefetch_keys.get(_dedup_k, 0) >= 2:
+        # Allow up to 3 distinct match-action scrapes for quiz reveal/outro heroes (2 for normal scenes)
+        _max_same_q = 3 if pkg.script_archetype == "three_hint_quiz" else 2
+        if _seen_prefetch_keys.get(_dedup_k, 0) >= _max_same_q:
             continue
         _seen_prefetch_keys[_dedup_k] = _seen_prefetch_keys.get(_dedup_k, 0) + 1
         _mq_pre = any(mk in _qn.lower() for mk in ("runout", "run out", "catch", "drs", "lbw", "glasses", "winning", "final", "ashes", "headingley", "world cup", "2011", "2019", "2023", "2024", "2025", "2026"))
         _sq_pre = _qn if _mq_pre else (re.split(r"\s+(?:vs|&|and)\s+", _qn, maxsplit=1, flags=re.IGNORECASE)[0].strip() or _qn)
-        _jc_pre = (_psc.jersey_context or "").strip()
+        _jc_pre = (_psc.jersey_context or "").strip() or "official cricket match jersey batting"
         _vj_pre = _jc_pre if _mq_pre else f"{_jc_pre} {_angle_pre[_pidx % len(_angle_pre)]}".strip()
         _pseudo_pre = ClassifiedStory(
             category=StoryCategory.STAT_RECORD,
