@@ -232,7 +232,7 @@ class SniperCommentDraft(BaseModel):
 
 class ReelScene(BaseModel):
     scene_number: int = Field(..., ge=1, le=10)
-    narration: str = Field(..., min_length=8, max_length=320)
+    narration: str = Field(..., min_length=4, max_length=320)
     spoken_tts: str = ""  # Optional Devanagari/Hinglish phonetic line for natural hi-IN-MadhurNeural / Gemini TTS
     on_screen_text: str = Field(..., min_length=3, max_length=72)
     animation_style: Literal[
@@ -323,7 +323,7 @@ class ReelScriptPackage(BaseModel):
     chapter_tabs: List[str] = Field(default_factory=list, max_length=3)
     motion_seed: int = Field(default=0, ge=0, le=999999)
     competitor_inspiration: str = ""
-    scenes: List[ReelScene] = Field(..., min_length=3, max_length=12)
+    scenes: List[ReelScene] = Field(..., min_length=3, max_length=24)
     caption: str = Field(..., min_length=40, max_length=1800)
     hashtags: List[str] = Field(default_factory=list)
     seo_keywords: List[str] = Field(default_factory=list)
