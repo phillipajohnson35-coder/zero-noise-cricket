@@ -93,7 +93,7 @@ _RAW_PRESET_SPECS: List[Tuple[str, str, str, str, str, str, str, Tuple[str, ...]
 
     # ===================== 4. MATCHES (MG_061 - MG_080) =====================
     ("MG_061", "Broadcast Scorecard Board", "matches", "match_board_engine", "scorecard_board", "broadcast_slide", "glass_sheen", ("score", "scorecard", "match", "innings", "runs for", "all out"), False, True),
-    ("MG_062", "Over-by-Over Manhattan Bars", "matches", "match_board_engine", "manhattan_overs", "kinetic_wipe", "amber_glow", ("over", "overs", "manhattan", "powerplay", "death", "spell"), False, True),
+    ("MG_062", "Over-by-Over Manhattan Bars", "matches", "match_board_engine", "manhattan_overs", "kinetic_wipe", "amber_glow", ("over by over", "death overs", "manhattan", "powerplay overs", "last over", "final over"), False, True),
     ("MG_063", "Chase Equation Ticker", "matches", "match_board_engine", "chase_equation", "glitch_snap", "crimson_flash", ("needed", "balls", "chase", "target", "last over", "finish"), False, True),
     ("MG_064", "Worm Comparison Curve", "matches", "line_wave_engine", "worm_curve", "kinetic_wipe", "electric_cyan", ("chase", "innings", "ahead", "behind", "worm", "comparison"), False, True),
     ("MG_065", "Partnership Bridge Graphic", "matches", "checklist_rank_engine", "partnership_bridge", "broadcast_slide", "gold_shimmer", ("partnership", "stand", "together", "added", "duo", "pair"), False, True),

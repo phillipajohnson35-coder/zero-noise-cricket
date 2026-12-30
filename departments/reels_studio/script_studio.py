@@ -59,14 +59,16 @@ UPCOMING_DEEP_DIVE_ANGLES = [
 ]
 
 
-def _scout_viral_creator_buzz(max_items: int = 12) -> str:
-    """Free live scout of hot cricket fan debates & creator viral angles (Reddit r/Cricket, r/IPL + Google News)."""
+def _scout_viral_creator_buzz(max_items: int = 16) -> str:
+    """Free ₹0 live scout of hot cricket fan debates & creator viral angles across
+    Reddit (r/Cricket, r/IPL), X (Twitter), Instagram, and 7-day-filtered cricket news portals."""
     items: List[str] = []
     headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (cricket editorial scout)"}
 
+    # 1) Reddit live hot cricket discussions
     for sub in ("Cricket", "IPL"):
         try:
-            r = requests.get(f"https://www.reddit.com/r/{sub}/hot.json?limit=8", headers=headers, timeout=8)
+            r = requests.get(f"https://www.reddit.com/r/{sub}/hot.json?limit=8", headers=headers, timeout=6)
             if r.status_code == 200:
                 for child in r.json().get("data", {}).get("children", []):
                     d = child.get("data", {})
@@ -74,24 +76,35 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
                     ups = int(d.get("ups", 0) or 0)
                     comms = int(d.get("num_comments", 0) or 0)
                     if title and not d.get("stickied") and (ups >= 40 or comms >= 15):
-                        items.append(f"[r/{sub} | {ups} upvotes, {comms} comments] {title[:130]}")
+                        items.append(f"[Reddit r/{sub} | {ups} upvotes, {comms} comments] {title[:130]}")
         except Exception:
             pass
 
     from email.utils import parsedate_to_datetime as _parse_pubdate
     from datetime import datetime as _dt, timezone as _tz, timedelta as _td
-    _cutoff_dt = _dt.now(_tz.utc) - _td(days=7)
+    _cutoff_dt = _dt.now(_tz.utc) - _td(days=3)
 
-    for query in ("cricket latest news controversy stats when:7d", "IPL latest news players debate when:7d"):
+    # 2) X (Twitter), Instagram, and multi-portal 7-day viral cricket buzz (₹0, zero paid API)
+    buzz_queries = [
+        ("X / Twitter Cricket Buzz", '("viral on X" OR "Twitter reacts" OR "X reacts" OR site:x.com) cricket when:3d'),
+        ("Instagram Cricket Buzz", '("Instagram" OR "viral reel" OR "Instagram post") cricket cricketer when:3d'),
+        (
+            "Cricket Portals Buzz",
+            "cricket latest news controversy stats (site:espncricinfo.com OR site:cricbuzz.com OR site:crex.live OR site:icc-cricket.com OR site:bcci.tv OR site:sportskeeda.com OR site:crictracker.com) when:3d",
+        ),
+    ]
+    seen_titles: set = set()
+    for label, query in buzz_queries:
         try:
             q_enc = urllib.parse.quote(query)
             r = requests.get(
                 f"https://news.google.com/rss/search?q={q_enc}&hl=en-IN&gl=IN&ceid=IN:en",
                 headers=headers,
-                timeout=8,
+                timeout=6,
             )
             if r.status_code == 200:
                 root = ET.fromstring(r.text)
+                added = 0
                 for it in root.findall(".//item")[:8]:
                     t = (it.findtext("title") or "").strip()
                     pub = (it.findtext("pubDate") or "").strip()
@@ -102,13 +115,17 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
                             if pdt.tzinfo is None:
                                 pdt = pdt.replace(tzinfo=_tz.utc)
                             if pdt < _cutoff_dt:
-                                continue  # Drop stale >7-day-old news articles
+                                continue  # Strictly drop stale >3-day-old articles
                             pub_tag = pdt.strftime("%Y-%m-%d")
                         except Exception:
                             pass
-                    if t:
-                        tag_prefix = f"[Viral Cricket Buzz | {pub_tag}]" if pub_tag else "[Viral Cricket Buzz]"
+                    if t and t.lower() not in seen_titles:
+                        seen_titles.add(t.lower())
+                        tag_prefix = f"[{label} | {pub_tag}]" if pub_tag else f"[{label}]"
                         items.append(f"{tag_prefix} {t[:130]}")
+                        added += 1
+                        if added >= 4:
+                            break
         except Exception:
             pass
 
@@ -336,13 +353,112 @@ def _today_ist_str() -> str:
     return datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d %B %Y")
 
 
+_CRICKET_NEWS_SITES = (
+    "(site:espncricinfo.com OR site:cricbuzz.com OR site:crex.live "
+    "OR site:icc-cricket.com OR site:bcci.tv OR site:sportskeeda.com "
+    "OR site:crictracker.com OR site:wisden.com)"
+)
+
+_MAINSTREAM_NEWS_SITES = (
+    "(site:timesnownews.com OR site:timesofindia.indiatimes.com "
+    "OR site:indianexpress.com OR site:hindustantimes.com OR site:ndtv.com "
+    "OR site:thehindu.com OR site:indiatoday.in OR site:bbc.com OR site:theguardian.com)"
+)
+
+_STATS_RECORD_SITES = (
+    "(site:stats.espncricinfo.com OR site:espncricinfo.com/records "
+    "OR site:cricketarchive.com OR site:cricbuzz.com OR site:icc-cricket.com "
+    "OR site:howstat.com OR site:cricarcade.com)"
+)
+
+_MATCHUP_SITES = "(site:cricmetric.com OR site:stats.espncricinfo.com OR site:howstat.com)"
+
+
+def _parse_wikipedia_cricketer_infobox(wikitext: str) -> str:
+    """Extracts structured format-by-format career stats (Test / ODI / T20I / IPL) directly
+    from a cricketer's Wikipedia infobox wikitext so the LLM NEVER confuses ODI vs Test totals."""
+    if not wikitext:
+        return ""
+
+    def _clean_val(raw: str) -> str:
+        s = re.sub(r"<ref[^>]*>.*?</ref>|<ref[^/]*/>", "", raw, flags=re.DOTALL)
+        s = re.sub(r"\{\{[^}]+\}\}", "", s)
+        s = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]+)\]\]", r"\1", s)
+        s = re.sub(r"<[^>]+>", " ", s)
+        s = re.sub(r"\s+", " ", s).strip(" |,;")
+        return s
+
+    fields: Dict[str, str] = {}
+    for m in re.finditer(r"^\s*\|\s*([a-zA-Z0-9_/\- ]+?)\s*=\s*(.+)$", wikitext, flags=re.MULTILINE):
+        k = m.group(1).strip().lower()
+        v = _clean_val(m.group(2))
+        if v:
+            fields[k] = v
+
+    rows: List[str] = []
+    for col in ("1", "2", "3", "4"):
+        fmt = fields.get(f"column{col}", "")
+        if not fmt:
+            continue
+        parts: List[str] = []
+        for fk, lbl in (
+            (f"matches{col}", "Mat"),
+            (f"runs{col}", "Runs"),
+            (f"bat avg{col}", "Avg"),
+            (f"100s/50s{col}", "100s/50s"),
+            (f"top score{col}", "HS"),
+            (f"wickets{col}", "Wkts"),
+            (f"bowl avg{col}", "BowlAvg"),
+            (f"best bowling{col}", "BBI"),
+        ):
+            val = fields.get(fk, "")
+            if val and val not in ("-", "–", "—", "0/0"):
+                parts.append(f"{lbl}: {val}")
+        if parts:
+            rows.append(f"{fmt} [{' | '.join(parts)}]")
+    return "; ".join(rows)
+
+
+def _fetch_ddg_stat_snippets(query: str, headers: Dict[str, str], max_items: int = 3) -> List[str]:
+    """Lightweight ₹0 DuckDuckGo HTML lite snippet lookup for cricket stat databases
+    (Statsguru, Cricinfo Records, CricketArchive, Cricbuzz Stats, CricMetric, ICC Records, Howstat, CricArcade)."""
+    hits: List[str] = []
+    try:
+        r = requests.get(
+            "https://html.duckduckgo.com/html/",
+            params={"q": query},
+            headers={**headers, "Accept-Language": "en-IN,en;q=0.9"},
+            timeout=6,
+        )
+        if r.status_code != 200:
+            return hits
+        # Extract result titles + snippets cleanly without extra dependencies
+        blocks = re.findall(
+            r'class="result__a"[^>]*>(.*?)</a>.*?class="result__snippet"[^>]*>(.*?)</a>',
+            r.text,
+            flags=re.DOTALL,
+        )
+        for raw_t, raw_s in blocks[:max_items]:
+            t = re.sub(r"<[^>]+>", " ", raw_t)
+            t = re.sub(r"\s+", " ", t).strip()[:110]
+            s = re.sub(r"<[^>]+>", " ", raw_s)
+            s = re.sub(r"\s+", " ", s).strip()[:240]
+            if t or s:
+                hits.append(f"{t} — {s}".strip(" —"))
+    except Exception:
+        pass
+    return hits
+
+
 def _fetch_live_current_cricket_reality() -> str:
-    """Fetches a LIVE ₹0 snapshot of current Indian cricket leadership (Test/ODI/T20I captains & coach)
-    directly from Wikipedia's India national cricket team infobox + Google News RSS so scripts NEVER
-    rely on outdated training memory (e.g., never asking 'who will be ODI/Test captain' when Gill already is!)."""
+    """Fetches a LIVE ₹0 snapshot of current cricket reality (India Test/ODI/T20I captains & coach,
+    active & recently finished series) from Wikipedia + ESPNcricinfo, Cricbuzz, CREX, ICC, BCCI
+    (Indian Cricket Team), Sportskeeda Cricket, and CricTracker."""
     today_str = _today_ist_str()
     headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (https://github.com/phillipajohnson35-coder/zero-noise-cricket)"}
     lines: List[str] = [f"LIVE CRICKET REALITY SNAPSHOT (AS OF {today_str}):"]
+
+    # 1) Live Wikipedia infobox for India national cricket team (captains & coach)
     try:
         r = requests.get(
             "https://en.wikipedia.org/w/api.php",
@@ -355,7 +471,7 @@ def _fetch_live_current_cricket_reality() -> str:
                 "format": "json",
             },
             headers=headers,
-            timeout=9,
+            timeout=7,
         )
         if r.status_code == 200:
             pages = (r.json().get("query") or {}).get("pages") or {}
@@ -378,35 +494,67 @@ def _fetch_live_current_cricket_reality() -> str:
                                 lines.append(f"- {label}: {val}")
     except Exception:
         pass
-    try:
-        q_enc = urllib.parse.quote("India cricket captain Test ODI T20I 2026")
-        rr = requests.get(
-            f"https://news.google.com/rss/search?q={q_enc}&hl=en-IN&gl=IN&ceid=IN:en",
-            headers=headers,
-            timeout=7,
-        )
-        if rr.status_code == 200:
-            root = ET.fromstring(rr.text)
-            for it in root.findall(".//item")[:4]:
-                t = (it.findtext("title") or "").strip()
-                pub = (it.findtext("pubDate") or "").strip()[:16]
-                if t:
-                    lines.append(f"- [Live News {pub}] {t}")
-    except Exception:
-        pass
+
+    # 2) Multi-portal Live Cricket News (ESPNcricinfo, Cricbuzz, CREX, ICC, BCCI, Sportskeeda, CricTracker)
+    seen_real: set = set()
+    reality_queries = [
+        f"cricket latest match result series squad {_CRICKET_NEWS_SITES} when:3d",
+        f"India cricket team captain squad latest {_CRICKET_NEWS_SITES} when:3d",
+    ]
+    for q in reality_queries:
+        try:
+            q_enc = urllib.parse.quote(q)
+            rr = requests.get(
+                f"https://news.google.com/rss/search?q={q_enc}&hl=en-IN&gl=IN&ceid=IN:en",
+                headers=headers,
+                timeout=6,
+            )
+            if rr.status_code == 200:
+                root = ET.fromstring(rr.text)
+                for it in root.findall(".//item")[:4]:
+                    t = (it.findtext("title") or "").strip()
+                    pub = (it.findtext("pubDate") or "").strip()[:16]
+                    src = (it.findtext("source") or "").strip()
+                    if t and t.lower() not in seen_real:
+                        seen_real.add(t.lower())
+                        tag = f"{src} | {pub}" if src else pub
+                        lines.append(f"- [Live {tag}] {t}")
+        except Exception:
+            pass
+
+    # 3) Direct Cricket RSS Feeds (ESPNcricinfo India/Global, CricTracker, Sportskeeda Cricket)
+    for feed_name, feed_url in (
+        ("ESPNcricinfo", "https://www.espncricinfo.com/rss/content/story/feeds/6.xml"),
+        ("CricTracker", "https://www.crictracker.com/feed/"),
+        ("Sportskeeda", "https://www.sportskeeda.com/cricket/rss"),
+    ):
+        try:
+            rf = requests.get(feed_url, headers=headers, timeout=5)
+            if rf.status_code == 200:
+                root = ET.fromstring(rf.text)
+                for it in root.findall(".//item")[:2]:
+                    t = (it.findtext("title") or "").strip()
+                    if t and t.lower() not in seen_real:
+                        seen_real.add(t.lower())
+                        lines.append(f"- [{feed_name} Direct] {t[:130]}")
+        except Exception:
+            pass
+
     lines.append(
-        "- HARD CONTEXT RULE: NEVER frame an already-appointed captain as a 'future/next captain candidate' "
-        "(e.g., if Shubman Gill is already India's ODI & Test captain, NEVER ask 'will Gill become ODI captain?'), "
-        "NEVER treat finished tournaments (like Champions Trophy 2025) as upcoming/recent, and NEVER treat "
+        "- HARD CONTEXT RULE: NEVER frame an already-appointed captain as a 'future/next captain candidate', "
+        "NEVER treat finished tournaments or recently-ended bilateral series as upcoming, and NEVER treat "
         "retired players as active in formats they have retired from."
     )
     return "\n".join(lines)
 
 
 def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) -> str:
-    """Fetches LIVE, UP-TO-DATE cricket facts, career stats, and recent news for the chosen topic
-    from Wikipedia (live updated cricketer bios/records) + Google News India RSS (₹0, zero API key).
-    Prevents outdated training-memory stats (like quoting 82 centuries when a player has 88!)."""
+    """Fetches LIVE, UP-TO-DATE cricket facts, structured career stats, matchups, and era-specific news
+    at ₹0 (zero paid APIs) from:
+    - Cricket Portals: ESPNcricinfo, Cricbuzz, CREX, ICC, BCCI (Indian Cricket Team), Sportskeeda, CricTracker
+    - Trusted Mainstream / Era News: Times Now, TOI, Indian Express, HT, NDTV, The Hindu, India Today, BBC, Guardian
+    - Stats, Records & Matchup Databases: ESPNcricinfo Statsguru, Cricinfo Records, CricketArchive, Cricbuzz Stats,
+      CricMetric (matchups), ICC Men's Cricket Records, Howstat, CricArcade + Live Wikipedia Infobox Career Tables."""
     today_str = _today_ist_str()
     headers = {"User-Agent": "ZeroNoiseCricketBot/2.0 (https://github.com/phillipajohnson35-coder/zero-noise-cricket)"}
     live_reality = _fetch_live_current_cricket_reality()
@@ -415,38 +563,35 @@ def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) ->
         live_reality,
     ]
 
-    # Extract concise topic headline from brief
     first_line = (topic_brief.splitlines()[0] if topic_brief else "").split(":", 1)[-1].strip()
-    search_terms: List[str] = []
-    if first_line:
-        search_terms.append(first_line[:90])
-    for kw in (seo_keywords or [])[:3]:
-        clean = kw.strip()
-        if clean and clean.lower() not in ("indian cricket", "cricket analysis", "cricket reels", "t20 cricket", "odi", "test cricket"):
-            search_terms.append(f"{clean} cricket latest stats news")
+    generic_kws = {
+        "indian cricket", "ipl 2027", "ipl", "cricket analysis", "cricket reels",
+        "t20 cricket", "odi", "test cricket", "cricket", "world cricket",
+    }
+    clean_kws = [
+        kw.strip() for kw in (seo_keywords or [])
+        if kw and kw.strip() and kw.strip().lower() not in generic_kws
+    ]
 
-    # 1. Authoritative Cricket Stats, Schedules & Records via Cricbuzz, ESPNcricinfo, CREX, ICC & CricTracker
+    # 1. Live & Era-Specific News across Cricket Portals + Trusted Mainstream News Channels (Times Now, TOI, IE, HT, NDTV, BBC...)
     seen_titles: set = set()
-    news_hits: List[str] = []
-    cricket_sites_filter = "(site:espncricinfo.com OR site:cricbuzz.com OR site:crex.live OR site:icc-cricket.com OR site:crictracker.com)"
+    cricket_news_hits: List[str] = []
+    mainstream_era_hits: List[str] = []
 
-    targeted_queries: List[str] = []
+    targeted_news_queries = []
     if first_line:
-        targeted_queries.append(f"{first_line[:75]} {cricket_sites_filter}")
-        targeted_queries.append(f"{first_line[:75]} stats records scorecard venue")
-        targeted_queries.append(f"{first_line[:75]} news headline viral controversy reaction")
-    for kw in (seo_keywords or [])[:2]:
-        clean = kw.strip()
-        if clean and clean.lower() not in ("indian cricket", "cricket analysis", "cricket reels", "t20 cricket", "odi", "test cricket"):
-            targeted_queries.append(f"{clean} stats records schedule {cricket_sites_filter}")
+        targeted_news_queries.append(("cricket", f"{first_line[:75]} {_CRICKET_NEWS_SITES}"))
+        targeted_news_queries.append(("mainstream", f"{first_line[:75]} cricket news controversy reaction {_MAINSTREAM_NEWS_SITES}"))
+    for kw in clean_kws[:2]:
+        targeted_news_queries.append(("cricket", f"{kw} cricket stats records latest {_CRICKET_NEWS_SITES}"))
 
-    for q in targeted_queries[:5]:
+    for bucket, q in targeted_news_queries[:4]:
         try:
             q_enc = urllib.parse.quote(q)
             r = requests.get(
                 f"https://news.google.com/rss/search?q={q_enc}&hl=en-IN&gl=IN&ceid=IN:en",
                 headers=headers,
-                timeout=8,
+                timeout=6,
             )
             if r.status_code == 200:
                 root = ET.fromstring(r.text)
@@ -456,62 +601,91 @@ def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) ->
                     src = (it.findtext("source") or "").strip()
                     desc_raw = (it.findtext("description") or "").strip()
                     desc = re.sub(r"<[^>]+>", " ", desc_raw)
-                    desc = re.sub(r"\s+", " ", desc).strip()[:280]
+                    desc = re.sub(r"\s+", " ", desc).strip()[:260]
                     if t and t.lower() not in seen_titles:
                         seen_titles.add(t.lower())
                         tag = f"{src} | {pub}" if src else pub
-                        news_hits.append(f"- [{tag}] {t} — {desc}")
+                        entry = f"- [{tag}] {t} — {desc}"
+                        if bucket == "mainstream":
+                            mainstream_era_hits.append(entry)
+                        else:
+                            cricket_news_hits.append(entry)
         except Exception:
             pass
 
-    # 1B. Direct ESPNcricinfo India Cricket RSS feed (live matches, squads, records, upcoming series)
-    for feed_url in (
-        "https://www.espncricinfo.com/rss/content/story/feeds/6.xml",
-        "https://www.espncricinfo.com/rss/content/story/feeds/0.xml",
+    # 1B. Direct Live RSS Feeds (ESPNcricinfo India/Global, CricTracker, Sportskeeda Cricket)
+    kw_lowers = [k.lower() for k in clean_kws if len(k) >= 3]
+    for feed_name, feed_url in (
+        ("ESPNcricinfo", "https://www.espncricinfo.com/rss/content/story/feeds/6.xml"),
+        ("ESPNcricinfo Global", "https://www.espncricinfo.com/rss/content/story/feeds/0.xml"),
+        ("CricTracker", "https://www.crictracker.com/feed/"),
+        ("Sportskeeda", "https://www.sportskeeda.com/cricket/rss"),
     ):
         try:
-            r = requests.get(feed_url, headers=headers, timeout=7)
+            r = requests.get(feed_url, headers=headers, timeout=5)
             if r.status_code == 200:
                 root = ET.fromstring(r.text)
-                kw_lowers = [k.lower() for k in (seo_keywords or []) if len(k) >= 3]
-                for it in root.findall(".//item")[:10]:
+                for it in root.findall(".//item")[:8]:
                     t = (it.findtext("title") or "").strip()
                     desc = re.sub(r"<[^>]+>", " ", (it.findtext("description") or "").strip())
-                    desc = re.sub(r"\s+", " ", desc).strip()[:240]
+                    desc = re.sub(r"\s+", " ", desc).strip()[:220]
                     combined = f"{t} {desc}".lower()
                     if t and t.lower() not in seen_titles and (not kw_lowers or any(k in combined for k in kw_lowers)):
                         seen_titles.add(t.lower())
-                        news_hits.append(f"- [ESPNcricinfo Live] {t} — {desc}")
-                        if len(news_hits) >= 12:
+                        cricket_news_hits.append(f"- [{feed_name} Live] {t} — {desc}")
+                        if len(cricket_news_hits) >= 12:
                             break
         except Exception:
             pass
 
-    if news_hits:
-        facts.append("LIVE VERIFIED CRICKET DATA (ESPNCRICINFO / CRICBUZZ / CREX / ICC):\n" + "\n".join(news_hits[:12]))
+    if cricket_news_hits:
+        facts.append(
+            "LIVE CRICKET PORTALS (ESPNCRICINFO / CRICBUZZ / CREX / ICC / BCCI / SPORTSKEEDA / CRICTRACKER):\n"
+            + "\n".join(cricket_news_hits[:10])
+        )
+    if mainstream_era_hits:
+        facts.append(
+            "ERA-SPECIFIC & MAINSTREAM NEWS CONTEXT (TIMES NOW / TOI / INDIAN EXPRESS / HT / NDTV / THE HINDU / BBC):\n"
+            + "\n".join(mainstream_era_hits[:6])
+        )
 
-    # 2. Live Wikipedia extracts for named players/teams (up-to-date centuries, runs, records)
+    # 2. Cricket Stats, Records & Matchup Databases (Statsguru, Cricinfo Records, CricketArchive, Cricbuzz Stats, CricMetric, ICC Records, Howstat, CricArcade)
+    db_hits: List[str] = []
+    primary_subject = clean_kws[0] if clean_kws else first_line[:60]
+    if primary_subject:
+        for h in _fetch_ddg_stat_snippets(f"{primary_subject} career stats records {_STATS_RECORD_SITES}", headers, max_items=3):
+            db_hits.append(f"- [Stats DB] {h}")
+        if len(clean_kws) >= 2:
+            matchup_q = f"{clean_kws[0]} vs {clean_kws[1]} stats matchup {_MATCHUP_SITES}"
+        else:
+            matchup_q = f"{primary_subject} stats matchup pace spin {_MATCHUP_SITES}"
+        for h in _fetch_ddg_stat_snippets(matchup_q, headers, max_items=2):
+            db_hits.append(f"- [CricMetric/Matchup] {h}")
+    if db_hits:
+        facts.append(
+            "CRICKET STATS, RECORDS & MATCHUP DATABASES (STATSGURU / CRICINFO RECORDS / CRICKETARCHIVE / CRICBUZZ / CRICMETRIC / ICC / HOWSTAT / CRICARCADE):\n"
+            + "\n".join(db_hits[:6])
+        )
+
+    # 3. Live Wikipedia Structured Infobox Career Tables (Test / ODI / T20I exact numbers) + Intro Bio + Historic Match Summary
     wiki_hits: List[str] = []
     wiki_checked: set = set()
-    for kw in (seo_keywords or [])[:3]:
-        clean = kw.strip()
-        if not clean or clean.lower() in wiki_checked:
+    for kw in clean_kws[:3]:
+        if kw.lower() in wiki_checked:
             continue
-        if clean.lower() in ("indian cricket", "ipl 2027", "ipl", "cricket analysis", "t20 cricket", "odi", "test cricket"):
-            continue
-        wiki_checked.add(clean.lower())
+        wiki_checked.add(kw.lower())
         try:
             sr = requests.get(
                 "https://en.wikipedia.org/w/api.php",
                 params={
                     "action": "query",
                     "list": "search",
-                    "srsearch": f"{clean} cricketer",
+                    "srsearch": f"{kw} cricketer",
                     "srlimit": 2,
                     "format": "json",
                 },
                 headers=headers,
-                timeout=7,
+                timeout=6,
             )
             if sr.status_code != 200:
                 continue
@@ -525,26 +699,62 @@ def _fetch_live_topic_fact_dossier(topic_brief: str, seo_keywords: List[str]) ->
                 "https://en.wikipedia.org/w/api.php",
                 params={
                     "action": "query",
-                    "prop": "extracts",
+                    "prop": "extracts|revisions",
                     "exintro": 1,
                     "explaintext": 1,
+                    "rvprop": "content",
+                    "rvsection": "0",
                     "titles": title,
                     "format": "json",
                 },
                 headers=headers,
-                timeout=7,
+                timeout=6,
             )
             if ex.status_code == 200:
                 pages = (ex.json().get("query") or {}).get("pages") or {}
                 for page in pages.values():
                     extract = re.sub(r"\s+", " ", str(page.get("extract", ""))).strip()
+                    revs = page.get("revisions") or []
+                    wt = str(revs[0].get("*") or revs[0].get("slots", {}).get("main", {}).get("*") or "") if revs else ""
+                    career_table = _parse_wikipedia_cricketer_infobox(wt)
                     if extract and any(w in extract.lower() for w in ("cricket", "batter", "batsman", "bowler", "ipl", "wickets", "centuries")):
-                        wiki_hits.append(f"- {title}: {extract[:520]}")
+                        row_txt = f"- {title} CAREER TABLE: {career_table}\n  Bio: {extract[:360]}" if career_table else f"- {title}: {extract[:480]}"
+                        wiki_hits.append(row_txt)
                         break
         except Exception:
             pass
+
+    # 3B. Historic Match / Tournament Wikipedia summary (grounds evergreen matches & scorecards)
+    if first_line and any(y in first_line for y in ("19", "20", "Final", "Test", "World Cup", "Ashes", "Gabba", "Trophy", "Series")):
+        try:
+            sr_m = requests.get(
+                "https://en.wikipedia.org/w/api.php",
+                params={"action": "query", "list": "search", "srsearch": f"{first_line[:70]} cricket", "srlimit": 1, "format": "json"},
+                headers=headers,
+                timeout=5,
+            )
+            if sr_m.status_code == 200:
+                mhits = (sr_m.json().get("query") or {}).get("search") or []
+                if mhits:
+                    mtitle = mhits[0].get("title", "")
+                    if mtitle and mtitle.lower() not in wiki_checked:
+                        ex_m = requests.get(
+                            "https://en.wikipedia.org/w/api.php",
+                            params={"action": "query", "prop": "extracts", "exintro": 1, "explaintext": 1, "titles": mtitle, "format": "json"},
+                            headers=headers,
+                            timeout=5,
+                        )
+                        if ex_m.status_code == 200:
+                            for pg in ((ex_m.json().get("query") or {}).get("pages") or {}).values():
+                                mext = re.sub(r"\s+", " ", str(pg.get("extract", ""))).strip()
+                                if mext and "cricket" in mext.lower():
+                                    wiki_hits.append(f"- [Match/Series Archive: {mtitle}] {mext[:460]}")
+                                    break
+        except Exception:
+            pass
+
     if wiki_hits:
-        facts.append("LIVE WIKIPEDIA CRICKETER STATS & BIO EXTRACTS:\n" + "\n".join(wiki_hits[:3]))
+        facts.append("LIVE STRUCTURED CAREER TABLES & ARCHIVE SUMMARIES (WIKIPEDIA INFOBOX):\n" + "\n".join(wiki_hits[:4]))
 
     return "\n\n".join(facts)
 
@@ -1114,6 +1324,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bchaud+ve\b", "14"),
         (r"\bbis\s+se\s+baa?is\b", "20 se 22"),
         (r"\bbees\s+se\s+baa?is\b", "20 se 22"),
+        (r"\bLEGENDRY\b", "LEGENDARY"),
+        (r"\bpadas\b", "pahaad"),
     ]
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
@@ -1413,12 +1625,12 @@ def _verify_script_factual_context(
         + "STRICT FULL FACT-CHECK & AUTO-REPAIR AUDIT (return JSON only):\n"
         "1. PREMISE & TIMELINE CHECK — Set `context_valid=false` ONLY if the ENTIRE premise is broken/outdated:\n"
         "   - Asks 'who will become captain?' for a role already filled per LIVE REALITY, OR assigns the WRONG captain to a format (verify Test/ODI/T20I captains strictly against LIVE REALITY — never invent a wrong captain!).\n"
-        "   - Frames ANY finished tournament OR recently-ended bilateral series (even one that ended 1-14 days ago!) as 'upcoming', 'next', or writes a pre-series 'squad selection / Playing XI / kiska patta katega' preview for a series that has ALREADY started or finished, OR whose squad was announced more than 7 days before TODAY'S DATE (e.g., a Dec 4 squad announcement on Dec 30 is 26 days stale -> MUST set context_valid=false!).\n"
+        "   - Frames ANY finished tournament OR recently-ended bilateral series (even one that ended 1-14 days ago!) as 'upcoming', 'next', or writes a pre-series 'squad selection / Playing XI / kiska patta katega' preview for a series that has ALREADY started or finished, OR whose squad was announced more than 3 days before TODAY'S DATE (e.g., a Dec 4 squad announcement on Dec 30 is 26 days stale -> MUST set context_valid=false!).\n"
         "   - Treats a retired player as currently competing for that format, OR invents a completely fake match/news event.\n"
         "   - Mislabeled old IPL auction deals or old controversies as 'IPL 2027 AUCTION' or 'breaking today' (e.g., Vaibhav Sooryavanshi's ₹1.10 Cr Rajasthan Royals deal happened at the IPL 2025 Mega Auction in Nov 2024 when he was 13 — NEVER label a 2024/2025 auction deal as 'IPL 2027 AUCTION ROOM' or 'current auction'!).\n"
         "2. CLAIM-BY-CLAIM FACT CHECK (stats, dates, years, venues, opponents, batting order, superlatives, news):\n"
         "   - Verify EVERY stat, run/ball/wicket figure, batting position (e.g. Dhoni batted #5 in 2011 WC Final, Kohli was #4),\n"
-        "     venue/stadium, opponent, date/year, exact chronological debut order & match captain (e.g., T. Natarajan debuted ODI first on Dec 2 2020, then T20I on Dec 4 2020, then Gabba Test on Jan 15 2021 under captain Ajinkya Rahane — NOT Virat Kohli, who was on paternity leave!), partnership arithmetic (e.g., if chasing 292 from 91/7, Maxwell+Cummins partnership was 202*, NEVER 291*!), exact record balls (e.g., Virender Sehwag's fastest Test 300 vs SA at Chepauk 2008 was 278 balls, NEVER 236 balls!), on-screen vs narration number parity (narration and stat_badge/odometer MUST never show two different numbers!), exact year gaps of off-field events (e.g., Maxwell's mental health break was Oct 2019, 4 years before Nov 2023 WC — NEVER 'kuch mahine pehle'!), and superlatives ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest).\n"
+        "     venue/stadium, opponent, date/year, format-specific career totals (NEVER mix ODI runs with Test runs! e.g. Virat Kohli finished his Test career with 9,230 Test runs & 30 Test centuries, NOT 13,000+ Test runs — 14,000+ is his ODI total! Sachin Tendulkar has 15,921 Test runs, 51 Test tons, and 29 away Test tons vs Kohli's 16 away Test tons — NEVER crown a Round Winner without verifying the real format-specific numbers!), exact chronological debut order & match captain (e.g., T. Natarajan debuted ODI first on Dec 2 2020, then T20I on Dec 4 2020, then Gabba Test on Jan 15 2021 under captain Ajinkya Rahane — NOT Virat Kohli, who was on paternity leave!), partnership arithmetic (e.g., if chasing 292 from 91/7, Maxwell+Cummins partnership was 202*, NEVER 291*!), exact record balls (e.g., Virender Sehwag's fastest Test 300 vs SA at Chepauk 2008 was 278 balls, NEVER 236 balls!), on-screen vs narration number parity (narration and stat_badge/odometer MUST never show two different numbers!), exact year gaps of off-field events (e.g., Maxwell's mental health break was Oct 2019, 4 years before Nov 2023 WC — NEVER 'kuch mahine pehle'!), and superlatives ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest).\n"
         "   - If the premise is valid (`context_valid=true`) but ANY scene has a factual slip, wrong superlative, wrong venue/year/batting order, or wrong stat, return exact corrected fields in `scene_patches` (matching `scene_number`) so we auto-fix it cleanly!\n"
         'Return ONLY JSON: {"context_valid": true|false, "reason": "short 12-word summary", "scene_patches": [{"scene_number": 2, "on_screen_text": "...", "stat_badge": "...", "narration": "...", "spoken_tts": "..."}]}'
     )
