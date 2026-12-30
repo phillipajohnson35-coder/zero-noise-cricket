@@ -55,8 +55,8 @@
     "card_style": "pill_broadcast"
   },
   {
-    "palette_id": "newspaper_cream_ink",
-    "pattern": "clean_minimal",
-    "card_style": "brutalist_shadow"
+    "palette_id": "editorial_noir_gold",
+    "pattern": "diagonal_stripes",
+    "card_style": "polaroid_tape"
   }
 ]
