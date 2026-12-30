@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-30T00:00:58.612707+00:00",
+  "updated_at": "2026-12-30T03:01:17.045662+00:00",
   "trends": [
     {
-      "trend_name": "Vaibhav Sooryavanshi IPL Salary & Harsha Bhogle Debate",
-      "category": "cricket",
-      "format_hint": "Instagram Reel contrasting a kid's massive IPL paycheck with normal 9-to-5 struggles or senior player reactions using trending audio.",
-      "cricket_angle": "Focus on 14-year-old Vaibhav Sooryavanshi's Rs 1.10 crore IPL salary and Harsha Bhogle questioning the pay structure versus veteran domestic grinders.",
-      "comment_joke_hook": "Bro is earning in crores while I'm still asking mummy for 50 rupees extra pocket money 💀"
-    },
-    {
-      "trend_name": "Melbourne Renegades IPL Franchise Takeover",
-      "category": "cricket",
-      "format_hint": "Carousel post showing a mock jersey swap or meme map of BBL teams getting 'IPLized' with Indian franchise names.",
-      "cricket_angle": "Cricket Victoria confirming that Melbourne Renegades are likely to be sold to an IPL franchise owner.",
-      "comment_joke_hook": "Soon we'll have Mumbai Indians Melbourne and Chennai Super Kings Sydney smh 😂"
-    },
-    {
-      "trend_name": "Google Maps Timeline / Travel History Reel Format",
+      "trend_name": "Main Character Energy / Bro Thinks He's Him",
       "category": "meme",
-      "format_hint": "Quick transition reel mapping out a player's or fan's chaotic travel and match-hopping journey through the season.",
-      "cricket_angle": "Mapping a die-hard RCB or CSK fan's travel history just to watch their team bottle another knockout match.",
-      "comment_joke_hook": "Google Maps exposing my exact route from depression to stadium and back to depression 🗺️😭"
+      "format_hint": "Instagram Reel showing slow-mo walk of a domestic player or struggling batsman with arrogant bg music",
+      "cricket_angle": "Relating it to a tailender walking out to bat like prime Viv Richards before getting out on the first ball",
+      "comment_joke_hook": "Bro walked out like prime Tendulkar just to edge and walk back 💀"
     },
     {
-      "trend_name": "Simone Ashley Singing 'Jeena Jeena'",
+      "trend_name": "Emotional Damage / 'Dukh, Dard, Peeda'",
+      "category": "cricket",
+      "format_hint": "Carousel post showing heartbreaking statistics or trophy droughts",
+      "cricket_angle": "Focusing on RCB's trophy wait or India's recent heartbreaks in ICC knockouts",
+      "comment_joke_hook": "Admin yaar subah subah rula diya, notification band karra hu ab 😭"
+    },
+    {
+      "trend_name": "The 'Looking at the Ceiling' Audio Hook",
       "category": "audio_hook",
-      "format_hint": "Emotional or romantic slow-mo reel edit using Bridgerton star Simone Ashley's viral cover of 'Jeena Jeena'.",
-      "cricket_angle": "Pairing the soulful audio with heartbreaking edits of MS Dhoni walking off the pitch for the last time or a team's last-ball loss.",
-      "comment_joke_hook": "This audio + Kohli getting out on 99 is a certified villain origin story 💔"
+      "format_hint": "Reel using a trending soulful or confused audio track staring blankly at the screen",
+      "cricket_angle": "Reaction when your favorite opener gets out in the very first over of the match",
+      "comment_joke_hook": "Me looking at the TV screen after waking up at 3 AM for an away Test match and seeing 3 wickets down"
     },
     {
-      "trend_name": "Qazi Touqeer / Nostalgic 2000s Pop Culture Plea",
+      "trend_name": "Core Memory Unlocked",
       "category": "pop_culture",
-      "format_hint": "Text-on-screen meme template begging for something desperately using the 'varna hum sadme mein rahenge' phrasing.",
-      "cricket_angle": "Fans begging the BCCI or selectors to drop a certain out-of-form player or to host a Test match in their home city.",
-      "comment_joke_hook": "Please Rohit Sharma play till 2031 World Cup varna hum sadme mein hi rahenge 🙇🏻‍♀️"
+      "format_hint": "Fast-cut video montage of vintage cricket moments with nostalgic filter",
+      "cricket_angle": "Reliving MS Dhoni's 2011 World Cup six or Sachin's Sharjah desert storm innings",
+      "comment_joke_hook": "Those were the days when Sunday meant Sachin playing and no tension in life 🥺"
+    },
+    {
+      "trend_name": "Expectation vs Reality (IPL Auction Edition)",
+      "category": "meme",
+      "format_hint": "Split-screen reel with funny text overlays on player bidding reactions",
+      "cricket_angle": "Fanbases expecting their franchise to buy a world-class bowler but getting an unproven 19-year-old all-rounder instead",
+      "comment_joke_hook": "Auction strategy: Buy all the wicket-keepers and pray for a miracle 🤡"
     }
   ]
 }
