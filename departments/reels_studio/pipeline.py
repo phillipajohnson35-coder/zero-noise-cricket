@@ -446,14 +446,30 @@ def produce_remotion_reel(
             sc["bgDataUri"] = ""
             sc["cutoutDataUri"] = ""
             continue
+        # If Pass 1 assigned the exact same photo as the immediately preceding scene, swap to another verified photo of the same player if available
+        if sc["bgDataUri"] and s_idx > 0 and sc["bgDataUri"] == remotion_scenes[s_idx - 1].get("bgDataUri", ""):
+            _dup_key = _norm_player_key(sc.get("playerNameTag") or "")
+            _dup_gal = [p for p in player_photo_gallery.get(_dup_key, []) if p.exists()]
+            for _alt_p in _dup_gal:
+                _alt_u = _to_data_uri(_alt_p)
+                if _alt_u and _alt_u != sc["bgDataUri"]:
+                    sc["bgDataUri"] = _alt_u
+                    break
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
             _sp_key = _norm_player_key(sc.get("playerNameTag") or "")
             if _sp_key and _sp_key in player_photo_gallery and player_photo_gallery[_sp_key]:
                 _gal = [p for p in player_photo_gallery[_sp_key] if p.exists()]
                 if _gal:
-                    # Rotate across distinct verified photos of the SAME player so Scene 1/6 never show blank silhouettes
-                    cached = _gal[s_idx % len(_gal)]
+                    # Rotate across distinct verified photos of the SAME player and NEVER repeat the previous scene's exact photo back-to-back
+                    _prev_uri = remotion_scenes[s_idx - 1].get("bgDataUri", "") if s_idx > 0 else ""
+                    _picked = None
+                    for _off in range(len(_gal)):
+                        _cand_g = _gal[(s_idx + _off) % len(_gal)]
+                        if not _prev_uri or _to_data_uri(_cand_g) != _prev_uri:
+                            _picked = _cand_g
+                            break
+                    cached = _picked or _gal[s_idx % len(_gal)]
             # If this player's primary cached photo hit the reuse cap, first try rotating across OTHER verified photos of the SAME player
             if cached and not _can_use_media(cached):
                 _same_player_key = _norm_player_key(sc.get("playerNameTag") or "")
