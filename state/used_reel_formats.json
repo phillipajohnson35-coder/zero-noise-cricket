@@ -1,5 +1,4 @@
 [
-  "stat_ladder_reveal",
   "vs_debate",
   "revenge_comeback_arc",
   "revenge_comeback_arc",
@@ -13,5 +12,6 @@
   "revenge_comeback_arc",
   "vs_debate",
   "over_by_over_story",
-  "revenge_comeback_arc"
+  "revenge_comeback_arc",
+  "vs_debate"
 ]
