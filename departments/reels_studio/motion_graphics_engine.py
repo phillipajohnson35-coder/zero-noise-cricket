@@ -31,7 +31,7 @@ _RAW_PRESET_SPECS: List[Tuple[str, str, str, str, str, str, str, Tuple[str, ...]
     ("MG_003", "Milestone Ring Burst", "stats", "radial_gauge_engine", "milestone_ring", "spring_pop", "floodlight_pulse", ("century", "100", "50", "milestone", "500", "1000", "10000"), False, True),
     ("MG_004", "Record-Breaker Stamp Plaque", "stats", "news_fact_cutout_engine", "record_plaque", "glitch_snap", "crimson_flash", ("world record", "all-time", "highest", "fastest", "first ever", "unbroken", "history"), False, True),
     ("MG_005", "Career Century Counter", "stats", "hero_kpi_engine", "split_flap_counter", "odometer_roll", "amber_glow", ("centuries", "hundreds", "tons", "50s", "fifties", "duck"), False, True),
-    ("MG_006", "Economy Rate Control Dial", "stats", "radial_gauge_engine", "economy_dial", "radial_sweep", "emerald_glow", ("economy", "econ", "maiden", "dot", "tight", "bowling"), False, True),
+    ("MG_006", "Economy Rate Control Dial", "stats", "radial_gauge_engine", "economy_dial", "radial_sweep", "emerald_glow", ("economy", "econ", "economy rate", "maiden", "dot ball", "tight spell", "rpo"), False, True),
     ("MG_007", "Bowling Speed Radar Arc", "stats", "radial_gauge_engine", "speed_radar", "diagonal_slash", "electric_cyan", ("kmph", "mph", "yorker", "bouncer", "pace", "express", "fast bowler"), False, True),
     ("MG_008", "Batting Average Thermometer", "stats", "bar_chart_engine", "thermometer_bar", "kinetic_wipe", "gold_shimmer", ("average", "avg", "batting", "consistent", "bradman"), False, True),
     ("MG_009", "Percentile Rank Bar", "stats", "bar_chart_engine", "percentile_bar", "broadcast_slide", "electric_cyan", ("top", "percent", "%", "rank", "best", "elite", "tier"), False, True),

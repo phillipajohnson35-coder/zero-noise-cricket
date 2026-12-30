@@ -791,7 +791,7 @@ def _draft_three_scripts(
         "  * VIRAL CLOSER & ZERO AWKWARD SPOKEN LABELS: NEVER put literal `COMMENT:` or `POLL:` prefixes inside `narration` or `spoken_tts`, and NEVER write nonsense polls like `NET BOWLER YA STAR`! End with either (a) a real named rival A-vs-B debate (`Bumrah vs Malinga — asli yorker king kaun?`), (b) a sharp poetic identity closer (`Mr. IPL wasn't a name, it was a job description`), or (c) a specific fan-memory prompt (`Raina ka favourite IPL moment kaunsa hai?`).\n"
         "  * HOOK 3 (Verbal Open-Loop): NEVER open with a flat generic question like 'Kaun best hai?' — tease a concrete verified stat twist (e.g. 'Dono ke paas 5 trophies hain, par EK stat hai jo puri debate khatam kar deta hai!').\n"
         "  * MID-VIDEO RE-HOOK (Scene 3/4): Drop a surprising second verified number/twist mid-reel to lock retention and drive likes/follows.\n"
-        "  * DYNAMIC SCRIPT-DRIVEN SCENE COUNT (5 TO 12 SCENES — FIT THE STORY, NEVER FIXED!): Choose whatever number of scenes (6 to 12 for stories/news/countdowns, 5 to 7 for quizzes — NEVER stretch 4 slow 11-second cards!) — e.g., 5-6 scenes for a sharp stat twist/quiz, 7-8 scenes for a rivalry/rule/comeback story, or 9-12 scenes for a rich #4-to-#1 countdown or over-by-over breakdown. Give EVERY scene 14-24 vivid, detail-packed Hinglish words (95-185 words total, ~35-65s) so every beat has real substance without filler!\n"
+        "  * FAST-CUT 2-TO-4 SECOND SCENE PACING (MINIMUM 8 SCENES, UP TO 20 SCENES DEPENDING ON VIDEO LENGTH!): NEVER stretch a 45-60s video across only 6 slow 7-9 second scenes! Keep EVERY single scene ultra-crisp at **6 to 12 Hinglish words (~2.0 to 4.0 seconds per scene)** so visuals rotate rapidly and retention stays sky-high: 30-35s Reel = 8-11 scenes, 40-50s Reel = 11-16 scenes, 55-65s Reel = 14-20 scenes (ALWAYS minimum 8 scenes, never fewer!). Every 2-4s beat must advance the story with a fresh real-world moment photo or sharp stat/motion graphic!\n"
         "  * IMAGES + CLIPS PAIRED WITH MOTION GRAPHICS (NOT MOTION-ONLY!): At least 50% of scenes MUST use photo/clip-forward visual types (`editorial_letterbox`, `photo_frame`, `stamp_polaroid`, `photo_cutout`, `vs_split`) alternating with motion graphics (`odometer_stat_tiles`, `procedural_motion_canvas`, `scoreboard`, `round_battle_card`, `silhouette_clue_constellation`, `bidding_bar_break`) so real visuals and animations flow together seamlessly!\n"
         "  * 3-TIER EXACT SCOUTING QUERIES IN `player_query` & `jersey_context`: (1) For a specific iconic scene/moment (e.g. MS Dhoni 2019 SF runout, Kapil Dev 1983 catch), write that EXACT detailed moment in `player_query`! (2) For a player in a specific jersey, write `<Player> <Team/Format> jersey`! (3) For a plain player shot, write just `<Player Name>`.\n"
         "  * ZERO QUIZ SPOILERS & CLEAN ODOMETERS: On `three_hint_quiz`, NEVER reveal the answer player's name in `on_screen_text` or `seo_keywords` before the final reveal scene! On `odometer_stat_tiles`, `compare_left_val` MUST be a numeric stat (e.g. `50/1` -> `140/10`), NEVER a plain word like `PLAYOFF`!\n"
@@ -808,7 +808,7 @@ def _draft_three_scripts(
         "  * CRYSTAL-CLEAR SINGLE STORYLINE (ZERO VAGUE MBA-ESSAY JARGON!): A viewer watching for 10 seconds MUST immediately know WHO, WHAT HAPPENED, and WHY IT MATTERS. STRICTLY BAN abstract essay filler like 'moral and financial dilemma', 'healthy market dynamics', 'franchise spending strategies', or 'systemic pay imbalance' repeated across scenes! Name the EXACT opposing player/price (e.g., who actually got ₹20-27 Cr, not just 'dusre players'), cite a real verified quote or concrete match/innings numbers, and NEVER dump abstract essay sentences onto `podium_cutout_bars` (podium bars are ONLY for 3 concrete numeric stats/rankings!).\n"
         "  * CLEAN DIGITS IN ROMAN CAPTIONS (ZERO SPELLED-OUT HINDI NUMBER TYPOS!): In `narration` (Roman Hinglish captions), ALWAYS write numbers as clean digits (`14 saal`, `20 se 22 crore`, `1.10 crore`, `264 runs`) — NEVER spell Hindi numbers in broken Roman like `chudve`, `chaudve`, `bis se baais`, or `ek dashamlav ek`!\n"
         "  * MANDATORY CLEAR CONCLUSION & VERDICT (NEVER LEAVE THE VIEWER HANGING!): Every Reel MUST deliver a clear, concrete conclusion/verdict in the second-to-last scene directly answering Scene 1's hook with REAL named players and verified stats (e.g., name WHO actually got dropped/picked or WHO won the debate and WHY — NEVER end with vague fence-sitting like 'pick ya drop ka call mushkil hai'!).\n"
-        "  * MINIMUM 6 SCENES FOR STORIES/NEWS (5-7 FOR QUIZZES): Non-quiz storytelling, comeback, countdown, and news Reels MUST have 6 to 10 punchy scenes (never a thin 4-scene stub!).\n"
+        "  * MINIMUM 8 SCENES EVERY VIDEO (2-4s PER SCENE, UP TO 20 SCENES FOR 60s REELS): EVERY Reel (stories, news, countdowns, AND quizzes) MUST have at least **8 fast-cut scenes** and up to **14-20 scenes** for a ~55-60s video (each scene strictly 2.0-4.0 seconds / 6-12 words!). Also keep EVERY scene's `on_screen_text` 100% factually aligned with that exact scene's `narration` (e.g. if narration describes a missed run-out, headline MUST say `RUN-OUT MISS` — never `DROPPED CATCH`!).\n"
         "  * SENSIBLE, ANSWERABLE CTAs ONLY: NEVER ask 'final Playing XI kya honi chahiye?' and then tell viewers 'Comment PLAYING XI ya BENCH!' (that does not answer the question!). Always pit 2 REAL named players/choices (e.g. 'SAMSON YA PANT? Comment karo!') or ask them to name 1 player ('APNA PLAYER COMMENT KARO!').\n"
         "  * INTELLIGENT, LOGIC-BACKED UPCOMING TOURNAMENT & SQUAD FRAMING (NEVER RESTRICT TO 1-2 RIGID TEMPLATES!): Whenever covering an upcoming tournament or series (e.g., WTC 2027, World Cup, Champions Trophy, IPL, bilateral tour), NEVER awkwardly compare just 2 players for an unconfirmed future final as if the matchup is already decided — AND do NOT limit yourself to only one formula! Use real cricket intelligence to pick whichever angle makes the sharpest sense right now: (1) **Qualification Race & Road-to-Final Breakdown** — compare contending TEAMS, live points/PCT standings, remaining key series, and exact qualification equations (ideally anchored from **Team India's perspective**: India's exact chances, wins needed, and biggest rival threat); (2) **Best Possible Playing XI & Bench-vs-Start Breakdown** — build the strongest Playing XI for any squad, explicitly proving **whom to pick in the XI and WHY** and **whom to bench and WHY** (using venue/pitch conditions, left-right balance, bowling depth, matchups, and recent form); or (3) **Any other smart cricket angle** (tactical matchup, team weakness/X-factor, bowling-attack balance, captaincy/strategy call, title contenders vs dark horses). **MANDATORY WHY / HOW / WHAT / WHEN PROOF RULE:** Every `why`, `how`, `what`, and `when` claim MUST have airtight cricket logic backed by verifiable **data, facts, news, or stats** from the dossier — and MUST end with a decisive, logical conclusion/verdict! And NEVER use limited-overs terms like 'death overs' or 'powerplay' in a Test cricket Reel (Test cricket has new-ball spells & reverse swing, NEVER death overs!).\n"
         "  * CTA MUST ONLY REFERENCE PLAYERS ACTUALLY DISCUSSED IN THE REEL: NEVER introduce a random unmentioned player (e.g. 'YASHASVI YA SHUBMAN?') in the final CTA button when Shubman Gill was NEVER mentioned in the video, and ensure the headline, button, and spoken closing question ask the EXACT same question!\n"
@@ -917,9 +917,9 @@ def _draft_three_scripts(
         "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler/bridges like 'Numbers kuch aur hi kehte hain', 'Advanced clutch stats dekho', 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai' — ALWAYS speak the actual numbers out loud in the same sentence!\n"
         "- TOURNAMENT & RECENCY ACCURACY: NEVER claim a player starred in a recent tournament (like the last 2 T20 World Cups) unless verified in the dossier! Only compare players in formats/tournaments where BOTH actually played and have real verified numbers.\n"
         "- DO YOUR OWN CRICKET MATH (RECORDS, GAPS & UPCOMING PROBABILITIES): Using the verified numbers gathered from ESPNcricinfo, Cricbuzz, CREX, ICC, and Wikipedia above, actively CALCULATE exact gaps, milestones, and realistic upcoming probabilities yourself! Examples: (a) Gap-to-record math (e.g., '88 centuries ho chuke hain, Sachin ke 100 ke liye exact 12 aur chahiye'), (b) Upcoming match/schedule pace math (how many matches/innings are left in the next series/IPL and what rate is needed to break the record), or (c) Head-to-head / venue win probability logic. Always verify your arithmetic cleanly and speak the exact calculation out loud!\n"
-        "- DYNAMIC STORY-FIRST SCENE STRUCTURE (5 to 12 scenes — match the exact natural beat count of the story, never force 7!): Scene 1 = Frame-0 Hook; Middle Scenes = Exact match/context, concrete stat proofs, real photos alternating with motion graphics, and the key twist (as many beats as the story genuinely needs); Penultimate Scene = Clear Payoff/Verdict answering Scene 1; Final Scene = Matched Debate Poll CTA (or clean mic-drop).\n"
+        "- FAST-CUT STORY-FIRST SCENE STRUCTURE (MINIMUM 8 SCENES, 14-20 SCENES FOR 60s VIDEOS — 2 TO 4 SECONDS PER SCENE!): Scene 1 = 2-3s Frame-0 Hook; Middle Scenes = Rapid 2-4s micro-beats (6-12 words each) alternating real iconic match-moment photos with crisp motion graphics; Penultimate Scene = Clear Payoff/Verdict; Final Scene = Matched Debate Poll CTA or mic-drop.\n"
         "- MATCHED POLL CTA RULE: `poll_cta` and the final scene MUST ONLY name players or teams who were ACTUALLY discussed in Scenes 1-5. NEVER introduce a random unmentioned person in the final scene!\n"
-        "- MULTI-PLAYER VISUAL VARIETY: Across the 6 scenes, feature at least 2-3 DISTINCT cricketers (or vary `player_query` with specific match/jersey contexts like 'Virat Kohli RCB IPL batting', 'Rajat Patidar RCB captain', 'Shreyas Iyer PBKS IPL') so the Reel and Cover never repeat the exact same portrait 3-4 times.\n"
+        "- MULTI-PLAYER & MOMENT VISUAL VARIETY: Across the 8-20 fast-cut scenes, feature at least 2-4 DISTINCT cricketers AND specific iconic match-moment queries (e.g. 'Nathan Lyon missed run out Jack Leach Headingley 2019', 'Jack Leach wiping glasses batting Headingley 2019', 'Ben Stokes winning boundary celebration Headingley 2019') so every 2-4s cut shows a fresh real-world photograph!\n"
         "- VIRAL HOOK & STORYTELLING PLAYBOOK (ROTATE ACROSS REELS!):\n"
         "  * `reddit_aura_proof`: Cold-open with a `reddit_hook_card` question, then BUILD THE MONSTER FIRST (spend Scenes 2-4 proving how terrifying the opponent/challenge was BEFORE revealing the hero in Scene 5+!).\n"
         "  * `rule_of_physics_exception`: State a universal cricket rule everyone accepts, list 2-3 legends who prove it, then drop the ONE player who broke it!\n"
@@ -1413,6 +1413,143 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
 
 
 
+
+def _split_text_clause_balanced(text: str) -> tuple[str, str]:
+    """Splits a narration/TTS string cleanly into 2 balanced halves (~6-12 words each) at natural clause breaks."""
+    t = re.sub(r"\s+", " ", (text or "").strip())
+    words = t.split()
+    if len(words) < 12:
+        return t, ""
+    mid = len(words) // 2
+    # 1. Prefer sentence punctuation (. ! ? ... | ।) near the middle
+    best_idx = None
+    best_dist = 999
+    for i in range(max(3, mid - 5), min(len(words) - 3, mid + 6)):
+        w = words[i]
+        if w.endswith((".", "!", "?", "।", "...")):
+            dist = abs(i - mid)
+            if dist < best_dist:
+                best_dist = dist
+                best_idx = i + 1
+    # 2. Next prefer commas or natural Hinglish/Hindi clause connectors near the middle
+    if best_idx is None:
+        _conns = {"aur", "par", "lekin", "jab", "kyunki", "jahan", "jinhone", "toh", "phir", "fir", "लेकिन", "और", "पर", "जब", "क्योंकि", "जिन्होंने", "तो", "फिर"}
+        for i in range(max(3, mid - 5), min(len(words) - 3, mid + 6)):
+            w = words[i]
+            if w.endswith((",", "—", "-")):
+                dist = abs(i - mid)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_idx = i + 1
+            elif w.lower().strip(",.?!") in _conns:
+                dist = abs(i - mid)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_idx = i
+    if best_idx is None or best_idx < 6 or (len(words) - best_idx) < 6:
+        best_idx = mid
+    left = " ".join(words[:best_idx]).strip(" ,—-")
+    right = " ".join(words[best_idx:]).strip(" ,—-")
+    if len(left.split()) < 6 or len(right.split()) < 6:
+        return t, ""
+    return left, right
+
+
+def _enforce_fast_cut_scene_pacing(
+    scenes: List[ReelScene],
+    topic: str,
+    min_scenes: int = 8,
+    max_scenes: int = 20,
+    max_words_per_scene: int = 13,
+) -> List[ReelScene]:
+    """Guarantees fast-cut 2-4s scene pacing (min 8 scenes, up to 20 for ~60s Reels) by splitting
+    any slow 14+ word monologue scene into 2 snappy visual beats with alternating visual types."""
+    if not scenes:
+        return scenes
+    _PHOTO_CYCLE = ["photo_frame", "editorial_letterbox", "photo_polaroid", "stamp_polaroid"]
+    _MOTION_CYCLE = ["motion_graphic_studio", "scoreboard", "odometer_stat_tiles"]
+    work = list(scenes)
+
+    # Pass 1: split any overly long scene (> max_words_per_scene, i.e., > ~4.2s) up to max_scenes
+    # Pass 2: if still < min_scenes, split the longest remaining scenes (>= 10 words) until >= min_scenes
+    for pass_num in (1, 2):
+        changed = True
+        while changed and len(work) < max_scenes:
+            changed = False
+            threshold = max_words_per_scene if pass_num == 1 else 10
+            if pass_num == 2 and len(work) >= min_scenes:
+                break
+            # Pick longest eligible scene
+            best_i = -1
+            best_wc = 0
+            for i, sc in enumerate(work):
+                wc = len((sc.narration or "").split())
+                if wc > threshold and wc > best_wc:
+                    # Don't split tiny quiz reveals or poll_end if already short
+                    if sc.visual_type in ("poll_end", "comment_bubble_poll") and wc < 16:
+                        continue
+                    best_wc = wc
+                    best_i = i
+            if best_i < 0:
+                break
+            sc = work[best_i]
+            n1, n2 = _split_text_clause_balanced(sc.narration)
+            if not n2:
+                break
+            t1, t2 = _split_text_clause_balanced(sc.spoken_tts or sc.narration)
+            if not t2:
+                t1, t2 = n1, n2
+
+            # Pick complementary visual type for second half so every 2-4s cut feels visually fresh
+            v1 = sc.visual_type
+            is_v1_photo = v1 in ("photo_frame", "photo_polaroid", "stamp_polaroid", "editorial_letterbox", "photo_cutout", "dramatic_cutout")
+            v2 = _PHOTO_CYCLE[best_i % len(_PHOTO_CYCLE)] if not is_v1_photo else _MOTION_CYCLE[best_i % len(_MOTION_CYCLE)]
+            # Keep photo-forward on dramatic action moments (run-out, catch, six, wicket, celebration)
+            _n2_low = n2.lower()
+            if any(k in _n2_low for k in ("run out", "run-out", "runout", "catch", "drs", "lbw", "bowled", "boundary", "six", "chashma", "glasses", "celebrat", "wicket", "jeeta", "jeet")):
+                v2 = _PHOTO_CYCLE[(best_i + 1) % len(_PHOTO_CYCLE)]
+
+            # Craft crisp 3-5 word on_screen_text for second half if possible
+            h2 = sc.on_screen_text
+            if "run out" in _n2_low or "run-out" in _n2_low or "runout" in _n2_low:
+                h2 = "RUN-OUT CHANCE MISSED!"
+            elif "drs" in _n2_low or "lbw" in _n2_low:
+                h2 = "DRS GAWAAYA AUSTRALIA NE!"
+            elif "catch" in _n2_low or "drop" in _n2_low:
+                h2 = "CRUCIAL CATCH DROPPED!"
+            elif "chashma" in _n2_low or "glasses" in _n2_low:
+                h2 = "ICONIC CHASHMA MOMENT!"
+            elif "boundary" in _n2_low or "amar" in _n2_low or "itihas" in _n2_low or "winning" in _n2_low:
+                h2 = "HISTORY CREATED!"
+
+            # Craft moment-specific player_query for second half when action cue appears
+            q2 = sc.player_query
+            if "run out" in _n2_low or "run-out" in _n2_low or "runout" in _n2_low:
+                q2 = f"{sc.player_name_tag or topic[:35]} missed run out {topic[:40]}".strip()
+            elif "drs" in _n2_low or "lbw" in _n2_low:
+                q2 = f"{sc.player_name_tag or topic[:35]} LBW DRS appeal {topic[:40]}".strip()
+            elif "chashma" in _n2_low or "glasses" in _n2_low:
+                q2 = f"{sc.player_name_tag or topic[:35]} wiping glasses batting {topic[:40]}".strip()
+            elif "boundary" in _n2_low or "winning" in _n2_low or "amar" in _n2_low:
+                q2 = f"{sc.player_name_tag or topic[:35]} winning celebration {topic[:40]}".strip()
+
+            sc1 = sc.model_copy(update={"narration": n1, "spoken_tts": t1})
+            sc2 = sc.model_copy(update={
+                "narration": n2,
+                "spoken_tts": t2,
+                "on_screen_text": h2[:70],
+                "visual_type": v2,
+                "player_query": q2,
+                "animation_style": "slide_left" if sc.animation_style == "zoom_punch" else "zoom_punch",
+            })
+            work[best_i:best_i + 1] = [sc1, sc2]
+            changed = True
+
+    # Renumber sequentially 1..N
+    renumbered = [s.model_copy(update={"scene_number": idx + 1}) for idx, s in enumerate(work[:max_scenes])]
+    return renumbered
+
+
 def _ensure_min_scenes(
     scenes: List[ReelScene],
     topic: str,
@@ -1420,7 +1557,7 @@ def _ensure_min_scenes(
     seo_keywords: List[str],
 ) -> List[ReelScene]:
     """Guarantees at least 4 well-formed scenes so Pydantic validation never crashes if the LLM returns 3."""
-    result = list(scenes)[:12]
+    result = list(scenes)[:22]
     primary_kw = (seo_keywords[0] if seo_keywords else "CRICKET").strip()
     if not result:
         result.append(
@@ -1859,6 +1996,7 @@ def produce_reel_script_package(
     raw_scenes = [s for s in (chosen.get("scenes") or []) if isinstance(s, dict)][:12]
     scenes = [_safe_scene(s, i, total_scenes=max(4, len(raw_scenes))) for i, s in enumerate(raw_scenes)]
     scenes = _ensure_min_scenes(scenes, str(chosen.get("topic", "Cricket Deep Dive")), poll_cta, seo_keywords)
+    scenes = _enforce_fast_cut_scene_pacing(scenes, str(chosen.get("topic", "Cricket Deep Dive")), min_scenes=8, max_scenes=20, max_words_per_scene=13)
 
     valid_archetypes = {
         "standard_explainer", "four_vs_one_mystery", "stat_ladder_reveal",

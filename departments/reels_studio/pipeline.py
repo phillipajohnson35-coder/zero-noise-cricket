@@ -96,10 +96,11 @@ def produce_remotion_reel(
     verified_photos: List[Path] = []
     verified_photo_labels: List[str] = []
     player_photo_cache: dict = {}
+    player_photo_gallery: dict = {}  # Multi-photo gallery per player so fast-cut 8-20 scene Reels rotate real photos instead of silhouettes
     used_photo_urls: set = set()
     used_photo_hashes: set = set()
-    media_use_counts: dict = {}  # Strict v2.0 rule: NEVER reuse the same image or clip > 2 times per Reel
-    MAX_MEDIA_REUSE = 2
+    media_use_counts: dict = {}  # Strict v2.0 rule: keep image reuse minimal across scenes
+    MAX_MEDIA_REUSE = 3 if len(pkg.scenes) >= 12 else 2
 
     def _file_md5(p: Optional[Path]) -> str:
         if not p or not p.exists():
@@ -172,7 +173,26 @@ def produce_remotion_reel(
                 "trophy match moment cricket",
             ]
             # 3-Tier Scouting: preserve detailed iconic moment queries verbatim; split combined 'A & B' only when not a match moment
-            _moment_kws = ("runout", "run out", "catch", "final", "semifinal", "sf ", "world cup", "1983", "2007", "2011", "2019", "2022", "2023", "2024", "2025", "2026", "2027", "sixes", "century", "hat-trick")
+            # Auto-enrich real-world iconic match-moment photo queries from scene narration/headline
+            _sc_nar_low = f"{scene.narration or ''} {scene.on_screen_text or ''}".lower()
+            _topic_ctx = re.sub(r"[^A-Za-z0-9 ]+", " ", pkg.topic or "").strip()[:48]
+            _moment_action_hint = ""
+            if any(k in _sc_nar_low for k in ("run out", "run-out", "runout")):
+                _moment_action_hint = "missed run out stumps"
+            elif any(k in _sc_nar_low for k in ("dropped catch", "catch drop", "catch chhoda", "catch miss")):
+                _moment_action_hint = "dropped catch fielding"
+            elif any(k in _sc_nar_low for k in ("drs", "lbw", "review")):
+                _moment_action_hint = "LBW appeal DRS review"
+            elif any(k in _sc_nar_low for k in ("chashma", "glasses", "spectacles")):
+                _moment_action_hint = "wiping glasses batting"
+            elif any(k in _sc_nar_low for k in ("winning boundary", "winning runs", "amar ho gayi", "itihaas badal", "itihas badal")):
+                _moment_action_hint = "winning runs celebration arms raised"
+            elif any(k in _sc_nar_low for k in ("all out", "dher ho", "collapse")):
+                _moment_action_hint = "wicket celebration bowling collapse"
+            if _moment_action_hint and _moment_action_hint.split()[0] not in query_name.lower():
+                _anchor_year = _match_anchor or _topic_ctx
+                query_name = f"{query_name} {_moment_action_hint} {_anchor_year}".strip()[:110]
+            _moment_kws = ("runout", "run out", "missed run out", "catch", "drs", "lbw", "glasses", "winning", "final", "semifinal", "sf ", "world cup", "ashes", "headingley", "1983", "2007", "2011", "2019", "2022", "2023", "2024", "2025", "2026", "2027", "sixes", "century", "hat-trick")
             is_moment_q = any(mk in query_name.lower() for mk in _moment_kws)
             single_query = query_name if is_moment_q else (re.split(r"\s+(?:vs|&|and)\s+", query_name, maxsplit=1, flags=re.IGNORECASE)[0].strip() or query_name)
             _topic_low_pl = (pkg.topic or "").lower()
@@ -222,10 +242,13 @@ def produce_remotion_reel(
                         verified_photo_labels.append(clean_lbl)
                     # Only cache photo under single-player names (NEVER cache a combined 'A & B' label under both players!)
                     is_combined_label = any(sep in f" {query_name.upper()} " for sep in (" VS ", " & ", " AND "))
-                    if not is_combined_label and not is_moment_q:
-                        pk = _norm_player_key(clean_lbl) or _norm_player_key(single_query)
+                    if not is_combined_label:
+                        pk = _norm_player_key(clean_lbl) or (_norm_player_key(single_query) if not is_moment_q else "")
                         if pk:
                             player_photo_cache.setdefault(pk, bg)
+                            player_photo_gallery.setdefault(pk, [])
+                            if bg not in player_photo_gallery[pk]:
+                                player_photo_gallery[pk].append(bg)
                 if idx == 0 or scene.visual_type in cutout_friendly_types or pkg.cover_template == "dramatic_cutout":
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
@@ -299,7 +322,13 @@ def produce_remotion_reel(
             continue
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
-            # If this player's primary cached photo hit the 2x cap, first try rotating across OTHER verified photos of the SAME player
+            _sp_key = _norm_player_key(sc.get("playerNameTag") or "")
+            if _sp_key and _sp_key in player_photo_gallery and player_photo_gallery[_sp_key]:
+                _gal = [p for p in player_photo_gallery[_sp_key] if p.exists()]
+                if _gal:
+                    # Rotate across distinct verified photos of the SAME player so Scene 1/6 never show blank silhouettes
+                    cached = _gal[s_idx % len(_gal)]
+            # If this player's primary cached photo hit the reuse cap, first try rotating across OTHER verified photos of the SAME player
             if cached and not _can_use_media(cached):
                 _same_player_key = _norm_player_key(sc.get("playerNameTag") or "")
                 _alt_same = None
