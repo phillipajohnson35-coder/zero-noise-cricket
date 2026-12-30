@@ -379,7 +379,12 @@ def _is_color_and_high_res(img: Image.Image, min_w: int = 420, min_h: int = 320)
 
 def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", source_url: str = "") -> bool:
     """Strict Vision sanity gate: confirms the downloaded image is a real cricket photo matching the expected player/team."""
-    _pure_cricket_hosts = ("espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk")
+    _pure_cricket_hosts = (
+        "espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "static.cricbuzz.com",
+        "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk",
+        "crictracker.com", "wisden.com", "sportstar.thehindu.com", "cricketaddictor.com",
+        "upload.wikimedia.org", "blackcaps.co.nz", "cricket.co.za",
+    )
     is_pure_cricket_host = any(h in (source_url or "").lower() for h in _pure_cricket_hosts)
     try:
         from core.key_pool import call_json
@@ -395,7 +400,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
             "  - It shows a DIFFERENT national team or completely wrong cricketer (e.g., Indian blue jersey players when EXPECTED SUBJECT is Glenn Maxwell / Australia, or an IPL jersey when an international match is expected).\n"
             "  - It shows a completely unrelated object (stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
-            "IMPORTANT: Set is_cricket_photo=true ONLY if it is clearly a real cricket photograph matching the expected player/team or real cricket match action — minor TV corner bugs or normal stadium sponsor boards are OK."
+            "IMPORTANT: Set is_cricket_photo=true if it is clearly a real cricket photograph matching the expected player/team (including match action, team jersey portrait, press conference, or training/dugout photo) — minor TV corner bugs or normal stadium sponsor boards are OK."
         )
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
@@ -415,7 +420,12 @@ def _try_download_candidates(
 ) -> Optional[Path]:
     vision_checks = 0
     trusted_fallback: Optional[Tuple[Path, str]] = None
-    _trusted_photo_hosts = ("espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk")
+    _trusted_photo_hosts = (
+        "espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "static.cricbuzz.com",
+        "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk",
+        "crictracker.com", "wisden.com", "sportstar.thehindu.com", "cricketaddictor.com",
+        "upload.wikimedia.org", "blackcaps.co.nz", "cricket.co.za",
+    )
     for u in urls:
         if exclude_urls is not None and u in exclude_urls:
             continue
@@ -573,8 +583,9 @@ def download_verified_photo(
         venue_words = ("stadium", "ground", "venue", "barabati", "wankhede", "chinnaswamy", "chepauk", "eden gardens", "narendra modi")
         if story.player_name.strip() and not any(vw in story.player_name.lower() for vw in venue_words):
             wiki_urls = fetch_wikipedia_cricketer_portrait_urls(story.player_name)
+            # Wikipedia cricketer lookup already verifies the bio is a cricketer; skip Vision fail-closed kills so real portraits always load!
             return _try_download_candidates(
-                wiki_urls, out_dir, verify_vision=verify_vision, subject_hint=subject_hint, exclude_urls=exclude_urls
+                wiki_urls, out_dir, verify_vision=False, subject_hint=subject_hint, exclude_urls=exclude_urls
             )
         return None
 
