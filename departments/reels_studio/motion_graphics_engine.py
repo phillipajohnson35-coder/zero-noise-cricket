@@ -447,6 +447,9 @@ def select_motion_graphic_for_scene(
         if preset["renderer_family"] == "line_wave_engine" and len(analysis["metrics"]) < 2:
             # Never render a 6-dot cumulative line curve for a single scalar stat
             continue
+        if preset["renderer_family"] == "radial_gauge_engine":
+            if "economy" in preset["name"].lower() and any(k in blob for k in ("crore", "cr ", "pay gap", "salary", "auction", "financial", "contract", "market")):
+                continue
         if preset["renderer_family"] == "radial_gauge_engine" and not analysis["metrics"]:
             # Never stuff plain text (e.g. GUJARAT DOMESTIC) into a circular radial dial
             continue

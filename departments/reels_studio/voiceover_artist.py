@@ -70,6 +70,10 @@ CRICKET_PHONETIC_MAP = {
     r"\bYorker\b": "यॉर्कर",
     r"\bClutch\b": "क्लच",
     r"\bAura\b": "ऑरा",
+    r"\bHarsha\s+Bhogle\b": "हर्षा भोगले",
+    r"\bHarsha\b": "हर्षा",
+    r"\bVaibhav\s+Sooryavanshi\b": "वैभव सूर्यवंशी",
+    r"\bchudve\b": "चौदह",
 }
 
 GEMINI_TTS_MODELS = [
@@ -269,6 +273,8 @@ def prepare_tts_text(scene: ReelScene) -> str:
         .replace("आक्रामक", "अग्रैसिव")
         .replace("गेंदबाज़", "बॉलर")
         .replace("गेंदबाज", "बॉलर")
+        .replace("हर्ष भोगले", "हर्षा भोगले")
+        .replace("हर्ष ", "हर्षा ")
     )
     txt = re.sub(r"\[[^\]]+\]", "", raw)
     txt = re.sub(r"[🔥⚡🏏🤯👇🚀💥🎯🔒]", "", txt)

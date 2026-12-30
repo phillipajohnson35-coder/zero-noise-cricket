@@ -78,7 +78,11 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
         except Exception:
             pass
 
-    for query in ("IPL 2027 auction salary players debate", "Team India squad captaincy controversy stats"):
+    from email.utils import parsedate_to_datetime as _parse_pubdate
+    from datetime import datetime as _dt, timezone as _tz, timedelta as _td
+    _cutoff_dt = _dt.now(_tz.utc) - _td(days=7)
+
+    for query in ("cricket latest news controversy stats when:7d", "IPL latest news players debate when:7d"):
         try:
             q_enc = urllib.parse.quote(query)
             r = requests.get(
@@ -88,10 +92,23 @@ def _scout_viral_creator_buzz(max_items: int = 12) -> str:
             )
             if r.status_code == 200:
                 root = ET.fromstring(r.text)
-                for it in root.findall(".//item")[:6]:
+                for it in root.findall(".//item")[:8]:
                     t = (it.findtext("title") or "").strip()
+                    pub = (it.findtext("pubDate") or "").strip()
+                    pub_tag = ""
+                    if pub:
+                        try:
+                            pdt = _parse_pubdate(pub)
+                            if pdt.tzinfo is None:
+                                pdt = pdt.replace(tzinfo=_tz.utc)
+                            if pdt < _cutoff_dt:
+                                continue  # Drop stale >7-day-old news articles
+                            pub_tag = pdt.strftime("%Y-%m-%d")
+                        except Exception:
+                            pass
                     if t:
-                        items.append(f"[Viral Cricket Buzz] {t[:130]}")
+                        tag_prefix = f"[Viral Cricket Buzz | {pub_tag}]" if pub_tag else "[Viral Cricket Buzz]"
+                        items.append(f"{tag_prefix} {t[:130]}")
         except Exception:
             pass
 
@@ -578,6 +595,8 @@ def _draft_three_scripts(
         "  * REAL CRICKETER NAMES ONLY IN `player_name_tag` & `player_query`: NEVER put a team, board, or group name ('PUNJAB KINGS', 'PBKS FANS', 'RCB', 'BCCI', 'MANAGEMENT') in `player_name_tag` or `player_query`! Always name a real cricketer featured in the story (e.g., 'Marco Jansen', 'Shreyas Iyer', 'Virat Kohli') so real player photos load instead of generic silhouettes.\n"
         "  * CRYSTAL-CLEAR HOOK & ENDING + BATTING-FIRST FACT CHECK: In Scene 1, NEVER use vague teasing like `wo chase` or `wo match` — name BOTH specific innings/opponents right away (e.g., `264 vs Sri Lanka ya 209 vs Australia?`). DOUBLE-CHECK whether an innings was Batting First or Chasing (e.g. Rohit's 209 vs AUS 2013 was BATTING FIRST, India won by 57 runs — NOT a chase!). And on any comparison/VS Reel, end with ONE crisp closing question naming both options (e.g. `264 vs SL ya 209 vs AUS — aapko kaunsi innings badi lagti hai?`).\n"
 "  * STRICT SINGLE-TOPIC THREAD LOCK (ZERO TOPIC DRIFT!): EVERY single scene (Scenes 1 through final scene) MUST stay on the EXACT same single topic, match, player, or ICC/MCC Law introduced in Scene 1! NEVER hook with Wide Ball (Law 22) and switch to Fielder Movement (Law 41.5) or Dead Ball mid-video. If explaining a rule, verify the exact MCC Law number (Law 21=No Ball, Law 22=Wide Ball, Law 41=Unfair Play/Fielder Movement, Law 42=Player Conduct).\n"
+        "  * CRYSTAL-CLEAR SINGLE STORYLINE (ZERO VAGUE MBA-ESSAY JARGON!): A viewer watching for 10 seconds MUST immediately know WHO, WHAT HAPPENED, and WHY IT MATTERS. STRICTLY BAN abstract essay filler like 'moral and financial dilemma', 'healthy market dynamics', 'franchise spending strategies', or 'systemic pay imbalance' repeated across scenes! Name the EXACT opposing player/price (e.g., who actually got ₹20-27 Cr, not just 'dusre players'), cite a real verified quote or concrete match/innings numbers, and NEVER dump abstract essay sentences onto `podium_cutout_bars` (podium bars are ONLY for 3 concrete numeric stats/rankings!).\n"
+        "  * CLEAN DIGITS IN ROMAN CAPTIONS (ZERO SPELLED-OUT HINDI NUMBER TYPOS!): In `narration` (Roman Hinglish captions), ALWAYS write numbers as clean digits (`14 saal`, `20 se 22 crore`, `1.10 crore`, `264 runs`) — NEVER spell Hindi numbers in broken Roman like `chudve`, `chaudve`, `bis se baais`, or `ek dashamlav ek`!\n"
 "  * NO REPETITIVE CHECKLIST CARDS: Do NOT default to `checklist_card` on every Reel — prefer diverse stat/data/news-cutout/match-board visuals (`motion_graphic_studio`, `odometer_stat_tiles`, `scoreboard`, `donut_share_ring`, `cumulative_line_race`, `stumps_ball_shatter`, `photo_polaroid`).\n"
 "  * CLEAN HINGLISH SLANG ONLY: Use crisp cricket Hinglish like `bawaal`, `hungama`, `controversy`, `shock` — NEVER use vulgar or medical words like `bawasir`.\n"
 "  * RICH SCORES, BOUNDARY SPLITS & NEWS HEADLINE CUTOUTS: Whenever grounded in the topic dossier, include EXACT match scores (e.g. 'IND 404/5', '264 (173 balls, 33x4, 9x6)', '209 (158 balls, 12x4, 16x6)'), venue, year, and opponent. When a breaking/historic moment suits a newspaper or website clipping, set `stamp_text` to a crisp source label like 'ESPNCRICINFO HEADLINE', 'CRICBUZZ REPORT', or 'OFFICIAL SCORECARD' and populate `visual_items` with 2-3 punchy verified headline facts!\n"
@@ -1084,6 +1103,10 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\banusaasan\b", "anushasan"),
         (r"\bbanglalor[e]?\b", "Bengaluru"),
         (r"\bBANGLALORE\b", "BENGALURU"),
+        (r"\bchud+ve\b", "14"),
+        (r"\bchaud+ve\b", "14"),
+        (r"\bbis\s+se\s+baa?is\b", "20 se 22"),
+        (r"\bbees\s+se\s+baa?is\b", "20 se 22"),
     ]
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
@@ -1103,6 +1126,16 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     cmp_right = str(raw.get("compare_right", "")).strip().upper()[:24]
     if vis == "vs_split" and (cmp_left in _metric_words or cmp_right in _metric_words):
         vis = "motion_graphic_studio"
+    # Downgrade podium_cutout_bars when items are abstract essay sentences with zero numeric stats
+    if vis == "podium_cutout_bars":
+        _numeric_items = sum(1 for _it in vis_items if re.search(r"\d", _it))
+        if len(vis_items) < 3 or _numeric_items < 2:
+            vis = "editorial_letterbox"
+    # Downgrade half-empty or placeholder playing_xi_grid scenes
+    if vis == "playing_xi_grid":
+        _valid_xi = [x for x in vis_items if x and not re.search(r"\b(TBD|PLAYER\s*[A-Z0-9]|OPTION|SLOT)\b", x, re.IGNORECASE)]
+        if len(_valid_xi) < 8:
+            vis = "editorial_letterbox"
     for _pat, _rep in _slang_fixes:
         clean_spoken = re.sub(_pat, _rep, clean_spoken, flags=re.IGNORECASE)
     # v2.0 Viral Caption & TTS Hygiene: strip stray underscores (crore_pati -> crorepati), Devanagari leaks, typos, & spoken COMMENT: prefixes
@@ -1365,6 +1398,7 @@ def _verify_script_factual_context(
         "   - Asks 'who will become captain?' for a role already filled per LIVE REALITY, OR assigns the WRONG captain to a format (verify Test/ODI/T20I captains strictly against LIVE REALITY — never invent a wrong captain!).\n"
         "   - Frames ANY finished tournament OR recently-ended bilateral series (even one that ended 1-14 days ago!) as 'upcoming', 'next', or writes a pre-series 'squad selection / Playing XI / kiska patta katega' preview for a series that has ALREADY started or finished according to TODAY'S DATE & LIVE DOSSIER.\n"
         "   - Treats a retired player as currently competing for that format, OR invents a completely fake match/news event.\n"
+        "   - Mislabeled old IPL auction deals or old controversies as 'IPL 2027 AUCTION' or 'breaking today' (e.g., Vaibhav Sooryavanshi's ₹1.10 Cr Rajasthan Royals deal happened at the IPL 2025 Mega Auction in Nov 2024 when he was 13 — NEVER label a 2024/2025 auction deal as 'IPL 2027 AUCTION ROOM' or 'current auction'!).\n"
         "2. CLAIM-BY-CLAIM FACT CHECK (stats, dates, years, venues, opponents, batting order, superlatives, news):\n"
         "   - Verify EVERY stat, run/ball/wicket figure, batting position (e.g. Dhoni batted #5 in 2011 WC Final, Kohli was #4),\n"
         "     venue/stadium, opponent, date/year, partnership arithmetic (e.g., if chasing 292 from 91/7, Maxwell+Cummins partnership was 202*, NEVER 291*!), exact year gaps of off-field events (e.g., Maxwell's mental health break was Oct 2019, 4 years before Nov 2023 WC — NEVER 'kuch mahine pehle'!), and superlatives ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest).\n"
