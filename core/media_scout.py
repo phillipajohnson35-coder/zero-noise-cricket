@@ -155,13 +155,18 @@ def fetch_wikipedia_cricketer_portrait_urls(player_query: str) -> List[str]:
         if sr.status_code != 200:
             return []
         hits = sr.json().get("query", {}).get("search", []) or []
+        name_tokens = [tok.lower() for tok in re.findall(r"[A-Za-z]{3,}", name)]
+        last_name = name_tokens[-1] if name_tokens else ""
         for hit in hits:
             title = str(hit.get("title", "")).strip()
             snippet = str(hit.get("snippet", "")).lower()
             if not title:
                 continue
-            # Ensure the matched Wikipedia page is actually about cricket
-            if not any(k in snippet or k in title.lower() for k in ("cricket", "ipl", "bowler", "batter", "batsman", "wicket")):
+            # STRICT IDENTITY LOCK: player's last name MUST appear in the Wikipedia article title
+            if last_name and last_name not in title.lower():
+                continue
+            # Ensure the matched Wikipedia page is actually about a cricketer (NOT 'batter' food or 'bowling' rock band!)
+            if "cricketer" not in snippet and "cricket" not in snippet and "cricketer" not in title.lower():
                 continue
             # Fetch page summary + originalimage via Wikipedia REST API
             enc_title = urllib.parse.quote(title.replace(" ", "_"))
@@ -173,6 +178,12 @@ def fetch_wikipedia_cricketer_portrait_urls(player_query: str) -> List[str]:
             if summ.status_code != 200:
                 continue
             sd = summ.json()
+            desc_ext = f"{sd.get('description', '')} {sd.get('extract', '')}".lower()
+            # HARD BIO GATE: Must explicitly be a cricketer bio (never a burger, cactus flower, or rock band!)
+            if "cricketer" not in desc_ext:
+                continue
+            if any(bad in desc_ext for bad in ("rock band", "musical", "species of", "flowering plant", "genus of", "sandwich", "hamburger", "fast food")):
+                continue
             for key in ("originalimage", "thumbnail"):
                 src = (sd.get(key) or {}).get("source", "")
                 if src and _is_valid_image_url(src, strict_cricket_only=True) and src not in urls:
@@ -398,7 +409,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
         "espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "static.cricbuzz.com",
         "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk",
         "crictracker.com", "wisden.com", "sportstar.thehindu.com", "cricketaddictor.com",
-        "upload.wikimedia.org", "blackcaps.co.nz", "cricket.co.za",
+        "blackcaps.co.nz", "cricket.co.za",
     )
     is_pure_cricket_host = any(h in (source_url or "").lower() for h in _pure_cricket_hosts)
     try:
@@ -413,7 +424,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
             "  - It is a YouTube clickbait thumbnail, news channel logo/card, or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
             "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
             "  - It shows a DIFFERENT national team, a DIFFERENT recognizable cricketer, or a lookalike relative/civilian (e.g., elderly Yograj Singh in a plain shirt when EXPECTED SUBJECT is cricketer Yuvraj Singh; Ravindra Jadeja in a 2024 Dream11 jersey when EXPECTED SUBJECT is MS Dhoni 2011; Lasith Malinga when EXPECTED SUBJECT is T. Natarajan; or a 2022-2024 BYJU'S/Dream11/Aramco jersey when EXPECTED SUBJECT is a 2011/2007/2008 historic match!). If EXPECTED SUBJECT names a specific cricketer or era, verify the face, age, and jersey era match!\n"
-            "  - It shows a completely unrelated object (stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
+            "  - It shows a completely unrelated object (food/burger/sandwich, plant/cactus/flower, rock band/musician/concert, stock model, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
             "IMPORTANT: Set is_cricket_photo=true if it is clearly a real cricket photograph matching the expected player/team (including match action, team jersey portrait, press conference, or training/dugout photo) — minor TV corner bugs or normal stadium sponsor boards are OK."
         )
@@ -439,7 +450,7 @@ def _try_download_candidates(
         "espncricinfo.com", "img1.hscicdn.com", "cricbuzz.com", "static.cricbuzz.com",
         "icc-cricket.com", "bcci.tv", "iplt20.com", "cricket.com.au", "ecb.co.uk",
         "crictracker.com", "wisden.com", "sportstar.thehindu.com", "cricketaddictor.com",
-        "upload.wikimedia.org", "blackcaps.co.nz", "cricket.co.za",
+        "blackcaps.co.nz", "cricket.co.za",
     )
     for u in urls:
         if exclude_urls is not None and u in exclude_urls:
