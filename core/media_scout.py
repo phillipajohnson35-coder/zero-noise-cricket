@@ -374,6 +374,21 @@ def _is_color_and_high_res(img: Image.Image, min_w: int = 420, min_h: int = 320)
     top_dark_text = sum(1 for y in range(22) for x in range(100) if px[y * 100 + x] < 80) / (22 * 100)
     if top_white > 0.68 and top_dark_text > 0.02:
         return False, "tweet_or_meme_white_header"
+    # Reject corrupted TV-static / rainbow noise images using a native-res center crop (no resize averaging!)
+    cx, cy = w // 2, h // 2
+    cw = min(120, w)
+    ch = min(120, h)
+    rgb_crop = img.convert("RGB").crop((cx - cw // 2, cy - ch // 2, cx - cw // 2 + cw, cy - ch // 2 + ch))
+    rgb_px = list(rgb_crop.getdata())
+    diffs = [
+        abs(rgb_px[y * cw + x][0] - rgb_px[y * cw + x + 1][0])
+        + abs(rgb_px[y * cw + x][1] - rgb_px[y * cw + x + 1][1])
+        + abs(rgb_px[y * cw + x][2] - rgb_px[y * cw + x + 1][2])
+        for y in range(ch) for x in range(cw - 1)
+    ]
+    mean_adj_diff = sum(diffs) / max(1, len(diffs))
+    if mean_adj_diff > 115.0:
+        return False, f"corrupted_static_noise (diff={mean_adj_diff:.1f})"
     return True, "ok"
 
 
@@ -394,7 +409,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
             f"EXPECTED SUBJECT: {subject_hint or 'cricket player or cricket match'}\n"
             "Return strict JSON: {\"is_cricket_photo\": true/false, \"reason\": \"short 5-word reason\"}\n"
             "Set is_cricket_photo=false IMMEDIATELY if:\n"
-            "  - It is a red-carpet event, gown, tuxedo, paparazzi photo, movie still, actor, actress, singer, pop star, politician, or ANY non-cricket celebrity.\n"
+            "  - It is a red-carpet event, wedding/sherwani/kurta/suit party photo, gown, tuxedo, subway/train station, paparazzi photo, corrupted TV static/noise, movie still, actor, actress, singer, politician, or ANY non-cricket scene.\n"
             "  - It is a YouTube clickbait thumbnail, news channel logo/card, or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
             "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
             "  - It shows a DIFFERENT national team or a DIFFERENT recognizable cricketer (e.g., Lasith Malinga with curly blonde hair or Sri Lanka kit when EXPECTED SUBJECT is T. Natarajan, or Indian blue jersey players when EXPECTED SUBJECT is Glenn Maxwell / Australia). If EXPECTED SUBJECT names a specific cricketer, verify the face/identity matches that cricketer and NOT another famous player mentioned in the same article!\n"
