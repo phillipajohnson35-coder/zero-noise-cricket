@@ -792,7 +792,8 @@ def produce_mastered_voiceover(
                 break
             attempt_mp3s.append(mp3_path)
             if idx < len(scenes) - 1:
-                time.sleep(1.8)
+                # Faster inter-scene cadence for 10-20 fast-cut scenes (rotates across 6 GEMINI_API_KEYS)
+                time.sleep(0.5 if len(scenes) >= 10 else 1.4)
 
         if all_ok and len(attempt_mp3s) == len(scenes):
             scene_mp3s = attempt_mp3s

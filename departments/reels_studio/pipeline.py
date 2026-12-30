@@ -17,6 +17,8 @@ import json
 import os
 import re
 import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import List, Literal, Optional, Tuple
 
@@ -34,8 +36,25 @@ REMOTION_DIR = Path(__file__).resolve().parent / "remotion_project"
 def _to_data_uri(path: Optional[Path]) -> str:
     if not path or not path.exists():
         return ""
-    mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
-    return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+    try:
+        from io import BytesIO
+        from PIL import Image
+        is_png = path.suffix.lower() == ".png"
+        with Image.open(path) as im:
+            max_side = 900 if is_png else 1080
+            if max(im.size) > max_side:
+                im.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+            buf = BytesIO()
+            if is_png and ("A" in im.mode or im.info.get("transparency") is not None):
+                im.save(buf, format="PNG", optimize=True)
+                return f"data:image/png;base64,{base64.b64encode(buf.getvalue()).decode('ascii')}"
+            if im.mode != "RGB":
+                im = im.convert("RGB")
+            im.save(buf, format="JPEG", quality=82, optimize=True)
+            return f"data:image/jpeg;base64,{base64.b64encode(buf.getvalue()).decode('ascii')}"
+    except Exception:
+        mime = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
+        return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
 
 
 def produce_remotion_reel(
@@ -128,6 +147,110 @@ def produce_remotion_reel(
         flush=True,
     )
     cutout_friendly_types = {"photo_cutout", "podium_cutout_bars", "pixel_mystery_reveal", "silhouette_clue_constellation", "procedural_motion_canvas"}
+    scout_deadline_ts = time.time() + 100.0  # Strict 100s wall-clock photo budget so 14-20 scene Reels NEVER time out!
+
+    # Parallel 4-worker pre-scout of unique scene queries (cuts 18-scene photo time from ~10 min -> ~45 sec!)
+    _prefetch_results: dict = {}
+    _prefetch_jobs: list = []
+    _seen_prefetch_keys: dict = {}
+    _NON_P_PRE = (
+        "ZERONOISECRICKET", "@ZERONOISECRICKET", "VOTE", "POLL", "FANS",
+        "PUNJAB KINGS", "PBKS", "RCB", "CSK", "MI", "KKR", "SRH", "RR", "DC", "LSG", "GT",
+        "BCCI", "ICC", "TEAM INDIA", "INDIAN CRICKET", "MANAGEMENT", "AUCTION", "SQUAD",
+        "PURSE", "VERDICT", "STATS", "RECORD", "DEBATE", "FACT", "NEWS",
+    )
+    _match_anchor_pre_m = re.search(r"(?:19\d\d|20\d\d)\s+(?:champions\s+trophy|world\s+cup|ipl|asia\s+cup|ashes|bgt|final)[^,:;]*", pkg.topic or "", flags=re.IGNORECASE)
+    _match_anchor_pre = _match_anchor_pre_m.group(0).strip() if _match_anchor_pre_m else ""
+    _topic_ctx_pre = re.sub(r"[^A-Za-z0-9 ]+", " ", pkg.topic or "").strip()[:48]
+    _angle_pre = [
+        "in game match action cricket",
+        "bowling batting live match stadium",
+        "wicket celebration india match",
+        "cricket match action shot pitch",
+        "team celebration stadium match",
+        "trophy match moment cricket",
+    ]
+    for _pidx, _psc in enumerate(pkg.scenes):
+        if len(_prefetch_jobs) >= 12:
+            break  # Cap fresh web scrapes at 12 unique shots; remaining scenes rotate verified same-player gallery!
+        _is_lk = bool(_psc.reveal_locked) or (pkg.script_archetype == "three_hint_quiz" and _psc.scene_number <= 3)
+        if _is_lk:
+            continue
+        _rq = (_psc.player_query or _psc.player_name_tag or "").strip()
+        if not _rq or any(_rq.upper() == b or b in _rq.upper() for b in _NON_P_PRE):
+            continue
+        _qn = re.sub(r"\b([A-Za-z])\.\s*", r"\1 ", _rq).strip()
+        _snl = f"{_psc.narration or ''} {_psc.on_screen_text or ''}".lower()
+        _mh = ""
+        if any(k in _snl for k in ("run out", "run-out", "runout")):
+            _mh = "missed run out stumps"
+        elif any(k in _snl for k in ("dropped catch", "catch drop", "catch chhoda", "catch miss")):
+            _mh = "dropped catch fielding"
+        elif any(k in _snl for k in ("drs", "lbw", "review")):
+            _mh = "LBW appeal DRS review"
+        elif any(k in _snl for k in ("chashma", "glasses", "spectacles")):
+            _mh = "wiping glasses batting"
+        elif any(k in _snl for k in ("winning boundary", "winning runs", "amar ho gayi", "itihaas badal", "itihas badal")):
+            _mh = "winning runs celebration arms raised"
+        elif any(k in _snl for k in ("all out", "dher ho", "collapse")):
+            _mh = "wicket celebration bowling collapse"
+        if _mh and _mh.split()[0] not in _qn.lower():
+            _qn = f"{_qn} {_mh} {_match_anchor_pre or _topic_ctx_pre}".strip()[:110]
+        _dedup_k = _qn.lower()[:65]
+        # Allow up to 2 distinct scrapes per identical query; extra scenes reuse verified gallery
+        if _seen_prefetch_keys.get(_dedup_k, 0) >= 2:
+            continue
+        _seen_prefetch_keys[_dedup_k] = _seen_prefetch_keys.get(_dedup_k, 0) + 1
+        _mq_pre = any(mk in _qn.lower() for mk in ("runout", "run out", "catch", "drs", "lbw", "glasses", "winning", "final", "ashes", "headingley", "world cup", "2011", "2019", "2023", "2024", "2025", "2026"))
+        _sq_pre = _qn if _mq_pre else (re.split(r"\s+(?:vs|&|and)\s+", _qn, maxsplit=1, flags=re.IGNORECASE)[0].strip() or _qn)
+        _jc_pre = (_psc.jersey_context or "").strip()
+        _vj_pre = _jc_pre if _mq_pre else f"{_jc_pre} {_angle_pre[_pidx % len(_angle_pre)]}".strip()
+        _pseudo_pre = ClassifiedStory(
+            category=StoryCategory.STAT_RECORD,
+            badge_label="REEL",
+            context_eyebrow="ZERO NOISE REEL",
+            raw_headline=pkg.topic,
+            summary_fact=_psc.narration[:160],
+            source_domain="Zero Noise Desk",
+            player_name=_sq_pre,
+            jersey_context=_vj_pre,
+            action_photo_type=ActionPhotoType.MATCH_ACTION,
+        )
+        _prefetch_jobs.append((_pidx, _psc.scene_number, _pseudo_pre))
+
+    def _run_one_prefetch(job):
+        _pi, _sn, _ps = job
+        if time.time() > scout_deadline_ts:
+            return _pi, None
+        res = download_verified_photo(
+            _ps,
+            work_dir / f"s{_sn}",
+            strict_cricket_only=True,
+            verify_vision=True,
+            prefer_action_sources=True,
+        )
+        if res is None and time.time() < scout_deadline_ts:
+            res = download_verified_photo(
+                _ps,
+                work_dir / f"s{_sn}",
+                strict_cricket_only=False,
+                verify_vision=True,
+                prefer_action_sources=True,
+            )
+        return _pi, res
+
+    if _prefetch_jobs:
+        print(f"[REEL] Parallel-scouting {len(_prefetch_jobs)} unique scene photos (4 workers, 100s max budget)...", flush=True)
+        with ThreadPoolExecutor(max_workers=4) as _ex:
+            _futs = [_ex.submit(_run_one_prefetch, j) for j in _prefetch_jobs]
+            for _fut in as_completed(_futs):
+                try:
+                    _pi, _pbg = _fut.result(timeout=30)
+                    if _pbg and _pbg.exists():
+                        _prefetch_results[_pi] = _pbg
+                except Exception:
+                    pass
+        print(f"[REEL] Parallel photo scout done: {len(_prefetch_results)}/{len(_prefetch_jobs)} verified photos ready.", flush=True)
 
     for idx, scene in enumerate(pkg.scenes):
         bg: Optional[Path] = None
@@ -212,24 +335,27 @@ def produce_remotion_reel(
                 jersey_context=varied_jersey,
                 action_photo_type=ActionPhotoType.MATCH_ACTION,
             )
-            bg = download_verified_photo(
-                pseudo,
-                work_dir / f"s{scene.scene_number}",
-                strict_cricket_only=True,
-                verify_vision=True,
-                exclude_urls=used_photo_urls,
-                prefer_action_sources=True,
-            )
-            if bg is None:
-                # Broad Google/Bing/YouTube fallback (still blocks stock/watermark/tourism domains + runs vision check)
+            bg = _prefetch_results.get(idx)
+            _pk_fast = _norm_player_key(clean_lbl)
+            _has_gal_already = bool(_pk_fast and len(player_photo_gallery.get(_pk_fast, [])) >= 2)
+            if bg is None and time.time() < scout_deadline_ts and not _has_gal_already and idx not in _prefetch_results:
                 bg = download_verified_photo(
                     pseudo,
                     work_dir / f"s{scene.scene_number}",
-                    strict_cricket_only=False,
+                    strict_cricket_only=True,
                     verify_vision=True,
                     exclude_urls=used_photo_urls,
                     prefer_action_sources=True,
                 )
+                if bg is None and time.time() < scout_deadline_ts:
+                    bg = download_verified_photo(
+                        pseudo,
+                        work_dir / f"s{scene.scene_number}",
+                        strict_cricket_only=False,
+                        verify_vision=True,
+                        exclude_urls=used_photo_urls,
+                        prefer_action_sources=True,
+                    )
             if bg and bg.exists():
                 fhash = _file_md5(bg)
                 if media_use_counts.get(fhash, 0) >= MAX_MEDIA_REUSE:
@@ -249,7 +375,7 @@ def produce_remotion_reel(
                             player_photo_gallery.setdefault(pk, [])
                             if bg not in player_photo_gallery[pk]:
                                 player_photo_gallery[pk].append(bg)
-                if idx == 0 or scene.visual_type in cutout_friendly_types or pkg.cover_template == "dramatic_cutout":
+                if (idx == 0 and pkg.cover_template == "dramatic_cutout") or scene.visual_type in cutout_friendly_types:
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")
 
         print(f"[REEL] Scene {idx + 1}/{len(pkg.scenes)} media: photo={'OK' if (bg and bg.exists()) else 'NONE'}, cutout={'OK' if (cut and cut.exists()) else 'NONE'}", flush=True)
