@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T02:01:58.627970+00:00",
-  "reels_analyzed": 5,
+  "updated_at": "2026-12-30T14:43:40.406078+00:00",
+  "reels_analyzed": 6,
   "followers_count": 9,
   "top_reel_sample": [
     {
@@ -44,50 +44,50 @@
     }
   ],
   "winning_topic_patterns": [
-    "Two-legend GOAT debate reels (Virat Kohli vs Rohit Sharma) are the #1 performer: 48 likes, 1257 reach, growth_score 104.66 — comparison + rivalry angles beat single-player tribute reels",
-    "Nostalgia legend + iconic tournament moment (MS Dhoni Champions Trophy 2013 final, Kapil Dev 1983 Lord's) drives the highest watch time: 1710 views and 1202 reach on the Dhoni reel",
-    "Underdog-to-champion story arcs ('underdog se world champion') convert into saves — Kapil Dev reel had the highest save rate (3 saves on only 630 reach)",
-    "Hinglish narration with a concrete stat/number in the caption (183 runs, 2013 final, IPL 2027) outperforms generic English cricket-edit captions",
-    "Framing a moment as 'history badal gaya' / 'masterclass' — i.e. stakes + emotion, not just highlights — is the shared DNA of all 3 top reels",
-    "Reels that pose an open question to the audience (kaun hai GOAT?) generate the most reach per view because comments/shares push distribution"
+    "Head-to-head GOAT debates between two Indian icons (Kohli vs Rohit) — top reel with 1257 reach / 48 likes came from a direct 'kaun hai better?' comparison format",
+    "Nostalgia + iconic ICC tournament moments (Champions Trophy 2013 final, 1983 World Cup at Lord's) — both cleared 600+ reach and pulled the only real saves (3) and shares (2)",
+    "Stat-driven storytelling with a hard number in the first line ('Sirf 183 runs defend karne the', 'IPL 2027 tak') — numbers made captions feel like a mini-analysis, driving saves",
+    "Underdog-to-champion narrative arcs (India as underdogs becoming world champions) — highest emotional shareability",
+    "Hinglish narration that keeps English cricket jargon (GOAT chase, masterclass, dominance) but frames it in Hindi sentence structure — this is the account's proven voice",
+    "Legacy/era-clash angles (old legend vs new star) which invite comment-section arguments"
   ],
   "winning_hooks": [
-    "Direct rivalry question hook: 'Virat Kohli aur Rohit Sharma ke beech asli GOAT kaun hai?' — top performer",
-    "Stakes-first number hook: 'Sirf 183 runs defend karne the aur Lord's par history badal gayi!' — leads with the score, then the drama",
-    "Setup-then-payoff hook: 'Jab ICC rule book ka scene set hai toh Captain Cool ka cold masterclass dekhna banta hai' — builds tension before the moment",
-    "Nickname + emotion combo: 'Captain Cool', 'Do Bhai', 'Tabahi' — Hinglish shorthand for players instantly signals insider cricket knowledge",
-    "Era/tournament anchoring in the first line: 'IPL 2027 tak', 'Champions Trophy 2013 final', '1983 World Cup' — gives the reel a searchable identity"
+    "\"X aur Y ke beech... kaun hai asli GOAT?\" — direct versus question in the first 5 words (best performer, growth_score 104.66)",
+    "\"Jab ICC rule book ka scene set hai toh...\" — dramatic setup line before naming the player",
+    "\"Sirf 183 runs defend karne the aur Lord's par history badal gayi!\" — number + venue + outcome in one line",
+    "Year + tournament + venue specificity in the opening line (Champions Trophy 2013 final, Lord's, IPL 2027)",
+    "Opinionated take with a confident claim (Younis Khan reel got 4 comments from only 114 reach — highest comment rate on the account, so bold statements do work even when reach is low)"
   ],
   "winning_seo_keywords": [
     "Virat Kohli",
     "Rohit Sharma",
-    "MS Dhoni",
-    "Kapil Dev",
     "IPL 2027",
-    "Indian Cricket",
-    "Cricket GOAT Debate",
-    "Team India"
+    "MS Dhoni",
+    "Champions Trophy 2013",
+    "Kapil Dev",
+    "1983 World Cup",
+    "Indian Cricket"
   ],
   "engagement_triggers": [
-    "Asking a binary 'kaun?' question so viewers must pick a side and comment",
-    "Save-worthy stat comparisons (runs, average, trophies) that people keep for later debate",
-    "Nostalgia triggers (2011 WC, 1983 WC, 2013 CT) that make older viewers share in group chats",
-    "One-word emoji CTAs (👑, 🔥, 🏏) — lowest-friction comment bait",
-    "Emotional Hinglish power words: masterclass, tabahi, history badal gayi, underdog, GOAT chase"
+    "Asking a binary 'kaun jeeta?' question so viewers must pick a side and comment",
+    "Putting a hard stat or scoreline in the first line — drives saves (Kapil Dev reel had the most saves)",
+    "Nostalgia years (1983, 2013) that make older fans stop and share",
+    "Underdog / history-made narrative framing rather than plain player praise",
+    "One-line emoji CTA at the end (Drop a 👑 / 🔥) to farm comments cheaply"
   ],
   "avoid_patterns": [
-    "Hashtag/keyword dumping in the caption instead of a real hook ('[Cricket, cricket edits, abhishek sharma, vaibhav suryavanshi...]') — that reel got 1 reach",
-    "Tagging multiple creator accounts as the main hook instead of a strong first line — zero organic pull",
-    "Generic 'Do Bhai Dono Tabahi' style captions with no stat, no question, no stakes",
-    "Full-English captions with no Hinglish flavour — the Shreyanka Patil reel got only 161 reach vs 1200+ for Hinglish reels",
-    "Single-player tribute reels with no comparison or debate angle — they cap reach around 600-1200"
+    "Tag-dump captions with no context ('Do Bhai Dono Tabahi🔥🔥 @tag @tag') — that reel got 1 reach / 2 views, the worst on the account",
+    "Vague hype words without a stat, year, or player comparison ('Do Bhai Dono Tabahi', 'pure ice under pressure' with no numbers)",
+    "Heavy Gen-Z English slang with no Hinglish anchor ('Bro really walked out... no cap') — reach collapsed to 114",
+    "Generic 'dominance meets pressure' style captions that don't name a specific match, score, or opponent",
+    "Relying on tagging other accounts instead of keyword-rich captions for discovery"
   ],
   "next_high_potential_topics": [
-    "Sachin Tendulkar vs Virat Kohli: Test cricket ka asli King kaun? — 15,921 runs vs 13,000+ runs ka Hinglish stat battle with a 'comment mein apna King chuno' CTA",
-    "MS Dhoni ka finisher DNA: 2011 WC final six se 2013 CT masterclass tak — 'Dhoni ya Kohli, best T20 finisher?' debate reel with 3 stats on screen",
-    "IPL 2027 Mega Auction Special: 'Tumhara dream XI aur captain kaun?' — fan-vote reel with emoji CTA (🧢 for captain) to farm comments before the auction",
-    "India vs Pakistan T20 ke 5 sabse tense last-over moments — nostalgia countdown format ending with 'kaunsa moment sabse best tha?' question",
-    "Rohit Sharma ka 264 vs Virat Kohli ka best IPL score: consistency ka asli GOAT chase — split-screen stat comparison with 'kaun aage?' hook"
+    "Virat Kohli vs Sachin Tendulkar: World Cup knockout matches ke stats ka clash — kaun sabse deadly tha? (Hinglish, stat-chart format)",
+    "Rohit Sharma ka 264 vs 209: 'Slow start' actually genius kyun hai — ek number se samajh aayega (stat-breakdown reel)",
+    "Jasprit Bumrah vs Wasim Akram: Death overs mein economy rate comparison — naya era ya purana GOAT?",
+    "India ke teen World Cup jeet: 1983, 2011, 2024 — ek hi chart mein compare karke dekho kaunsa squad sabse strong tha (save-worthy listicle)",
+    "MS Dhoni ke 5 coldest finishes aur unka finish rate — Champions Trophy 2013 se IPL 2011 tak ka Hinglish countdown"
   ],
-  "summary": "Aapke best reels wahi hain jo do legends ko samne samne rakhte hain aur Hinglish mein ek strong sawaal poochte hain — Kohli vs Rohit wala reel sabse zyada chala (1257 reach, 48 likes) aur Dhoni/Kapil wale nostalgia reels ne watch-time aur saves diye. Aage hashtag stuffing aur English-only generic edits avoid karo, aur har reel mein ek number, ek tournament anchor aur ek 'kaun?' comment CTA zaroor rakho."
+  "summary": "Aapke best reels wahi hain jahan do players ka seedha Hinglish comparison ya koi iconic nostalgic moment hota hai, with a hard number aur saal hook line mein — isliye versus-format aur stat-driven cricket content par focus karo. Tag-dumps, vague hype captions aur pure English slang avoid karo, aur har reel ke caption mein player names + tournament keywords (Virat Kohli, IPL 2027, Champions Trophy 2013) front-load karo."
 }
