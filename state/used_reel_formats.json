@@ -1,5 +1,4 @@
 [
-  "stat_ladder_reveal",
   "revenge_comeback_arc",
   "three_hint_quiz",
   "stat_ladder_reveal",
@@ -13,5 +12,6 @@
   "vs_debate",
   "vs_debate",
   "strawman_flip",
-  "countdown_4_to_1"
+  "countdown_4_to_1",
+  "vs_debate"
 ]
