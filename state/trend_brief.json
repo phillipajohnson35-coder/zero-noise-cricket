@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-29T21:00:51.301182+00:00",
+  "updated_at": "2026-12-30T00:00:58.612707+00:00",
   "trends": [
     {
-      "trend_name": "Vaibhav Sooryavanshi IPL Salary Debate",
+      "trend_name": "Vaibhav Sooryavanshi IPL Salary & Harsha Bhogle Debate",
       "category": "cricket",
-      "format_hint": "Instagram Reel with split screen showing school books vs crore-pati auction card, captioned with Harsha Bhogle's take.",
-      "cricket_angle": "Relating the 1.10 crore IPL salary of teenager Vaibhav Sooryavanshi to what normal 14-year-olds are doing (studying fractions vs hitting pacers).",
-      "comment_joke_hook": "Bro is earning crores at 14 while my pocket money is still pending from last month 💀"
+      "format_hint": "Instagram Reel contrasting a kid's massive IPL paycheck with normal 9-to-5 struggles or senior player reactions using trending audio.",
+      "cricket_angle": "Focus on 14-year-old Vaibhav Sooryavanshi's Rs 1.10 crore IPL salary and Harsha Bhogle questioning the pay structure versus veteran domestic grinders.",
+      "comment_joke_hook": "Bro is earning in crores while I'm still asking mummy for 50 rupees extra pocket money 💀"
     },
     {
-      "trend_name": "2026 Viral Meme Punchlines ('Sonam, it's done')",
+      "trend_name": "Melbourne Renegades IPL Franchise Takeover",
+      "category": "cricket",
+      "format_hint": "Carousel post showing a mock jersey swap or meme map of BBL teams getting 'IPLized' with Indian franchise names.",
+      "cricket_angle": "Cricket Victoria confirming that Melbourne Renegades are likely to be sold to an IPL franchise owner.",
+      "comment_joke_hook": "Soon we'll have Mumbai Indians Melbourne and Chennai Super Kings Sydney smh 😂"
+    },
+    {
+      "trend_name": "Google Maps Timeline / Travel History Reel Format",
       "category": "meme",
-      "format_hint": "Meme template reel using famous 2026 year-ender quotes paired with hilarious cricket collapses.",
-      "cricket_angle": "Using 'Sonam, it's done, bro' or 'Jaldi the late' reactions for teams choking in the final overs or getting all out under 100.",
-      "comment_joke_hook": "RCB fans seeing their team's bowling lineup every season: Sonam, it's done bro 😂"
+      "format_hint": "Quick transition reel mapping out a player's or fan's chaotic travel and match-hopping journey through the season.",
+      "cricket_angle": "Mapping a die-hard RCB or CSK fan's travel history just to watch their team bottle another knockout match.",
+      "comment_joke_hook": "Google Maps exposing my exact route from depression to stadium and back to depression 🗺️😭"
     },
     {
-      "trend_name": "IPL Owners Buying Melbourne Renegades",
-      "category": "cricket",
-      "format_hint": "Carousel post showing the global expansion map of IPL franchises taking over the world leagues.",
-      "cricket_angle": "Discussing how IPL franchise owners are basically colonizing global T20 leagues, now eyeing BBL's Melbourne Renegades.",
-      "comment_joke_hook": "Very soon IPL owners will buy the entire Australia and rename it to 'Mumbai Indians South'."
-    },
-    {
-      "trend_name": "Simone Ashley 'Jeena Jeena' Cover",
+      "trend_name": "Simone Ashley Singing 'Jeena Jeena'",
       "category": "audio_hook",
-      "format_hint": "Aesthetic slow-mo reel of legendary cricket cover drives or emotional retirement moments set to Simone Ashley singing 'Jeena Jeena'.",
-      "cricket_angle": "Pairing the Bridgerton star's soulful Hindi vocals with vintage MS Dhoni or Virat Kohli batting highlights.",
-      "comment_joke_hook": "Me crying watching old highlights because modern cricket is not giving the same peace 😭❤️"
+      "format_hint": "Emotional or romantic slow-mo reel edit using Bridgerton star Simone Ashley's viral cover of 'Jeena Jeena'.",
+      "cricket_angle": "Pairing the soulful audio with heartbreaking edits of MS Dhoni walking off the pitch for the last time or a team's last-ball loss.",
+      "comment_joke_hook": "This audio + Kohli getting out on 99 is a certified villain origin story 💔"
     },
     {
-      "trend_name": "Varanasi Cricket Stadium Hype",
-      "category": "cricket",
-      "format_hint": "Transition Reel showing architectural renders of the new stadium upgraded with epic drone shots and fan hype music.",
-      "cricket_angle": "Highlighting the new state-of-the-art Varanasi stadium inauguration and what it means for upcoming international matches.",
-      "comment_joke_hook": "Banaras stadium ready to witness another Rohit Sharma masterclass 🔥"
+      "trend_name": "Qazi Touqeer / Nostalgic 2000s Pop Culture Plea",
+      "category": "pop_culture",
+      "format_hint": "Text-on-screen meme template begging for something desperately using the 'varna hum sadme mein rahenge' phrasing.",
+      "cricket_angle": "Fans begging the BCCI or selectors to drop a certain out-of-form player or to host a Test match in their home city.",
+      "comment_joke_hook": "Please Rohit Sharma play till 2031 World Cup varna hum sadme mein hi rahenge 🙇🏻‍♀️"
     }
   ]
 }
