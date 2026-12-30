@@ -121,7 +121,7 @@ _RAW_PRESET_SPECS: List[Tuple[str, str, str, str, str, str, str, Tuple[str, ...]
     ("MG_085", "Scouting Attribute Bars", "players", "bar_chart_engine", "scouting_bars", "kinetic_wipe", "electric_cyan", ("technique", "temperament", "power", "timing", "skill", "scout"), True, False),
     ("MG_086", "Mystery Silhouette Vault", "players", "player_dossier_engine", "mystery_vault", "glitch_snap", "amber_glow", ("hint", "guess", "mystery", "pehchaano", "who is", "clue"), False, True),
     ("MG_087", "Hall-of-Fame Gold Plaque", "players", "player_dossier_engine", "hof_plaque", "flip_3d", "gold_shimmer", ("goat", "hall of fame", "greatest", "immortal", "god of cricket", "legend"), True, False),
-    ("MG_088", "Captaincy Record Crest", "players", "player_dossier_engine", "captain_crest", "spring_pop", "gold_shimmer", ("captain", "dhoni", "rohit", "kohli", "ganguly", "ponting", "skipper"), True, False),
+    ("MG_088", "Captaincy Record Crest", "players", "player_dossier_engine", "captain_crest", "spring_pop", "gold_shimmer", ("captaincy record", "win rate as captain", "as captain", "captaincy era", "icc trophies as captain"), True, False),
     ("MG_089", "Debut-to-Legend Arc", "players", "timeline_arc_engine", "debut_to_legend", "kinetic_wipe", "emerald_glow", ("debut", "first match", "rise", "journey", "story"), True, False),
     ("MG_090", "Signature Shot Callout", "players", "player_dossier_engine", "signature_shot", "diagonal_slash", "neon_pulse", ("cover drive", "helicopter", "pull shot", "yorker", "doosra", "googly"), True, False),
     ("MG_091", "Rival Face-Off Split", "players", "h2h_split_engine", "rival_faceoff", "glitch_snap", "crimson_flash", ("battle", "bowler vs", "batter vs", "rivalry", "duel", "contest"), True, False),

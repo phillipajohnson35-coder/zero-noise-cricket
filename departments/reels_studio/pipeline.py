@@ -299,8 +299,18 @@ def produce_remotion_reel(
             continue
         if not sc["bgDataUri"]:
             cached = _find_cached_photo(f"{sc['playerNameTag']} {sc['onScreenText']}", player_photo_cache)
+            # If this player's primary cached photo hit the 2x cap, first try rotating across OTHER verified photos of the SAME player
             if cached and not _can_use_media(cached):
-                cached = None
+                _same_player_key = _norm_player_key(sc.get("playerNameTag") or "")
+                _alt_same = None
+                if _same_player_key:
+                    for _vp_idx, _vp_cand in enumerate(verified_photos):
+                        _vp_lbl = _norm_player_key(verified_photo_labels[_vp_idx]) if _vp_idx < len(verified_photo_labels) else ""
+                        if _vp_lbl and (_same_player_key in _vp_lbl or _vp_lbl in _same_player_key) and _vp_cand != cached and _vp_cand.exists():
+                            _alt_same = _vp_cand
+                            break
+                # Always prefer a verified real photo of the SAME player over a blank ★ silhouette!
+                cached = _alt_same or cached
             _sc_tag_up = (sc.get("playerNameTag") or "").strip().upper()
             _sc_title_up = (sc.get("onScreenText") or "").strip().upper()
             _has_specific_player = bool(_sc_tag_up) and not any(
@@ -318,7 +328,7 @@ def produce_remotion_reel(
                         if fb_idx < len(verified_photo_labels) and verified_photo_labels[fb_idx] and not _sc_tag_up:
                             sc["playerNameTag"] = verified_photo_labels[fb_idx]
                         break
-            if cached and cached.exists() and _can_use_media(cached):
+            if cached and cached.exists() and (_can_use_media(cached) or _has_specific_player):
                 _register_media_use(cached)
                 sc["bgDataUri"] = _to_data_uri(cached)
                 if not sc["cutoutDataUri"] and sc.get("visualType") in ("poll_end", "dramatic_cutout", "headline_card"):
