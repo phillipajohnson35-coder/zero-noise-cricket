@@ -4075,7 +4075,7 @@ const AnimatedScene: React.FC<{
   ].includes(vType);
 
   const titleFontSize = scene.onScreenText.length > 28 ? 54 : scene.onScreenText.length > 18 ? 62 : 70;
-  const kwLine = seoKeywords.filter(Boolean).slice(0, 4).join("  •  ").toUpperCase();
+  const kwLine = scene.revealLocked ? "" : seoKeywords.filter(Boolean).slice(0, 4).join("  •  ").toUpperCase();
 
   return (
     <AbsoluteFill
