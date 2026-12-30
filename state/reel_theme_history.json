@@ -1,5 +1,4 @@
 [
-  "notebook_paper",
   "broadcast_dataviz",
   "cinematic_doc",
   "notebook_paper",
@@ -10,5 +9,6 @@
   "broadcast_dataviz",
   "cinematic_doc",
   "obsidian_breakdown",
-  "notebook_paper"
+  "notebook_paper",
+  "broadcast_dataviz"
 ]
