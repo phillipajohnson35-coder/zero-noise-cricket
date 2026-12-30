@@ -448,6 +448,8 @@ def select_motion_graphic_for_scene(
             # Never render a 6-dot cumulative line curve for a single scalar stat
             continue
         if preset["renderer_family"] == "radial_gauge_engine":
+            if "speedometer" in str(preset.get("title", "")).lower() and any(k in blob for k in ("wicket", "wkts", "test matches", "career runs")) and "strike rate" not in blob:
+                continue
             if "economy" in preset["name"].lower() and any(k in blob for k in ("crore", "cr ", "pay gap", "salary", "auction", "financial", "contract", "market")):
                 continue
         if preset["renderer_family"] == "radial_gauge_engine" and not analysis["metrics"]:
