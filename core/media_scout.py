@@ -397,7 +397,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
             "  - It is a red-carpet event, gown, tuxedo, paparazzi photo, movie still, actor, actress, singer, pop star, politician, or ANY non-cricket celebrity.\n"
             "  - It is a YouTube clickbait thumbnail, news channel logo/card, or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
             "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
-            "  - It shows a DIFFERENT national team or completely wrong cricketer (e.g., Indian blue jersey players when EXPECTED SUBJECT is Glenn Maxwell / Australia, or an IPL jersey when an international match is expected).\n"
+            "  - It shows a DIFFERENT national team or a DIFFERENT recognizable cricketer (e.g., Lasith Malinga with curly blonde hair or Sri Lanka kit when EXPECTED SUBJECT is T. Natarajan, or Indian blue jersey players when EXPECTED SUBJECT is Glenn Maxwell / Australia). If EXPECTED SUBJECT names a specific cricketer, verify the face/identity matches that cricketer and NOT another famous player mentioned in the same article!\n"
             "  - It shows a completely unrelated object (stock model, plant, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
             "IMPORTANT: Set is_cricket_photo=true if it is clearly a real cricket photograph matching the expected player/team (including match action, team jersey portrait, press conference, or training/dugout photo) — minor TV corner bugs or normal stadium sponsor boards are OK."
