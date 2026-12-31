@@ -1339,21 +1339,30 @@ const PodiumCutoutBarsCard: React.FC<{
   fps: number;
   isLight: boolean;
 }> = ({ scene, accent, frame, fps, isLight }) => {
-  const raw = (scene.visualItems && scene.visualItems.length >= 3
-    ? scene.visualItems
+  const _isDummySlot = (s: string) =>
+    /\b(NEW ZEALAND LEGEND|INDIA LEGEND|CRICKET LEGEND|WORLD LEGEND|OTHER LEGEND|PLAYER\s*3|NO\.?\s*3|3RD)\b/i.test(s || "");
+  const cleanedItems = (scene.visualItems || []).filter((it) => it && !_isDummySlot(it));
+  const raw = (cleanedItems.length >= 2
+    ? cleanedItems
     : [
         `${scene.playerNameTag || "NO. 1"} ${scene.statBadge || ""}`.trim(),
         `${scene.compareLeft || "NO. 2"} ${scene.compareLeftVal || ""}`.trim(),
-        `${scene.compareRight || "NO. 3"} ${scene.compareRightVal || ""}`.trim(),
-      ]
+        scene.compareRight ? `${scene.compareRight} ${scene.compareRightVal || ""}`.trim() : "",
+      ].filter((x) => x && !_isDummySlot(x))
   ).slice(0, 3);
   const grow = spring({ frame: Math.max(0, frame - 3), fps, config: { damping: 13, stiffness: 100 } });
 
-  const cols = [
-    { rank: "#2", label: raw[1] || "2ND", maxH: 290, bg: "#0284C7", fg: "#FFFFFF" },
-    { rank: "#1", label: raw[0] || "1ST", maxH: 410, bg: accent, fg: "#111111" },
-    { rank: "#3", label: raw[2] || "3RD", maxH: 220, bg: "#64748B", fg: "#FFFFFF" },
-  ];
+  const cols =
+    raw.length === 2
+      ? [
+          { rank: "#1", label: raw[0] || "1ST", maxH: 410, bg: accent, fg: "#111111" },
+          { rank: "#2", label: raw[1] || "2ND", maxH: 310, bg: "#0284C7", fg: "#FFFFFF" },
+        ]
+      : [
+          { rank: "#2", label: raw[1] || "2ND", maxH: 290, bg: "#0284C7", fg: "#FFFFFF" },
+          { rank: "#1", label: raw[0] || "1ST", maxH: 410, bg: accent, fg: "#111111" },
+          { rank: "#3", label: raw[2] || "3RD", maxH: 220, bg: "#64748B", fg: "#FFFFFF" },
+        ];
 
   return (
     <div
