@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "team_light_flip",
-    "pattern": "speed_lines",
-    "card_style": "brutalist_shadow"
-  },
-  {
     "palette_id": "newspaper_cream_ink",
     "pattern": "stadium_skyline",
     "card_style": "sharp_editorial"
@@ -57,6 +52,11 @@
   {
     "palette_id": "newspaper_cream_ink",
     "pattern": "halftone_dots",
+    "card_style": "polaroid_tape"
+  },
+  {
+    "palette_id": "editorial_noir_gold",
+    "pattern": "speed_lines",
     "card_style": "polaroid_tape"
   }
 ]
