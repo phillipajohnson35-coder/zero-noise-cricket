@@ -70,7 +70,7 @@ _RAW_PRESET_SPECS: List[Tuple[str, str, str, str, str, str, str, Tuple[str, ...]
     ("MG_040", "Percentile Bell Curve", "data", "line_wave_engine", "bell_curve", "kinetic_wipe", "amber_glow", ("outlier", "freak", "rare", "1%", "percentile", "abnormal"), False, True),
 
     # ===================== 3. FORM (MG_041 - MG_060) =====================
-    ("MG_041", "Last-5 Innings Form Strip", "form", "form_strip_engine", "last5_strip", "broadcast_slide", "emerald_glow", ("last 5", "recent", "form", "innings", "streak", "scores"), False, True),
+    ("MG_041", "Last-5 Innings Form Strip", "in form", "form_strip_engine", "last5_strip", "broadcast_slide", "emerald_glow", ("last 5", "recent", "form", "innings", "streak", "scores"), False, True),
     ("MG_042", "Last-10 Momentum Ribbon", "form", "form_strip_engine", "last10_ribbon", "kinetic_wipe", "gold_shimmer", ("last 10", "run of form", "consistent", "sequence", "stretch"), False, True),
     ("MG_043", "Hot & Cold Streak Meter", "form", "form_strip_engine", "hot_cold_meter", "diagonal_slash", "crimson_flash", ("hot", "cold", "slump", "purple patch", "fire", "form"), False, True),
     ("MG_044", "Comeback Trajectory Arrow", "form", "line_wave_engine", "comeback_arrow", "spring_pop", "gold_shimmer", ("comeback", "return", "injury", "rehab", "dropped", "back", "revenge"), False, True),

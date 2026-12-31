@@ -2190,6 +2190,15 @@ def produce_reel_script_package(
             _last_sc_t.on_screen_text = poll_cta[:40]
             _last_sc_t.narration = _TAUTOLOGY_RE.sub(poll_cta, _last_sc_t.narration)
 
+    # v2.0 Countdown Spoiler Guard: on `countdown_4_to_1`, NEVER show a full 4-player leaderboard on early scenes (#4/#3/#2)!
+    if script_archetype == "countdown_4_to_1" and len(scenes) >= 3:
+        for _ci, _csc in enumerate(scenes[:-1]):
+            if _csc.visual_type in ("leaderboard_circle", "podium_cutout_bars") or (
+                _ci <= 2 and len(_csc.visual_items or []) >= 3
+            ):
+                _csc.visual_type = "photo_frame"
+                _csc.visual_items = []
+
     # v2.0 Mid-Follow CTA Guard: NEVER show 'REVEAL SE PEHLE FOLLOW KARO!' when there is no mystery/delayed reveal!
     _MYSTERY_ARCHETYPES = {"three_hint_quiz", "four_vs_one_mystery", "legend_elimination_grid", "stat_ladder_reveal"}
     if script_archetype not in _MYSTERY_ARCHETYPES:

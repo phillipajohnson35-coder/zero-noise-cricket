@@ -295,6 +295,8 @@ def prepare_tts_text(scene: ReelScene) -> str:
     txt = re.sub(r"[🔥⚡🏏🤯👇🚀💥🎯🔒]", "", txt)
     for pat, repl in CRICKET_PHONETIC_MAP.items():
         txt = re.sub(pat, repl, txt, flags=re.IGNORECASE)
+    # Pronounce 'GOAT' as a word ('goat' / 'गोट') instead of spelling out G-O-A-T letter-by-letter
+    txt = re.sub(r"\bG\.?O\.?A\.?T\.?\b", "गोट" if re.search(r"[\u0900-\u097F]", txt) else "goat", txt)
     return re.sub(r"\s+", " ", txt).strip()
 
 
@@ -874,7 +876,7 @@ def produce_mastered_voiceover(
         # v2.0 Anti-Freeze Audio Trim: strip BOTH leading AND trailing Gemini TTS silence hallucinations
         # plus a generous word-count ceiling so a 10-word sentence NEVER stretches to 20-50s of dead air!
         _wc = max(4, len((scene.narration or "").split()))
-        _max_vo_sec = max(4.8, min(9.5, _wc * 0.58 + 1.8))
+        _max_vo_sec = max(8.0, min(14.5, _wc * 0.78 + 2.5))
         try:
             subprocess.run(
                 [

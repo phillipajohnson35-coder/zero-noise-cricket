@@ -728,8 +728,14 @@ def produce_remotion_reel(
         _count_u = _uri_usage.get(_u, 0)
         if (_prev_u and _u == _prev_u) or _count_u >= 2:
             _pk_d = _norm_player_key(_dsc.get("playerNameTag") or "")
+            _tag_d_up = (_dsc.get("playerNameTag") or "").strip().upper()
+            _is_named_player = bool(_tag_d_up) and not any(
+                g in _tag_d_up for g in ("CRICKET", "MYSTERY", "UNKNOWN", "POLL", "VOTE", "ZERONOISE", "DEBATE", "FANS", "ARCHIVE", "RECORD", "TEAM ", "INDIA", "AUSTRALIA", "ENGLAND", "PAKISTAN", "MATCH", "DRAW", "FINAL")
+            )
+            # STRICT v2.0 IDENTITY LOCK: for any named cricketer, ONLY rotate within THAT player's own verified photos!
             _pool_d = [p for p in player_photo_gallery.get(_pk_d, []) if p.exists()]
-            _pool_d += [p for p in verified_photos if p.exists() and p not in _pool_d]
+            if not _is_named_player:
+                _pool_d += [p for p in verified_photos if p.exists() and p not in _pool_d]
             for _cand_d in _pool_d:
                 _cu = _to_data_uri(_cand_d)
                 if _cu and _cu != _prev_u and _uri_usage.get(_cu, 0) < 2:
