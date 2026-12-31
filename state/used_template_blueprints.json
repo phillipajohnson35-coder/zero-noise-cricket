@@ -1,15 +1,5 @@
 [
   {
-    "palette_id": "cyber_broadcast_cyan",
-    "pattern": "corkboard_grid",
-    "card_style": "brutalist_shadow"
-  },
-  {
-    "palette_id": "vintage_sepia_archive",
-    "pattern": "spotlight_cones",
-    "card_style": "glass_neon"
-  },
-  {
     "palette_id": "sunset_ipl_crimson",
     "pattern": "halftone_dots",
     "card_style": "brutalist_shadow"
@@ -57,6 +47,16 @@
   {
     "palette_id": "vintage_sepia_archive",
     "pattern": "stadium_skyline",
+    "card_style": "brutalist_shadow"
+  },
+  {
+    "palette_id": "cyber_broadcast_cyan",
+    "pattern": "diagonal_stripes",
+    "card_style": "brutalist_shadow"
+  },
+  {
+    "palette_id": "royal_stadium_blue",
+    "pattern": "spotlight_cones",
     "card_style": "brutalist_shadow"
   }
 ]
