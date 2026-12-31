@@ -1,55 +1,59 @@
 {
   "ideas": [
     {
-      "title": "Virat Kohli vs Rohit Sharma: IPL 2027 Chase Master Sequel",
-      "why_it_works": "Builds directly on our #1 top-performing reel (1452 views) by escalating the rivalry debate with fresh IPL 2027 stats.",
-      "two_sec_hook": "Virat Kohli aur Rohit Sharma ke beech IPL 2027 ka asli GOAT chase master kaun hai? Part 2!",
+      "title": "Rohit Sharma 264 vs Virat Kohli 182: ODI Greatest Knock Debate",
+      "why_it_works": "Directly builds on your top-performing Kohli vs Rohit GOAT chase format which previously pulled 48 likes.",
+      "two_sec_hook": "Rohit ka 264 ya Virat ka 182... ODI history ka sabse bada match-winning knock kaun sa hai?",
       "visual_template": "broadcast_dataviz",
       "cover_template": "broadcast_gold",
-      "on_screen_poll": "COMMENT KOHLI YA ROHIT",
+      "on_screen_poll": "Comment ROHIT ya VIRAT",
       "seo_keywords": [
-        "Virat Kohli",
         "Rohit Sharma",
-        "IPL 2027"
+        "Virat Kohli",
+        "ODI 264",
+        "India Cricket"
       ]
     },
     {
-      "title": "Vaibhav Sooryavanshi IPL Salary & Auction Shock",
-      "why_it_works": "Taps into the explosive live news buzz around Vaibhav Sooryavanshi's massive IPL pay debate and auction fairness.",
-      "two_sec_hook": "Itna paisa?! Vaibhav Sooryavanshi ki IPL salary dekh kar sab shock kyu hain?",
+      "title": "Squad Shock: Missing India Stars in T20 Squad",
+      "why_it_works": "Taps into fan-war outrage and debate mechanics using the high-performing Polaroid scrapbook style.",
+      "two_sec_hook": "Kyun... Team India ke squad mein yeh match-winner player ka naam nahi hai?",
       "visual_template": "scrapbook_board",
       "cover_template": "scrapbook_polaroid",
-      "on_screen_poll": "COMMENT FAIR YA UNFAIR",
+      "on_screen_poll": "Comment YES ya NO",
       "seo_keywords": [
-        "Vaibhav Sooryavanshi",
-        "IPL 2027",
-        "Indian Cricket"
+        "Team India",
+        "Squad Shock",
+        "T20I Series",
+        "BCCI"
       ]
     },
     {
-      "title": "IPL 2027 Mega Auction Playing XI Math",
-      "why_it_works": "Utilizes broadcast data-viz to rank team purses and player retentions like Marco Jansen's 7 Cr fee restoration.",
-      "two_sec_hook": "IPL 2027 auction ka sabse bada masterstroke kis team ne chal diya?",
+      "title": "WTC Final Qualification Math & Team India's Road",
+      "why_it_works": "Leverages data-viz clarity and scenario planning to drive saves and shares from analytical fans.",
+      "two_sec_hook": "Sirf 3 jeet aur India WTC Final mein... kya sach mein rasta itna asaan hai?",
       "visual_template": "broadcast_dataviz",
       "cover_template": "broadcast_gold",
-      "on_screen_poll": "COMMENT TEAM A YA B",
+      "on_screen_poll": "Comment QUALIFY ya OUT",
       "seo_keywords": [
-        "IPL 2027",
-        "Indian Cricket",
-        "MS Dhoni"
+        "WTC 2027",
+        "Team India",
+        "World Test Championship",
+        "Test Cricket"
       ]
     },
     {
-      "title": "Yuvraj Singh Untold Retirement Mystery",
-      "why_it_works": "Leverages the emotional headline about Yuvraj Singh revealing what hurt him most at his career's end.",
-      "two_sec_hook": "Cricket koi nahi chhodna chahta... Yuvraj Singh ka wo dukh jo kisi ne nahi dekha!",
+      "title": "The Untold 1983 World Cup Match-Winning Mystery",
+      "why_it_works": "Re-engages the underdog-to-hero nostalgic storytelling that drove your highest save rate.",
+      "two_sec_hook": "Sirf 183 runs defend karne the aur Kapil Dev ne dressing room mein kya bola tha?",
       "visual_template": "cinematic_doc",
       "cover_template": "dramatic_cutout",
-      "on_screen_poll": "COMMENT TRUE YA FAKE",
+      "on_screen_poll": "Comment KAPIL YA LEGEND",
       "seo_keywords": [
-        "Indian Cricket",
-        "Virat Kohli",
-        "MS Dhoni"
+        "Kapil Dev",
+        "1983 World Cup",
+        "Lord's",
+        "Indian Cricket History"
       ]
     }
   ]
