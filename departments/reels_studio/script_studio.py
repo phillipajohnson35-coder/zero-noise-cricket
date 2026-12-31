@@ -920,7 +920,7 @@ def _draft_three_scripts(
         "- STRICT CHRONOLOGY & ODOMETER UNIT RULE: Verify the EXACT chronological order of injuries, rehab, and tournaments (e.g., Mohammed Shami had his 24-wicket World Cup in Oct-Nov 2023 FIRST, and his ankle surgery + NCA rehab happened AFTER in 2024-2025!). NEVER put unrelated metrics like matches (7) vs wickets (24) inside `odometer_stat_tiles` — use `odometer_stat_tiles` ONLY for true before->after jumps of the SAME metric with explicit units (e.g. `₹2 CR` -> `₹18 CR`). In `narration`, use 100% Roman Latin script ONLY (NEVER leak Devanagari words like मैदान into `narration`!). In `spoken_tts`, spell English loanwords accurately (`एज` for age, NEVER `ऐज`).\n"
         "- VISUAL-SCRIPT COHERENCE & PRONUNCIATION RULE: Never use `odometer_stat_tiles` with fabricated before->after percentages not spoken in the narration. Never use `round_battle_card` for a single standalone scene (only use it when comparing 2+ explicit rounds). Never repeat Scene 1's hook verbatim in the final poll scene. In `spoken_tts`, write English loanwords cleanly so XTTS-v2 pronounces them naturally (e.g. 'अनमैच्ड' not 'अनमॅचड').\n"
         "- STRICT ANTI-STALE SERIES & TOURNAMENT RULE: Anchor EVERY preview or squad debate strictly to TODAY (" + _today_ist_str() + ")! NEVER write a pre-series squad preview, Playing XI prediction, or 'kiska patta katega?' for ANY bilateral series or tournament that has ALREADY started or finished (even 1-7 days ago!). Check the exact match/series dates in the LIVE DOSSIER first — if a series already ended, cover its post-series result/takeaways or pivot to a genuinely upcoming fixture!\n"
-        "- MANDATORY FACTUAL ACCURACY (ZERO OUTDATED STATS!): Today is " + _today_ist_str() + ". ALWAYS pull career centuries, runs, wickets, match scores, dates, teams, and quotes from the LIVE VERIFIED FACT & STATS DOSSIER above. NEVER guess an outdated career total from memory (e.g., never say '82 hundreds' if the player's current tally is higher!). If an exact career total is NOT verified in the dossier, talk about the verified match/series/news facts instead of guessing a number.\n"
+        "- MANDATORY FACTUAL ACCURACY (ZERO OUTDATED STATS!): Today is " + _today_ist_str() + ". ALWAYS pull career centuries, runs, wickets, match scores, dates, teams, and quotes from the LIVE VERIFIED FACT & STATS DOSSIER above. NEVER guess an outdated 2021-2023 career total from memory (e.g., Kane Williamson crossed 9,000+ Test runs in 2024 — NEVER say '7,000+'; never say '82 hundreds' if a player's current tally is higher!). If an exact career total is NOT verified in the dossier, talk about the verified match/series/news facts instead of guessing a number.\n"
         "- ZERO EMPTY FILLER & SPEAK ACTUAL NUMBERS OUT LOUD: NEVER write a scene that only asks a question (like 'Death overs mein economy kiski behtar hai?' or 'Kaunse exact stats prove karte hain?') without IMMEDIATELY speaking the actual verified numbers, match, year, and answer OUT LOUD in `narration` and `spoken_tts`! STRICTLY BAN vague filler/bridges like 'Numbers kuch aur hi kehte hain', 'Advanced clutch stats dekho', 'asli tactical reality', 'har expert pooch raha hai', 'alag level ka impact', or 'decode karna zaroori hai' — ALWAYS speak the actual numbers out loud in the same sentence!\n"
         "- TOURNAMENT & RECENCY ACCURACY: NEVER claim a player starred in a recent tournament (like the last 2 T20 World Cups) unless verified in the dossier! Only compare players in formats/tournaments where BOTH actually played and have real verified numbers.\n"
         "- DO YOUR OWN CRICKET MATH (RECORDS, GAPS & UPCOMING PROBABILITIES): Using the verified numbers gathered from ESPNcricinfo, Cricbuzz, CREX, ICC, and Wikipedia above, actively CALCULATE exact gaps, milestones, and realistic upcoming probabilities yourself! Examples: (a) Gap-to-record math (e.g., '88 centuries ho chuke hain, Sachin ke 100 ke liye exact 12 aur chahiye'), (b) Upcoming match/schedule pace math (how many matches/innings are left in the next series/IPL and what rate is needed to break the record), or (c) Head-to-head / venue win probability logic. Always verify your arithmetic cleanly and speak the exact calculation out loud!\n"
@@ -1352,6 +1352,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bballs(ka|ki|ke|mein|par|kheli)\b", r"balls \1"),
         (r"\bbolari\b", "bowling"),
         (r"\bjayshas+h?vi\b", "Yashasvi"),
+        (r"\b(unhe|use|unko|usko)\s+likh\s+diya\s+tha\b", r"\1 write off kar diya tha"),
+        (r"\b(Test|ODI|T20)\s+cricket\s+ne\s+(\d)", r"\1 cricket mein \2"),
     ]
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
@@ -1381,11 +1383,12 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         _odo_blob = f"{raw.get('compare_left_val', '')} {raw.get('stat_badge', '')}".upper()
         if "HINT" in _odo_blob or "CLUE" in _odo_blob or not re.search(r"\d", _odo_blob):
             vis = "photo_polaroid"
-    # Downgrade podium_cutout_bars when items are abstract essay sentences with zero numeric stats
+    # Clean dummy placeholders on podium_cutout_bars (never invent '3. NEW ZEALAND LEGEND'!)
     if vis == "podium_cutout_bars":
-        _numeric_items = sum(1 for _it in vis_items if re.search(r"\d", _it))
-        if len(vis_items) < 3 or _numeric_items < 2:
-            vis = "editorial_letterbox"
+        _DUMMY_PODIUM_RE = re.compile(r"\b(NEW ZEALAND LEGEND|INDIA LEGEND|CRICKET LEGEND|WORLD LEGEND|OTHER LEGEND|PLAYER\s*3|NO\.?\s*3)\b", re.IGNORECASE)
+        vis_items = [_it for _it in vis_items if not _DUMMY_PODIUM_RE.search(_it)]
+        if len(vis_items) < 2:
+            vis = "full_bleed_cinematic"
     # Downgrade half-empty or placeholder playing_xi_grid scenes
     if vis == "playing_xi_grid":
         _valid_xi = [x for x in vis_items if x and not re.search(r"\b(TBD|PLAYER\s*[A-Z0-9]|OPTION|SLOT)\b", x, re.IGNORECASE)]
@@ -1501,27 +1504,29 @@ def _enforce_fast_cut_scene_pacing(
     any slow 14+ word monologue scene into 2 snappy visual beats with alternating visual types."""
     if not scenes:
         return scenes
-    _PHOTO_CYCLE = ["photo_frame", "editorial_letterbox", "photo_polaroid", "stamp_polaroid"]
+    _PHOTO_CYCLE = ["full_bleed_cinematic", "photo_frame", "editorial_letterbox", "photo_polaroid"]
     _MOTION_CYCLE = ["motion_graphic_studio", "scoreboard", "odometer_stat_tiles"]
     work = list(scenes)
 
-    # Pass 1: split any overly long scene (> max_words_per_scene, i.e., > ~4.2s) up to max_scenes
-    # Pass 2: if still < min_scenes, split the longest remaining scenes (>= 10 words) until >= min_scenes
+    # Pass 1: split any overly long scene (> max_words_per_scene, i.e., > ~4.5s) up to max_scenes
+    # Pass 2: if still < min_scenes, split the longest remaining scenes (>= 12 words) until >= min_scenes
     for pass_num in (1, 2):
+        unsplitable: set[int] = set()
         changed = True
         while changed and len(work) < max_scenes:
             changed = False
-            threshold = max_words_per_scene if pass_num == 1 else 14
+            threshold = max_words_per_scene if pass_num == 1 else 12
             if pass_num == 2 and len(work) >= min_scenes:
                 break
-            # Pick longest eligible scene
+            # Pick longest eligible scene not yet marked unsplitable
             best_i = -1
             best_wc = 0
             for i, sc in enumerate(work):
+                if i in unsplitable:
+                    continue
                 wc = len((sc.narration or "").split())
                 if wc > threshold and wc > best_wc:
-                    # Don't split tiny quiz reveals or poll_end if already short
-                    if sc.visual_type in ("poll_end", "comment_bubble_poll") or "hint 1, 2 ya 3" in (sc.on_screen_text or "").lower():
+                    if sc.visual_type in ("poll_end", "comment_bubble_poll", "news_quote_card", "legend_elimination_grid") or "hint 1, 2 ya 3" in (sc.on_screen_text or "").lower():
                         continue
                     best_wc = wc
                     best_i = i
@@ -1530,7 +1535,9 @@ def _enforce_fast_cut_scene_pacing(
             sc = work[best_i]
             n1, n2 = _split_text_clause_balanced(sc.narration)
             if not n2:
-                break
+                unsplitable.add(best_i)
+                changed = True
+                continue
             t1, t2 = _split_text_clause_balanced(sc.spoken_tts or sc.narration)
             if not t2:
                 t1, t2 = n1, n2
@@ -2031,7 +2038,7 @@ def produce_reel_script_package(
     raw_scenes = [s for s in (chosen.get("scenes") or []) if isinstance(s, dict)][:12]
     scenes = [_safe_scene(s, i, total_scenes=max(4, len(raw_scenes))) for i, s in enumerate(raw_scenes)]
     scenes = _ensure_min_scenes(scenes, str(chosen.get("topic", "Cricket Deep Dive")), poll_cta, seo_keywords)
-    scenes = _enforce_fast_cut_scene_pacing(scenes, str(chosen.get("topic", "Cricket Deep Dive")), min_scenes=8, max_scenes=18, max_words_per_scene=15)
+    scenes = _enforce_fast_cut_scene_pacing(scenes, str(chosen.get("topic", "Cricket Deep Dive")), min_scenes=10, max_scenes=18, max_words_per_scene=14)
     # Deterministic Frame-1 Quiz Spoiler Scrubber: NEVER leak 'MR 360', '360 DEGREE', or country on Scene 1 of a 3-hint quiz!
     if str(chosen.get("script_archetype", "")).strip() == "three_hint_quiz" and scenes:
         scenes[0] = scenes[0].model_copy(update={
@@ -2138,6 +2145,30 @@ def produce_reel_script_package(
             _ans_name = scenes[0].player_name_tag.strip().lower()
             scenes[0].player_name_tag = ""
             seo_keywords = [kw for kw in seo_keywords if _ans_name not in kw.lower()]
+
+    # v2.0 Tautology CTA Guard: catch nonsensical 'COMMENT KANE YA LEGEND' / 'KOHLI YA GOAT' where both sides are the same person!
+    _TAUTOLOGY_RE = re.compile(
+        r"\b(?:COMMENT\s+)?([A-Z]{3,16})\s+(?:YA|OR)\s+(LEGEND|GOAT|KING|GREAT|HERO|STAR|MASTER|SIR)\b",
+        re.IGNORECASE,
+    )
+    if scenes:
+        _last_sc_t = scenes[-1]
+        if _TAUTOLOGY_RE.search(poll_cta or "") or _TAUTOLOGY_RE.search(_last_sc_t.on_screen_text or ""):
+            _hero_t = _real_named_players[0].split()[0].upper() if _real_named_players else "UNKA"
+            _rival_t = next((nm.split()[-1].upper() for nm in _real_named_players[1:] if nm.split()[0].upper() != _hero_t), "")
+            if _rival_t:
+                poll_cta = f"{_hero_t} YA {_rival_t} — #1 KAUN?"
+            else:
+                poll_cta = f"{_hero_t} #1 YA KOI AUR? BATAO!"
+            _last_sc_t.on_screen_text = poll_cta[:40]
+            _last_sc_t.narration = _TAUTOLOGY_RE.sub(poll_cta, _last_sc_t.narration)
+
+    # v2.0 Mid-Follow CTA Guard: NEVER show 'REVEAL SE PEHLE FOLLOW KARO!' when there is no mystery/delayed reveal!
+    _MYSTERY_ARCHETYPES = {"three_hint_quiz", "four_vs_one_mystery", "legend_elimination_grid", "stat_ladder_reveal"}
+    if script_archetype not in _MYSTERY_ARCHETYPES:
+        for _sc_m in scenes:
+            if _sc_m.mid_follow_cta and "REVEAL" in _sc_m.mid_follow_cta.upper():
+                _sc_m.mid_follow_cta = ""
 
     # Clean up boring binary YES/NO CTA headlines AND auto-align poll_cta with actual final narration
     _valid_endings = {"named_poll", "music_swell_outro", "mic_drop_callback", "prediction_cta", "tribal_follow"}

@@ -581,6 +581,20 @@ def produce_remotion_reel(
     # Clip fallback (ONLY when no real image was found for a scene):
     # Images always run first. If a scene still has no image, fetch 1 real main-moment clip via clip_scout.py,
     # hard-trim it to strictly <= 4.5s (inside the 3-5s cap, muted), and extract a crisp keyframe still.
+    # Pass 2.4 (v2.0 Viral Full-Bleed Guarantee): Promote Scene 1 (Hook) and penultimate climax photo scenes
+    # from boxed frames to edge-to-edge `full_bleed_cinematic` whenever a real on-field photo exists (and not quiz/locked)!
+    _BOXED_PHOTO_TYPES = {"photo_polaroid", "photo_frame", "editorial_letterbox", "stamp_polaroid"}
+    for _fb_idx, _fb_sc in enumerate(remotion_scenes):
+        _is_hook_or_climax = (_fb_idx == 0) or (_fb_idx == max(1, len(remotion_scenes) - 2)) or (_fb_idx % 4 == 0)
+        if (
+            _is_hook_or_climax
+            and _fb_sc.get("bgDataUri")
+            and not _fb_sc.get("revealLocked")
+            and pkg.script_archetype != "three_hint_quiz"
+            and _fb_sc.get("visualType") in _BOXED_PHOTO_TYPES
+        ):
+            _fb_sc["visualType"] = "full_bleed_cinematic"
+
     # Pass 2.5 (v2.0 Viral Upgrade): Hydrate decoupled visualSubCuts & auto-enrich long photo scenes (1.5-2.5s visual cuts under smooth VO!)
     _SUBCUT_PHOTO_TYPES = {
         "full_bleed_cinematic", "photo_polaroid", "photo_frame",
