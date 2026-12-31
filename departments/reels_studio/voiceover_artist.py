@@ -109,39 +109,39 @@ ENGLISH_FALLBACK_VOICE = "en-IN-PrabhatNeural"
 
 PACING_PROFILES: Dict[str, Dict[str, object]] = {
     "breaking_news": {
-        "atempo": 1.14,
-        "edge_rate": "+12%",
-        "sarvam_pace": 1.10,
-        "pad_sec": 0.08,
-        "style_cue": "crisp, natural young Indian male breaking cricket news creator speaking with steady confident energy and clear diction",
+        "atempo": 1.03,
+        "edge_rate": "+4%",
+        "sarvam_pace": 1.03,
+        "pad_sec": 0.22,
+        "style_cue": "crisp, natural young Indian male breaking cricket news creator speaking with calm confident clarity and unhurried diction",
     },
     "documentary_slow": {
-        "atempo": 1.11,
-        "edge_rate": "+8%",
-        "sarvam_pace": 1.06,
-        "pad_sec": 0.08,
-        "style_cue": "warm, engaging young Indian male cricket history storyteller speaking smoothly and clearly at a steady conversational pace",
+        "atempo": 1.00,
+        "edge_rate": "+0%",
+        "sarvam_pace": 1.00,
+        "pad_sec": 0.26,
+        "style_cue": "warm, engaging young Indian male cricket history storyteller speaking smoothly and clearly at a natural relaxed storytelling pace",
     },
     "metronomic_ladder": {
-        "atempo": 1.13,
-        "edge_rate": "+10%",
-        "sarvam_pace": 1.08,
-        "pad_sec": 0.08,
-        "style_cue": "sharp, rhythmic young Indian male cricket stats creator delivering clear clues at a steady consistent pace",
+        "atempo": 1.02,
+        "edge_rate": "+2%",
+        "sarvam_pace": 1.02,
+        "pad_sec": 0.24,
+        "style_cue": "sharp, clear young Indian male cricket stats creator delivering clues at a steady, natural conversational pace",
     },
     "high_energy": {
-        "atempo": 1.14,
-        "edge_rate": "+13%",
-        "sarvam_pace": 1.12,
-        "pad_sec": 0.12,
-        "style_cue": "energetic, punchy young Indian male cricket Reels creator speaking clearly at a steady upbeat tempo",
+        "atempo": 1.04,
+        "edge_rate": "+5%",
+        "sarvam_pace": 1.04,
+        "pad_sec": 0.22,
+        "style_cue": "energetic, expressive young Indian male cricket Reels creator speaking clearly at a natural upbeat tempo without rushing",
     },
     "balanced": {
-        "atempo": 1.13,
-        "edge_rate": "+10%",
-        "sarvam_pace": 1.08,
-        "pad_sec": 0.08,
-        "style_cue": "confident, natural young Indian male cricket YouTuber with smooth conversational Hinglish flow and steady speed",
+        "atempo": 1.02,
+        "edge_rate": "+2%",
+        "sarvam_pace": 1.02,
+        "pad_sec": 0.24,
+        "style_cue": "confident, natural young Indian male cricket YouTuber with smooth, unhurried conversational Hinglish flow",
     },
 }
 
@@ -870,7 +870,7 @@ def produce_mastered_voiceover(
             or scenes[i + 1].reveal_locked
         )
         is_final_scene = (i == len(scenes) - 1)
-        pad_dur = 0.35 if is_final_scene else (0.20 if next_is_reveal else base_pad_sec)
+        pad_dur = 0.50 if is_final_scene else (0.24 if next_is_reveal else base_pad_sec)
         # v2.0 Anti-Freeze Audio Trim: strip BOTH leading AND trailing Gemini TTS silence hallucinations
         # plus a generous word-count ceiling so a 10-word sentence NEVER stretches to 20-50s of dead air!
         _wc = max(4, len((scene.narration or "").split()))

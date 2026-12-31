@@ -718,6 +718,27 @@ def produce_remotion_reel(
                         sc["rightPhotoDataUri"] = _sp_u
                         break
 
+    # Pass 2.6 (v2.0 Anti-Repeat Guard): prevent back-to-back identical bgDataUri or 3x repeats when another verified photo exists
+    _uri_usage: Dict[str, int] = {}
+    for _di, _dsc in enumerate(remotion_scenes):
+        _u = _dsc.get("bgDataUri") or ""
+        if not _u or _dsc.get("revealLocked"):
+            continue
+        _prev_u = remotion_scenes[_di - 1].get("bgDataUri", "") if _di > 0 else ""
+        _count_u = _uri_usage.get(_u, 0)
+        if (_prev_u and _u == _prev_u) or _count_u >= 2:
+            _pk_d = _norm_player_key(_dsc.get("playerNameTag") or "")
+            _pool_d = [p for p in player_photo_gallery.get(_pk_d, []) if p.exists()]
+            if not _pool_d:
+                _pool_d = [p for p in verified_photos if p.exists()]
+            for _cand_d in _pool_d:
+                _cu = _to_data_uri(_cand_d)
+                if _cu and _cu != _prev_u and _uri_usage.get(_cu, 0) < 2:
+                    _dsc["bgDataUri"] = _cu
+                    _u = _cu
+                    break
+        _uri_usage[_u] = _uri_usage.get(_u, 0) + 1
+
     print(f"[REEL] Second-pass photo gallery complete ({len(verified_photos)} unique verified photos).", flush=True)
     if os.environ.get("ZNC_ENABLE_REEL_YT_CLIPS", "1").strip() != "0" and time.time() < scout_deadline_ts + 40.0:
         try:

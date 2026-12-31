@@ -1357,6 +1357,11 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\blaash\s+jaise\b", "behaal"),
         (r"\bCRAMPS\s+SE\s+LAASH\s+JAISE\s+HAALAT\b", "CRAMPS SE BEHAAL HAALAT"),
         (r"\bback\s+spam\b", "back spasms"),
+        (r"\bASSHES\b", "ASHES"),
+        (r"\basshes\b", "Ashes"),
+        (r"\b1\s+RUN\s+PARTNERSHIP\b", "76-RUN STAND (LEACH 1*)"),
+        (r"\bSTOKESIA\b", "STOKES 135*"),
+        (r"\b359/9\s+TARGET\s+CHASED\b", "359 TARGET CHASED (362/9)"),
     ]
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
@@ -1452,10 +1457,10 @@ def _split_text_clause_balanced(text: str) -> tuple[str, str]:
     is a smooth 3-5s complete thought (~8-15 words) and Gemini TTS NEVER breaks mid-phrase."""
     t = re.sub(r"\s+", " ", (text or "").strip())
     words = t.split()
-    if len(words) < 15:
+    if len(words) < 18:
         return t, ""
     mid = len(words) // 2
-    min_half = 6  # ~2.8-3.0s minimum so voiceover & visuals never feel rushed
+    min_half = 8  # ~3.5s minimum so voiceover NEVER breaks mid-phrase
     _NO_START_WORDS = {
         "ne", "ke", "ki", "ka", "ko", "mein", "me", "se", "par", "pe", "tak", "bhi", "hi", "tha", "thi", "the",
         "hai", "hain", "hua", "hui", "hue", "raha", "rahi", "rahe", "diya", "di", "kiya", "kar", "ke", "liye",
@@ -1472,7 +1477,7 @@ def _split_text_clause_balanced(text: str) -> tuple[str, str]:
                 best_idx = i + 1
     # 2. Next best: comma / em-dash / natural clause connector (NEVER mid-phrase before a postposition!)
     if best_idx is None:
-        _conns = {"aur", "par", "lekin", "jab", "kyunki", "jahan", "jinhone", "toh", "phir", "fir", "लेकिन", "और", "पर", "जब", "क्योंकि", "जिन्होंने", "तो", "फिर"}
+        _conns = {"lekin", "kyunki", "jahan", "jinhone", "phir", "fir", "लेकिन", "क्योंकि", "जिन्होंने", "फिर"}
         for i in range(min_half - 1, len(words) - min_half):
             w = words[i]
             nxt = words[i + 1].lower().strip(",.?!।")
@@ -1566,6 +1571,10 @@ def _enforce_fast_cut_scene_pacing(
                 h2 = "ICONIC CHASHMA MOMENT!"
             elif "boundary" in _n2_low or "amar" in _n2_low or "itihas" in _n2_low or "winning" in _n2_low:
                 h2 = "HISTORY CREATED!"
+            elif h2 == sc.on_screen_text:
+                _h2_words = [w.strip(",.?!-").upper() for w in n2.split() if len(w.strip(",.?!-")) >= 3][:4]
+                if len(_h2_words) >= 2:
+                    h2 = " ".join(_h2_words)[:42]
 
             # Craft moment-specific player_query for second half when action cue appears
             q2 = sc.player_query
@@ -2041,7 +2050,7 @@ def produce_reel_script_package(
     raw_scenes = [s for s in (chosen.get("scenes") or []) if isinstance(s, dict)][:12]
     scenes = [_safe_scene(s, i, total_scenes=max(4, len(raw_scenes))) for i, s in enumerate(raw_scenes)]
     scenes = _ensure_min_scenes(scenes, str(chosen.get("topic", "Cricket Deep Dive")), poll_cta, seo_keywords)
-    scenes = _enforce_fast_cut_scene_pacing(scenes, str(chosen.get("topic", "Cricket Deep Dive")), min_scenes=10, max_scenes=18, max_words_per_scene=14)
+    scenes = _enforce_fast_cut_scene_pacing(scenes, str(chosen.get("topic", "Cricket Deep Dive")), min_scenes=8, max_scenes=16, max_words_per_scene=18)
     # Deterministic Frame-1 Quiz Spoiler Scrubber: NEVER leak 'MR 360', '360 DEGREE', or country on Scene 1 of a 3-hint quiz!
     if str(chosen.get("script_archetype", "")).strip() == "three_hint_quiz" and scenes:
         scenes[0] = scenes[0].model_copy(update={

@@ -260,6 +260,18 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
     combined = f"{stat_badge} {text}".strip()
     found: List[Dict[str, Any]] = []
     seen: set[str] = set()
+    # Preserve team innings scores like '362/9', '284/5', '359/9' intact so '359/9' NEVER splits into '359' + stray '9'!
+    team_score_pat = re.compile(r"\b(\d{2,3})\s*/\s*(\d{1,2})\b")
+    def _strip_team_scores(m: re.Match) -> str:
+        runs_s, wkts_s = m.group(1), m.group(2)
+        if int(runs_s) >= 30 and int(wkts_s) <= 10:
+            sc_tok = f"{runs_s}/{wkts_s}"
+            if sc_tok not in seen:
+                seen.add(sc_tok)
+                found.append({"display": sc_tok, "value": float(runs_s), "label": "SCORE"})
+            return " "
+        return m.group(0)
+    combined = team_score_pat.sub(_strip_team_scores, combined)
     # Preserve bowling figures like '3/35', '3 / 35 WICKETS', '6/19' intact so '3/35' NEVER becomes '35 WICKETS'!
     bowl_pat = re.compile(r"\b(\d{1,2})\s*/\s*(\d{1,3})\s*(?:wickets?|wkts?)?\b", re.IGNORECASE)
     for bm in bowl_pat.finditer(combined):
