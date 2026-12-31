@@ -1933,7 +1933,7 @@ const SilhouetteClueConstellationCard: React.FC<{
   ).slice(0, 6);
   const leftClues = clues.filter((_, idx) => idx % 2 === 0);
   const rightClues = clues.filter((_, idx) => idx % 2 === 1);
-  const revealFrame = Math.round(durationFrames * 0.62);
+  const revealFrame = Math.round(durationFrames * 0.26);
   const isRevealed = !scene.revealLocked && frame >= revealFrame && Boolean(scene.bgDataUri || scene.cutoutDataUri);
   const revealSpring = spring({ frame: Math.max(0, frame - revealFrame), fps, config: { damping: 12, stiffness: 160 } });
   const rimPulse = 0.65 + Math.sin(frame / 10) * 0.25;
@@ -4748,7 +4748,7 @@ const AnimatedScene: React.FC<{
   const enterTranslateY = isFirstScene ? 0 : entranceMode === 1 ? interpolate(rawEnter, [0, 1], [65, 0]) : 0;
   const enterRotate = isFirstScene ? 0 : entranceMode === 2 ? interpolate(rawEnter, [0, 1], [-4, 0]) : 0;
   const isQuizMode = scriptArchetype === "three_hint_quiz";
-  const quizRevealFrame = Math.round(durationFrames * 0.62);
+  const quizRevealFrame = Math.round(durationFrames * 0.26);
 
   const zoom = interpolate(frame, [0, durationFrames], [1.02, 1.14], { extrapolateRight: "clamp" });
   const panX = interpolate(frame, [0, durationFrames], [scene.sceneNumber % 2 === 0 ? -12 : 12, scene.sceneNumber % 2 === 0 ? 12 : -12], { extrapolateRight: "clamp" });

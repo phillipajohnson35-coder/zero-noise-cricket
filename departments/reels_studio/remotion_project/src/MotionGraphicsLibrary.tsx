@@ -621,10 +621,17 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
       }
 
       case "timeline_arc_engine": {
-        const steps =
+        const rawSteps =
           scene.visualItems && scene.visualItems.length >= 2
             ? scene.visualItems.slice(0, 4)
             : [mg.primaryLabel || "START", mg.primaryMetric || "PEAK", mg.secondaryMetric || "LEGACY"];
+        const seenStepKeys = new Set<string>();
+        const steps = rawSteps.filter((s) => {
+          const norm = String(s || "").trim().toUpperCase();
+          if (!norm || seenStepKeys.has(norm)) return false;
+          seenStepKeys.add(norm);
+          return true;
+        });
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%" }}>
             {steps.map((st, idx) => {
