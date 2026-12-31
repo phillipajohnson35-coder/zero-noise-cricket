@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-31T18:00:50.191034+00:00",
+  "updated_at": "2026-12-31T21:00:48.571135+00:00",
   "trends": [
     {
-      "trend_name": "LA28 Olympic Cricket Direct Qualification",
+      "trend_name": "Ben Stokes' BBL Redemption Arc",
       "category": "cricket",
-      "format_hint": "Carousel breaking down India's direct entry into the 2028 Olympics alongside four other men's teams.",
-      "cricket_angle": "Focus on cricket officially becoming an Olympic sport and India being among the first direct qualifiers, hyping up the gold medal pursuit.",
-      "comment_joke_hook": "Bro treating Gold medal like another bilateral series trophy 💀"
+      "format_hint": "Instagram Reel using a dramatic slow-mo entry with a redemption audio track",
+      "cricket_angle": "KKR dropping 14 Crores on Ben Stokes and him immediately putting on a masterclass in the BBL, silencing all auction-day critics.",
+      "comment_joke_hook": "14 crore mein toh main khud fielding kar leta, par Stokes bhai ne toh BBL hi hila diya! 🔥"
     },
     {
-      "trend_name": "IPL Franchises Buying Global Leagues (BBL Takeover)",
-      "category": "cricket",
-      "format_hint": "Meme reel using a 'business tycoon' template showing IPL teams expanding their empires abroad.",
-      "cricket_angle": "Tying in Indian franchises eyeing Big Bash League teams (like Melbourne Renegades) and taking over global cricket leagues.",
-      "comment_joke_hook": "IPL owners won't rest until they buy the moon and rename it to 'Tata Moon League'."
-    },
-    {
-      "trend_name": "Christopher Nolan's Mumbai Chai Break & Year-Ender Madness",
-      "category": "pop_culture",
-      "format_hint": "Expectation vs Reality or POV reel combining random viral 2026 pop-culture moments with cricket chaos.",
-      "cricket_angle": "Comparing unpredictable domestic flat decks or wild IPL auction bids to bizarre 2026 cultural highlights like Nolan's chai break.",
-      "comment_joke_hook": "Nolan directing India's middle-order collapse because the script needed a plot twist."
-    },
-    {
-      "trend_name": "Gen Z Political Discourse & Memes in Sports",
+      "trend_name": "Gen Z Political Slang & Meta Memes",
       "category": "meme",
-      "format_hint": "Text-on-screen meme reel using Gen Z slang to describe serious cricket tactical issues.",
-      "cricket_angle": "Translating complex cricket debates—like domestic flat tracks leaving batters unprepared for overseas conditions—into pure Gen Z meme language.",
-      "comment_joke_hook": "Bro really said 'it's giving flat track bully' in the WTC final press conference 😭"
+      "format_hint": "Text-on-screen carousel breaking down team strategies using peak Gen Z internet slang",
+      "cricket_angle": "IPL franchises trying to buy BBL teams like Gen Z buying aesthetic iced coffees they don't need 💀",
+      "comment_joke_hook": "Bro treating IPL team ownership like a shopping cart on midnight Amazon sales 😭"
     },
     {
-      "trend_name": "Desi Batman & 2026 Viral Reels Main Character Energy",
+      "trend_name": "Customised World Cup Suit Fittings vs Flat Decks",
+      "category": "pop_culture",
+      "format_hint": "Before/After meme reel comparing stylish off-field suits with the panic of facing tricky swinging conditions",
+      "cricket_angle": "Team India taking time out for sharp World Cup suit fittings right in the middle of IPL season intensity while domestic flat decks leave batters unprepared.",
+      "comment_joke_hook": "Fitting for suits: 10/10. Facing a swinging delivery on a non-flat pitch: Bro got stage fright 📉"
+    },
+    {
+      "trend_name": "GTA 6 & Nolan's Mumbai Chai Break Madness",
+      "category": "pop_culture",
+      "format_hint": "Video edit blending high-intensity gaming visuals with cricket chaos",
+      "cricket_angle": "Comparing the endless waiting for GTA 6 release and Christopher Nolan's random Mumbai chai breaks to Indian fans waiting for an India-Pakistan thriller that isn't even the top viewership clash of 2026.",
+      "comment_joke_hook": "Still waiting for GTA 6, Nolan's next Mumbai trip, and an actual thrilling pitch in domestic cricket ☕"
+    },
+    {
+      "trend_name": "Caught On Camera Viral Reels",
       "category": "audio_hook",
-      "format_hint": "Dramatic slow-motion edit of a clutch player walking out to bat with 'Main Character' audio.",
-      "cricket_angle": "Highlighting clutch players, auction mega-buys (like Mumbai Indians squad tracking), or captains stepping up like the internet's viral main characters.",
-      "comment_joke_hook": "Bro thinks he's Desi Batman when walking out to defend 10 runs in the last over."
+      "format_hint": "Short looping Reels showing funny, chaotic fielding blunders with classic viral comedy sound effects",
+      "cricket_angle": "Highlighting bizarre fielding moments, hilarious run-out mix-ups, and dugout reactions tagged as 'CaughtOnCamera' moments.",
+      "comment_joke_hook": "Bro thought he was playing gully cricket with free hits on every ball 😭 #CaughtOnCamera"
     }
   ]
 }
