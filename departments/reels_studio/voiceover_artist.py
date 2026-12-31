@@ -872,7 +872,7 @@ def produce_mastered_voiceover(
             or scenes[i + 1].reveal_locked
         )
         is_final_scene = (i == len(scenes) - 1)
-        pad_dur = 0.50 if is_final_scene else (0.24 if next_is_reveal else base_pad_sec)
+        pad_dur = 0.68 if is_final_scene else (0.24 if next_is_reveal else base_pad_sec)
         # v2.0 Anti-Freeze Audio Trim: strip BOTH leading AND trailing Gemini TTS silence hallucinations
         # plus a generous word-count ceiling so a 10-word sentence NEVER stretches to 20-50s of dead air!
         _wc = max(4, len((scene.narration or "").split()))

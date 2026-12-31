@@ -260,6 +260,7 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
     combined = f"{stat_badge} {text}".strip()
     found: List[Dict[str, Any]] = []
     seen: set[str] = set()
+    seen_nums: Dict[str, int] = {}
     # Preserve team innings scores like '362/9', '284/5', '359/9' intact so '359/9' NEVER splits into '359' + stray '9'!
     team_score_pat = re.compile(r"\b(\d{2,3})\s*/\s*(\d{1,2})\b")
     def _strip_team_scores(m: re.Match) -> str:
@@ -302,9 +303,18 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
         key = f"{num_clean}:{_norm_u}"
         if key in seen:
             continue
+        display_str = f"{raw_num}{unit if unit == '%' else (' ' + unit.upper() if unit else '')}".strip()
+        if num_clean in seen_nums:
+            prev_idx = seen_nums[num_clean]
+            if unit and not found[prev_idx].get("label"):
+                found[prev_idx]["display"] = display_str
+                found[prev_idx]["label"] = unit.upper()
+                seen.add(key)
+            continue
         seen.add(key)
+        seen_nums[num_clean] = len(found)
         found.append({
-            "display": f"{raw_num}{unit if unit == '%' else (' ' + unit.upper() if unit else '')}".strip(),
+            "display": display_str,
             "value": val,
             "label": unit.upper() if unit else "",
         })

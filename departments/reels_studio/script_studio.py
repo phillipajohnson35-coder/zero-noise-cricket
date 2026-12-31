@@ -855,7 +855,7 @@ def _draft_three_scripts(
         "    * `spoken_tts`: The EXACT same sentence written in natural Devanagari Hindi + crisp English cricket terms (e.g., '2011 वर्ल्ड कप फाइनल में एक नहीं, दो बार टॉस हुआ था! और असली वजह सुनके आप चौंक जाओगे।') so hi-IN-MadhurNeural pronounces it with 100% authentic Indian creator energy!\n"
         "- 0-2 SECOND HOOK: Scene 1 MUST start mid-action with a shocking question, controversy, or big number. NEVER say 'Hello dosto' or 'Aaj hum baat karenge'.\n"
         "- MANDATORY SPOKEN DEPTH & COMPLETENESS (ZERO TELEGRAPHIC 5-WORD SCENES!):\n"
-        "  * Every scene MUST be a complete, vivid spoken storytelling beat of 14-26 words (total Reel narration: 95-185 words, ~35-65 seconds).\n"
+        "  * Every scene MUST be a complete, vivid spoken storytelling beat of 11-18 words (STRICT total Reel narration budget: 95-155 words = ~45-62 seconds max — NEVER bloat past 65 seconds!).\n"
         "  * STRICTLY BAN lazy 3-7 word bullet fragments like 'Sirf 3 hints!', 'Dusra clue: Headingley 2019 match-winning knock!', or 'Teesra clue: Bazball captaincy!'. Always speak full natural sentences with venue, opponent, year, exact runs/balls/wickets, and match stakes!\n"
         "  * SUPERLATIVE FACT-CHECK RULE: NEVER claim 'fastest / sabse tez / only / pehla' unless 100% certain it is the #1 all-time record (e.g., Nathan Astle holds the fastest Test 200 in 153 balls; Ben Stokes's 258 in 163 balls is 2nd-fastest!). If unsure of #1 rank, state the exact balls/runs cleanly instead of guessing 'fastest'.\n"
         "  * NATURAL HINGLISH ONLY (ZERO SHUDDH HINDI): Say 'sahi jawab hai' / 'answer hai' (NEVER 'उत्तर:'), say 'captaincy' (NEVER 'कप्तानी'), say 'comeback' (NEVER 'पुनरागमन'), and keep `spoken_tts` 100% conversational Indian cricket creator Hinglish!\n"
@@ -1366,6 +1366,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"विकल्प", "ऑप्शंस"),
         (r"शुद्ध\s+बल्लेबाज", "प्योर बैट्समैन"),
         (r"आधुनिक", "मॉडर्न"),
+        (r"\b(Par|Aur|Woh|Phir|Lekin|Jab|Tab)\s+[bcdfghjklmnpqrstvwxyz]\s+([a-z]{3,})\b", r"\1 \2"),
     ]
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
@@ -2174,7 +2175,7 @@ def produce_reel_script_package(
 
     # v2.0 Tautology CTA Guard: catch nonsensical 'COMMENT KANE YA LEGEND' / 'KOHLI YA GOAT' where both sides are the same person!
     _TAUTOLOGY_RE = re.compile(
-        r"\b(?:COMMENT\s+)?([A-Z]{3,16})\s+(?:YA|OR)\s+(LEGEND|GOAT|KING|GREAT|HERO|STAR|MASTER|SIR)\b",
+        r"\b(?:COMMENT\s+)?([A-Z]{3,16})\s+(?:YA|OR)\s+(LEGEND|GOAT|KING|GREAT|HERO|STAR|MASTER|SIR|COMEBACK|JOURNEY|STORY|RETURN|LEGACY)\b",
         re.IGNORECASE,
     )
     if scenes:
@@ -2198,6 +2199,24 @@ def produce_reel_script_package(
             ):
                 _csc.visual_type = "photo_frame"
                 _csc.visual_items = []
+
+    # v2.0 Three-Hint Quiz Finale Lock: NEVER ask for the player's name AFTER already revealing it!
+    if script_archetype == "three_hint_quiz" and scenes:
+        _q_last = scenes[-1]
+        _q_bad_name_cta = re.compile(
+            r"(?:name\s+comment|naam\s+(?:comment|batao|likho)|apn[ai]\s+name\s+comment)",
+            re.IGNORECASE,
+        )
+        if _q_bad_name_cta.search(poll_cta or "") or _q_bad_name_cta.search(_q_last.on_screen_text or "") or _q_bad_name_cta.search(_q_last.narration or ""):
+            poll_cta = "HINT 1, 2 YA 3?"
+            _q_last.on_screen_text = "HINT 1, 2 YA 3?"
+            _q_last.narration = _q_bad_name_cta.sub("Hint 1, 2 ya 3 comment", _q_last.narration or "")
+            if _q_last.spoken_tts:
+                _q_last.spoken_tts = re.sub(
+                    r"(?:अपना|अपनी)\s*(?:नाम|नेम)\s*कमेंट\s*(?:कर\s*दो|करदो|करो|बताओ)",
+                    "हिंट 1, 2 या 3 कमेंट करो",
+                    _q_last.spoken_tts,
+                )
 
     # v2.0 Mid-Follow CTA Guard: NEVER show 'REVEAL SE PEHLE FOLLOW KARO!' when there is no mystery/delayed reveal!
     _MYSTERY_ARCHETYPES = {"three_hint_quiz", "four_vs_one_mystery", "legend_elimination_grid", "stat_ladder_reveal"}
