@@ -224,6 +224,12 @@ _PRESERVE_SPECIALIZED_VISUAL_TYPES = {
     "playing_xi_grid",
     "stumps_ball_shatter",
     "reddit_hook_card",
+    "full_bleed_cinematic",
+    "split_top_bottom",
+    "three_stack_collage",
+    "legend_elimination_grid",
+    "news_quote_card",
+    "maiden_over_counter",
 }
 
 

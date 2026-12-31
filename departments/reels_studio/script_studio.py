@@ -900,6 +900,12 @@ def _draft_three_scripts(
         "        - `stacked_triptych_3panel` (3-panel stacked horizontal action collage with subtle opposing pan/zoom for high-impact players)\n"
         "        - `milestone_ladder_strip` (escalating milestone ladder 50 -> 100 -> 150 -> 185* with 4-slot mini progress strip; set `visual_items`: 4 milestones)\n"
         "        - `stumps_ball_shatter` (animated red cricket ball shattering 3 wooden stumps for bowling/collapse beats; set `stat_badge`: wicket figure)\n"
+        "        - `full_bleed_cinematic` (MILLION-VIEW FULL-BLEED LAYOUT! Edge-to-edge full-screen action photo/sub-cuts + dark cinema vignette + giant kinetic stat numbers directly over the action — USE on dramatic hooks, emotional/climax beats, and high-aura reveals instead of boxed cards!)\n"
+        "        - `split_top_bottom` (dual stacked 50/50 full-bleed hero comparison — top vs bottom action photos with crisp VS/contrast divider; set `compare_left`, `compare_right`, `compare_left_val`, `compare_right_val`)\n"
+        "        - `three_stack_collage` (3-row full-bleed horizontal proof stack — 3 distinct action photos stacked with white divider bars & proof captions via `visual_sub_cuts` or `visual_items`)\n"
+        "        - `legend_elimination_grid` (8-Legend Red-X Elimination Grid — 8 cricket legends in `visual_items` eliminated one-by-one with animated Red-X stamps until only the revealed winner stays lit in gold + bottom 1-5 step bar!)\n"
+        "        - `news_quote_card` (authentic editorial interview/press quote card with yellow highlighter sweep; set `quote_speaker`, `quote_source`, `quote_highlight`)\n"
+        "        - `maiden_over_counter` (live ticking `0 0 0 0 0 0` -> `21` maiden/dot-ball counter tiles + `0.1 -> 50.0 Ov` progress bar; set `stat_badge`, `grid_count`, `threshold_label`)\n"
         "        - Plus classic widgets: `scoreboard`, `timeline`, `trophy_grid`, `vs_split`, `stat_bar`, `photo_cutout`, `photo_polaroid`, `poll_end`.\n"
         "    * `chapter_tabs` (top-level per script): 3 ultra-short chapter tabs shown on the bottom progress bar (e.g. ['01 RECORD', '02 ASLI SACH', '03 VERDICT']), and set each scene's `chapter_index` to 0, 1, or 2.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
@@ -927,6 +933,10 @@ def _draft_three_scripts(
         "  * `reverse_psych_praise`: Open with a playful mock-accusation (`ABHISHEK IS A CHEATER... kyunki banda saath mein pitch lekar chalta hai!`), flip to hilarious praise + hard stat + human/mentor angle.\n"
         "  * `double_standard_callout`: Expose internet hypocrisy with side-by-side context (e.g. 208 out of 349 when next highest was 34; 114 balls vs 117 balls!).\n"
         "  * `revenge_comeback_arc`: Wound -> Darkest Moment (`bw_setback: true`) -> Brief Micro-Setback inside the comeback (`bw_setback: true`) -> Redemption + `ending_style: \"music_swell_outro\"`. Include 1 first-person fan line (`Honestly, mujhe laga match haath se gaya`).\n"
+        "  * `legend_elimination_grid` (MILLION-VIEW MYSTERY FORMAT!): Open with a jaw-dropping record question (e.g. 'ODI mein 264 kisne maara?' or 'IPL mein 5 trophies kisne jeeti?'), use `legend_elimination_grid` across 2-3 elimination rounds with 8 real legends in `visual_items` getting Red-X stamped out one-by-one, add a crisp `mid_follow_cta` ('REVEAL SE PEHLE FOLLOW KARO!') right before the penultimate scene, and delay the final reveal until the climax!\n"
+        "  * `modern_stars_rewind` (MILLION-VIEW HISTORY HOOK!): Scene 1 opens with rapid 0.7s flashes of 3 modern superstars (put 3 objects in `visual_sub_cuts` like Bumrah, Kohli, Rashid with `query`, `caption`, `weight: 0.7`) asking 'Aaj sab inke deewane hain... par 1964 mein ek bowler ne...' before rewinding to the historic record (`maiden_over_counter` or `full_bleed_cinematic`)!\n"
+        "  * `tribal_contrarian_arc` (MILLION-VIEW DEBATE FORMAT!): Open with a bold contrarian thesis or defending a polarising star/franchise (`full_bleed_cinematic`), stack 3 rapid visual proofs (`three_stack_collage`, `news_quote_card`, `split_top_bottom`), and end with a sharp 2-word emotional/ego-split CTA (e.g. `FAILED YA AKELA CAPTAIN?`, `LUCK YA SYSTEM?`)!\n"
+        "  * DECOUPLED FAST VISUAL CUTS (`visual_sub_cuts`) & SFX (`sfx_cue`): On any 4-5s scene, you may pass `visual_sub_cuts`: `[{\"query\": \"Player action shot\", \"caption\": \"SHORT LABEL\", \"weight\": 1.0}]` (2-3 visual beats under ONE smooth spoken sentence!) and `sfx_cue`: `bass_thud|red_x_stamp|maiden_tick|whoosh_riser|whoosh`.\n"
         "  * CONTRAST ANCHORING: NEVER drop a stat in isolation! Always pair it with a relatable baseline (e.g. team win-rate WITH vs WITHOUT the player, rest of world economy 6-7 vs player 17-18, or team next-highest score).\n"
         "  * EPISODIC SERIES BRANDING: On evergreen_history Reels, optionally set `series_badge` like `EPISODE 3 / 5 • GREATEST KNOCKS` or `CRICKET ARCHIVES`.\n"
         "  * ENDING VARIETY (`ending_style`): Match ending to mood — `named_poll` (2-3 real player names + `KOI NAHI`), `music_swell_outro` (emotional story), `mic_drop_callback` (loops back to Scene 1 hook word), `prediction_cta` (ask exact finishing position/score), or `tribal_follow`.\n"
@@ -935,8 +945,8 @@ def _draft_three_scripts(
         '"visual_template": "scrapbook_board|broadcast_dataviz|cinematic_doc|stadium_cutout_2d|obsidian_breakdown|notebook_paper|maroon_stripe", '
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
         '"caption_style": "pill_red|bold_yellow", '
-        '"bgm_mood": "hype|suspense|debate|triumph", '
-        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|three_hint_quiz|countdown_4_to_1|reddit_aura_proof|rule_of_physics_exception|reverse_psych_praise|double_standard_callout|revenge_comeback_arc|standard_explainer", '
+        '"bgm_mood": "hype|suspense|debate|triumph|emotional", '
+        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|three_hint_quiz|countdown_4_to_1|reddit_aura_proof|rule_of_physics_exception|reverse_psych_praise|double_standard_callout|revenge_comeback_arc|legend_elimination_grid|modern_stars_rewind|tribal_contrarian_arc|standard_explainer", '
         '"voice_pacing": "documentary_slow|metronomic_ladder|high_energy|balanced", '
         '"chapter_tabs": ["01 HOOK", "02 REAL STATS", "03 VERDICT"], '
         '"seo_keywords": ["Virat Kohli", "Indian Cricket", "IPL 2027"], '
@@ -949,7 +959,7 @@ def _draft_three_scripts(
         '"on_screen_text": "MAX 6 WORDS ALL CAPS", "animation_style": "zoom_punch", '
         '"visual_type": "photo_polaroid", "stat_badge": "", "player_name_tag": "VIRAT KOHLI", '
         '"badge_tag": "CAPTAIN", "compare_left": "", "compare_right": "", "compare_left_val": "", "compare_right_val": "", '
-        '"visual_items": [], "stamp_text": "", "grid_count": 0, "threshold_label": "", "round_label": "", "round_winner": "", "reveal_locked": false, "bw_setback": false, "chapter_index": 0, '
+        '"visual_items": [], "visual_sub_cuts": [], "sfx_cue": "", "quote_speaker": "", "quote_source": "", "quote_highlight": "", "mid_follow_cta": "", "stamp_text": "", "grid_count": 0, "threshold_label": "", "round_label": "", "round_winner": "", "reveal_locked": false, "bw_setback": false, "chapter_index": 0, '
         '"player_query": "Virat Kohli India jersey", "jersey_context": "India blue jersey"}]}]}'
     )
     data = call_json(prompt, role="editorial")
@@ -1289,6 +1299,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         "dot_vs_dot_grid", "over_block_grid", "donut_share_ring",
         "reddit_hook_card", "stacked_triptych_3panel",
         "milestone_ladder_strip", "stumps_ball_shatter",
+        "full_bleed_cinematic", "split_top_bottom", "three_stack_collage",
+        "legend_elimination_grid", "news_quote_card", "maiden_over_counter",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -1330,6 +1342,14 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bLEGENDRY\b", "LEGENDARY"),
         (r"\bpadas\b", "pahaad"),
         (r"\bMASTERSOOT\b", "MASTERSTROKE"),
+        (r"\bkharanaanak\b", "khatarnaak"),
+        (r"\bparari\b", "paari"),
+        (r"\bjinh\b", "jinhone"),
+        (r"\bAbhishek usko\b", "Abhishek ko"),
+        (r"\bhaaralmost\b", "haar almost"),
+        (r"\bballsheli\b", "balls kheli"),
+        (r"\bballsface\b", "balls face"),
+        (r"\bballs(ka|ki|ke|mein|par|kheli)\b", r"balls \1"),
         (r"\bbolari\b", "bowling"),
         (r"\bjayshas+h?vi\b", "Yashasvi"),
     ]
@@ -1409,6 +1429,12 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         reveal_locked=bool(raw.get("reveal_locked", False)),
         chapter_index=ch_idx,
         bw_setback=bool(raw.get("bw_setback", False)),
+        visual_sub_cuts=([x for x in (raw.get('visual_sub_cuts') or []) if isinstance(x, dict)][:6] if isinstance(raw.get('visual_sub_cuts'), list) else []),
+        sfx_cue=str(raw.get('sfx_cue', '')).strip().lower()[:24],
+        quote_speaker=str(raw.get('quote_speaker', '')).strip()[:40],
+        quote_source=str(raw.get('quote_source', '')).strip()[:36],
+        quote_highlight=str(raw.get('quote_highlight', '')).strip()[:80],
+        mid_follow_cta=str(raw.get('mid_follow_cta', '')).strip().upper()[:44],
         custom_motion=(raw.get('custom_motion') if isinstance(raw.get('custom_motion'), dict) else {}),
     )
 
@@ -1787,7 +1813,7 @@ def _verify_script_factual_context(
         "   - Frames an unconfirmed future tournament final (like WTC 2027 Final) as an already-decided 2-player showdown instead of a sensible qualification-race, Playing XI (whom to pick/bench & why), or tactical team breakdown, OR makes illogical `why/how/what/when` claims with zero data/fact/news/stats proof and no clear conclusion.\n"
         "2. CLAIM-BY-CLAIM FACT CHECK (stats, dates, years, venues, opponents, batting order, superlatives, news):\n"
         "   - Verify EVERY stat, run/ball/wicket figure, batting position (e.g. Dhoni batted #5 in 2011 WC Final, Kohli was #4),\n"
-        "     venue/stadium, opponent, date/year, bowling/batting matchup physics (e.g., off-spinners like Muttiah Muralitharan are deadly against LEFT-handers like Yuvraj Singh & Gambhir — NEVER say Murali was deadly against right-handers! That is why right-handed MS Dhoni promoted himself ahead of left-handed Yuvraj in 2011 WC Final!), exact tournament match facts (e.g., Lakshmipathy Balaji took the FIRST hat-trick in IPL history on May 10 2008 for CSK vs KXIP — NOT in 'IPL ke pehle match'!), format-specific career totals (NEVER mix ODI runs with Test runs! e.g. Virat Kohli finished his Test career with 9,230 Test runs & 30 Test centuries, NOT 13,000+ Test runs — 14,000+ is his ODI total! Sachin Tendulkar has 15,921 Test runs, 51 Test tons, and 29 away Test tons vs Kohli's 16 away Test tons — NEVER crown a Round Winner without verifying the real format-specific numbers!), exact chronological debut order & match captain (e.g., T. Natarajan debuted ODI first on Dec 2 2020, then T20I on Dec 4 2020, then Gabba Test on Jan 15 2021 under captain Ajinkya Rahane — NOT Virat Kohli, who was on paternity leave!), partnership arithmetic (e.g., if chasing 292 from 91/7, Maxwell+Cummins partnership was 202*, NEVER 291*!), exact record balls (e.g., Virender Sehwag's fastest Test 300 vs SA at Chepauk 2008 was 278 balls, NEVER 236 balls!), on-screen vs narration number parity (narration and stat_badge/odometer MUST never show two different numbers!), exact year gaps of off-field events (e.g., Maxwell's mental health break was Oct 2019, 4 years before Nov 2023 WC — NEVER 'kuch mahine pehle'!), and superlatives ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest; Sandeep Lamichhane holds fastest 100 ODI wickets in 42 matches, NOT Rashid Khan's 44 matches!), rival nationalities (e.g. Corey Anderson is from New Zealand, NEVER call him South African or 'apne hi desh ke player' when talking about AB de Villiers!), OVERALL T20 vs Franchise-only T20 labeling (NEVER label combined T20I + league career totals like Rashid Khan's 700+ T20 wickets as 'T20 franchise cricket' — call it 'overall T20 cricket'!), and headline-to-narration stat parity (if `on_screen_text` or `stat_badge` displays a milestone like '100 ODI WICKETS', THAT exact scene's narration MUST actually speak that stat!).\n"
+        "     venue/stadium, opponent, date/year, bowling/batting matchup physics (e.g., off-spinners like Muttiah Muralitharan are deadly against LEFT-handers like Yuvraj Singh & Gambhir — NEVER say Murali was deadly against right-handers! That is why right-handed MS Dhoni promoted himself ahead of left-handed Yuvraj in 2011 WC Final!), exact tournament match facts (e.g., Lakshmipathy Balaji took the FIRST hat-trick in IPL history on May 10 2008 for CSK vs KXIP — NOT in 'IPL ke pehle match'!), format-specific career totals (NEVER mix ODI runs with Test runs! e.g. Virat Kohli finished his Test career with 9,230 Test runs & 30 Test centuries, NOT 13,000+ Test runs — 14,000+ is his ODI total! Sachin Tendulkar has 15,921 Test runs, 51 Test tons, and 29 away Test tons vs Kohli's 16 away Test tons — NEVER crown a Round Winner without verifying the real format-specific numbers!), exact chronological debut order & match captain (e.g., T. Natarajan debuted ODI first on Dec 2 2020, then T20I on Dec 4 2020, then Gabba Test on Jan 15 2021 under captain Ajinkya Rahane — NOT Virat Kohli, who was on paternity leave!), partnership arithmetic (e.g., if chasing 292 from 91/7, Maxwell+Cummins partnership was 202*, NEVER 291*!), exact record balls (e.g., Virender Sehwag's fastest Test 300 vs SA at Chepauk 2008 was 278 balls, NEVER 236 balls!), on-screen vs narration number parity (narration and stat_badge/odometer MUST never show two different numbers!), exact year gaps of off-field events (e.g., Maxwell's mental health break was Oct 2019, 4 years before Nov 2023 WC — NEVER 'kuch mahine pehle'!), and superlatives ('fastest'/'only'/'first' — e.g. Nathan Astle holds fastest Test 200 in 153 balls; Ben Stokes 258 in 163 balls is 2nd-fastest; Sandeep Lamichhane holds fastest 100 ODI wickets in 42 matches, NOT Rashid Khan's 44 matches!), rival nationalities (e.g. Corey Anderson is from New Zealand, NEVER call him South African or 'apne hi desh ke player' when talking about AB de Villiers!), NEVER exaggerate stats into fake zeroes (e.g. at SCG 2021, Ashwin 39* & Vihari 23* scored 62 runs in 259 balls / 42.4 overs — NEVER say '0 runs in 42 overs'!), exact dismissal modes (e.g. Rohit Sharma's 2009 IPL hat-trick bowled Abhishek Nayar & Harbhajan Singh and had JP Duminy caught behind — never guess 'caught out' if bowled!), OVERALL T20 vs Franchise-only T20 labeling (NEVER label combined T20I + league career totals like Rashid Khan's 700+ T20 wickets as 'T20 franchise cricket' — call it 'overall T20 cricket'!), and headline-to-narration stat parity (if `on_screen_text` or `stat_badge` displays a milestone like '100 ODI WICKETS', THAT exact scene's narration MUST actually speak that stat!).\n"
         "   - If the premise is valid (`context_valid=true`) but ANY scene has a factual slip, wrong superlative, wrong venue/year/batting order, or wrong stat, return exact corrected fields in `scene_patches` (matching `scene_number`) so we auto-fix it cleanly!\n"
         'Return ONLY JSON: {"context_valid": true|false, "reason": "short 12-word summary", "scene_patches": [{"scene_number": 2, "on_screen_text": "...", "stat_badge": "...", "narration": "...", "spoken_tts": "..."}]}'
     )
@@ -1999,7 +2025,7 @@ def produce_reel_script_package(
     if cap_style not in {"pill_red", "bold_yellow"}:
         cap_style = "pill_red"
     bgm_mood = str(chosen.get("bgm_mood", "debate")).strip()
-    if bgm_mood not in {"hype", "suspense", "debate", "triumph"}:
+    if bgm_mood not in {"hype", "suspense", "debate", "triumph", "emotional"}:
         bgm_mood = "debate"
 
     raw_scenes = [s for s in (chosen.get("scenes") or []) if isinstance(s, dict)][:12]
@@ -2046,6 +2072,7 @@ def produce_reel_script_package(
         "three_hint_quiz", "countdown_4_to_1",
         "reddit_aura_proof", "rule_of_physics_exception",
         "reverse_psych_praise", "double_standard_callout", "revenge_comeback_arc",
+        "legend_elimination_grid", "modern_stars_rewind", "tribal_contrarian_arc",
     }
     script_archetype = str(chosen.get("script_archetype", "standard_explainer")).strip()
     if script_archetype not in valid_archetypes:
@@ -2064,6 +2091,9 @@ def produce_reel_script_package(
         "reverse_psych_praise": "high_energy",
         "double_standard_callout": "high_energy",
         "revenge_comeback_arc": "documentary_slow",
+        "legend_elimination_grid": "metronomic_ladder",
+        "modern_stars_rewind": "high_energy",
+        "tribal_contrarian_arc": "high_energy",
         "standard_explainer": "balanced",
     }
     valid_pacings = {"documentary_slow", "metronomic_ladder", "high_energy", "balanced"}

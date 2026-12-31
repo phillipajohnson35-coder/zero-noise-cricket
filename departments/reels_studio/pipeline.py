@@ -430,6 +430,12 @@ def produce_remotion_reel(
             "rightPhotoDataUri": "",
             "clipPath": "",
             "customMotion": scene.custom_motion or {},
+            "visualSubCuts": list(getattr(scene, "visual_sub_cuts", None) or []),
+            "sfxCue": str(getattr(scene, "sfx_cue", "") or ""),
+            "quoteSpeaker": str(getattr(scene, "quote_speaker", "") or ""),
+            "quoteSource": str(getattr(scene, "quote_source", "") or ""),
+            "quoteHighlight": str(getattr(scene, "quote_highlight", "") or ""),
+            "midFollowCta": str(getattr(scene, "mid_follow_cta", "") or ""),
         })
 
     # Second pass: prevent unnecessary jersey silhouettes when we ALREADY verified that player's photo in another scene,
@@ -437,7 +443,7 @@ def produce_remotion_reel(
     _PHOTO_REQUIRED_TYPES = {
         "stamp_polaroid", "poll_end", "dramatic_cutout", "locked_reveal_card",
         "pixel_mystery_reveal", "headline_card", "stat_callout", "vs_split",
-        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel", "motion_graphic_studio",
+        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel", "motion_graphic_studio", "full_bleed_cinematic", "split_top_bottom", "three_stack_collage", "news_quote_card",
     }
     for s_idx, sc in enumerate(remotion_scenes):
         is_locked_sc = bool(sc.get("revealLocked")) or (
@@ -486,7 +492,7 @@ def produce_remotion_reel(
             _sc_tag_up = (sc.get("playerNameTag") or "").strip().upper()
             _sc_title_up = (sc.get("onScreenText") or "").strip().upper()
             _has_specific_player = bool(_sc_tag_up) and not any(
-                g in _sc_tag_up for g in ("CRICKET", "MYSTERY", "UNKNOWN", "POLL", "VOTE", "ZERONOISE", "DEBATE", "FANS", "ARCHIVE", "RECORD")
+                g in _sc_tag_up for g in ("CRICKET", "MYSTERY", "UNKNOWN", "POLL", "VOTE", "ZERONOISE", "DEBATE", "FANS", "ARCHIVE", "RECORD", "TEAM ", "INDIA", "AUSTRALIA", "ENGLAND", "PAKISTAN", "MATCH", "DRAW", "FINAL")
             ) and (" VS " not in f" {_sc_tag_up} ") and (" YA " not in f" {_sc_tag_up} ")
             _is_countdown_bio = bool(re.search(r"\b(?:NO\.?\s*[1-4]|#[1-4]|NUMBER\s+[1-4])\b", _sc_title_up))
             # NEVER swap a DIFFERENT cricketer's face onto a single-player bio/countdown scene (e.g. Bumrah on T. Natarajan)!
@@ -575,6 +581,129 @@ def produce_remotion_reel(
     # Clip fallback (ONLY when no real image was found for a scene):
     # Images always run first. If a scene still has no image, fetch 1 real main-moment clip via clip_scout.py,
     # hard-trim it to strictly <= 4.5s (inside the 3-5s cap, muted), and extract a crisp keyframe still.
+    # Pass 2.5 (v2.0 Viral Upgrade): Hydrate decoupled visualSubCuts & auto-enrich long photo scenes (1.5-2.5s visual cuts under smooth VO!)
+    _SUBCUT_PHOTO_TYPES = {
+        "full_bleed_cinematic", "photo_polaroid", "photo_frame",
+        "editorial_letterbox", "bw_color_flip", "three_stack_collage",
+    }
+    _extra_subcut_scouts = 0
+    for s_idx, sc in enumerate(remotion_scenes):
+        is_locked_sc = bool(sc.get("revealLocked")) or (
+            pkg.script_archetype == "three_hint_quiz" and int(sc.get("sceneNumber", 99)) <= 3
+        )
+        if is_locked_sc:
+            sc["visualSubCuts"] = []
+            continue
+
+        raw_cuts = sc.get("visualSubCuts") or []
+        hydrated_cuts = []
+        used_cut_uris = set()
+
+        # A) Hydrate script-provided visual_sub_cuts (e.g., modern_stars_rewind 0.7s flashes or 3-stack proof)
+        for c_idx, cut in enumerate(raw_cuts[:4]):
+            if not isinstance(cut, dict):
+                continue
+            q_str = str(cut.get("query") or cut.get("player_query") or cut.get("label") or "").strip()
+            cap_str = str(cut.get("caption") or cut.get("label") or "").strip()
+            badge_str = str(cut.get("badge") or "").strip()
+            w_val = float(cut.get("duration_weight") or cut.get("weight") or 1.0)
+            p_found = _find_cached_photo(q_str, player_photo_cache) if q_str else None
+            # Quick bounded on-demand scout for modern_stars_rewind / explicit sub-cut stars (max 3 total, respecting deadline)
+            if not p_found and q_str and _extra_subcut_scouts < 3 and time.time() < scout_deadline_ts + 25.0:
+                _extra_subcut_scouts += 1
+                sub_story = ClassifiedStory(
+                    category=StoryCategory.STAT_RECORD,
+                    badge_label="REEL",
+                    context_eyebrow=pkg.cover_eyebrow,
+                    raw_headline=f"{q_str} {pkg.topic}"[:140],
+                    summary_fact=sc.get("narration", pkg.topic)[:220],
+                    source_domain="Zero Noise Desk",
+                    player_name=q_str[:48],
+                    jersey_context="cricket jersey match action",
+                    action_photo_type=ActionPhotoType.MATCH_ACTION,
+                )
+                p_found = download_verified_photo(
+                    sub_story,
+                    work_dir / f"s{sc['sceneNumber']}_sub{c_idx}",
+                    strict_cricket_only=True,
+                    verify_vision=True,
+                    exclude_urls=used_photo_urls,
+                    prefer_action_sources=True,
+                )
+                if p_found and p_found.exists():
+                    pk_sub = _norm_player_key(q_str)
+                    if pk_sub:
+                        player_photo_cache.setdefault(pk_sub, p_found)
+                        player_photo_gallery.setdefault(pk_sub, []).append(p_found)
+                    verified_photos.append(p_found)
+                    verified_photo_labels.append(q_str.upper()[:22])
+
+            uri_sub = _to_data_uri(p_found) if (p_found and p_found.exists()) else ""
+            if uri_sub and uri_sub not in used_cut_uris:
+                used_cut_uris.add(uri_sub)
+                hydrated_cuts.append({
+                    "photoDataUri": uri_sub,
+                    "caption": cap_str[:38],
+                    "badge": badge_str[:22],
+                    "weight": max(0.35, min(3.0, w_val)),
+                })
+
+        # B) Auto-enrich long photo scenes (>= 3.8s) or three_stack_collage with 2-3 distinct verified photos
+        vtype_sc = str(sc.get("visualType") or "")
+        need_count = 3 if vtype_sc == "three_stack_collage" else (2 if (vtype_sc in _SUBCUT_PHOTO_TYPES and float(sc.get("durationSec", 0)) >= 3.8) else 0)
+        if len(hydrated_cuts) < need_count:
+            cand_paths = []
+            if sc.get("bgDataUri"):
+                used_cut_uris.add(sc["bgDataUri"])
+                if not hydrated_cuts:
+                    hydrated_cuts.append({
+                        "photoDataUri": sc["bgDataUri"],
+                        "caption": str(sc.get("playerNameTag") or "").strip()[:32],
+                        "badge": "",
+                        "weight": 1.0,
+                    })
+            _pk_sc = _norm_player_key(sc.get("playerNameTag") or "")
+            if _pk_sc and _pk_sc in player_photo_gallery:
+                cand_paths.extend([gp for gp in player_photo_gallery[_pk_sc] if gp.exists()])
+            # For team/collage/multi-player scenes without a locked single-player bio, pull from reel's verified gallery
+            _tag_u = (sc.get("playerNameTag") or "").strip().upper()
+            _is_team_or_collage = vtype_sc == "three_stack_collage" or not _tag_u or any(
+                t in _tag_u for t in ("TEAM", "INDIA", "AUSTRALIA", "ENGLAND", "MI", "CSK", "RCB", "FACTORY", "SQUAD", "LEGENDS", "ARCHIVE")
+            )
+            if _is_team_or_collage:
+                cand_paths.extend([vp for vp in verified_photos if vp.exists()])
+
+            for cp in cand_paths:
+                if len(hydrated_cuts) >= need_count:
+                    break
+                cu = _to_data_uri(cp)
+                if cu and cu not in used_cut_uris:
+                    used_cut_uris.add(cu)
+                    hydrated_cuts.append({
+                        "photoDataUri": cu,
+                        "caption": "",
+                        "badge": "",
+                        "weight": 1.0,
+                    })
+
+        # Only attach visualSubCuts if we actually have >= 2 distinct photos to cut between
+        sc["visualSubCuts"] = hydrated_cuts if len(hydrated_cuts) >= 2 else []
+
+        # C) Ensure split_top_bottom always has 2 distinct action photos when available
+        if vtype_sc == "split_top_bottom":
+            if not sc.get("leftPhotoDataUri") and sc.get("bgDataUri"):
+                sc["leftPhotoDataUri"] = sc["bgDataUri"]
+            if not sc.get("rightPhotoDataUri"):
+                _pk_sp = _norm_player_key(sc.get("playerNameTag") or "")
+                _pool_sp = list(player_photo_gallery.get(_pk_sp, [])) + list(verified_photos)
+                for _sp_p in _pool_sp:
+                    if not _sp_p.exists():
+                        continue
+                    _sp_u = _to_data_uri(_sp_p)
+                    if _sp_u and _sp_u != sc.get("leftPhotoDataUri"):
+                        sc["rightPhotoDataUri"] = _sp_u
+                        break
+
     print(f"[REEL] Second-pass photo gallery complete ({len(verified_photos)} unique verified photos).", flush=True)
     if os.environ.get("ZNC_ENABLE_REEL_YT_CLIPS", "1").strip() != "0" and time.time() < scout_deadline_ts + 40.0:
         try:

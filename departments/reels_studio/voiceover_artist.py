@@ -618,38 +618,54 @@ async def _synth_edge_fallback(
 
 
 def _generate_procedural_bgm(total_sec: float, mood: str, out_wav: Path) -> bool:
-    """Synthesizes a subtle, copyright-free mood-matched background music pulse purely via FFmpeg."""
+    """Synthesizes a rich, copyright-free cinematic & emotional BGM bed purely via FFmpeg (v2.0 ₹0/mo)."""
     dur = max(5.0, total_sec + 0.5)
+    # Multi-harmonic detuned chordal pads + rhythmic sub-bass heartbeat + subtle upper shimmer
     mood_exprs = {
         "suspense": (
-            "0.22*sin(2*PI*55*t)*(0.6+0.4*sin(2*PI*1.5*t))"
-            "+0.12*sin(2*PI*82.41*t)*(0.5+0.5*sin(2*PI*0.75*t))"
-            "+0.08*sin(2*PI*130.81*t)*exp(-2*mod(t,1.0))"
+            "0.22*sin(2*PI*55*t)*(0.55+0.45*sin(2*PI*1.25*t))"
+            "+0.12*sin(2*PI*82.41*t)*(0.5+0.5*sin(2*PI*0.625*t))"
+            "+0.09*sin(2*PI*110.0*t)*exp(-2.2*mod(t,1.0))"
+            "+0.06*sin(2*PI*164.81*t)*(0.4+0.6*sin(2*PI*0.25*t))"
+            "+0.05*sin(2*PI*220.5*t)*exp(-3.5*mod(t,0.5))"
         ),
         "hype": (
-            "0.25*sin(2*PI*65.41*t)*exp(-4*mod(t,0.5))"
-            "+0.14*sin(2*PI*130.81*t)*exp(-6*mod(t,0.25))"
+            "0.26*sin(2*PI*65.41*t)*exp(-4.2*mod(t,0.5))"
+            "+0.15*sin(2*PI*130.81*t)*exp(-5.5*mod(t,0.25))"
             "+0.10*sin(2*PI*196.0*t)*(0.5+0.5*sin(2*PI*2.0*t))"
+            "+0.07*sin(2*PI*261.63*t)*exp(-4.0*mod(t,0.5))"
+            "+0.05*sin(2*PI*329.63*t)*(0.4+0.6*sin(2*PI*1.0*t))"
         ),
         "triumph": (
-            "0.22*sin(2*PI*73.42*t)*(0.7+0.3*sin(2*PI*1.0*t))"
-            "+0.14*sin(2*PI*146.83*t)*(0.6+0.4*sin(2*PI*0.5*t))"
-            "+0.10*sin(2*PI*220.0*t)*exp(-2.5*mod(t,1.0))"
+            "0.22*sin(2*PI*73.42*t)*(0.7+0.3*sin(2*PI*0.8*t))"
+            "+0.15*sin(2*PI*146.83*t)*(0.6+0.4*sin(2*PI*0.4*t))"
+            "+0.11*sin(2*PI*185.0*t)*(0.55+0.45*sin(2*PI*0.25*t))"
+            "+0.09*sin(2*PI*220.0*t)*exp(-2.0*mod(t,1.0))"
+            "+0.06*sin(2*PI*293.66*t)*(0.5+0.5*sin(2*PI*0.5*t))"
+        ),
+        "emotional": (
+            "0.22*sin(2*PI*65.41*t)*(0.72+0.28*sin(2*PI*0.35*t))"
+            "+0.16*sin(2*PI*130.81*t)*(0.65+0.35*sin(2*PI*0.22*t))"
+            "+0.12*sin(2*PI*155.56*t)*(0.6+0.4*sin(2*PI*0.18*t))"
+            "+0.09*sin(2*PI*196.0*t)*(0.55+0.45*sin(2*PI*0.3*t))"
+            "+0.06*sin(2*PI*261.63*t)*exp(-1.4*mod(t,2.0))"
         ),
         "debate": (
             "0.22*sin(2*PI*61.74*t)*exp(-3.5*mod(t,0.5))"
-            "+0.12*sin(2*PI*123.47*t)*(0.6+0.4*sin(2*PI*1.5*t))"
-            "+0.08*sin(2*PI*185.0*t)*exp(-4*mod(t,1.0))"
+            "+0.13*sin(2*PI*123.47*t)*(0.6+0.4*sin(2*PI*1.5*t))"
+            "+0.09*sin(2*PI*185.0*t)*exp(-3.8*mod(t,1.0))"
+            "+0.06*sin(2*PI*246.94*t)*(0.5+0.5*sin(2*PI*0.75*t))"
         ),
     }
     expr = mood_exprs.get(mood, mood_exprs["debate"])
+    lp_freq = 780 if mood in ("emotional", "triumph") else 620
     try:
         subprocess.run(
             [
                 "ffmpeg", "-y",
                 "-f", "lavfi",
                 "-i", f"aevalsrc='{expr}':s=44100:d={dur:.2f}",
-                "-af", f"lowpass=f=480,highpass=f=38,afade=t=in:st=0:d=0.6,afade=t=out:st={max(0.5, dur - 1.2):.2f}:d=1.2,volume=0.22",
+                "-af", f"lowpass=f={lp_freq},highpass=f=36,afade=t=in:st=0:d=0.65,afade=t=out:st={max(0.5, dur - 1.2):.2f}:d=1.2,volume=0.25",
                 str(out_wav),
             ],
             check=True,
@@ -668,7 +684,7 @@ def _generate_transition_sfx(out_wav: Path) -> bool:
                 "ffmpeg", "-y",
                 "-f", "lavfi",
                 "-i", "aevalsrc='0.35*sin(2*PI*(240+420*t)*t)*exp(-14*t)':s=44100:d=0.18",
-                "-af", "lowpass=f=1200,volume=0.20",
+                "-af", "lowpass=f=1200,volume=0.22",
                 str(out_wav),
             ],
             check=True,
@@ -677,6 +693,37 @@ def _generate_transition_sfx(out_wav: Path) -> bool:
         return out_wav.exists() and out_wav.stat().st_size > 500
     except Exception:
         return False
+
+
+def _generate_sfx_bank(work_dir: Path) -> Dict[str, Path]:
+    """Synthesizes a 5-piece punchy viral SFX bank purely via FFmpeg (v2.0 ₹0/mo)."""
+    bank: Dict[str, Path] = {}
+    specs = {
+        "whoosh": ("0.35*sin(2*PI*(240+420*t)*t)*exp(-14*t)", 0.18, "lowpass=f=1200,volume=0.22"),
+        "bass_thud": ("0.65*sin(2*PI*(95-55*t)*t)*exp(-7.5*t)+0.25*sin(2*PI*48*t)*exp(-5.0*t)", 0.32, "lowpass=f=240,volume=0.34"),
+        "red_x_stamp": ("0.55*sin(2*PI*(180-110*t)*t)*exp(-16*t)+0.28*sin(2*PI*520*t)*exp(-24*t)", 0.16, "lowpass=f=1800,volume=0.30"),
+        "maiden_tick": ("0.40*sin(2*PI*1320*t)*exp(-42*t)+0.20*sin(2*PI*660*t)*exp(-30*t)", 0.08, "highpass=f=350,lowpass=f=2600,volume=0.24"),
+        "whoosh_riser": ("0.32*sin(2*PI*(180+680*t)*t)*(t/0.36)*exp(-2.5*max(0,t-0.30))", 0.36, "lowpass=f=1600,volume=0.26"),
+    }
+    for name, (expr, dur, af) in specs.items():
+        wav = work_dir / f"sfx_{name}.wav"
+        try:
+            subprocess.run(
+                [
+                    "ffmpeg", "-y",
+                    "-f", "lavfi",
+                    "-i", f"aevalsrc='{expr}':s=44100:d={dur:.2f}",
+                    "-af", af,
+                    str(wav),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            if wav.exists() and wav.stat().st_size > 400:
+                bank[name] = wav
+        except Exception:
+            pass
+    return bank
 
 
 
@@ -876,16 +923,19 @@ def produce_mastered_voiceover(
         durations[-1] = round(durations[-1] + outro_swell_sec, 2)
     total_sec = sum(durations)
     bgm_wav = work_dir / "bgm_bed.wav"
-    sfx_wav = work_dir / "whoosh_sfx.wav"
+    sfx_bank = _generate_sfx_bank(work_dir)
+    if "whoosh" not in sfx_bank:
+        fallback_sfx = work_dir / "whoosh_sfx.wav"
+        if _generate_transition_sfx(fallback_sfx):
+            sfx_bank["whoosh"] = fallback_sfx
     has_bgm = _generate_procedural_bgm(total_sec + 0.5, bgm_mood, bgm_wav)
-    has_sfx = _generate_transition_sfx(sfx_wav)
 
     if has_bgm:
         try:
             cmd = ["ffmpeg", "-y", "-i", str(vo_clean), "-i", str(bgm_wav)]
-            # Batch 2 Dynamic BGM Arc:
+            # v2.0 Dynamic Emotional BGM Arc:
             # 1) Brief 0.35s silence drop right before Scene 1 hook punchline
-            # 2) Subtle crescendo in final 35% of the reel
+            # 2) Emotional crescendo swell in final 35% of the reel
             # 3) Full-volume emotional music swell during outro_swell_sec if ending_style == 'music_swell_outro'
             s1_end = max(1.6, float(durations[0]) if durations else 3.2)
             dip_start = max(0.8, s1_end - 0.55)
@@ -895,13 +945,13 @@ def produce_mastered_voiceover(
             if outro_swell_sec > 0.0:
                 bgm_vol_expr = (
                     f"if(between(t,{dip_start:.2f},{dip_end:.2f}),0.08,"
-                    f"if(gte(t,{vo_end_t:.2f}),1.18,"
-                    f"if(gte(t,{climax_t:.2f}),0.78,0.62)))"
+                    f"if(gte(t,{vo_end_t:.2f}),1.28,"
+                    f"if(gte(t,{climax_t:.2f}),0.84,0.62)))"
                 )
             else:
                 bgm_vol_expr = (
                     f"if(between(t,{dip_start:.2f},{dip_end:.2f}),0.08,"
-                    f"if(gte(t,{climax_t:.2f}),0.76,0.62))"
+                    f"if(gte(t,{climax_t:.2f}),0.82,0.62))"
                 )
             vo_filter = f"[0:a]apad=pad_dur={outro_swell_sec:.2f},volume=1.0[vo]" if outro_swell_sec > 0.0 else "[0:a]volume=1.0[vo]"
             filter_parts = [
@@ -910,14 +960,36 @@ def produce_mastered_voiceover(
             ]
             mix_inputs = ["[vo]", "[bgm]"]
 
-            if has_sfx and len(durations) > 1:
+            # Place context-matched punchy SFX on scene cuts (bass_thud, red_x_stamp, maiden_tick, whoosh_riser, whoosh)
+            if sfx_bank and len(durations) > 1:
                 cursor_ms = 0
+                sfx_events: List[Tuple[int, Path]] = []
                 for cut_idx, d in enumerate(durations[:-1], start=1):
                     cursor_ms += int(round(d * 1000))
-                    cmd.extend(["-i", str(sfx_wav)])
-                    in_idx = cut_idx + 1
-                    filter_parts.append(f"[{in_idx}:a]adelay={cursor_ms}|{cursor_ms}[sfx{cut_idx}]")
-                    mix_inputs.append(f"[sfx{cut_idx}]")
+                    nxt = scenes[cut_idx] if cut_idx < len(scenes) else None
+                    cue = str(getattr(nxt, "sfx_cue", "") or "").strip().lower() if nxt else ""
+                    nxt_vt = str(getattr(nxt, "visual_type", "") or "").strip().lower() if nxt else ""
+                    if cue in sfx_bank:
+                        picked_sfx = sfx_bank[cue]
+                    elif nxt_vt == "legend_elimination_grid" or (nxt and getattr(nxt, "stamp_text", "")):
+                        picked_sfx = sfx_bank.get("red_x_stamp") or sfx_bank.get("whoosh")
+                    elif nxt_vt == "maiden_over_counter":
+                        picked_sfx = sfx_bank.get("maiden_tick") or sfx_bank.get("whoosh")
+                    elif nxt_vt in ("locked_reveal_card", "pixel_mystery_reveal"):
+                        picked_sfx = sfx_bank.get("whoosh_riser") or sfx_bank.get("whoosh")
+                    elif nxt_vt in ("full_bleed_cinematic", "split_top_bottom", "three_stack_collage") or cut_idx >= len(durations) - 2:
+                        picked_sfx = sfx_bank.get("bass_thud") or sfx_bank.get("whoosh")
+                    else:
+                        picked_sfx = sfx_bank.get("whoosh")
+                    if picked_sfx:
+                        sfx_events.append((cursor_ms, picked_sfx))
+
+                # Cap at 18 SFX overlays so FFmpeg amix stays fast & crisp
+                for sfx_i, (delay_ms, sfx_path) in enumerate(sfx_events[:18], start=1):
+                    cmd.extend(["-i", str(sfx_path)])
+                    in_idx = sfx_i + 1
+                    filter_parts.append(f"[{in_idx}:a]adelay={delay_ms}|{delay_ms}[sfx{sfx_i}]")
+                    mix_inputs.append(f"[sfx{sfx_i}]")
 
             fc = (
                 ";".join(filter_parts)
