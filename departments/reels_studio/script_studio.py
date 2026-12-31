@@ -1354,6 +1354,9 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bjayshas+h?vi\b", "Yashasvi"),
         (r"\b(unhe|use|unko|usko)\s+likh\s+diya\s+tha\b", r"\1 write off kar diya tha"),
         (r"\b(Test|ODI|T20)\s+cricket\s+ne\s+(\d)", r"\1 cricket mein \2"),
+        (r"\blaash\s+jaise\b", "behaal"),
+        (r"\bCRAMPS\s+SE\s+LAASH\s+JAISE\s+HAALAT\b", "CRAMPS SE BEHAAL HAALAT"),
+        (r"\bback\s+spam\b", "back spasms"),
     ]
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
@@ -2153,7 +2156,8 @@ def produce_reel_script_package(
     )
     if scenes:
         _last_sc_t = scenes[-1]
-        if _TAUTOLOGY_RE.search(poll_cta or "") or _TAUTOLOGY_RE.search(_last_sc_t.on_screen_text or ""):
+        _SINGLE_PRAISE_CTA_RE = re.compile(r"^\s*COMMENT\s+[A-Z]+\s+(?:GOAT|KING|LEGEND|HERO)\s*$", re.IGNORECASE)
+        if _TAUTOLOGY_RE.search(poll_cta or "") or _TAUTOLOGY_RE.search(_last_sc_t.on_screen_text or "") or _SINGLE_PRAISE_CTA_RE.match(_last_sc_t.on_screen_text or ""):
             _hero_t = _real_named_players[0].split()[0].upper() if _real_named_players else "UNKA"
             _rival_t = next((nm.split()[-1].upper() for nm in _real_named_players[1:] if nm.split()[0].upper() != _hero_t), "")
             if _rival_t:

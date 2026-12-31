@@ -871,14 +871,18 @@ def produce_mastered_voiceover(
         )
         is_final_scene = (i == len(scenes) - 1)
         pad_dur = 0.35 if is_final_scene else (0.20 if next_is_reveal else base_pad_sec)
-        # Keep EVERY scene at one uniform speed (zero mid-video speed-up) and NEVER chop sentence tails
+        # v2.0 Anti-Freeze Audio Trim: strip BOTH leading AND trailing Gemini TTS silence hallucinations
+        # plus a generous word-count ceiling so a 10-word sentence NEVER stretches to 20-50s of dead air!
+        _wc = max(4, len((scene.narration or "").split()))
+        _max_vo_sec = max(4.8, min(9.5, _wc * 0.58 + 1.8))
         try:
             subprocess.run(
                 [
                     "ffmpeg", "-y", "-i", str(p),
                     "-af", (
-                        "silenceremove=start_periods=1:start_silence=0.03:start_threshold=-46dB"
-                        f",apad=pad_dur={pad_dur:.2f}"
+                        "silenceremove=start_periods=1:start_silence=0.03:start_threshold=-46dB,"
+                        "areverse,silenceremove=start_periods=1:start_silence=0.06:start_threshold=-40dB,areverse,"
+                        f"atrim=0:{_max_vo_sec:.2f},apad=pad_dur={pad_dur:.2f}"
                     ),
                     "-ar", "44100", "-ac", "2", str(nw),
                 ],
