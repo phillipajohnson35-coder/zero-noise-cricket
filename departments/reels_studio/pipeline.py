@@ -729,8 +729,7 @@ def produce_remotion_reel(
         if (_prev_u and _u == _prev_u) or _count_u >= 2:
             _pk_d = _norm_player_key(_dsc.get("playerNameTag") or "")
             _pool_d = [p for p in player_photo_gallery.get(_pk_d, []) if p.exists()]
-            if not _pool_d:
-                _pool_d = [p for p in verified_photos if p.exists()]
+            _pool_d += [p for p in verified_photos if p.exists() and p not in _pool_d]
             for _cand_d in _pool_d:
                 _cu = _to_data_uri(_cand_d)
                 if _cu and _cu != _prev_u and _uri_usage.get(_cu, 0) < 2:

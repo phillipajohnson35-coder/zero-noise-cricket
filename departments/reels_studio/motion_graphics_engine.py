@@ -298,7 +298,8 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
         # Skip plain scene-index numbers like "1", "2", "3" when they have no unit
         if not unit and val in (1.0, 2.0, 3.0):
             continue
-        key = f"{raw_num}:{unit.lower()}"
+        _norm_u = re.sub(r"s$", "", unit.lower()) if len(unit) > 2 else unit.lower()
+        key = f"{num_clean}:{_norm_u}"
         if key in seen:
             continue
         seen.add(key)

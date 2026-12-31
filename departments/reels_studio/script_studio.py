@@ -1362,6 +1362,10 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\b1\s+RUN\s+PARTNERSHIP\b", "76-RUN STAND (LEACH 1*)"),
         (r"\bSTOKESIA\b", "STOKES 135*"),
         (r"\b359/9\s+TARGET\s+CHASED\b", "359 TARGET CHASED (362/9)"),
+        (r"\bunhone(part|ball|match|apni|ek|sab)\b", r"unhone \1"),
+        (r"विकल्प", "ऑप्शंस"),
+        (r"शुद्ध\s+बल्लेबाज", "प्योर बैट्समैन"),
+        (r"आधुनिक", "मॉडर्न"),
     ]
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
@@ -1572,9 +1576,19 @@ def _enforce_fast_cut_scene_pacing(
             elif "boundary" in _n2_low or "amar" in _n2_low or "itihas" in _n2_low or "winning" in _n2_low:
                 h2 = "HISTORY CREATED!"
             elif h2 == sc.on_screen_text:
-                _h2_words = [w.strip(",.?!-").upper() for w in n2.split() if len(w.strip(",.?!-")) >= 3][:4]
-                if len(_h2_words) >= 2:
-                    h2 = " ".join(_h2_words)[:42]
+                _STOP_H2 = {"PHIR", "FIR", "AUR", "PAR", "NE", "KO", "KE", "KI", "KA", "SE", "MEIN", "BHI", "THE", "THA", "THI", "AND", "BUT", "WITH"}
+                _raw_h2 = [w.strip(",.?!-").upper() for w in n2.split() if len(w.strip(",.?!-")) >= 3]
+                while _raw_h2 and _raw_h2[0] in _STOP_H2:
+                    _raw_h2.pop(0)
+                _cand_h2 = _raw_h2[:3]
+                while _cand_h2 and _cand_h2[-1] in _STOP_H2:
+                    _cand_h2.pop()
+                if sc.stat_badge and len(sc.stat_badge) >= 4 and sc.stat_badge.upper() != sc.on_screen_text.upper():
+                    h2 = sc.stat_badge.upper()[:40]
+                elif len(_cand_h2) >= 2:
+                    h2 = " ".join(_cand_h2)[:40]
+                else:
+                    h2 = "THE TURNING POINT!"
 
             # Craft moment-specific player_query for second half when action cue appears
             q2 = sc.player_query
@@ -2203,6 +2217,13 @@ def produce_reel_script_package(
         else:
             if any(bad in last_sc.on_screen_text.upper() for bad in ("COMMENT YES", "YES YA NO", "1 YA 2")):
                 last_sc.on_screen_text = poll_cta[:40] if poll_cta else "AAPKA VERDICT?"
+            if re.search(r"comment\s+mein\s+likho[^?!.]{0,30}fan\??", last_sc.narration or "", flags=re.IGNORECASE):
+                last_sc.narration = re.sub(
+                    r"comment\s+mein\s+likho[^?!.]{0,35}fan\??",
+                    "comment mein YES ya NO likhkar batao!",
+                    last_sc.narration,
+                    flags=re.IGNORECASE,
+                )
             if any(bad in last_sc.badge_tag.upper() for bad in ("COMMENT POLL", "POLL CTA")):
                 last_sc.badge_tag = "FAN VERDICT"
 
