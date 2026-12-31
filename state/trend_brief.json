@@ -1,40 +1,33 @@
 {
-  "updated_at": "2026-12-31T06:00:48.790183+00:00",
+  "updated_at": "2026-12-31T09:00:55.548726+00:00",
   "trends": [
     {
-      "trend_name": "2026 Wrapped & Main Characters",
+      "trend_name": "2026 Social Media Wrapped & Main Characters",
       "category": "meme",
-      "format_hint": "Instagram Reel using the '2026 Wrapped' trend to showcase the main characters of Indian cricket this year",
-      "cricket_angle": "Summarize the wildest cricket moments of 2026 like a Spotify Wrapped, featuring Vaibhav Sooryavanshi and Gautam Gambhir as main characters",
-      "comment_joke_hook": "Bro included Rohit's 6 over the stadium in top 5 spiritual awakenings of 2026 💀"
+      "format_hint": "Instagram Reels using the 'Wrapped' UI overlay showing player stats like Virat's cover drives or Rohit's pull shots as top genres.",
+      "cricket_angle": "Create a '2026 Indian Cricket Wrapped' showing which player gave the maximum 'delulu' hope to fans or the main character energy of the season.",
+      "comment_joke_hook": "Bro's 2026 wrapped directly says 'Depression due to RCB trophy drought'."
     },
     {
-      "trend_name": "Gen Z Slang & Political Memes ('Sonam, it's done')",
-      "category": "pop_culture",
-      "format_hint": "Text-on-screen transition Reel combining viral 2026 political slang with cricket banter",
-      "cricket_angle": "Using 'Sonam, it's done, bro' or 'Melodi' toffee memes when a team collapses from 150/1 to 160 all out",
-      "comment_joke_hook": "Middle order after seeing the openers score 50: 'Sonam, it's done, bro' 😭"
-    },
-    {
-      "trend_name": "Domestic Flat Decks Exposed",
-      "category": "cricket",
-      "format_hint": "Carousel post with meme templates comparing domestic highways to overseas green tops",
-      "cricket_angle": "Trolling the flat pitches in Indian domestic cricket that leave batters clueless when they face swinging conditions abroad",
-      "comment_joke_hook": "Flat track bullies when the ball actually moves an inch: 'Yeh kya bawasir bana diye ho'"
-    },
-    {
-      "trend_name": "Simone Ashley 'Jeena Jeena' Cover",
+      "trend_name": "Simone Ashley singing 'Jeena Jeena'",
       "category": "audio_hook",
-      "format_hint": "Slow-motion aesthetic sad edit Reel using Simone Ashley's viral singing of 'Jeena Jeena'",
-      "cricket_angle": "Nostalgia edit for legendary Indian players retiring or going through a bad patch of form in 2026",
-      "comment_joke_hook": "Me listening to this audio after Virat/Rohit get out on single digits 💔"
+      "format_hint": "Aesthetic slow-motion Reels transition using the Bridgerton star's viral cover of the Bollywood track.",
+      "cricket_angle": "Pair the emotional, romantic vocals with vintage clips of MS Dhoni walking out to bat or Sachin walking off the field one last time.",
+      "comment_joke_hook": "This audio + Thala entry = Instant goosebumps and tears."
     },
     {
-      "trend_name": "Vaibhav Sooryavanshi Record Breaking Spree",
+      "trend_name": "Domestic Flat Decks vs Tricky Conditions",
       "category": "cricket",
-      "format_hint": "Fast-paced infographic carousel or quick cut reel breaking down all the records broken",
-      "cricket_angle": "Highlighting teenager Vaibhav Sooryavanshi rewriting the history books from IPL to the U19 World Cup in 2026",
-      "comment_joke_hook": "Bro was solving algebra equations in the morning and breaking world records by afternoon 😭"
+      "format_hint": "Expectation vs Reality split-screen meme highlighting flat Indian domestic pitches vs raging turners abroad.",
+      "cricket_angle": "Trolling how domestic flat pitches leave our batters clueless when the ball actually swings or spins abroad.",
+      "comment_joke_hook": "Flat track bullies when green top pitches walk in: *panik*"
+    },
+    {
+      "trend_name": "Gen Z Slang & Political Discourse on Reels",
+      "category": "meme",
+      "format_hint": "Text-on-screen carousel or meme template using terms like 'delulu is the only solulu' for sports fandoms.",
+      "cricket_angle": "Applying Gen Z political/meme slang to match outcomes, like calling optimistic fans 'delulu' for predicting a 5-0 whitewash.",
+      "comment_joke_hook": "My entire personality is being delulu that India is winning the WTC final."
     }
   ]
 }
