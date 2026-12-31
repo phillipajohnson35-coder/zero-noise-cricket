@@ -1,17 +1,18 @@
 {
-  "generated_at": "2026-12-27T15:35:45.306819+00:00",
-  "report_type": "weekly_audit",
+  "generated_at": "2026-12-31T14:36:22.277253+00:00",
+  "report_type": "midweek_pulse",
   "followers_count": 9,
-  "avg_reach_per_post": 82.4,
-  "engagement_rate_pct": 5.97,
-  "target_summary": "More than 1000 views in a single reel and 20 followers before 31st December.",
-  "pace_status": "ahead",
+  "avg_reach_per_post": 180.1,
+  "engagement_rate_pct": 5.26,
+  "target_summary": "Achieve more than 1000 views in a single reel and 20 followers before 31st December.",
+  "pace_status": "behind",
   "top_format": "REELS",
-  "bottleneck": "Static feed posts have near-zero reach (1 view) compared to high-performing Reels, creating wasted content effort.",
+  "bottleneck": "Static FEED posts are completely failing to drive reach and engagement (averaging 1 reach), and follower acquisition is stalled at 9 against the 20-follower target despite multiple reels crossing 1000 views.",
   "ceo_action_items": [
-    "Discontinue static image feed posts immediately and reallocate 100% of creative resources into producing high-hook Reels.",
-    "Replicate the structural format of the Virat Kohli vs Rohit Sharma Reel (which hit 1,450 views) focusing on player rivalries and debate topics.",
-    "Implement clear, aggressive Calls-to-Action (CTAs) within captions and on-screen text to convert reel viewers into the remaining 11 required followers before December 31st."
+    "Immediately halt the publication of static FEED posts and reallocate 100% of content production resources to REELS.",
+    "Inject explicit, high-intent Call-To-Actions (CTAs) in every reel caption and video overlay demanding users to hit the follow button.",
+    "Pinpoint winning topics from top-performing reels (such as nostalgic IPL milestones and historical Indian cricket moments) and double down on rapid-fire sequels.",
+    "Engage actively in comments and cross-promote top-performing reels via Instagram Stories to convert passive viewers into permanent followers before the deadline."
   ],
-  "founder_digest": "Weekly audit shows strong performance on targets, with our Virat Kohli vs Rohit Sharma Reel successfully crushing the 1000-views goal at 1,450 views. Current follower count stands at 9 against our 20-follower target with days remaining. Static feed posts are severely underperforming with single-digit reach, so we are shifting entirely to Reels format. Tactical adjustments are deployed to capture the final followers before the year ends."
+  "founder_digest": "Midweek Pulse for @zeronoisecricket: We have successfully smashed the 1000-views milestone on multiple reels (peak 1,710 views), but our follower count is lagging at 9 against our target of 20. Static feed posts are dead weight with zero reach, while short-form video is carrying all the engagement. We are pivoting full force to reels with aggressive follow-CTAs to lock down the remaining targets before December 31st."
 }
