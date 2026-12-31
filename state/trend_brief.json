@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-31T03:01:05.983583+00:00",
+  "updated_at": "2026-12-31T06:00:48.790183+00:00",
   "trends": [
     {
-      "trend_name": "The Unbothered King",
+      "trend_name": "2026 Wrapped & Main Characters",
       "category": "meme",
-      "format_hint": "Quick transition reel showing someone chilling while chaos happens around them",
-      "cricket_angle": "Rohit Sharma casually eating vada pav or chilling in the slips while the match is a nail-biter",
-      "comment_joke_hook": "Bro is living in a different timezone altogether 💀"
+      "format_hint": "Instagram Reel using the '2026 Wrapped' trend to showcase the main characters of Indian cricket this year",
+      "cricket_angle": "Summarize the wildest cricket moments of 2026 like a Spotify Wrapped, featuring Vaibhav Sooryavanshi and Gautam Gambhir as main characters",
+      "comment_joke_hook": "Bro included Rohit's 6 over the stadium in top 5 spiritual awakenings of 2026 💀"
     },
     {
-      "trend_name": "Main Character Energy Transition",
-      "category": "audio_hook",
-      "format_hint": "Slow-motion carousel or cinematic reel highlighting a player's entry",
-      "cricket_angle": "Virat Kohli walking out to bat at an away match where the crowd goes silent",
-      "comment_joke_hook": "Stadium mute button instantly pressed 🥶"
-    },
-    {
-      "trend_name": "Expectation vs Reality: Sunday Plans",
+      "trend_name": "Gen Z Slang & Political Memes ('Sonam, it's done')",
       "category": "pop_culture",
-      "format_hint": "Two-panel meme or fast cut reel",
-      "cricket_angle": "Expecting an easy 3-0 clean sweep vs Reality: Last-over thriller giving you a mild heart attack",
-      "comment_joke_hook": "My smartwatch asked if I'm running a marathon during the 20th over 📉"
+      "format_hint": "Text-on-screen transition Reel combining viral 2026 political slang with cricket banter",
+      "cricket_angle": "Using 'Sonam, it's done, bro' or 'Melodi' toffee memes when a team collapses from 150/1 to 160 all out",
+      "comment_joke_hook": "Middle order after seeing the openers score 50: 'Sonam, it's done, bro' 😭"
     },
     {
-      "trend_name": "Trust Issues Starter Pack",
-      "category": "meme",
-      "format_hint": "POV carousel listing things that break trust easily",
-      "cricket_angle": "Pakistan cricket team's unpredictability and RCB's qualification scenarios",
-      "comment_joke_hook": "RCB fans and 'Ee Sala Cup Namde'—name a better toxic relationship 🤝"
+      "trend_name": "Domestic Flat Decks Exposed",
+      "category": "cricket",
+      "format_hint": "Carousel post with meme templates comparing domestic highways to overseas green tops",
+      "cricket_angle": "Trolling the flat pitches in Indian domestic cricket that leave batters clueless when they face swinging conditions abroad",
+      "comment_joke_hook": "Flat track bullies when the ball actually moves an inch: 'Yeh kya bawasir bana diye ho'"
     },
     {
-      "trend_name": "Nostalgic 2010s Bollywood Beat",
+      "trend_name": "Simone Ashley 'Jeena Jeena' Cover",
       "category": "audio_hook",
-      "format_hint": "Aesthetic photo dump reel of old cricket jerseys and stadium memories",
-      "cricket_angle": "Tribute to MS Dhoni's 2011 World Cup six or Sachin's straight drive",
-      "comment_joke_hook": "Bro unlocked a core childhood memory 🥹"
+      "format_hint": "Slow-motion aesthetic sad edit Reel using Simone Ashley's viral singing of 'Jeena Jeena'",
+      "cricket_angle": "Nostalgia edit for legendary Indian players retiring or going through a bad patch of form in 2026",
+      "comment_joke_hook": "Me listening to this audio after Virat/Rohit get out on single digits 💔"
+    },
+    {
+      "trend_name": "Vaibhav Sooryavanshi Record Breaking Spree",
+      "category": "cricket",
+      "format_hint": "Fast-paced infographic carousel or quick cut reel breaking down all the records broken",
+      "cricket_angle": "Highlighting teenager Vaibhav Sooryavanshi rewriting the history books from IPL to the U19 World Cup in 2026",
+      "comment_joke_hook": "Bro was solving algebra equations in the morning and breaking world records by afternoon 😭"
     }
   ]
 }
