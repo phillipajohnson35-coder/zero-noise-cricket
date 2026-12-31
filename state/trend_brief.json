@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-31T12:00:37.303146+00:00",
+  "updated_at": "2026-12-31T15:01:07.236946+00:00",
   "trends": [
     {
-      "trend_name": "2026 Year-Ender Core & Main Characters",
-      "category": "pop_culture",
-      "format_hint": "Instagram Reel using the '2026 Wrapped' meme format with fast-paced cuts.",
-      "cricket_angle": "Relating cricket's wildest moments of 2026 (like GTA 6 levels of auction madness or surprise overseas T20 clashes) to the ultimate main characters of Indian cricket.",
-      "comment_joke_hook": "Bro included everything except our 2036 World Cup prep 💀"
+      "trend_name": "IPL Owners Buying BBL Teams",
+      "category": "cricket",
+      "format_hint": "Carousel post comparing team jerseys or a POV Reel about IPL teams colonizing global leagues",
+      "cricket_angle": "IPL franchises (like SRH) trying to buy Melbourne Renegades means Indian Premier League is literally taking over world cricket ownership like corporate landlords.",
+      "comment_joke_hook": "Bro IPL owners treating Big Bash teams like grocery shopping on Zepto 💀"
     },
     {
-      "trend_name": "Desi Batman & Gen Z Slang Politicking",
+      "trend_name": "Custom World Cup Suit Fitting During IPL",
       "category": "meme",
-      "format_hint": "Carousel post or POV reel comparing serious cricket situations to chaotic Gen Z viral archetypes.",
-      "cricket_angle": "Treating domestic flat pitches and tricky overseas conditions like a political debate or Desi Batman saving Gotham.",
-      "comment_joke_hook": "Flat decks are a conspiracy by Gen Z, change my mind 📉"
+      "format_hint": "Before/After Reel using the 'Looking like a wow' or sharp-dressed corporate transition audio",
+      "cricket_angle": "Team India getting fitted for custom World Cup suits right in the middle of exhausting IPL matches, prioritizing drip over sleep.",
+      "comment_joke_hook": "Form may be temporary, but matching 3-piece suits for heartbreak in the final is permanent 😭"
     },
     {
-      "trend_name": "Global Franchise Takeover (IPL goes Down Under)",
+      "trend_name": "Domestic Flat Pitches vs Tricky Conditions",
       "category": "cricket",
-      "format_hint": "Graphics breaking down the Melbourne Renegades takeover news with sporty, bold typography.",
-      "cricket_angle": "IPL franchises expanding globally to Melbourne—imagining how IPL team owners would run things in Australia.",
-      "comment_joke_hook": "Bro think they playing at Wankhede when it's Melbourne 😭"
+      "format_hint": "POV Reel using a crying/frustrated trending meme template about batters facing a moving ball",
+      "cricket_angle": "Indian domestic pitches being absolute roads (flat decks) leaving our batters clueless when the ball actually swings overseas.",
+      "comment_joke_hook": "Flat track bullies when the pitch does anything other than behave like a highway: *surprised Pikachu face*"
     },
     {
-      "trend_name": "Unexpected Mashup Audio Hooks (Simone Ashley/Jina Jina style)",
-      "category": "audio_hook",
-      "format_hint": "Reel showcasing heartbreaking or surprising cricket moments set to unexpected viral cover songs.",
-      "cricket_angle": "Using viral crossover songs like international stars singing Bollywood tracks to highlight a heartbreaking Indian batting collapse on tricky pitches.",
-      "comment_joke_hook": "This audio playing in the background while our top order collapses for 50 is personal therapy"
+      "trend_name": "Non-Ind-Pak T20 World Cup Clash Topping Charts",
+      "category": "pop_culture",
+      "format_hint": "Stat graphic or 'Unpopular Opinion' carousel breaking down the viewership charts",
+      "cricket_angle": "Proving that cricket fans actually watch elite high-stakes matches even without the hyperventilating India vs Pakistan hype.",
+      "comment_joke_hook": "Neutral fans realizing good cricket is more entertaining than 3 days of TV debates about handshake politics."
     },
     {
-      "trend_name": "Fake News & Deepfake Panic Busters",
+      "trend_name": "The Business of Sports Sponsorship & Shelf Space",
       "category": "cricket",
-      "format_hint": "A 'Fact Check' vs 'Reality' broadcast style meme template or high-energy explainer reel.",
-      "cricket_angle": "Addressing manipulated videos falsely portraying cricketers criticizing the IPL or BCCI in a humorous, debunking way.",
-      "comment_joke_hook": "Bro WhatsApp uncles have officially taken over cricket media 😭"
+      "format_hint": "Fast-paced infographic carousel mapping out where all the IPL and ICC sponsor money is vanishing",
+      "cricket_angle": "Analyzing how brand clutter and endless jersey logos are taking over modern cricket aesthetics.",
+      "comment_joke_hook": "Jersey sponsor logos are getting so big players will soon need a 3D barcode scanner to be identified."
     }
   ]
 }
