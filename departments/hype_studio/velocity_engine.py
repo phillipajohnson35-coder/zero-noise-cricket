@@ -334,7 +334,7 @@ def _draw_video_overlays(
         a_words = aura_line.split()
         mid = max(1, len(a_words) // 2)
         lines = [" ".join(a_words[:mid]), " ".join(a_words[mid:])] if len(aura_line) > 42 else [aura_line]
-        base_y = H - 235
+        base_y = H - 295
         # Subtle dark pill backdrop so bottom aura stat stays 100% crisp even over white Test jerseys
         max_w = max((draw.textbbox((0, 0), ln, font=font_aura, stroke_width=3)[2] - draw.textbbox((0, 0), ln, font=font_aura, stroke_width=3)[0]) for ln in lines[:2])
         pill_x1 = max(28, (W - max_w) // 2 - 22)
@@ -847,11 +847,11 @@ def produce_hype_or_podcast_reel(
 
             graded = _draw_video_overlays(graded, f_idx, drop_frame, pkg, on_beat_pulse=(not is_pre_drop and 0 <= frames_since_beat <= 3))
 
-            # Batch 3 Fade-to-Black Echo Outro (video fades smoothly to black while audio echoes out)
-            echo_frames = max(20, min(90, int(float(getattr(pkg, "echo_outro_sec", 2.5) or 2.5) * FPS)))
-            fade_start = total_out_frames - echo_frames
+            # v2.0 Crisp Final Fade-Out (0.6s smooth fade at the very end — never 2s of dead black screen!)
+            fade_frames = 18
+            fade_start = max(0, total_out_frames - fade_frames)
             if f_idx >= fade_start:
-                alpha = max(0.0, 1.0 - (f_idx - fade_start) / max(1.0, float(min(30, echo_frames))))
+                alpha = max(0.0, 1.0 - (f_idx - fade_start) / float(fade_frames))
                 graded = (graded.astype(np.float32) * alpha).astype(np.uint8)
 
             writer.write(graded)
