@@ -231,7 +231,7 @@ class SniperCommentDraft(BaseModel):
 
 
 class ReelScene(BaseModel):
-    scene_number: int = Field(..., ge=1, le=10)
+    scene_number: int = Field(..., ge=1, le=24)
     narration: str = Field(..., min_length=4, max_length=320)
     spoken_tts: str = ""  # Optional Devanagari/Hinglish phonetic line for natural hi-IN-MadhurNeural / Gemini TTS
     on_screen_text: str = Field(..., min_length=3, max_length=72)
@@ -255,7 +255,13 @@ class ReelScene(BaseModel):
         "dot_vs_dot_grid", "over_block_grid", "donut_share_ring",
         "reddit_hook_card", "stacked_triptych_3panel",
         "milestone_ladder_strip", "stumps_ball_shatter",
-        "motion_graphic_studio"
+        "motion_graphic_studio",
+        "full_bleed_cinematic",
+        "split_top_bottom",
+        "three_stack_collage",
+        "legend_elimination_grid",
+        "news_quote_card",
+        "maiden_over_counter"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -278,6 +284,12 @@ class ReelScene(BaseModel):
     custom_motion: Dict[str, Any] = Field(default_factory=dict)
     motion_graphic: Dict[str, Any] = Field(default_factory=dict)
     bw_setback: bool = False
+    visual_sub_cuts: List[Dict[str, Any]] = Field(default_factory=list, max_length=6)
+    sfx_cue: str = ""
+    quote_speaker: str = ""
+    quote_source: str = ""
+    quote_highlight: str = ""
+    mid_follow_cta: str = ""
     duration_sec: float = Field(default=4.5, ge=2.0, le=14.0)
 
 
@@ -298,7 +310,7 @@ class ReelScriptPackage(BaseModel):
         "scrapbook_polaroid", "dramatic_cutout", "broadcast_gold"
     ] = "scrapbook_polaroid"
     caption_style: Literal["pill_red", "bold_yellow"] = "pill_red"
-    bgm_mood: Literal["hype", "suspense", "debate", "triumph"] = "debate"
+    bgm_mood: Literal["hype", "suspense", "debate", "triumph", "emotional"] = "debate"
     script_archetype: Literal[
         "standard_explainer",
         "four_vs_one_mystery",
@@ -313,6 +325,9 @@ class ReelScriptPackage(BaseModel):
         "reverse_psych_praise",
         "double_standard_callout",
         "revenge_comeback_arc",
+        "legend_elimination_grid",
+        "modern_stars_rewind",
+        "tribal_contrarian_arc",
     ] = "standard_explainer"
     voice_pacing: Literal[
         "documentary_slow",
