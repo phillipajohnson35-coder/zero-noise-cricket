@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-31T15:01:07.236946+00:00",
+  "updated_at": "2026-12-31T18:00:50.191034+00:00",
   "trends": [
     {
-      "trend_name": "IPL Owners Buying BBL Teams",
+      "trend_name": "LA28 Olympic Cricket Direct Qualification",
       "category": "cricket",
-      "format_hint": "Carousel post comparing team jerseys or a POV Reel about IPL teams colonizing global leagues",
-      "cricket_angle": "IPL franchises (like SRH) trying to buy Melbourne Renegades means Indian Premier League is literally taking over world cricket ownership like corporate landlords.",
-      "comment_joke_hook": "Bro IPL owners treating Big Bash teams like grocery shopping on Zepto 💀"
+      "format_hint": "Carousel breaking down India's direct entry into the 2028 Olympics alongside four other men's teams.",
+      "cricket_angle": "Focus on cricket officially becoming an Olympic sport and India being among the first direct qualifiers, hyping up the gold medal pursuit.",
+      "comment_joke_hook": "Bro treating Gold medal like another bilateral series trophy 💀"
     },
     {
-      "trend_name": "Custom World Cup Suit Fitting During IPL",
-      "category": "meme",
-      "format_hint": "Before/After Reel using the 'Looking like a wow' or sharp-dressed corporate transition audio",
-      "cricket_angle": "Team India getting fitted for custom World Cup suits right in the middle of exhausting IPL matches, prioritizing drip over sleep.",
-      "comment_joke_hook": "Form may be temporary, but matching 3-piece suits for heartbreak in the final is permanent 😭"
-    },
-    {
-      "trend_name": "Domestic Flat Pitches vs Tricky Conditions",
+      "trend_name": "IPL Franchises Buying Global Leagues (BBL Takeover)",
       "category": "cricket",
-      "format_hint": "POV Reel using a crying/frustrated trending meme template about batters facing a moving ball",
-      "cricket_angle": "Indian domestic pitches being absolute roads (flat decks) leaving our batters clueless when the ball actually swings overseas.",
-      "comment_joke_hook": "Flat track bullies when the pitch does anything other than behave like a highway: *surprised Pikachu face*"
+      "format_hint": "Meme reel using a 'business tycoon' template showing IPL teams expanding their empires abroad.",
+      "cricket_angle": "Tying in Indian franchises eyeing Big Bash League teams (like Melbourne Renegades) and taking over global cricket leagues.",
+      "comment_joke_hook": "IPL owners won't rest until they buy the moon and rename it to 'Tata Moon League'."
     },
     {
-      "trend_name": "Non-Ind-Pak T20 World Cup Clash Topping Charts",
+      "trend_name": "Christopher Nolan's Mumbai Chai Break & Year-Ender Madness",
       "category": "pop_culture",
-      "format_hint": "Stat graphic or 'Unpopular Opinion' carousel breaking down the viewership charts",
-      "cricket_angle": "Proving that cricket fans actually watch elite high-stakes matches even without the hyperventilating India vs Pakistan hype.",
-      "comment_joke_hook": "Neutral fans realizing good cricket is more entertaining than 3 days of TV debates about handshake politics."
+      "format_hint": "Expectation vs Reality or POV reel combining random viral 2026 pop-culture moments with cricket chaos.",
+      "cricket_angle": "Comparing unpredictable domestic flat decks or wild IPL auction bids to bizarre 2026 cultural highlights like Nolan's chai break.",
+      "comment_joke_hook": "Nolan directing India's middle-order collapse because the script needed a plot twist."
     },
     {
-      "trend_name": "The Business of Sports Sponsorship & Shelf Space",
-      "category": "cricket",
-      "format_hint": "Fast-paced infographic carousel mapping out where all the IPL and ICC sponsor money is vanishing",
-      "cricket_angle": "Analyzing how brand clutter and endless jersey logos are taking over modern cricket aesthetics.",
-      "comment_joke_hook": "Jersey sponsor logos are getting so big players will soon need a 3D barcode scanner to be identified."
+      "trend_name": "Gen Z Political Discourse & Memes in Sports",
+      "category": "meme",
+      "format_hint": "Text-on-screen meme reel using Gen Z slang to describe serious cricket tactical issues.",
+      "cricket_angle": "Translating complex cricket debates—like domestic flat tracks leaving batters unprepared for overseas conditions—into pure Gen Z meme language.",
+      "comment_joke_hook": "Bro really said 'it's giving flat track bully' in the WTC final press conference 😭"
+    },
+    {
+      "trend_name": "Desi Batman & 2026 Viral Reels Main Character Energy",
+      "category": "audio_hook",
+      "format_hint": "Dramatic slow-motion edit of a clutch player walking out to bat with 'Main Character' audio.",
+      "cricket_angle": "Highlighting clutch players, auction mega-buys (like Mumbai Indians squad tracking), or captains stepping up like the internet's viral main characters.",
+      "comment_joke_hook": "Bro thinks he's Desi Batman when walking out to defend 10 runs in the last over."
     }
   ]
 }
