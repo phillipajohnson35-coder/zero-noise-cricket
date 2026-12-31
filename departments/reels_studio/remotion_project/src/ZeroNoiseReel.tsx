@@ -45,6 +45,17 @@ export interface SceneItem {
     accent_hex?: string;
   };
   motionGraphic?: MotionGraphicSpec;
+  visualSubCuts?: Array<{
+    photoDataUri: string;
+    caption?: string;
+    badge?: string;
+    weight?: number;
+  }>;
+  sfxCue?: string;
+  quoteSpeaker?: string;
+  quoteSource?: string;
+  quoteHighlight?: string;
+  midFollowCta?: string;
 }
 
 export interface ZeroNoiseReelProps {
@@ -3947,6 +3958,712 @@ const StumpsBallShatterCard: React.FC<{
   );
 };
 
+
+/** v2.0 Viral Helper: Picks active decoupled visual sub-cut for rapid 1.5-2.5s visual cuts under smooth VO */
+const pickActiveSubCut = (
+  scene: SceneItem,
+  frame: number,
+  durationFrames: number
+): {
+  photoUri: string;
+  caption: string;
+  badge: string;
+  cutIdx: number;
+  localFrame: number;
+  cutFrames: number;
+  cutFlashOpacity: number;
+} => {
+  const cuts = (scene.visualSubCuts || []).filter((c) => c && c.photoDataUri);
+  if (cuts.length < 2) {
+    return {
+      photoUri: scene.bgDataUri || "",
+      caption: scene.playerNameTag || "",
+      badge: scene.badgeTag || "",
+      cutIdx: 0,
+      localFrame: frame,
+      cutFrames: Math.max(1, durationFrames),
+      cutFlashOpacity: 0,
+    };
+  }
+  const totalW = cuts.reduce((acc, c) => acc + Math.max(0.35, Number(c.weight || 1)), 0);
+  let accFrames = 0;
+  for (let i = 0; i < cuts.length; i++) {
+    const w = Math.max(0.35, Number(cuts[i].weight || 1));
+    const sliceFrames =
+      i === cuts.length - 1
+        ? Math.max(1, durationFrames - accFrames)
+        : Math.max(12, Math.round((w / totalW) * durationFrames));
+    if (frame < accFrames + sliceFrames || i === cuts.length - 1) {
+      const localFrame = Math.max(0, frame - accFrames);
+      const cutFlashOpacity =
+        i > 0 && localFrame < 4
+          ? interpolate(localFrame, [0, 3], [0.42, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+          : 0;
+      return {
+        photoUri: cuts[i].photoDataUri,
+        caption: cuts[i].caption || scene.playerNameTag || "",
+        badge: cuts[i].badge || scene.badgeTag || "",
+        cutIdx: i,
+        localFrame,
+        cutFrames: Math.max(1, sliceFrames),
+        cutFlashOpacity,
+      };
+    }
+    accFrames += sliceFrames;
+  }
+  return {
+    photoUri: cuts[0].photoDataUri,
+    caption: cuts[0].caption || scene.playerNameTag || "",
+    badge: cuts[0].badge || scene.badgeTag || "",
+    cutIdx: 0,
+    localFrame: frame,
+    cutFrames: Math.max(1, durationFrames),
+    cutFlashOpacity: 0,
+  };
+};
+
+/** v2.0 Upgrade #1A: Edge-to-Edge Full-Bleed Cinematic Stage (zero cramped frame box!) */
+const FullBleedCinematicStage: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const sub = pickActiveSubCut(scene, frame, durationFrames);
+  const activePhoto = sub.photoUri || scene.bgDataUri;
+  const subZoom = interpolate(sub.localFrame, [0, sub.cutFrames], [1.04, 1.16], { extrapolateRight: "clamp" });
+  const subPan = interpolate(
+    sub.localFrame,
+    [0, sub.cutFrames],
+    [sub.cutIdx % 2 === 0 ? -16 : 16, sub.cutIdx % 2 === 0 ? 16 : -16],
+    { extrapolateRight: "clamp" }
+  );
+  const statPop = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 10, stiffness: 170 } });
+
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", zIndex: 2 }}>
+      {activePhoto ? (
+        <Img
+          src={activePhoto}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center 20%",
+            transform: `scale(${subZoom}) translateX(${subPan}px)`,
+            filter: scene.bwSetback ? "grayscale(100%) contrast(1.22) brightness(0.84)" : "contrast(1.08) saturate(1.12)",
+          }}
+        />
+      ) : (
+        <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 35%, #1E293B 0%, #050811 100%)" }} />
+      )}
+      {/* Deep top & bottom cinema vignettes for crisp headline + caption legibility */}
+      <AbsoluteFill
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(4,7,14,0.86) 0%, rgba(4,7,14,0.22) 26%, rgba(4,7,14,0.12) 55%, rgba(4,7,14,0.88) 84%, rgba(4,7,14,0.96) 100%)",
+        }}
+      />
+      {sub.cutFlashOpacity > 0.01 ? (
+        <AbsoluteFill style={{ backgroundColor: "#FFFFFF", opacity: sub.cutFlashOpacity, pointerEvents: "none" }} />
+      ) : null}
+      {/* Giant Kinetic Stat Slam & Sub-Cut Label directly over full-bleed action */}
+      <div
+        style={{
+          position: "absolute",
+          left: 56,
+          right: 56,
+          bottom: 430,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 14,
+          zIndex: 6,
+        }}
+      >
+        {sub.caption ? (
+          <div
+            style={{
+              background: "rgba(10,15,28,0.82)",
+              border: `2px solid ${accent}`,
+              color: "#FFFFFF",
+              fontSize: 28,
+              fontWeight: 900,
+              letterSpacing: 2.5,
+              padding: "8px 26px",
+              borderRadius: 999,
+              textTransform: "uppercase",
+              boxShadow: "0 10px 28px rgba(0,0,0,0.6)",
+            }}
+          >
+            {sub.caption}
+          </div>
+        ) : null}
+        {scene.statBadge ? (
+          <div
+            style={{
+              fontSize: scene.statBadge.length > 14 ? 64 : 88,
+              fontWeight: 900,
+              color: accent,
+              letterSpacing: 2,
+              textTransform: "uppercase",
+              textAlign: "center",
+              lineHeight: 1.0,
+              transform: `scale(${statPop})`,
+              textShadow: "0 10px 34px rgba(0,0,0,0.95), 0 0 28px rgba(245,184,0,0.35)",
+            }}
+          >
+            {scene.statBadge}
+          </div>
+        ) : null}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** v2.0 Upgrade #1B: Full-Bleed Dual Stacked Top/Bottom Split Comparison */
+const SplitTopBottomStage: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const topPhoto = scene.leftPhotoDataUri || scene.bgDataUri;
+  const cuts = (scene.visualSubCuts || []).filter((c) => c && c.photoDataUri);
+  const bottomPhoto = scene.rightPhotoDataUri || (cuts.length >= 2 ? cuts[1].photoDataUri : scene.bgDataUri);
+  const topZoom = interpolate(frame, [0, durationFrames], [1.03, 1.12], { extrapolateRight: "clamp" });
+  const botZoom = interpolate(frame, [0, durationFrames], [1.12, 1.03], { extrapolateRight: "clamp" });
+  const vsPop = spring({ frame: Math.max(0, frame - 5), fps, config: { damping: 9, stiffness: 190 } });
+
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", zIndex: 2 }}>
+      {/* Top 50% */}
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: "50%", overflow: "hidden" }}>
+        {topPhoto ? (
+          <Img
+            src={topPhoto}
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 22%", transform: `scale(${topZoom})` }}
+          />
+        ) : (
+          <AbsoluteFill style={{ background: "#0F172A" }} />
+        )}
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.18) 45%, rgba(5,8,16,0.65) 100%)" }} />
+        {(scene.compareLeft || scene.compareLeftVal) ? (
+          <div
+            style={{
+              position: "absolute",
+              left: 44,
+              bottom: 34,
+              background: "rgba(10,15,28,0.88)",
+              borderLeft: `6px solid ${accent}`,
+              padding: "10px 24px",
+              borderRadius: 12,
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+            }}
+          >
+            <span style={{ fontSize: 30, fontWeight: 900, color: "#FFFFFF" }}>{scene.compareLeft || "SIDE A"}</span>
+            {scene.compareLeftVal ? <span style={{ fontSize: 34, fontWeight: 900, color: accent }}>{scene.compareLeftVal}</span> : null}
+          </div>
+        ) : null}
+      </div>
+
+      {/* Bottom 50% */}
+      <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: "50%", overflow: "hidden" }}>
+        {bottomPhoto ? (
+          <Img
+            src={bottomPhoto}
+            style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 22%", transform: `scale(${botZoom})` }}
+          />
+        ) : (
+          <AbsoluteFill style={{ background: "#1E1B4B" }} />
+        )}
+        <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(5,8,16,0.55) 0%, rgba(5,8,16,0.20) 35%, rgba(5,8,16,0.92) 100%)" }} />
+        {(scene.compareRight || scene.compareRightVal) ? (
+          <div
+            style={{
+              position: "absolute",
+              right: 44,
+              top: 34,
+              background: "rgba(10,15,28,0.88)",
+              borderRight: `6px solid #EF4444`,
+              padding: "10px 24px",
+              borderRadius: 12,
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+            }}
+          >
+            {scene.compareRightVal ? <span style={{ fontSize: 34, fontWeight: 900, color: "#F87171" }}>{scene.compareRightVal}</span> : null}
+            <span style={{ fontSize: 30, fontWeight: 900, color: "#FFFFFF" }}>{scene.compareRight || "SIDE B"}</span>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Glowing Center Divider + VS Pill */}
+      <div
+        style={{
+          position: "absolute",
+          top: "50%",
+          left: 0,
+          right: 0,
+          height: 8,
+          marginTop: -4,
+          background: accent,
+          boxShadow: `0 0 26px ${accent}`,
+          zIndex: 5,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          top: "50%",
+          left: "50%",
+          transform: `translate(-50%, -50%) scale(${vsPop})`,
+          background: "#DC2626",
+          color: "#FFFFFF",
+          border: "4px solid #FFFFFF",
+          borderRadius: 999,
+          padding: "10px 28px",
+          fontSize: 34,
+          fontWeight: 900,
+          letterSpacing: 3,
+          boxShadow: "0 12px 30px rgba(0,0,0,0.75)",
+          zIndex: 6,
+        }}
+      >
+        {scene.badgeTag || "VS"}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** v2.0 Upgrade #1C: 3-Row Full-Bleed Horizontal Proof Stack Collage */
+const ThreeStackCollageStage: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const cuts = (scene.visualSubCuts || []).filter((c) => c && c.photoDataUri);
+  const photos = [
+    cuts[0]?.photoDataUri || scene.bgDataUri || "",
+    cuts[1]?.photoDataUri || scene.leftPhotoDataUri || scene.bgDataUri || "",
+    cuts[2]?.photoDataUri || scene.rightPhotoDataUri || scene.bgDataUri || "",
+  ];
+  const labels = [
+    cuts[0]?.caption || scene.visualItems?.[0] || scene.playerNameTag || "",
+    cuts[1]?.caption || scene.visualItems?.[1] || "",
+    cuts[2]?.caption || scene.visualItems?.[2] || scene.statBadge || "",
+  ];
+
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", zIndex: 2, background: "#050811" }}>
+      {[0, 1, 2].map((rowIdx) => {
+        const delay = rowIdx * 6;
+        const slide = spring({ frame: Math.max(0, frame - delay), fps, config: { damping: 14, stiffness: 150 } });
+        const shiftX = interpolate(slide, [0, 1], [rowIdx % 2 === 0 ? -120 : 120, 0]);
+        const rowZoom = interpolate(frame, [0, durationFrames], [1.02, 1.11], { extrapolateRight: "clamp" });
+        return (
+          <div
+            key={rowIdx}
+            style={{
+              position: "absolute",
+              top: `${rowIdx * 33.333}%`,
+              left: 0,
+              right: 0,
+              height: "33.333%",
+              overflow: "hidden",
+              borderBottom: rowIdx < 2 ? "6px solid #FFFFFF" : "none",
+              transform: `translateX(${shiftX}px)`,
+            }}
+          >
+            {photos[rowIdx] ? (
+              <Img
+                src={photos[rowIdx]}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center 20%",
+                  transform: `scale(${rowZoom})`,
+                }}
+              />
+            ) : (
+              <AbsoluteFill style={{ background: rowIdx % 2 === 0 ? "#0F172A" : "#1E293B" }} />
+            )}
+            <AbsoluteFill
+              style={{
+                background:
+                  rowIdx === 0
+                    ? "linear-gradient(180deg, rgba(4,7,14,0.82) 0%, rgba(4,7,14,0.18) 100%)"
+                    : rowIdx === 2
+                    ? "linear-gradient(180deg, rgba(4,7,14,0.18) 0%, rgba(4,7,14,0.90) 100%)"
+                    : "rgba(4,7,14,0.18)",
+              }}
+            />
+            {labels[rowIdx] ? (
+              <div
+                style={{
+                  position: "absolute",
+                  left: 36,
+                  bottom: rowIdx === 2 ? 320 : 22,
+                  background: "rgba(10,15,28,0.88)",
+                  borderLeft: `6px solid ${accent}`,
+                  color: "#FFFFFF",
+                  fontSize: 26,
+                  fontWeight: 900,
+                  letterSpacing: 1.5,
+                  padding: "8px 20px",
+                  borderRadius: 10,
+                  textTransform: "uppercase",
+                }}
+              >
+                {labels[rowIdx]}
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};
+
+/** v2.0 Upgrade #3A: 8-Legend Red-X Elimination Grid (@cricmystery_by_amit viral format) */
+const LegendEliminationGridCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const rawNames = (scene.visualItems && scene.visualItems.length >= 4
+    ? scene.visualItems
+    : ["SACHIN", "KOHLI", "PONTING", "DHONI", "GAYLE", "DE VILLIERS", "ROHIT", "LARA"]
+  ).slice(0, 8);
+  const survivorName = (scene.playerNameTag || "").trim().toUpperCase();
+  const isRevealed = !scene.revealLocked && Boolean(survivorName) && !/MYSTERY|UNKNOWN/.test(survivorName);
+
+  // Determine how many non-survivor cards have been Red-X eliminated by current frame
+  const totalCards = rawNames.length;
+  const elimProgress = interpolate(frame, [6, Math.max(18, durationFrames - 12)], [0, totalCards], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <div
+      style={{
+        width: 960,
+        padding: "26px 28px",
+        borderRadius: 28,
+        background: "rgba(8, 12, 24, 0.94)",
+        border: `3px solid ${accent}66`,
+        boxShadow: "0 26px 60px rgba(0,0,0,0.75)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 18,
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontSize: 24, fontWeight: 900, color: accent, letterSpacing: 2 }}>
+          {scene.badgeTag || "ELIMINATION ROUND"}
+        </span>
+        <span style={{ fontSize: 22, fontWeight: 800, color: "#94A3B8" }}>
+          {scene.statBadge || `${totalCards} LEGENDS`}
+        </span>
+      </div>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: 16,
+        }}
+      >
+        {rawNames.map((name, idx) => {
+          const clean = String(name || "").toUpperCase();
+          const isWinner = isRevealed && (clean.includes(survivorName) || survivorName.includes(clean));
+          const isEliminated = !isWinner && idx < Math.floor(elimProgress);
+          const xPop = spring({
+            frame: Math.max(0, frame - (6 + idx * Math.max(4, Math.floor((durationFrames - 18) / Math.max(1, totalCards))))),
+            fps,
+            config: { damping: 9, stiffness: 220 },
+          });
+          return (
+            <div
+              key={idx}
+              style={{
+                position: "relative",
+                height: 126,
+                borderRadius: 18,
+                background: isWinner
+                  ? `linear-gradient(135deg, ${accent}33, rgba(250,204,21,0.16))`
+                  : isEliminated
+                  ? "rgba(30,41,59,0.55)"
+                  : "rgba(15,23,42,0.92)",
+                border: isWinner
+                  ? `4px solid ${accent}`
+                  : isEliminated
+                  ? "2px solid rgba(239,68,68,0.55)"
+                  : "2px solid rgba(148,163,184,0.35)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "0 22px",
+                overflow: "hidden",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: 999,
+                    background: isWinner ? accent : "rgba(255,255,255,0.1)",
+                    color: isWinner ? "#111111" : "#FFFFFF",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 22,
+                    fontWeight: 900,
+                  }}
+                >
+                  {idx + 1}
+                </div>
+                <span
+                  style={{
+                    fontSize: clean.length > 14 ? 24 : 28,
+                    fontWeight: 900,
+                    color: isEliminated ? "#64748B" : isWinner ? accent : "#FFFFFF",
+                    textDecoration: isEliminated ? "line-through" : "none",
+                  }}
+                >
+                  {clean}
+                </span>
+              </div>
+              {isEliminated ? (
+                <div
+                  style={{
+                    fontSize: 54,
+                    fontWeight: 900,
+                    color: "#EF4444",
+                    transform: `scale(${xPop}) rotate(-8deg)`,
+                    textShadow: "0 4px 16px rgba(239,68,68,0.7)",
+                  }}
+                >
+                  ✕
+                </div>
+              ) : isWinner ? (
+                <div
+                  style={{
+                    background: accent,
+                    color: "#111111",
+                    fontSize: 20,
+                    fontWeight: 900,
+                    padding: "6px 14px",
+                    borderRadius: 999,
+                  }}
+                >
+                  ★ WINNER
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** v2.0 Upgrade #5A: Editorial News / Interview Quote Highlight Card */
+const NewsQuoteHighlightCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const speaker = (scene.quoteSpeaker || scene.playerNameTag || "CRICKET VOICE").toUpperCase();
+  const source = (scene.quoteSource || scene.badgeTag || "VERIFIED INTERVIEW").toUpperCase();
+  const quoteText = scene.quoteHighlight || scene.narration || scene.onScreenText;
+  const sweepPct = interpolate(frame, [6, Math.min(34, Math.max(16, durationFrames - 8))], [0, 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const cardPop = spring({ frame, fps, config: { damping: 14, stiffness: 140 } });
+
+  return (
+    <div
+      style={{
+        width: 920,
+        borderRadius: 28,
+        background: "#FAF8F3",
+        color: "#0F172A",
+        padding: "42px 46px",
+        boxShadow: "0 28px 64px rgba(0,0,0,0.65)",
+        borderTop: `10px solid ${accent}`,
+        transform: `scale(${interpolate(cardPop, [0, 1], [0.92, 1])})`,
+        display: "flex",
+        flexDirection: "column",
+        gap: 26,
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          {scene.bgDataUri ? (
+            <Img
+              src={scene.bgDataUri}
+              style={{
+                width: 86,
+                height: 86,
+                borderRadius: 999,
+                objectFit: "cover",
+                objectPosition: "top center",
+                border: `4px solid ${accent}`,
+              }}
+            />
+          ) : null}
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span style={{ fontSize: 32, fontWeight: 900, color: "#0F172A" }}>{speaker}</span>
+            <span style={{ fontSize: 20, fontWeight: 800, color: "#64748B", letterSpacing: 1.5 }}>{source}</span>
+          </div>
+        </div>
+        <div style={{ fontSize: 78, fontWeight: 900, color: accent, lineHeight: 0.8 }}>“</div>
+      </div>
+
+      <div
+        style={{
+          fontSize: quoteText.length > 90 ? 34 : 42,
+          fontWeight: 900,
+          lineHeight: 1.28,
+          color: "#111827",
+          position: "relative",
+        }}
+      >
+        <span
+          style={{
+            backgroundImage: `linear-gradient(90deg, ${accent}CC ${sweepPct}%, transparent ${sweepPct}%)`,
+            padding: "4px 10px",
+            borderRadius: 8,
+            boxDecorationBreak: "clone",
+          }}
+        >
+          “{quoteText}”
+        </span>
+      </div>
+
+      {scene.statBadge ? (
+        <div
+          style={{
+            alignSelf: "flex-start",
+            background: "#0F172A",
+            color: accent,
+            fontSize: 24,
+            fontWeight: 900,
+            padding: "10px 22px",
+            borderRadius: 12,
+            letterSpacing: 1.5,
+          }}
+        >
+          {scene.statBadge}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+/** v2.0 Upgrade #5B: Live Ticking Maiden / Dot-Ball Counter & Over Progress Bar */
+const MaidenOverCounterCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const parsedCount = parseNumeric(scene.statBadge) || scene.gridCount || 21;
+  const targetCount = Math.max(6, Math.min(30, Math.round(parsedCount)));
+  const activeCount = Math.round(
+    interpolate(frame, [4, Math.max(16, durationFrames - 10)], [0, targetCount], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    })
+  );
+  const ovPct = interpolate(frame, [4, Math.max(16, durationFrames - 8)], [2, 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const tilesCount = Math.min(24, targetCount);
+
+  return (
+    <div
+      style={{
+        width: 940,
+        borderRadius: 28,
+        background: "rgba(9, 14, 26, 0.95)",
+        border: `3px solid ${accent}`,
+        padding: "34px 36px",
+        boxShadow: `0 24px 60px rgba(0,0,0,0.75), 0 0 40px ${accent}28`,
+        display: "flex",
+        flexDirection: "column",
+        gap: 24,
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+        <span style={{ fontSize: 26, fontWeight: 900, color: "#94A3B8", letterSpacing: 2 }}>
+          {scene.thresholdLabel || "CONSECUTIVE MAIDENS"}
+        </span>
+        <span style={{ fontSize: 74, fontWeight: 900, color: accent, lineHeight: 1 }}>
+          {activeCount}
+        </span>
+      </div>
+
+      {/* Ticking 0 0 0 0 0 0 Maiden Ball / Over Tiles */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 14 }}>
+        {Array.from({ length: tilesCount }).map((_, i) => {
+          const lit = i < activeCount;
+          const pop = lit ? spring({ frame: Math.max(0, frame - i * 2), fps, config: { damping: 10, stiffness: 200 } }) : 1;
+          return (
+            <div
+              key={i}
+              style={{
+                height: 76,
+                borderRadius: 14,
+                background: lit ? accent : "rgba(30,41,59,0.75)",
+                color: lit ? "#0F172A" : "#475569",
+                border: lit ? "3px solid #FFFFFF" : "2px solid rgba(148,163,184,0.22)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 38,
+                fontWeight: 900,
+                transform: `scale(${lit ? interpolate(pop, [0, 1], [0.7, 1]) : 1})`,
+              }}
+            >
+              0
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Animated Over Progression Bar */}
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, fontWeight: 800, color: "#CBD5E1" }}>
+          <span>{scene.compareLeftVal || "0.1 OV"}</span>
+          <span style={{ color: accent }}>{scene.statBadge || `${targetCount} MAIDENS`}</span>
+          <span>{scene.compareRightVal || "50.0 OV"}</span>
+        </div>
+        <div style={{ width: "100%", height: 18, borderRadius: 999, background: "rgba(30,41,59,0.9)", overflow: "hidden" }}>
+          <div style={{ width: `${ovPct}%`, height: "100%", background: `linear-gradient(90deg, ${accent}, #22C55E)` }} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const AnimatedScene: React.FC<{
   scene: SceneItem;
   accent: string;
@@ -4072,7 +4789,16 @@ const AnimatedScene: React.FC<{
     "stacked_triptych_3panel",
     "milestone_ladder_strip",
     "stumps_ball_shatter",
+    "full_bleed_cinematic",
+    "split_top_bottom",
+    "three_stack_collage",
+    "legend_elimination_grid",
+    "news_quote_card",
+    "maiden_over_counter",
   ].includes(vType);
+  const isFullBleedStage = vType === "full_bleed_cinematic" || vType === "split_top_bottom" || vType === "three_stack_collage";
+  const activeSub = pickActiveSubCut(scene, frame, durationFrames);
+  const activePhotoUri = activeSub.photoUri || scene.bgDataUri;
 
   const titleFontSize = scene.onScreenText.length > 28 ? 54 : scene.onScreenText.length > 18 ? 62 : 70;
   const kwLine = scene.revealLocked ? "" : seoKeywords.filter(Boolean).slice(0, 4).join("  •  ").toUpperCase();
@@ -4177,6 +4903,15 @@ const AnimatedScene: React.FC<{
         )
       ) : null}
 
+      {/* v2.0 Full-Bleed Cinematic / Split / 3-Stack Edge-to-Edge Stage */}
+      {vType === "full_bleed_cinematic" ? (
+        <FullBleedCinematicStage scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+      ) : vType === "split_top_bottom" ? (
+        <SplitTopBottomStage scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+      ) : vType === "three_stack_collage" ? (
+        <ThreeStackCollageStage scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+      ) : null}
+
       {/* Top Brand & Eyebrow Bar (v2.0 Single-Row No-Overlap + Auto-Contrast) */}
       <div
         style={{
@@ -4273,11 +5008,11 @@ const AnimatedScene: React.FC<{
             fontWeight: 900,
             lineHeight: 1.06,
             textTransform: "uppercase",
-            background: isScrapbook ? "#FACC15" : "transparent",
-            color: isScrapbook ? "#111111" : "#FFFFFF",
-            padding: isScrapbook ? "10px 26px" : "0px",
-            borderRadius: isScrapbook ? 14 : 0,
-            textShadow: isScrapbook ? "none" : "0 8px 28px rgba(0,0,0,0.95)",
+            background: isScrapbook && !isFullBleedStage ? "#FACC15" : "transparent",
+            color: isScrapbook && !isFullBleedStage ? "#111111" : "#FFFFFF",
+            padding: isScrapbook && !isFullBleedStage ? "10px 26px" : "0px",
+            borderRadius: isScrapbook && !isFullBleedStage ? 14 : 0,
+            textShadow: isScrapbook && !isFullBleedStage ? "none" : "0 8px 28px rgba(0,0,0,0.95)",
             maxWidth: "100%",
           }}
         >
@@ -4288,6 +5023,7 @@ const AnimatedScene: React.FC<{
       </div>
 
       {/* Center Hero Visual Stage */}
+      {!isFullBleedStage ? (
       <div
         style={{
           position: "absolute",
@@ -4303,7 +5039,13 @@ const AnimatedScene: React.FC<{
           transform: `translateY(${enterTranslateY + Math.sin(frame / 16) * 6}px) rotate(${enterRotate}deg) scale(${cardScale})`,
         }}
       >
-        {vType === "audio_waveform_quote" ? (
+        {vType === "legend_elimination_grid" ? (
+          <LegendEliminationGridCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+        ) : vType === "news_quote_card" ? (
+          <NewsQuoteHighlightCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+        ) : vType === "maiden_over_counter" ? (
+          <MaidenOverCounterCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+        ) : vType === "audio_waveform_quote" ? (
           <AudioWaveformQuoteCard scene={scene} accent={accent} frame={frame} fps={fps} />
         ) : vType === "photo_filmstrip_collage" ? (
           <PhotoFilmstripCollageCard scene={scene} accent={accent} frame={frame} durationFrames={durationFrames} />
@@ -4409,9 +5151,9 @@ const AnimatedScene: React.FC<{
               }}
             />
             <div style={{ width: "100%", height: 590, overflow: "hidden", background: "#DBEAFE" }}>
-              {scene.bgDataUri ? (
+              {activePhotoUri ? (
                 <Img
-                  src={scene.bgDataUri}
+                  src={activePhotoUri}
                   style={{
                     width: "100%",
                     height: "100%",
@@ -4477,7 +5219,7 @@ const AnimatedScene: React.FC<{
               filter: "drop-shadow(5px 0 0 #FFFFFF) drop-shadow(-5px 0 0 #FFFFFF) drop-shadow(0 5px 0 #FFFFFF) drop-shadow(0 -5px 0 #FFFFFF) drop-shadow(0 24px 44px rgba(0,0,0,0.92))",
             }}
           />
-        ) : scene.bgDataUri ? (
+        ) : activePhotoUri ? (
           /* Gold-Bordered Broadcast / Documentary Frame */
           <div
             style={{
@@ -4491,7 +5233,7 @@ const AnimatedScene: React.FC<{
             }}
           >
             <Img
-              src={scene.bgDataUri}
+              src={activePhotoUri}
               style={{
                 width: "100%",
                 height: "100%",
@@ -4546,8 +5288,9 @@ const AnimatedScene: React.FC<{
           </div>
         ) : null}
       </div>
+      ) : null}
 
-      {/* Bottom Poll CTA (Last Scene) + Active-Word Hinglish Captions */}
+      {/* Bottom Poll CTA (Last Scene) + Mid-Video Follow Bait + Active-Word Hinglish Captions */}
       <div
         style={{
           position: "absolute",
@@ -4579,6 +5322,28 @@ const AnimatedScene: React.FC<{
             }}
           >
             <span>👇 {pollCta}</span>
+          </div>
+        ) : null}
+
+        {!isLastScene && scene.midFollowCta ? (
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 12,
+              padding: "10px 28px",
+              borderRadius: 999,
+              background: "rgba(15, 23, 42, 0.92)",
+              border: `3px solid ${accent}`,
+              color: accent,
+              fontSize: 26,
+              fontWeight: 900,
+              letterSpacing: 1.8,
+              boxShadow: "0 12px 28px rgba(0,0,0,0.55)",
+              transform: `scale(${1 + Math.sin(frame / 6) * 0.03})`,
+            }}
+          >
+            <span>🔔 {scene.midFollowCta}</span>
           </div>
         ) : null}
 
@@ -4648,6 +5413,46 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
           </Sequence>
         );
       })}
+      {(scriptArchetype === "legend_elimination_grid" || scriptArchetype === "three_hint_quiz" || scriptArchetype === "modern_stars_rewind") ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 90,
+            right: 90,
+            bottom: 36,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 14,
+            zIndex: 14,
+          }}
+        >
+          {[1, 2, 3, 4, 5].map((step) => {
+            const activeStep = Math.min(5, Math.max(1, Math.ceil((progressPct / 100) * 5)));
+            const reached = step <= activeStep;
+            return (
+              <div
+                key={step}
+                style={{
+                  flex: 1,
+                  height: 36,
+                  borderRadius: 999,
+                  background: reached ? themeAccent : "rgba(15,23,42,0.78)",
+                  border: `2px solid ${reached ? "#FFFFFF" : "rgba(148,163,184,0.45)"}`,
+                  color: reached ? "#111111" : "#CBD5E1",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 20,
+                  fontWeight: 900,
+                }}
+              >
+                {step}
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
       <div
         style={{
           position: "absolute",
