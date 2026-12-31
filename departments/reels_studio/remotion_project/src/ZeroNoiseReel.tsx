@@ -623,23 +623,27 @@ const RoundBattleCard: React.FC<{
         })}
       </div>
 
-      {/* Live Round Tracker Footer */}
+      {/* Live Round Tracker Footer (v2.0: synced to roundLabel number, not raw sceneNumber) */}
       <div style={{ marginTop: 22, display: "flex", justifyContent: "center", gap: 14 }}>
-        {[1, 2, 3, 4, 5].map((r) => (
-          <div
-            key={r}
-            style={{
-              padding: "6px 18px",
-              borderRadius: 999,
-              background: r === scene.sceneNumber ? "#DC2626" : r < scene.sceneNumber ? "#111111" : "rgba(17,17,17,0.12)",
-              color: r <= scene.sceneNumber ? "#FFFFFF" : "#334155",
-              fontSize: 20,
-              fontWeight: 900,
-            }}
-          >
-            R{r}
-          </div>
-        ))}
+        {(() => {
+          const rm = String(scene.roundLabel || "").match(/\d+/);
+          const activeRound = rm ? Math.min(5, Math.max(1, parseInt(rm[0], 10))) : Math.min(5, Math.max(1, scene.sceneNumber));
+          return [1, 2, 3, 4, 5].map((r) => (
+            <div
+              key={r}
+              style={{
+                padding: "6px 18px",
+                borderRadius: 999,
+                background: r === activeRound ? "#DC2626" : r < activeRound ? "#111111" : "rgba(17,17,17,0.12)",
+                color: r <= activeRound ? "#FFFFFF" : "#334155",
+                fontSize: 20,
+                fontWeight: 900,
+              }}
+            >
+              R{r}
+            </div>
+          ));
+        })()}
       </div>
     </div>
   );
