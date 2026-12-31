@@ -1358,6 +1358,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bCRAMPS\s+SE\s+LAASH\s+JAISE\s+HAALAT\b", "CRAMPS SE BEHAAL HAALAT"),
         (r"\bback\s+spam\b", "back spasms"),
         (r"\bASSHES\b", "ASHES"),
+        (r"\bKNOTE\b", "KNOCK"),
+        (r"\bknote\b", "knock"),
         (r"\basshes\b", "Ashes"),
         (r"\b1\s+RUN\s+PARTNERSHIP\b", "76-RUN STAND (LEACH 1*)"),
         (r"\bSTOKESIA\b", "STOKES 135*"),
@@ -1371,6 +1373,9 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
         ost = re.sub(_pat, _rep, ost, flags=re.IGNORECASE)
+    if raw.get("stat_badge"):
+        raw = dict(raw)
+        raw["stat_badge"] = re.sub(r"\bKNOTE\b", "KNOCK", str(raw["stat_badge"]), flags=re.IGNORECASE)
     # Hard-ban 'COMMENT 1 YA 2' / '1 for YES ya 2 for NO' at code level using exact local vars
     ost = re.sub(r"COMMENT\s*1\s*(?:YA|OR)\s*2", "APNA NAAM BATAO", ost, flags=re.IGNORECASE)
     ost = re.sub(r"PLAYING\s*XI\s*(?:YA|OR)\s*BENCH", "APNA PLAYER BATAO", ost, flags=re.IGNORECASE)
@@ -1385,6 +1390,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         str(raw.get("spoken_tts", "")).strip(),
         flags=re.IGNORECASE,
     )
+    clean_spoken = re.sub(r"स्टेट[\s-]*वाइज", "स्टैट-वाइज", clean_spoken)
     # Prevent nonsensical 'MATCHES VS RUNS' vs_split cards
     _metric_words = {"MATCHES", "RUNS", "WICKETS", "AVERAGE", "STRIKE RATE", "CENTURIES", "INNINGS", "FIFTY", "FIFTIES"}
     cmp_left = str(raw.get("compare_left", "")).strip().upper()[:24]

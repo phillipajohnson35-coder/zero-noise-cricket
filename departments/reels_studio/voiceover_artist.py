@@ -297,6 +297,8 @@ def prepare_tts_text(scene: ReelScene) -> str:
         txt = re.sub(pat, repl, txt, flags=re.IGNORECASE)
     # Pronounce 'GOAT' as a word ('goat' / 'गोट') instead of spelling out G-O-A-T letter-by-letter
     txt = re.sub(r"\bG\.?O\.?A\.?T\.?\b", "गोट" if re.search(r"[\u0900-\u097F]", txt) else "goat", txt)
+    txt = re.sub(r"स्टेट[\s-]*वाइज", "स्टैट-वाइज", txt)
+    txt = re.sub(r"\bstat[- ]wise\b", "स्टैट-वाइज" if re.search(r"[\u0900-\u097F]", txt) else "stat-wise", txt, flags=re.IGNORECASE)
     return re.sub(r"\s+", " ", txt).strip()
 
 

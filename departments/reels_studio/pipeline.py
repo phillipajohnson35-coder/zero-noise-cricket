@@ -116,6 +116,7 @@ def produce_remotion_reel(
     verified_photo_labels: List[str] = []
     player_photo_cache: dict = {}
     player_photo_gallery: dict = {}  # Multi-photo gallery per player so fast-cut 8-20 scene Reels rotate real photos instead of silhouettes
+    player_photo_gallery_hashes: dict = {}  # v2.0 MD5 dedup per player so duplicate copies of 1 portrait never block fresh action shots
     used_photo_urls: set = set()
     used_photo_hashes: set = set()
     media_use_counts: dict = {}  # Strict v2.0 rule: keep image reuse minimal across scenes
@@ -228,6 +229,7 @@ def produce_remotion_reel(
             work_dir / f"s{_sn}",
             strict_cricket_only=True,
             verify_vision=True,
+            exclude_urls=used_photo_urls,
             prefer_action_sources=True,
         )
         if res is None and time.time() < scout_deadline_ts:
@@ -236,6 +238,7 @@ def produce_remotion_reel(
                 work_dir / f"s{_sn}",
                 strict_cricket_only=False,
                 verify_vision=True,
+                exclude_urls=used_photo_urls,
                 prefer_action_sources=True,
             )
         return _pi, res
@@ -338,7 +341,7 @@ def produce_remotion_reel(
             )
             bg = _prefetch_results.get(idx)
             _pk_fast = _norm_player_key(clean_lbl)
-            _has_gal_already = bool(_pk_fast and len(player_photo_gallery.get(_pk_fast, [])) >= 2)
+            _has_gal_already = bool(_pk_fast and len(player_photo_gallery.get(_pk_fast, [])) >= 4)
             if bg is None and time.time() < scout_deadline_ts and not _has_gal_already and idx not in _prefetch_results:
                 bg = download_verified_photo(
                     pseudo,
@@ -374,7 +377,9 @@ def produce_remotion_reel(
                         if pk:
                             player_photo_cache.setdefault(pk, bg)
                             player_photo_gallery.setdefault(pk, [])
-                            if bg not in player_photo_gallery[pk]:
+                            player_photo_gallery_hashes.setdefault(pk, set())
+                            if fhash not in player_photo_gallery_hashes[pk]:
+                                player_photo_gallery_hashes[pk].add(fhash)
                                 player_photo_gallery[pk].append(bg)
                 if (idx == 0 and pkg.cover_template == "dramatic_cutout") or scene.visual_type in cutout_friendly_types:
                     cut = make_clean_cutout(bg, work_dir / f"s{scene.scene_number}_cut.png")

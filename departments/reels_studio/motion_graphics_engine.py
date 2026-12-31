@@ -269,6 +269,7 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
             sc_tok = f"{runs_s}/{wkts_s}"
             if sc_tok not in seen:
                 seen.add(sc_tok)
+                seen_nums[runs_s] = len(found)
                 found.append({"display": sc_tok, "value": float(runs_s), "label": "SCORE"})
             return " "
         return m.group(0)
@@ -296,8 +297,8 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
             val = float(num_clean)
         except ValueError:
             continue
-        # Skip plain scene-index numbers like "1", "2", "3" when they have no unit
-        if not unit and val in (1.0, 2.0, 3.0):
+        # Skip plain scene-index numbers (1, 2, 3) and bare 4-digit calendar years (1900-2035) so years never tower on bar charts!
+        if not unit and (val in (1.0, 2.0, 3.0) or (1900.0 <= val <= 2035.0 and "." not in num_clean)):
             continue
         _norm_u = re.sub(r"s$", "", unit.lower()) if len(unit) > 2 else unit.lower()
         key = f"{num_clean}:{_norm_u}"
