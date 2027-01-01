@@ -1,40 +1,40 @@
 {
-  "updated_at": "2027-01-01T06:09:17.617302+00:00",
+  "updated_at": "2027-01-01T09:00:52.161521+00:00",
   "trends": [
     {
-      "trend_name": "2027 Resolution: Stop Opening Instagram, Start Doing Real Stuff",
+      "trend_name": "The 'Opening Instagram Instead of ChatGPT' 2027 Resolution",
       "category": "meme",
-      "format_hint": "POV Reel showing someone failing their new year resolution instantly because they opened Instagram to check cricket scores",
-      "cricket_angle": "Relatable to Indian fans who claim they will study/work during IPL or World Cup match days but end up refreshing Cricbuzz every 10 seconds.",
-      "comment_joke_hook": "Bro said 'new year resolution' like the 2027 World Cup wasn't already marked on his calendar 💀"
+      "format_hint": "Relatable text-on-screen reel showing someone trying to study or work",
+      "cricket_angle": "Trying to check match scores on a betting app or Cricbuzz instead of finishing important tasks before the 2027 World Cup starts.",
+      "comment_joke_hook": "Bro chatgpt se match schedule thodi puchte hai 💀"
     },
     {
-      "trend_name": "Free Chai Chaos & Cafe Niloufer Madness",
+      "trend_name": "Free Chai/Cafe Niloufer Crowd Madness",
       "category": "pop_culture",
-      "format_hint": "Hyper-fast text carousel or meme format about mobs rushing for free stuff",
-      "cricket_angle": "Comparing RCB fans rushing to book tickets for a virtual playoff spot or fans fighting for free stadium entry to the Free Chai stampede.",
-      "comment_joke_hook": "RCB fans running to calculator after 1 win like people running for free Niloufer chai 😭☕"
+      "format_hint": "Chaos/stampede meme template applied to stadium ticket lines",
+      "cricket_angle": "RCB fans running for free IPL trophy tickets like Hyderabad folks running for free chai.",
+      "comment_joke_hook": "Free chai chorho, RCB fans ko ek trophy dedo life mein"
     },
     {
-      "trend_name": "Team India 2027 Master Calendar & Suit Fittings",
+      "trend_name": "2027 Cricket Calendar Overload",
       "category": "cricket",
-      "format_hint": "Aesthetic transition reel showing the packed 2027 schedule (IPL + World Cup + bilateral) ending with sharp suit-fitting clips",
-      "cricket_angle": "Highlighting the non-stop 2027 cricket calendar for the Indian men's team and their custom World Cup suit fittings.",
-      "comment_joke_hook": "Broplers playing 365 days a year, even their suits have a packed match schedule 👔🏏"
+      "format_hint": "POV calendar flip reel highlighting Tests, ODIs, IPL, Asia Cup, and World Cup back-to-back",
+      "cricket_angle": "The sheer exhaustion and joy of an absolute jam-packed 2027 Indian cricket calendar, including Women's historic LA28 Olympics spot.",
+      "comment_joke_hook": "Mental health? No brother, only bilateral series and World Cup."
     },
     {
-      "trend_name": "Cricket at LA28 Olympics After 128 Years",
-      "category": "cricket",
-      "format_hint": "Hype edit featuring the India Women's team booking their LA28 spot with epic cinematic background music",
-      "cricket_angle": "Celebrating Indian women's cricket officially heading to the Olympics after 128 years - absolute goosebumps content.",
-      "comment_joke_hook": "Bro 128 years later and our women are already ready to bring home the Gold 🥇🇮🇳"
+      "trend_name": "Gen Z Political Slang Meets Cricket Debates",
+      "category": "meme",
+      "format_hint": "Gen Z anchor/debater green-screen meme template",
+      "cricket_angle": "Treating player selection debates and team captaincy changes like high-stakes Gen Z political discourse on Instagram.",
+      "comment_joke_hook": "Bro cooked with this playing 11 ngl"
     },
     {
-      "trend_name": "Gen Z Slang & Political Discourse Takeover in Cricket",
+      "trend_name": "Desi Batman & 2026 Main Character Wrapped",
       "category": "audio_hook",
-      "format_hint": "Meme reel using viral 2026 Gen Z commentary tropes applied to tactical cricket decisions",
-      "cricket_angle": "Treating routine player auctions, franchise global expansions (like BBL team takeovers), and team strategies using Gen Z 'main character' energy.",
-      "comment_joke_hook": "Bro treating the IPL auction like a Gen Z political debate on Instagram 😭✋"
+      "format_hint": "Cinematic slow-motion edit of a cricketer walking out to bat with dark background music",
+      "cricket_angle": "Treating Virat Kohli or Rohit Sharma walking out in 2027 as the ultimate 'Desi Batman' main character moment of the year.",
+      "comment_joke_hook": "Bro thinks he's Gotham ka rakhwala 🦇"
     }
   ]
 }
