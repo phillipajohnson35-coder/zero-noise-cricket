@@ -51,7 +51,7 @@ BANNED_DOMAINS = (
 )
 
 BANNED_URL_KEYWORDS = (
-    ".svg", ".gif", ".ico", "logo", "favicon", "default_og", "placeholder",
+    ".svg", ".gif", ".ico", "logo", "favicon", "default_og", "default-og", "og_image", "og-image", "placeholder", "fallback", "no-image", "timesinternet", "cb_default", "cricbuzz_default", "site-banner", "brand-banner",
     "cartoon", "illustration", "clipart", "vector", "diagram", "neuron", "myelin", "axon", "nucleus", "anatomy", "biology", "moon", "lunar", "crater", "planet", "galaxy", "microscope", "clipart", "infographic", "flowchart", "map_of", "drawing", "sketch",
     "caricature", "anime", "manga", "fanart", "wallpaper", "chibi", "avatar",
     "meme", "funny", "stock-photo", "product", "monitor", "laptop", "garden",
@@ -427,15 +427,16 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
             "  - It shows a completely unrelated object (food/burger/sandwich, plant/cactus/flower, rock band/musician/concert, stock model, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
             "  - EXPECTED SUBJECT names ONE specific individual cricketer, but the photo is a wide national-anthem lineup or 11-player team group huddle where the named player is tiny or indistinguishable (prefer solo bowling/batting/celebration action shots!).\n"
+            "  - It is a website corporate logo/placeholder banner (such as TIMES INTERNET / cricbuzz / ESPNcricinfo logo over generic stumps/bat/pitch with NO player visible) when EXPECTED SUBJECT names a cricketer!\n"
             "IMPORTANT: Set is_cricket_photo=true if it is clearly a real cricket photograph matching the expected player/team (including match action, team jersey portrait, press conference, or training/dugout photo) — minor TV corner bugs or normal stadium sponsor boards are OK."
         )
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
             return bool(res["is_cricket_photo"])
-        return is_pure_cricket_host
+        # v2.0 Strict Fail-Closed on Named Players: never let unverified news/Cricbuzz banners or wrong relatives (e.g. Yograj Singh) bypass Vision; fallback to verified Wikipedia cricketer portrait instead!
+        return False if (subject_hint or "").strip() else is_pure_cricket_host
     except Exception:
-        # Fail CLOSED on generic/web hosts (Bing/Google/Getty) so non-cricket celebrities NEVER slip through!
-        return is_pure_cricket_host
+        return False if (subject_hint or "").strip() else is_pure_cricket_host
 
 
 def _try_download_candidates(
