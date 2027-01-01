@@ -261,7 +261,9 @@ class ReelScene(BaseModel):
         "three_stack_collage",
         "legend_elimination_grid",
         "news_quote_card",
-        "maiden_over_counter"
+        "maiden_over_counter",
+        "pop_art_cutout",
+        "abc_poll_card"
     ] = "photo_polaroid"
     stat_badge: str = ""
     player_name_tag: str = ""
@@ -328,6 +330,8 @@ class ReelScriptPackage(BaseModel):
         "legend_elimination_grid",
         "modern_stars_rewind",
         "tribal_contrarian_arc",
+        "upcoming_records_countdown",
+        "squad_weakness_poll",
     ] = "standard_explainer"
     voice_pacing: Literal[
         "documentary_slow",
