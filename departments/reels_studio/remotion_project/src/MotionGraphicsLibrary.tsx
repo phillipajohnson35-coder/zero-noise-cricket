@@ -306,8 +306,33 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
                 return (
                   <div key={idx} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 21, fontWeight: 800, color: textPrimary }}>
-                      <span>{b.label.slice(0, 24)}</span>
-                      <span style={{ color: fxColor }}>{b.display}</span>
+                      {(() => {
+                        const rawL = String(b.label || "").trim();
+                        const rawR = String(b.display || "").trim();
+                        if (rawL.toUpperCase() === rawR.toUpperCase()) {
+                          const colonIdx = rawL.indexOf(":");
+                          if (colonIdx > 0 && colonIdx < rawL.length - 1) {
+                            return (
+                              <>
+                                <span>{rawL.slice(0, colonIdx).trim().slice(0, 24)}</span>
+                                <span style={{ color: fxColor }}>{rawL.slice(colonIdx + 1).trim()}</span>
+                              </>
+                            );
+                          }
+                          return (
+                            <>
+                              <span>{rawL.slice(0, 32)}</span>
+                              <span style={{ color: fxColor }}></span>
+                            </>
+                          );
+                        }
+                        return (
+                          <>
+                            <span>{rawL.slice(0, 24)}</span>
+                            <span style={{ color: fxColor }}>{rawR}</span>
+                          </>
+                        );
+                      })()}
                     </div>
                     <div style={{ width: "100%", height: 22, borderRadius: 999, background: innerBg, overflow: "hidden" }}>
                       <div
