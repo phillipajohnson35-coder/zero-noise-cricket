@@ -1,40 +1,40 @@
 {
-  "updated_at": "2027-01-01T15:00:35.781015+00:00",
+  "updated_at": "2027-01-01T18:01:02.533250+00:00",
   "trends": [
     {
-      "trend_name": "2027 Resolution: Opening Instagram over AI",
-      "category": "meme",
-      "format_hint": "Relatable text-on-screen reel or carousel comparing screen time vs cricket watching",
-      "cricket_angle": "Fans trying to quit doom-scrolling in 2027 but opening Instagram only for @zeronoisecricket match analysis and memes",
-      "comment_joke_hook": "Bro said 'reducing screen time' par match highlights ke liye toh app kholna padega na 💀"
+      "trend_name": "Sports Ministry x IPL Non-Cricket Diversification Brainstorm",
+      "category": "cricket",
+      "format_hint": "Instagram Reel with a corporate meeting parody or 'Bro thinks he's on the board' POV",
+      "cricket_angle": "The Sports Ministry calling IPL franchises on Jan 13 to talk about non-cricket leagues. Perfect for joking about franchises trying to buy a kabaddi or pickleball team because cricket trophies aren't enough.",
+      "comment_joke_hook": "Bro RCB is gonna bid 20 crores for a Kabaddi raider just to bench him 💀"
     },
     {
-      "trend_name": "Sports Ministry & IPL Franchise Meetup Chaos",
-      "category": "cricket",
-      "format_hint": "POV breaking news meme format with dramatic background music",
-      "cricket_angle": "Sports Ministry calling a key meet on January 13 with IPL franchises, sparking fan theories about mega-auctions, new rules, and team ownership drama",
-      "comment_joke_hook": "Government meeting IPL owners like strict teachers calling parents to school before season starts 😭"
+      "trend_name": "Opening Instagram Instead of ChatGPT (2027 Resolution)",
+      "category": "meme",
+      "format_hint": "Relatable text-on-screen Reel or photo carousel showing screen time stats",
+      "cricket_angle": "Using AI apps to calculate net run rate or predict playing XIs because human brain has given up during IPL auction season.",
+      "comment_joke_hook": "Me asking ChatGPT to explain why my team keeps retaining the same 3rd-klass bowler"
     },
     {
       "trend_name": "Cafe Niloufer Free Chai Rush Parody",
-      "category": "meme",
-      "format_hint": "Hyper-fast editing reel comparing crazy crowds",
-      "cricket_angle": "Fans rushing to grab free tickets or stadium entry just like people running for free chai in Hyderabad",
-      "comment_joke_hook": "RCB fans running to calculator after one win like people rushing for free chai ☕🏃‍♂️"
-    },
-    {
-      "trend_name": "2026 Yearender Meme Compilation & Nostalgia",
       "category": "pop_culture",
-      "format_hint": "Photo dump carousel or fast-paced rewind reel of the year's best moments",
-      "cricket_angle": "Recapping the wildest cricket meme moments, dropped catches, and viral press conferences of 2026 before the packed 2027 schedule kicks off",
-      "comment_joke_hook": "2026 was just 12 months of us defending our favorite cricketers in comment sections 🤡"
+      "format_hint": "Chaos/stampede POV format using hyper-zoomed shaky cam",
+      "cricket_angle": "Replicating the Hyderabad free chai chaos for free tickets to the upcoming 2027 World Cup or stadium entry when RCB plays in Bengaluru.",
+      "comment_joke_hook": "Me and the boys running into the stadium when they announce free entry for the 5th over"
     },
     {
-      "trend_name": "Punjab Kings Billion-Dollar Business Grind",
+      "trend_name": "2026 Internet Yearender Nostalgia & AI Lore",
+      "category": "audio_hook",
+      "format_hint": "Fast-paced photo carousel or montage of the best/worst cricket memes of the past year",
+      "cricket_angle": "A look back at the wildest fan wars, dropped catches, and viral press conference quotes that defined cricket internet over the last 12 months.",
+      "comment_joke_hook": "Bro trauma-dumped the entire 2026 cricket calendar in one reel 😭"
+    },
+    {
+      "trend_name": "2027 Full Cricket Schedule Overload",
       "category": "cricket",
-      "format_hint": "Business-style breakdown reel with sigma music irony",
-      "cricket_angle": "PBKS scaling 30% sponsorship revenue growth while fans are still waiting for their maiden IPL trophy",
-      "comment_joke_hook": "Bro mastered corporate finance and brand deals, just waiting to master winning an IPL trophy now 📈🏆"
+      "format_hint": "POV: You are a fast bowler looking at Tests, ODIs, IPL, Asia Cup and World Cup all lined up",
+      "cricket_angle": "The insanely packed 2027 Indian cricket team calendar. Players checking their bank accounts vs checking their body's remaining warranty.",
+      "comment_joke_hook": "Bumrah's back looking at the 2027 schedule like: 'Nah I'm gonna take a permanent nap'"
     }
   ]
 }
