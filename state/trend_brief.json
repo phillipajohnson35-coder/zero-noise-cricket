@@ -1,40 +1,40 @@
 {
-  "updated_at": "2027-01-01T03:00:53.351769+00:00",
+  "updated_at": "2027-01-01T06:09:17.617302+00:00",
   "trends": [
     {
-      "trend_name": "LA28 Olympic Cricket Return",
-      "category": "cricket",
-      "format_hint": "Hype-building carousel showing vintage 1900 Olympic gold vs. the upcoming LA28 glory.",
-      "cricket_angle": "India Women officially booking the LA28 spot after 128 years of cricket being out of the Olympics.",
-      "comment_joke_hook": "Bro finally India getting ready to win gold in cricket instead of just hockey 😭🇮🇳"
-    },
-    {
-      "trend_name": "IPL Global Expansion & BBL Takeover",
-      "category": "cricket",
-      "format_hint": "POV meme reel showing IPL franchises colonizing global T20 leagues.",
-      "cricket_angle": "IPL team owners expanding their empire globally like multinational corporations.",
-      "comment_joke_hook": "Reliance/IPL owners about to buy half of Australia's cricket board by next Tuesday 💀"
-    },
-    {
-      "trend_name": "Gen Z Political Discourse & Memes",
+      "trend_name": "2027 Resolution: Stop Opening Instagram, Start Doing Real Stuff",
       "category": "meme",
-      "format_hint": "Text-on-screen reel using Gen Z slang to describe serious tactical cricket discussions.",
-      "cricket_angle": "Applying 2026 Gen Z slang and political meme formats to BCCI decisions and player auctions.",
-      "comment_joke_hook": "Bro really used 'rizz' and 'main character energy' to explain why CSK is retaining Dhoni for the 10th time 😂"
+      "format_hint": "POV Reel showing someone failing their new year resolution instantly because they opened Instagram to check cricket scores",
+      "cricket_angle": "Relatable to Indian fans who claim they will study/work during IPL or World Cup match days but end up refreshing Cricbuzz every 10 seconds.",
+      "comment_joke_hook": "Bro said 'new year resolution' like the 2027 World Cup wasn't already marked on his calendar 💀"
     },
     {
-      "trend_name": "World Cup Suit Fitting & Off-Field Glamour",
+      "trend_name": "Free Chai Chaos & Cafe Niloufer Madness",
       "category": "pop_culture",
-      "format_hint": "Before/After transition reel: Jersey mode vs. Customised World Cup Suit drip.",
-      "cricket_angle": "Team India taking time out of the IPL grind for custom World Cup suit fittings.",
-      "comment_joke_hook": "Bro thinks they are going to a Bollywood award show instead of a World Cup final 😭🔥"
+      "format_hint": "Hyper-fast text carousel or meme format about mobs rushing for free stuff",
+      "cricket_angle": "Comparing RCB fans rushing to book tickets for a virtual playoff spot or fans fighting for free stadium entry to the Free Chai stampede.",
+      "comment_joke_hook": "RCB fans running to calculator after 1 win like people running for free Niloufer chai 😭☕"
     },
     {
-      "trend_name": "Manipulated Deepfake/Fake News Debunk",
-      "category": "meme",
-      "format_hint": "Expectation vs. Reality carousel exposing fake viral videos of cricketers criticizing the IPL.",
-      "cricket_angle": "Addressing manipulated videos falsely portraying Indian cricketers slamming the tournament.",
-      "comment_joke_hook": "AI deepfakes are wild man, saw Rohit Sharma speaking fluent French defending the IPL yesterday 💀"
+      "trend_name": "Team India 2027 Master Calendar & Suit Fittings",
+      "category": "cricket",
+      "format_hint": "Aesthetic transition reel showing the packed 2027 schedule (IPL + World Cup + bilateral) ending with sharp suit-fitting clips",
+      "cricket_angle": "Highlighting the non-stop 2027 cricket calendar for the Indian men's team and their custom World Cup suit fittings.",
+      "comment_joke_hook": "Broplers playing 365 days a year, even their suits have a packed match schedule 👔🏏"
+    },
+    {
+      "trend_name": "Cricket at LA28 Olympics After 128 Years",
+      "category": "cricket",
+      "format_hint": "Hype edit featuring the India Women's team booking their LA28 spot with epic cinematic background music",
+      "cricket_angle": "Celebrating Indian women's cricket officially heading to the Olympics after 128 years - absolute goosebumps content.",
+      "comment_joke_hook": "Bro 128 years later and our women are already ready to bring home the Gold 🥇🇮🇳"
+    },
+    {
+      "trend_name": "Gen Z Slang & Political Discourse Takeover in Cricket",
+      "category": "audio_hook",
+      "format_hint": "Meme reel using viral 2026 Gen Z commentary tropes applied to tactical cricket decisions",
+      "cricket_angle": "Treating routine player auctions, franchise global expansions (like BBL team takeovers), and team strategies using Gen Z 'main character' energy.",
+      "comment_joke_hook": "Bro treating the IPL auction like a Gen Z political debate on Instagram 😭✋"
     }
   ]
 }
