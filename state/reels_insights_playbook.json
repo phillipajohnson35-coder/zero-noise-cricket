@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T14:34:11.888050+00:00",
+  "updated_at": "2027-01-01T02:01:38.223944+00:00",
   "reels_analyzed": 7,
   "followers_count": 9,
   "top_reel_sample": [
@@ -10,11 +10,11 @@
       "caption_head": "Bro, Rohit Sharma taking an IPL Hat-Trick for Deccan Chargers in 2009 is still the most cooked glitch in Indian Cricket history, no cap. 🤯  ",
       "likes": 78,
       "comments": 1,
-      "reach": 1111,
-      "views": 1223,
+      "reach": 1126,
+      "views": 1238,
       "saved": 2,
       "shares": 0,
-      "growth_score": 124.45
+      "growth_score": 124.9
     },
     {
       "id": "18663101053018807",
@@ -44,41 +44,50 @@
     }
   ],
   "winning_topic_patterns": [
-    "Unusual or lesser-known cricket stats and glitch moments (e.g., Rohit Sharma's IPL hat-trick for Deccan Chargers)",
-    "High-stakes GOAT debates combining modern icons (Virat Kohli vs. Rohit Sharma in IPL 2027)",
-    "Nostalgic masterclasses featuring legendary captains in high-pressure finals (MS Dhoni in ICC 2013)"
+    "Single-hero nostalgia reels: one iconic Indian player + one iconic year/moment (Rohit 2009 Deccan Chargers hat-trick, Dhoni 2013 Champions Trophy final, Kapil Dev 1983 Lord's) delivered the top reach band of 1126-1257",
+    "Head-to-head GOAT debate topics (Kohli vs Rohit 'GOAT chase') produced the best engagement mix — 1257 reach, 1452 views, 1 share, 48 likes",
+    "Legacy/underdog story arcs with a hard number in the caption (183 runs defend, Triple Century) drove the highest saves (3 saves on the Kapil Dev reel) — fact-dense history content gets saved",
+    "IPL + Indian national team crossover beats pure Test-format cricket: IPL/ODI reels hit 1100-1700 views while the Test-only reel stalled at 132 views",
+    "Hinglish caption with Gen-Z slang + one strong emotion word (Bro, no cap, cooked, masterclass, tabahi) consistently outperformed plain English captions",
+    "Player-centric framing (one clear protagonist) beat multi-player 'edit' style reels — the 1-reach reel had no clear hero or claim"
   ],
   "winning_hooks": [
-    "Bro, [Player] doing [unbelievable historical feat] is still the most cooked glitch in Indian Cricket history, no cap.",
-    "[Player] aur [Player] ke beech asli GOAT chase master kaun hai? Stats aur loyalty ka yeh clash...",
-    "Jab ICC rule book ka scene set hai toh Captain Cool ka cold masterclass dekhna banta hai!"
+    "'Bro, [Player] ka [Year] moment abhi bhi [slang verdict] hai' — e.g. 'most cooked glitch in Indian Cricket history, no cap' (top reel, 78 likes)",
+    "'X vs Y: [metric] ka asli GOAT kaun hai?' — direct comparison question that forces comments (Kohli vs Rohit reel)",
+    "'Jab [context] set hai toh [Player] ka [adjective] masterclass dekhna banta hai' — Dhoni 'Captain Cool / cold masterclass' hook",
+    "'Sirf [number] runs defend karne the aur [venue] par history badal gayi' — number-first historical hook (Kapil Dev, Lord's)",
+    "'When [quality] meets [quality]' + emoji CTA 'Drop a 👑' — works for a soft save/comment prompt"
   ],
   "winning_seo_keywords": [
-    "Rohit Sharma",
     "Virat Kohli",
-    "IPL 2027",
+    "Rohit Sharma",
     "MS Dhoni",
-    "Champions Trophy 2013",
-    "Deccan Chargers",
     "Indian Cricket",
-    "GOAT"
+    "IPL 2027",
+    "IPL",
+    "Indian Premier League",
+    "Deccan Chargers"
   ],
   "engagement_triggers": [
-    "Using Hinglish internet slang (e.g., 'cooked glitch', 'no cap', 'scene set hai')",
-    "Comparative GOAT debates that encourage comments and fan-war discussions",
-    "Highlighting nostalgic, high-pressure tournament moments that prompt shares"
+    "Direct question in the first line ('asli GOAT chase master kaun hai?') — comment + share driver",
+    "Emoji CTA at the end ('Drop a 👑', 🔥🤯) — cheap comment bait that worked on mid-performers",
+    "Stats + loyalty/emotion contrast (runs vs loyalty, dominance vs ice) — makes people argue in comments",
+    "Nostalgia year-drop (2009, 2013, 1983) — triggers 'yaar yaad hai' shares",
+    "Hinglish code-switching: English cricket vocabulary + Hinglish emotion (Bro, no cap, cooked, banta hai)"
   ],
   "avoid_patterns": [
-    "Low-reach, hyper-niche or domestic debutant edits that fail to clear the algorithm distribution threshold",
-    "Dry historical text captions without modern Gen-Z Hinglish slangs",
-    "Complex, multi-player edits without a sharp single focal point"
+    "Hashtag walls + tagging random accounts in the caption ('[Cricket, cricket edits, abhishek sharma, vaibhav suryavanshi, virat...]') — the reel with this style got 1 reach / 2 views",
+    "Obscure or low-recognition player names with no comparison anchor (Shreyanka Patil reel: 166 reach) — always pair a niche name with a famous one",
+    "Pure Test-format cricket content with no T20/ODI/IPL context — reach collapsed to 116-132",
+    "English-only captions with no Hinglish hook or slang — lower relatability for the Indian audience",
+    "Generic 'Do Bhai Dono Tabahi' style captions with no claim, no stat and no question"
   ],
   "next_high_potential_topics": [
-    "MS Dhoni vs. Virat Kohli IPL captaincy win-rate breakdown under extreme pressure",
-    "Bumrah's deadliest death-over spell that broke the internet: Is he the greatest T20 bowler ever?",
-    "That one bizarre Mankad or controversial rule moment in IPL history that left everyone stunned",
-    "Hardik Pandya's ultimate redemption arc: From getting booed to winning India the World Cup",
-    "Rishabh Pant's Gabba heist 2021: The ultimate Test cricket masterclass re-edited for Gen-Z"
+    "MS Dhoni ke 2 coldest finishes: 2011 World Cup six vs 2019 World Cup finish — 'Captain Cool ka cluth mode kaun better tha?' (nostalgia + stats + debate)",
+    "Yuvraj Singh ke 6 sixes (2007) vs Suryakumar Yadav ka T20I blitz — 'India ka sabse crazy T20 explosion, kaunsa still unbeaten hai?' (comparison + numbers)",
+    "Jasprit Bumrah death-over masterclass: 3 numbers jo usse T20 ka sabse deadly bowler banate hain (economy, dot%, wides+no-balls) — save-worthy fact reel",
+    "IPL 2027 mega auction: Kohli-Rohit ke baad India ka next GOAT — Shubman Gill, Yashasvi Jaiswal ya Shreyas Iyer? (forward-looking debate, high comment bait)",
+    "Smriti Mandhana vs Shreyanka Patil: Indian women's cricket ka next boss battle — famous name anchor + stats comparison to fix the low-reach women's cricket format"
   ],
-  "summary": "To explode @zeronoisecricket from 9 followers, double down on Gen-Z Hinglish hooks covering mainstream icons like Rohit, Kohli, and Dhoni in high-contrast GOAT debates or glitch stats. Avoid hyper-obscure domestic players until your algorithmic reach baseline is established."
+  "summary": "Aapke best reels wo hain jisme ek iconic Indian player + ek iconic saal + Hinglish Gen-Z slang hook hota hai (Rohit 2009, Dhoni 2013, Kohli vs Rohit GOAT debate), jisse 1100-1700 reach mil raha hai. Hashtag-stuffing, obscure players aur pure Test-format content avoid karo, aur har reel me ek number, ek saal aur ek sawaal zaroor rakho."
 }
