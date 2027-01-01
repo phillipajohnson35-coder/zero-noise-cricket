@@ -1,5 +1,4 @@
 [
-  "stat_ladder_reveal",
   "vs_debate",
   "over_by_over_story",
   "over_by_over_story",
@@ -13,5 +12,6 @@
   "vs_debate",
   "over_by_over_story",
   "over_by_over_story",
-  "vs_debate"
+  "vs_debate",
+  "over_by_over_story"
 ]

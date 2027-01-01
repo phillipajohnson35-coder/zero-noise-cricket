@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "cyber_broadcast_cyan",
-    "pattern": "spotlight_cones",
-    "card_style": "glass_neon"
-  },
-  {
     "palette_id": "vintage_sepia_archive",
     "pattern": "halftone_dots",
     "card_style": "glass_neon"
@@ -58,5 +53,10 @@
     "palette_id": "vintage_sepia_archive",
     "pattern": "stadium_skyline",
     "card_style": "pill_broadcast"
+  },
+  {
+    "palette_id": "sunset_ipl_crimson",
+    "pattern": "diagonal_stripes",
+    "card_style": "sharp_editorial"
   }
 ]
