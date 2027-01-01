@@ -261,6 +261,16 @@ def _extract_numeric_metrics(text: str, stat_badge: str = "") -> List[Dict[str, 
     found: List[Dict[str, Any]] = []
     seen: set[str] = set()
     seen_nums: Dict[str, int] = {}
+    # Preserve hyphenated bowling figures like '8-0-39-0' or '3-0-12-1' so '0' maidens NEVER becomes the hero KPI on a dial!
+    hyphen_bowl_pat = re.compile(r"\b(\d{1,2}(?:\.\d)?)-(\d{1,2})-(\d{1,3})-(\d{1,2})\b")
+    def _strip_hyphen_bowl(m: re.Match) -> str:
+        ov_s, md_s, rn_s, wk_s = m.group(1), m.group(2), m.group(3), m.group(4)
+        fig = f"{wk_s}/{rn_s} ({ov_s} OV)"
+        if fig not in seen:
+            seen.add(fig)
+            found.append({"display": f"{wk_s}/{rn_s}", "value": max(1.0, float(wk_s) * 10.0), "label": f"IN {ov_s} OVERS"})
+        return " "
+    combined = hyphen_bowl_pat.sub(_strip_hyphen_bowl, combined)
     # Preserve team innings scores like '362/9', '284/5', '359/9' intact so '359/9' NEVER splits into '359' + stray '9'!
     team_score_pat = re.compile(r"\b(\d{2,3})\s*/\s*(\d{1,2})\b")
     def _strip_team_scores(m: re.Match) -> str:
