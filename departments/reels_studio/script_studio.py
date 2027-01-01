@@ -1381,6 +1381,12 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"विकल्प", "ऑप्शंस"),
         (r"शुद्ध\s+बल्लेबाज", "प्योर बैट्समैन"),
         (r"आधुनिक", "मॉडर्न"),
+        (r"\bnirnay\b", "decision"),
+        (r"निर्णय", "डिसीजन"),
+        (r"\banubhavi\b", "experienced"),
+        (r"अनुभवी", "एक्सपीरियंस्ड"),
+        (r"\bvisphotak\b", "explosive"),
+        (r"विस्फोटक", "एक्सप्लोसिव"),
         (r"\b(Par|Aur|Woh|Phir|Lekin|Jab|Tab)\s+[bcdfghjklmnpqrstvwxyz]\s+([a-z]{3,})\b", r"\1 \2"),
     ]
     for _pat, _rep in _slang_fixes:
@@ -1404,6 +1410,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         flags=re.IGNORECASE,
     )
     clean_spoken = re.sub(r"स्टेट[\s-]*वाइज", "स्टैट-वाइज", clean_spoken)
+    for _dp, _dr in ((r"निर्णय", "डिसीजन"), (r"अनुभवी", "एक्सपीरियंस्ड"), (r"विस्फोटक", "एक्सप्लोसिव"), (r"विकल्प", "ऑप्शंस"), (r"शुद्ध\s+बल्लेबाज", "प्योर बैट्समैन"), (r"आधुनिक", "मॉडर्न")):
+        clean_spoken = re.sub(_dp, _dr, clean_spoken)
     # Prevent nonsensical 'MATCHES VS RUNS' vs_split cards
     _metric_words = {"MATCHES", "RUNS", "WICKETS", "AVERAGE", "STRIKE RATE", "CENTURIES", "INNINGS", "FIFTY", "FIFTIES"}
     cmp_left = str(raw.get("compare_left", "")).strip().upper()[:24]
@@ -2201,7 +2209,8 @@ def produce_reel_script_package(
         _last_sc_t = scenes[-1]
         _SINGLE_PRAISE_CTA_RE = re.compile(r"^\s*COMMENT\s+[A-Z]+\s+(?:GOAT|KING|LEGEND|HERO)\s*$", re.IGNORECASE)
         if _TAUTOLOGY_RE.search(poll_cta or "") or _TAUTOLOGY_RE.search(_last_sc_t.on_screen_text or "") or _SINGLE_PRAISE_CTA_RE.match(_last_sc_t.on_screen_text or ""):
-            _hero_t = _real_named_players[0].split()[0].upper() if _real_named_players else "UNKA"
+            _hero_parts = _real_named_players[0].split() if _real_named_players else []
+            _hero_t = (_hero_parts[-1].upper() if (len(_hero_parts) >= 2 and len(_hero_parts[0].rstrip(".")) <= 3) else (_hero_parts[0].upper() if _hero_parts else "UNKA"))
             _rival_t = next((nm.split()[-1].upper() for nm in _real_named_players[1:] if nm.split()[0].upper() != _hero_t), "")
             if _rival_t:
                 poll_cta = f"{_hero_t} YA {_rival_t} — #1 KAUN?"
