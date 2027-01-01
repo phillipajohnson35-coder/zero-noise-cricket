@@ -1,40 +1,40 @@
 {
-  "updated_at": "2026-12-31T21:00:48.571135+00:00",
+  "updated_at": "2027-01-01T00:00:48.561462+00:00",
   "trends": [
     {
-      "trend_name": "Ben Stokes' BBL Redemption Arc",
+      "trend_name": "Ben Stokes BBL Redemption & KKR Auction Flex",
       "category": "cricket",
-      "format_hint": "Instagram Reel using a dramatic slow-mo entry with a redemption audio track",
-      "cricket_angle": "KKR dropping 14 Crores on Ben Stokes and him immediately putting on a masterclass in the BBL, silencing all auction-day critics.",
-      "comment_joke_hook": "14 crore mein toh main khud fielding kar leta, par Stokes bhai ne toh BBL hi hila diya! 🔥"
+      "format_hint": "Before/After Reel showing his 14 Crore price tag vs his destructive BBL match-winning performance",
+      "cricket_angle": "Ben Stokes proving why KKR's 14 Crore investment was a masterstroke ahead of IPL 2027.",
+      "comment_joke_hook": "14 crore me sirf player nahi, pure tournament ka darr kharid liya hai KKR ne! 🔥"
     },
     {
-      "trend_name": "Gen Z Political Slang & Meta Memes",
+      "trend_name": "LA28 Olympic Cricket Direct Qualification",
+      "category": "cricket",
+      "format_hint": "Epic hype edit featuring Team India jersey swaps with 'Gold Medal Loading' graphics",
+      "cricket_angle": "Team India officially sealing direct qualification for cricket's return to the Olympics in LA28.",
+      "comment_joke_hook": "Ab World Cup ke sath Olympic Gold bhi jeetenge, scriptwriters alag level pe hain!"
+    },
+    {
+      "trend_name": "Gen Z Meme Political Discourse & Gen-Z Slang",
       "category": "meme",
-      "format_hint": "Text-on-screen carousel breaking down team strategies using peak Gen Z internet slang",
-      "cricket_angle": "IPL franchises trying to buy BBL teams like Gen Z buying aesthetic iced coffees they don't need 💀",
-      "comment_joke_hook": "Bro treating IPL team ownership like a shopping cart on midnight Amazon sales 😭"
+      "format_hint": "Meme carousel mapping current cricket fan reactions using 2026 Gen-Z meme templates and slang",
+      "cricket_angle": "How Gen-Z cricket fans are treating team selections and match losses like absolute main characters.",
+      "comment_joke_hook": "Bro really thought he could play a dot ball in the powerplay and escape the main character energy 💀"
     },
     {
-      "trend_name": "Customised World Cup Suit Fittings vs Flat Decks",
+      "trend_name": "Customised World Cup Suit Fittings During IPL",
       "category": "pop_culture",
-      "format_hint": "Before/After meme reel comparing stylish off-field suits with the panic of facing tricky swinging conditions",
-      "cricket_angle": "Team India taking time out for sharp World Cup suit fittings right in the middle of IPL season intensity while domestic flat decks leave batters unprepared.",
-      "comment_joke_hook": "Fitting for suits: 10/10. Facing a swinging delivery on a non-flat pitch: Bro got stage fright 📉"
+      "format_hint": "Transition Reel from sweaty practice kits to sharp, tailored suits with a high-fashion runway audio",
+      "cricket_angle": "Team India taking time out of the brutal IPL schedule for custom World Cup suit fittings.",
+      "comment_joke_hook": "Jab match jitna ho ya na ho, lekin trophy lift karte waqt fit 10/10 hona chahiye 😎"
     },
     {
-      "trend_name": "GTA 6 & Nolan's Mumbai Chai Break Madness",
-      "category": "pop_culture",
-      "format_hint": "Video edit blending high-intensity gaming visuals with cricket chaos",
-      "cricket_angle": "Comparing the endless waiting for GTA 6 release and Christopher Nolan's random Mumbai chai breaks to Indian fans waiting for an India-Pakistan thriller that isn't even the top viewership clash of 2026.",
-      "comment_joke_hook": "Still waiting for GTA 6, Nolan's next Mumbai trip, and an actual thrilling pitch in domestic cricket ☕"
-    },
-    {
-      "trend_name": "Caught On Camera Viral Reels",
-      "category": "audio_hook",
-      "format_hint": "Short looping Reels showing funny, chaotic fielding blunders with classic viral comedy sound effects",
-      "cricket_angle": "Highlighting bizarre fielding moments, hilarious run-out mix-ups, and dugout reactions tagged as 'CaughtOnCamera' moments.",
-      "comment_joke_hook": "Bro thought he was playing gully cricket with free hits on every ball 😭 #CaughtOnCamera"
+      "trend_name": "Domestic Flat Decks vs Tricky Conditions",
+      "category": "cricket",
+      "format_hint": "Relatable POV meme format about batters scoring 300 on flat tracks vs struggling overseas",
+      "cricket_angle": "Discussing how India's domestic flat tracks are leaving batters unprepared for spicy overseas pitches.",
+      "comment_joke_hook": "Flat track bully bolne walo ka chat khul gaya jab green top mila 😭"
     }
   ]
 }
