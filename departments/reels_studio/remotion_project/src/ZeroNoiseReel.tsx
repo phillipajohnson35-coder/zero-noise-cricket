@@ -4060,6 +4060,26 @@ const pickActiveSubCut = (
       cutFlashOpacity: 0,
     };
   }
+  // v2.0 Dopamine Pacing: on longer scenes (>= 4.0s), cycle sub-cuts every ~2.2s (66 frames) to avoid static holds
+  const maxBeatFrames = 66;
+  if (durationFrames >= 120 && durationFrames / cuts.length > maxBeatFrames) {
+    const beatIdx = Math.floor(frame / maxBeatFrames);
+    const i = beatIdx % cuts.length;
+    const localFrame = frame - beatIdx * maxBeatFrames;
+    const cutFlashOpacity =
+      beatIdx > 0 && localFrame < 4
+        ? interpolate(localFrame, [0, 3], [0.38, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+        : 0;
+    return {
+      photoUri: cuts[i].photoDataUri,
+      caption: cuts[i].caption || scene.playerNameTag || "",
+      badge: cuts[i].badge || scene.badgeTag || "",
+      cutIdx: beatIdx,
+      localFrame,
+      cutFrames: maxBeatFrames,
+      cutFlashOpacity,
+    };
+  }
   const totalW = cuts.reduce((acc, c) => acc + Math.max(0.35, Number(c.weight || 1)), 0);
   let accFrames = 0;
   for (let i = 0; i < cuts.length; i++) {
@@ -4095,6 +4115,259 @@ const pickActiveSubCut = (
     cutFrames: Math.max(1, durationFrames),
     cutFlashOpacity: 0,
   };
+};
+
+
+/** v2.0 Viral Engagement Stage: Pop-Art Sunburst Cutout (@crictalk.viru style) */
+const PopArtSunburstCutoutStage: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+  durationFrames: number;
+}> = ({ scene, accent, frame, fps, durationFrames }) => {
+  const sub = pickActiveSubCut(scene, frame, durationFrames);
+  const activePhoto = scene.cutoutDataUri || sub.photoUri || scene.bgDataUri;
+  const popScale = spring({ frame, fps, config: { damping: 11, stiffness: 190 } });
+  const slowZoom = interpolate(sub.localFrame, [0, sub.cutFrames], [1.0, 1.09], { extrapolateRight: "clamp" });
+  const spinDeg = interpolate(frame, [0, Math.max(30, durationFrames)], [0, 18]);
+  const burstColor = accent && accent !== "#000000" ? accent : "#FACC15";
+
+  return (
+    <AbsoluteFill
+      style={{
+        overflow: "hidden",
+        zIndex: 2,
+        background: `radial-gradient(circle at 50% 54%, ${burstColor} 0%, #EA580C 48%, #0F172A 100%)`,
+      }}
+    >
+      {/* Spinning Comic Sunburst Rays */}
+      <div
+        style={{
+          position: "absolute",
+          inset: -380,
+          background: `repeating-conic-gradient(from ${spinDeg}deg, rgba(255,255,255,0.22) 0deg 10deg, rgba(0,0,0,0.0) 10deg 22deg)`,
+          opacity: 0.78,
+        }}
+      />
+      {/* Subtle Halftone Dot Overlay */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: "radial-gradient(rgba(15,23,42,0.24) 2px, transparent 2px)",
+          backgroundSize: "18px 18px",
+          opacity: 0.55,
+        }}
+      />
+      {/* Full-Height Player Portrait / Cutout */}
+      {activePhoto ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 36,
+            right: 36,
+            top: 310,
+            bottom: 240,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            transform: `scale(${(0.92 + popScale * 0.08) * slowZoom})`,
+          }}
+        >
+          <Img
+            src={activePhoto}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: scene.cutoutDataUri ? "contain" : "cover",
+              objectPosition: "center 18%",
+              borderRadius: scene.cutoutDataUri ? 0 : 28,
+              border: scene.cutoutDataUri ? "none" : "6px solid #FFFFFF",
+              boxShadow: scene.cutoutDataUri
+                ? "none"
+                : "0 24px 54px rgba(0,0,0,0.65)",
+              filter: scene.cutoutDataUri
+                ? "drop-shadow(0 0 10px #FFFFFF) drop-shadow(0 18px 28px rgba(0,0,0,0.75))"
+                : "contrast(1.08) saturate(1.12)",
+            }}
+          />
+        </div>
+      ) : null}
+      {/* Crisp 3-Frame Cut Flash */}
+      {sub.cutFlashOpacity > 0.01 ? (
+        <AbsoluteFill style={{ background: "#FFFFFF", opacity: sub.cutFlashOpacity, zIndex: 5 }} />
+      ) : null}
+      {/* Bottom High-Impact Stat Stamp */}
+      {scene.statBadge ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 64,
+            right: 64,
+            bottom: 280,
+            display: "flex",
+            justifyContent: "center",
+            zIndex: 6,
+            transform: `scale(${0.86 + popScale * 0.14}) rotate(-2deg)`,
+          }}
+        >
+          <div
+            style={{
+              background: "#FACC15",
+              color: "#0F172A",
+              border: "5px solid #0F172A",
+              boxShadow: "0 10px 0 #0F172A",
+              padding: "14px 34px",
+              borderRadius: 16,
+              fontSize: 44,
+              fontWeight: 900,
+              letterSpacing: 1.5,
+              textTransform: "uppercase",
+              textAlign: "center",
+            }}
+          >
+            {scene.statBadge}
+          </div>
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+/** v2.0 Viral Engagement Card: Visual A / B / C Poll (TCB style) */
+const AbcVisualPollCard: React.FC<{
+  scene: SceneItem;
+  accent: string;
+  frame: number;
+  fps: number;
+}> = ({ scene, accent, frame, fps }) => {
+  const rawItems = (scene.visualItems && scene.visualItems.length >= 2
+    ? scene.visualItems
+    : [
+        scene.compareLeft || "OPTION A",
+        scene.compareRight || "OPTION B",
+        scene.playerNameTag || "OPTION C",
+      ]
+  ).slice(0, 3);
+  const letters = ["A", "B", "C"];
+  const pillColor = accent && accent !== "#000000" ? accent : "#FACC15";
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        background: "linear-gradient(155deg, #0F172A 0%, #1E293B 100%)",
+        borderRadius: 30,
+        border: `4px solid ${pillColor}`,
+        padding: "34px 30px",
+        boxShadow: "0 26px 60px rgba(0,0,0,0.62)",
+        display: "flex",
+        flexDirection: "column",
+        gap: 22,
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
+        <div
+          style={{
+            background: pillColor,
+            color: "#0F172A",
+            padding: "8px 20px",
+            borderRadius: 999,
+            fontSize: 22,
+            fontWeight: 900,
+            letterSpacing: 1.6,
+          }}
+        >
+          AB BATAO • VOTE NOW
+        </div>
+        {scene.statBadge ? (
+          <div
+            style={{
+              color: "#E2E8F0",
+              fontSize: 21,
+              fontWeight: 800,
+              letterSpacing: 1.0,
+              textTransform: "uppercase",
+            }}
+          >
+            {scene.statBadge}
+          </div>
+        ) : null}
+      </div>
+
+      {rawItems.map((item, idx) => {
+        const slideIn = spring({
+          frame: Math.max(0, frame - idx * 7),
+          fps,
+          config: { damping: 12, stiffness: 165 },
+        });
+        const cleanLabel = String(item || "")
+          .replace(/^[A-C]\s*[:.)-]\s*/i, "")
+          .trim()
+          .toUpperCase();
+        return (
+          <div
+            key={idx}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 20,
+              background: "rgba(255,255,255,0.08)",
+              border: "2px solid rgba(255,255,255,0.22)",
+              borderRadius: 20,
+              padding: "18px 22px",
+              transform: `translateX(${interpolate(slideIn, [0, 1], [-80, 0])}px)`,
+              opacity: interpolate(slideIn, [0, 1], [0, 1]),
+            }}
+          >
+            <div
+              style={{
+                width: 62,
+                height: 62,
+                borderRadius: 16,
+                background: pillColor,
+                color: "#0F172A",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 34,
+                fontWeight: 900,
+                flexShrink: 0,
+                boxShadow: "0 6px 14px rgba(0,0,0,0.35)",
+              }}
+            >
+              {letters[idx]}
+            </div>
+            <div
+              style={{
+                color: "#FFFFFF",
+                fontSize: 34,
+                fontWeight: 900,
+                letterSpacing: 0.6,
+                lineHeight: 1.15,
+              }}
+            >
+              {cleanLabel}
+            </div>
+          </div>
+        );
+      })}
+
+      <div
+        style={{
+          marginTop: 6,
+          textAlign: "center",
+          color: pillColor,
+          fontSize: 25,
+          fontWeight: 900,
+          letterSpacing: 1.8,
+        }}
+      >
+        COMMENT A, B YA C • FOLLOW @ZERONOISECRICKET
+      </div>
+    </div>
+  );
 };
 
 /** v2.0 Upgrade #1A: Edge-to-Edge Full-Bleed Cinematic Stage (zero cramped frame box!) */
@@ -4870,8 +5143,10 @@ const AnimatedScene: React.FC<{
     "legend_elimination_grid",
     "news_quote_card",
     "maiden_over_counter",
+    "pop_art_cutout",
+    "abc_poll_card",
   ].includes(vType);
-  const isFullBleedStage = vType === "full_bleed_cinematic" || vType === "split_top_bottom" || vType === "three_stack_collage";
+  const isFullBleedStage = vType === "full_bleed_cinematic" || vType === "split_top_bottom" || vType === "three_stack_collage" || vType === "pop_art_cutout";
   const activeSub = pickActiveSubCut(scene, frame, durationFrames);
   const activePhotoUri = activeSub.photoUri || scene.bgDataUri;
 
@@ -4985,6 +5260,8 @@ const AnimatedScene: React.FC<{
         <SplitTopBottomStage scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
       ) : vType === "three_stack_collage" ? (
         <ThreeStackCollageStage scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+      ) : vType === "pop_art_cutout" ? (
+        <PopArtSunburstCutoutStage scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
       ) : null}
 
       {/* Top Brand & Eyebrow Bar (v2.0 Single-Row No-Overlap + Auto-Contrast) */}
@@ -5120,6 +5397,8 @@ const AnimatedScene: React.FC<{
           <NewsQuoteHighlightCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
         ) : vType === "maiden_over_counter" ? (
           <MaidenOverCounterCard scene={scene} accent={accent} frame={frame} fps={fps} durationFrames={durationFrames} />
+        ) : vType === "abc_poll_card" ? (
+          <AbcVisualPollCard scene={scene} accent={accent} frame={frame} fps={fps} />
         ) : vType === "audio_waveform_quote" ? (
           <AudioWaveformQuoteCard scene={scene} accent={accent} frame={frame} fps={fps} />
         ) : vType === "photo_filmstrip_collage" ? (
@@ -5488,6 +5767,34 @@ export const ZeroNoiseReel: React.FC<ZeroNoiseReelProps> = ({
           </Sequence>
         );
       })}
+      {/* v2.0 Persistent Top Countdown Hook Strip (@cricketwithvk45 style) */}
+      {(scriptArchetype === "upcoming_records_countdown" || scriptArchetype === "countdown_4_to_1") && (seriesBadge || eyebrow) ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 22,
+            left: 44,
+            right: 44,
+            zIndex: 18,
+            background: "#FACC15",
+            color: "#0F172A",
+            border: "3px solid #0F172A",
+            borderRadius: 12,
+            padding: "8px 18px",
+            textAlign: "center",
+            fontSize: 22,
+            fontWeight: 900,
+            letterSpacing: 1.2,
+            textTransform: "uppercase",
+            boxShadow: "0 8px 20px rgba(0,0,0,0.45)",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {(seriesBadge || eyebrow).toUpperCase()}
+        </div>
+      ) : null}
       {(scriptArchetype === "legend_elimination_grid" || scriptArchetype === "three_hint_quiz" || scriptArchetype === "modern_stars_rewind") ? (
         <div
           style={{
