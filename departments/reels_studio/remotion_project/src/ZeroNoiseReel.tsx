@@ -4448,7 +4448,7 @@ const FullBleedCinematicStage: React.FC<{
             {sub.caption}
           </div>
         ) : null}
-        {scene.statBadge ? (
+        {scene.statBadge && scene.statBadge.trim().toUpperCase() !== (scene.onScreenText || "").trim().toUpperCase() ? (
           <div
             style={{
               fontSize: scene.statBadge.length > 14 ? 64 : 88,
@@ -5334,7 +5334,7 @@ const AnimatedScene: React.FC<{
           opacity: enter,
         }}
       >
-        {isFirstScene && kwLine && !isQuizMode ? (
+        {isFirstScene && kwLine && !isQuizMode && !isFullBleedStage ? (
           <div
             style={{
               display: "inline-block",
