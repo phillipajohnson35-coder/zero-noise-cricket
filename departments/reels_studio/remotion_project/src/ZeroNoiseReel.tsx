@@ -3194,7 +3194,38 @@ const ObsidianSplitScoreCard: React.FC<{
                 filter: "contrast(1.08) brightness(0.86)",
               }}
             />
-          ) : null}
+          ) : (
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                background: `radial-gradient(circle at 50% 35%, ${accent}33 0%, #0F172A 72%)`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                paddingBottom: 90,
+              }}
+            >
+              <div
+                style={{
+                  width: 148,
+                  height: 148,
+                  borderRadius: "50%",
+                  border: `4px solid ${accent}88`,
+                  background: "rgba(15,23,42,0.85)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 56,
+                  fontWeight: 900,
+                  color: "#FFFFFF",
+                  letterSpacing: 2,
+                }}
+              >
+                {leftLabel.split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase()}
+              </div>
+            </div>
+          )}
           <div
             style={{
               position: "absolute",
@@ -3233,7 +3264,38 @@ const ObsidianSplitScoreCard: React.FC<{
                 filter: "contrast(1.08) brightness(0.86)",
               }}
             />
-          ) : null}
+          ) : (
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                background: "radial-gradient(circle at 50% 35%, rgba(239,68,68,0.28) 0%, #14101A 72%)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                paddingBottom: 90,
+              }}
+            >
+              <div
+                style={{
+                  width: 148,
+                  height: 148,
+                  borderRadius: "50%",
+                  border: "4px solid rgba(239,68,68,0.7)",
+                  background: "rgba(20,16,26,0.85)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 56,
+                  fontWeight: 900,
+                  color: accent,
+                  letterSpacing: 2,
+                }}
+              >
+                {rightLabel.split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase()}
+              </div>
+            </div>
+          )}
           <div
             style={{
               position: "absolute",
