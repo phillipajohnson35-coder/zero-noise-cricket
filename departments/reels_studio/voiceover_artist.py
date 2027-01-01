@@ -123,24 +123,24 @@ PACING_PROFILES: Dict[str, Dict[str, object]] = {
         "style_cue": "warm, engaging young Indian male cricket history storyteller speaking smoothly and clearly at a natural relaxed storytelling pace",
     },
     "metronomic_ladder": {
-        "atempo": 1.02,
-        "edge_rate": "+2%",
-        "sarvam_pace": 1.02,
-        "pad_sec": 0.24,
-        "style_cue": "sharp, clear young Indian male cricket stats creator delivering clues at a steady, natural conversational pace",
+        "atempo": 1.04,
+        "edge_rate": "+4%",
+        "sarvam_pace": 1.04,
+        "pad_sec": 0.20,
+        "style_cue": "sharp, clear young Indian male cricket stats creator delivering clues at a crisp, punchy conversational pace",
     },
     "high_energy": {
-        "atempo": 1.04,
-        "edge_rate": "+5%",
-        "sarvam_pace": 1.04,
-        "pad_sec": 0.22,
-        "style_cue": "energetic, expressive young Indian male cricket Reels creator speaking clearly at a natural upbeat tempo without rushing",
+        "atempo": 1.06,
+        "edge_rate": "+6%",
+        "sarvam_pace": 1.06,
+        "pad_sec": 0.18,
+        "style_cue": "energetic, expressive young Indian male cricket Reels creator speaking clearly at an upbeat, punchy creator cadence without rushing",
     },
     "balanced": {
-        "atempo": 1.02,
-        "edge_rate": "+2%",
-        "sarvam_pace": 1.02,
-        "pad_sec": 0.24,
+        "atempo": 1.03,
+        "edge_rate": "+3%",
+        "sarvam_pace": 1.03,
+        "pad_sec": 0.20,
         "style_cue": "confident, natural young Indian male cricket YouTuber with smooth, unhurried conversational Hinglish flow",
     },
 }
@@ -950,16 +950,17 @@ def produce_mastered_voiceover(
             dip_end = max(dip_start + 0.30, s1_end - 0.18)
             climax_t = max(s1_end + 1.0, total_sec * 0.65)
             vo_end_t = max(2.0, total_sec - outro_swell_sec)
+            # v2.0 Viral Audio Presence: +2.5 dB warmer cinematic BGM bed while keeping hook dip crisp
             if outro_swell_sec > 0.0:
                 bgm_vol_expr = (
                     f"if(between(t,{dip_start:.2f},{dip_end:.2f}),0.08,"
-                    f"if(gte(t,{vo_end_t:.2f}),1.28,"
-                    f"if(gte(t,{climax_t:.2f}),0.84,0.62)))"
+                    f"if(gte(t,{vo_end_t:.2f}),1.38,"
+                    f"if(gte(t,{climax_t:.2f}),0.98,0.78)))"
                 )
             else:
                 bgm_vol_expr = (
                     f"if(between(t,{dip_start:.2f},{dip_end:.2f}),0.08,"
-                    f"if(gte(t,{climax_t:.2f}),0.82,0.62))"
+                    f"if(gte(t,{climax_t:.2f}),0.96,0.78))"
                 )
             vo_filter = f"[0:a]apad=pad_dur={outro_swell_sec:.2f},volume=1.0[vo]" if outro_swell_sec > 0.0 else "[0:a]volume=1.0[vo]"
             filter_parts = [

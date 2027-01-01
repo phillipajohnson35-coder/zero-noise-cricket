@@ -215,7 +215,8 @@ def _pick_evergreen_topic(insights_ctx: str, viral_buzz: str, competitor_ctx: st
         "Prioritize PROVEN viral formats:\n"
         "  1) COMPETITOR OUTLIER RE-ANGLE (if a strong outlier pattern is listed below, adapt it fresh with better stats!)\n"
         "  2) UNTOLD CRICKET MYSTERY / CONSPIRACY (e.g., '2011 WC Final Double Toss', 'Gambhir/Sehwag vs Dhoni', 'Why Pak Players Left IPL', 'Rohit's IPL Hat-Trick')\n"
-        "  3) COMEBACK / UNDERDOG STORY — ALWAYS NAME THE REAL CRICKETER! (e.g., 'Glenn Maxwell: Mental Break se 201* WC Miracle', 'Rashid Khan: Refugee Camp se T20 Legend', 'T. Natarajan: Tennis-Ball se India Debut', 'Yashasvi Jaiswal: Tent se IPL Star')\n"
+        "  3) UPCOMING RECORDS COUNTDOWN (`upcoming_records_countdown`) OR TEAM SQUAD WEAKNESS + A/B/C POLL (`squad_weakness_poll`) — HIGHEST VIRAL SHAREABILITY! E.g. 'Next Series mein Rohit/Kohli/Bumrah 4 Bade Records Todenge 🔥' or 'CSK/RCB/MI Ki Sabse Badi Weakness — A, B ya C Kisko Khareedein?'.\n"
+        "  ANTI-BORING BIOGRAPHY RULE: NEVER pitch a tired Wikipedia biography everyone already knows (e.g. 'lived in tent -> sold pani puri', 'TC se WC Captain') UNLESS you flip it with a shocking contrarian stat, hidden pattern/tally, or upcoming revenge angle!\n"
         "  MANDATORY NAMED-PLAYER RULE: Unless format_type is `three_hint_quiz` or a pure ICC Rule explainer, `topic` AND `visual_subject` MUST explicitly name the REAL cricketer(s) and exact tournament/year/stat — NEVER pick a generic anonymous title like 'Gully Cricket se IPL Auction Tak' without naming the actual player!\n"
         f"TODAY'S EXACT DATE (IST): {_today_ist_str()}. STRICT TEMPORAL RULE: NEVER frame past tournaments (like Champions Trophy 2025 or already-finished World Cups) as 'upcoming', 'next', or 'after Champions Trophy'! Only reference upcoming series/tournaments after {_today_ist_str()} OR explicitly dated historical throwbacks (e.g., 2011, 2013, 2019).\n"
         "  4) ICONIC OVER-BY-OVER MATCH TURNING POINT OR HIDDEN CRICKET RULE EXPLAINED (timeless cricket history — NEVER pick a recent/finished bilateral squad announcement or 'kiska patta katega' preview in evergreen mode!)\n"        "  5) HEAD-TO-HEAD LEGEND DEBATE ('A vs B — Asli GOAT Kaun?') with round-by-round stats & poll.\n""  6) 3-HINT FACELESS GUESS-THE-PLAYER QUIZ (3 pts / 2 pts / 1 pt escalating stat clues -> mystery reveal).\n""  7) #4 TO #1 RANKED COUNTDOWN STORY (e.g., net bowlers who became IPL stars, wild comebacks, forgotten debuts).\n\n"        f"{live_reality or _fetch_live_current_cricket_reality()}\n\n"
@@ -917,6 +918,8 @@ def _draft_three_scripts(
         "        - `legend_elimination_grid` (8-Legend Red-X Elimination Grid — 8 cricket legends in `visual_items` eliminated one-by-one with animated Red-X stamps until only the revealed winner stays lit in gold + bottom 1-5 step bar!)\n"
         "        - `news_quote_card` (authentic editorial interview/press quote card with yellow highlighter sweep; set `quote_speaker`, `quote_source`, `quote_highlight`)\n"
         "        - `maiden_over_counter` (live ticking `0 0 0 0 0 0` -> `21` maiden/dot-ball counter tiles + `0.1 -> 50.0 Ov` progress bar; set `stat_badge`, `grid_count`, `threshold_label`)\n"
+        "        - `pop_art_cutout` (vibrant comic sunburst rays + GIANT 1-3 word bold yellow/white headline + player cutout popping out of frame; ideal for viral hooks, rivalry clashes, and #4/#3/#2/#1 milestone slams!)\n"
+        "        - `abc_poll_card` (TCB-style `AB BATAO!` visual A/B/C poll card with 3 crisp named choices in `visual_items`: e.g. [\"A: PATHIRANA\", \"B: BOULT\", \"C: SONNY BAKER\"] + `stat_badge` purse/context pill; ideal for finale comment triggers!)\n"
         "        - Plus classic widgets: `scoreboard`, `timeline`, `trophy_grid`, `vs_split`, `stat_bar`, `photo_cutout`, `photo_polaroid`, `poll_end`.\n"
         "    * `chapter_tabs` (top-level per script): 3 ultra-short chapter tabs shown on the bottom progress bar (e.g. ['01 RECORD', '02 ASLI SACH', '03 VERDICT']), and set each scene's `chapter_index` to 0, 1, or 2.\n"
         "    * `player_name_tag`: short player/team name for the Polaroid or jersey card (e.g., 'SHREYAS IYER', 'VIRAT KOHLI').\n"
@@ -948,7 +951,9 @@ def _draft_three_scripts(
         "  * `revenge_comeback_arc`: Wound -> Darkest Moment (`bw_setback: true`) -> Brief Micro-Setback inside the comeback (`bw_setback: true`) -> Redemption + `ending_style: \"music_swell_outro\"`. Include 1 first-person fan line (`Honestly, mujhe laga match haath se gaya`).\n"
         "  * `legend_elimination_grid` (MILLION-VIEW MYSTERY FORMAT!): Open with a jaw-dropping record question (e.g. 'ODI mein 264 kisne maara?' or 'IPL mein 5 trophies kisne jeeti?'), use `legend_elimination_grid` across 2-3 elimination rounds with 8 real legends in `visual_items` getting Red-X stamped out one-by-one, add a crisp `mid_follow_cta` ('REVEAL SE PEHLE FOLLOW KARO!') right before the penultimate scene, and delay the final reveal until the climax!\n"
         "  * `modern_stars_rewind` (MILLION-VIEW HISTORY HOOK!): Scene 1 opens with rapid 0.7s flashes of 3 modern superstars (put 3 objects in `visual_sub_cuts` like Bumrah, Kohli, Rashid with `query`, `caption`, `weight: 0.7`) asking 'Aaj sab inke deewane hain... par 1964 mein ek bowler ne...' before rewinding to the historic record (`maiden_over_counter` or `full_bleed_cinematic`)!\n"
-        "  * `tribal_contrarian_arc` (MILLION-VIEW DEBATE FORMAT!): Open with a bold contrarian thesis or defending a polarising star/franchise (`full_bleed_cinematic`), stack 3 rapid visual proofs (`three_stack_collage`, `news_quote_card`, `split_top_bottom`), and end with a sharp 2-word emotional/ego-split CTA (e.g. `FAILED YA AKELA CAPTAIN?`, `LUCK YA SYSTEM?`)!\n"
+        "  * `tribal_contrarian_arc` (MILLION-VIEW DEBATE FORMAT!): Open with a bold contrarian thesis or defending a polarising star/franchise (`pop_art_cutout` or `full_bleed_cinematic`), stack 3 rapid visual proofs (`three_stack_collage`, `news_quote_card`, `split_top_bottom`), and end with a sharp 2-word emotional/ego-split CTA (e.g. `CHENNAI YA KISHAN?`, `LUCK YA SYSTEM?`)!\n"
+        "  * `upcoming_records_countdown` (50K-LIKE FACELESS COUNTDOWN!): Persistent top headline hook (`series_badge`: e.g. `NEXT SERIES: 4 BADE RECORDS 🔥`), then slam through 4 -> 3 -> 2 -> 1 upcoming milestones/records using `pop_art_cutout` and `full_bleed_cinematic` with giant stat numbers (`stat_badge`), ending with a direct prediction CTA (`KAUNSA RECORD SABSE PEHLE TUTEGA?`)!\n"
+        "  * `squad_weakness_poll` (50K-LIKE IPL/TEAM BREAKDOWN!): Open with team hype + squad strength, drop a sharp tension twist (`SABSE BADI WEAKNESS`), showcase 3 concrete targets/replacements with purse/stat context, and close with `abc_poll_card` (`visual_items`: 3 crisp `A: ...`, `B: ...`, `C: ...` options) + `COMMENT A, B YA C!`\n"
         "  * DECOUPLED FAST VISUAL CUTS (`visual_sub_cuts`) & SFX (`sfx_cue`): On any 4-5s scene, you may pass `visual_sub_cuts`: `[{\"query\": \"Player action shot\", \"caption\": \"SHORT LABEL\", \"weight\": 1.0}]` (2-3 visual beats under ONE smooth spoken sentence!) and `sfx_cue`: `bass_thud|red_x_stamp|maiden_tick|whoosh_riser|whoosh`.\n"
         "  * CONTRAST ANCHORING: NEVER drop a stat in isolation! Always pair it with a relatable baseline (e.g. team win-rate WITH vs WITHOUT the player, rest of world economy 6-7 vs player 17-18, or team next-highest score).\n"
         "  * EPISODIC SERIES BRANDING: On evergreen_history Reels, optionally set `series_badge` like `EPISODE 3 / 5 • GREATEST KNOCKS` or `CRICKET ARCHIVES`.\n"
@@ -959,7 +964,7 @@ def _draft_three_scripts(
         '"cover_template": "scrapbook_polaroid|dramatic_cutout|broadcast_gold", '
         '"caption_style": "pill_red|bold_yellow", '
         '"bgm_mood": "hype|suspense|debate|triumph|emotional", '
-        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|three_hint_quiz|countdown_4_to_1|reddit_aura_proof|rule_of_physics_exception|reverse_psych_praise|double_standard_callout|revenge_comeback_arc|legend_elimination_grid|modern_stars_rewind|tribal_contrarian_arc|standard_explainer", '
+        '"script_archetype": "four_vs_one_mystery|stat_ladder_reveal|deadpan_sarcasm|over_by_over_story|strawman_flip|three_hint_quiz|countdown_4_to_1|reddit_aura_proof|rule_of_physics_exception|reverse_psych_praise|double_standard_callout|revenge_comeback_arc|legend_elimination_grid|modern_stars_rewind|tribal_contrarian_arc|upcoming_records_countdown|squad_weakness_poll|standard_explainer", '
         '"voice_pacing": "documentary_slow|metronomic_ladder|high_energy|balanced", '
         '"chapter_tabs": ["01 HOOK", "02 REAL STATS", "03 VERDICT"], '
         '"seo_keywords": ["Virat Kohli", "Indian Cricket", "IPL 2027"], '
@@ -1314,6 +1319,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         "milestone_ladder_strip", "stumps_ball_shatter",
         "full_bleed_cinematic", "split_top_bottom", "three_stack_collage",
         "legend_elimination_grid", "news_quote_card", "maiden_over_counter",
+        "pop_art_cutout", "abc_poll_card",
     }
     anim = str(raw.get("animation_style", "zoom_punch")).strip()
     if anim not in valid_anim:
@@ -1373,6 +1379,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bASSHES\b", "ASHES"),
         (r"\bKNOTE\b", "KNOCK"),
         (r"\bknote\b", "knock"),
+        (r"\bMASTERCIND\b", "MASTERMIND"),
+        (r"\bmastercind\b", "mastermind"),
         (r"\basshes\b", "Ashes"),
         (r"\b1\s+RUN\s+PARTNERSHIP\b", "76-RUN STAND (LEACH 1*)"),
         (r"\bSTOKESIA\b", "STOKES 135*"),
@@ -1392,9 +1400,13 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     for _pat, _rep in _slang_fixes:
         narr = re.sub(_pat, _rep, narr, flags=re.IGNORECASE)
         ost = re.sub(_pat, _rep, ost, flags=re.IGNORECASE)
-    if raw.get("stat_badge"):
+    if raw.get("stat_badge") or raw.get("badge_tag"):
         raw = dict(raw)
-        raw["stat_badge"] = re.sub(r"\bKNOTE\b", "KNOCK", str(raw["stat_badge"]), flags=re.IGNORECASE)
+        for _bk in ("stat_badge", "badge_tag"):
+            if raw.get(_bk):
+                _bv = re.sub(r"\bKNOTE\b", "KNOCK", str(raw[_bk]), flags=re.IGNORECASE)
+                _bv = re.sub(r"\bMASTERCIND\b", "MASTERMIND", _bv, flags=re.IGNORECASE)
+                raw[_bk] = _bv
     # Hard-ban 'COMMENT 1 YA 2' / '1 for YES ya 2 for NO' at code level using exact local vars
     ost = re.sub(r"COMMENT\s*1\s*(?:YA|OR)\s*2", "APNA NAAM BATAO", ost, flags=re.IGNORECASE)
     ost = re.sub(r"PLAYING\s*XI\s*(?:YA|OR)\s*BENCH", "APNA PLAYER BATAO", ost, flags=re.IGNORECASE)
@@ -2134,6 +2146,7 @@ def produce_reel_script_package(
         "reddit_aura_proof", "rule_of_physics_exception",
         "reverse_psych_praise", "double_standard_callout", "revenge_comeback_arc",
         "legend_elimination_grid", "modern_stars_rewind", "tribal_contrarian_arc",
+        "upcoming_records_countdown", "squad_weakness_poll",
     }
     script_archetype = str(chosen.get("script_archetype", "standard_explainer")).strip()
     if script_archetype not in valid_archetypes:
@@ -2155,6 +2168,8 @@ def produce_reel_script_package(
         "legend_elimination_grid": "metronomic_ladder",
         "modern_stars_rewind": "high_energy",
         "tribal_contrarian_arc": "high_energy",
+        "upcoming_records_countdown": "high_energy",
+        "squad_weakness_poll": "high_energy",
         "standard_explainer": "balanced",
     }
     valid_pacings = {"documentary_slow", "metronomic_ladder", "high_energy", "balanced"}
@@ -2218,6 +2233,19 @@ def produce_reel_script_package(
                 poll_cta = f"{_hero_t} #1 YA KOI AUR? BATAO!"
             _last_sc_t.on_screen_text = poll_cta[:40]
             _last_sc_t.narration = _TAUTOLOGY_RE.sub(poll_cta, _last_sc_t.narration)
+
+    # v2.0 Non-Quiz Mystery Pill Guard: strip misplaced quiz pills (e.g. NAME THE NEW STAR) on non-quiz Reels
+    if script_archetype not in ("three_hint_quiz", "four_vs_one_mystery", "legend_elimination_grid"):
+        _QUIZ_PILL_RE = re.compile(r"\b(?:NAME\s+THE\s+(?:NEW\s+)?(?:STAR|PLAYER|LEGEND)|GUESS\s+THE\s+(?:STAR|PLAYER))\b", re.IGNORECASE)
+        for _qsc in scenes:
+            if _qsc.badge_tag and _QUIZ_PILL_RE.search(_qsc.badge_tag):
+                _qsc.badge_tag = ""
+            if _qsc.stat_badge and _QUIZ_PILL_RE.search(_qsc.stat_badge):
+                _qsc.stat_badge = ""
+
+    # v2.0 Mandatory Closing Engagement Trigger Guard: never end a non-outro Reel with zero comment hook
+    if scenes and script_archetype != "three_hint_quiz" and not (poll_cta or "").strip():
+        poll_cta = "AAPKA VOTE KISKO? COMMENT KARO!"
 
     # v2.0 Countdown Spoiler Guard: on `countdown_4_to_1`, NEVER show a full 4-player leaderboard on early scenes (#4/#3/#2)!
     if script_archetype == "countdown_4_to_1" and len(scenes) >= 3:

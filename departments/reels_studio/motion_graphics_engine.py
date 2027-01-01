@@ -230,6 +230,8 @@ _PRESERVE_SPECIALIZED_VISUAL_TYPES = {
     "legend_elimination_grid",
     "news_quote_card",
     "maiden_over_counter",
+    "pop_art_cutout",
+    "abc_poll_card",
 }
 
 
@@ -630,11 +632,22 @@ def assign_motion_graphics_for_reel(
         is_locked = bool(sc.get("revealLocked")) or (
             script_archetype == "three_hint_quiz" and int(sc.get("sceneNumber", idx + 1)) <= 3
         )
-        # Upgrade repetitive stat/data/form/match visuals (or nonsensical MATCHES vs RUNS vs_split)
-        # to the dynamic 120-preset MotionGraphicsStudioCard, while keeping specialized quiz/poll cards intact
+        # v2.0 Applicable-Only Data Guard: only upgrade to dark motion-graphic dashboards when
+        # the scene actually carries numeric stats/comparisons; keep pure narrative story beats visual!
+        _scene_num_probe = " ".join([
+            str(sc.get("statBadge") or ""),
+            str(sc.get("compareLeftVal") or ""),
+            str(sc.get("compareRightVal") or ""),
+            str(sc.get("onScreenText") or ""),
+        ])
+        _has_real_number = bool(re.search(r"\d", _scene_num_probe))
+        _family = str(mg.get("rendererFamily") or "")
         if not is_locked and vtype not in _PRESERVE_SPECIALIZED_VISUAL_TYPES:
             if vtype in _UPGRADEABLE_TYPES:
-                sc["visualType"] = "motion_graphic_studio"
+                if _has_real_number or _family not in ("checklist_rank_engine", "radar_grid_engine"):
+                    sc["visualType"] = "motion_graphic_studio"
+                elif sc.get("bgDataUri"):
+                    sc["visualType"] = "full_bleed_cinematic"
 
     _save_recent_preset_ids(recent_global + newly_used)
     return remotion_scenes
