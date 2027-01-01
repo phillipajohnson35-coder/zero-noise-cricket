@@ -1,40 +1,40 @@
 {
-  "updated_at": "2027-01-01T18:01:02.533250+00:00",
+  "updated_at": "2027-01-01T21:00:55.084991+00:00",
   "trends": [
     {
-      "trend_name": "Sports Ministry x IPL Non-Cricket Diversification Brainstorm",
-      "category": "cricket",
-      "format_hint": "Instagram Reel with a corporate meeting parody or 'Bro thinks he's on the board' POV",
-      "cricket_angle": "The Sports Ministry calling IPL franchises on Jan 13 to talk about non-cricket leagues. Perfect for joking about franchises trying to buy a kabaddi or pickleball team because cricket trophies aren't enough.",
-      "comment_joke_hook": "Bro RCB is gonna bid 20 crores for a Kabaddi raider just to bench him 💀"
-    },
-    {
-      "trend_name": "Opening Instagram Instead of ChatGPT (2027 Resolution)",
+      "trend_name": "ChatGPT vs. Instagram Resolution",
       "category": "meme",
-      "format_hint": "Relatable text-on-screen Reel or photo carousel showing screen time stats",
-      "cricket_angle": "Using AI apps to calculate net run rate or predict playing XIs because human brain has given up during IPL auction season.",
-      "comment_joke_hook": "Me asking ChatGPT to explain why my team keeps retaining the same 3rd-klass bowler"
+      "format_hint": "Relatable POV reel showing screen time stats or a funny notes screenshot",
+      "cricket_angle": "My 2027 resolution: Stop asking ChatGPT for match predictions and just trust Rohit Sharma's toss luck, but fail because I'm scrolling Instagram cricket reels instead.",
+      "comment_joke_hook": "Bro my screen time is 90% cricket reels and 10% crying over RCB trophy drought 💀"
     },
     {
-      "trend_name": "Cafe Niloufer Free Chai Rush Parody",
-      "category": "pop_culture",
-      "format_hint": "Chaos/stampede POV format using hyper-zoomed shaky cam",
-      "cricket_angle": "Replicating the Hyderabad free chai chaos for free tickets to the upcoming 2027 World Cup or stadium entry when RCB plays in Bengaluru.",
-      "comment_joke_hook": "Me and the boys running into the stadium when they announce free entry for the 5th over"
-    },
-    {
-      "trend_name": "2026 Internet Yearender Nostalgia & AI Lore",
-      "category": "audio_hook",
-      "format_hint": "Fast-paced photo carousel or montage of the best/worst cricket memes of the past year",
-      "cricket_angle": "A look back at the wildest fan wars, dropped catches, and viral press conference quotes that defined cricket internet over the last 12 months.",
-      "comment_joke_hook": "Bro trauma-dumped the entire 2026 cricket calendar in one reel 😭"
-    },
-    {
-      "trend_name": "2027 Full Cricket Schedule Overload",
+      "trend_name": "Sports Ministry x IPL Global Expansion",
       "category": "cricket",
-      "format_hint": "POV: You are a fast bowler looking at Tests, ODIs, IPL, Asia Cup and World Cup all lined up",
-      "cricket_angle": "The insanely packed 2027 Indian cricket team calendar. Players checking their bank accounts vs checking their body's remaining warranty.",
-      "comment_joke_hook": "Bumrah's back looking at the 2027 schedule like: 'Nah I'm gonna take a permanent nap'"
+      "format_hint": "In-depth carousel breaking down IPL franchise expansion into other sports or Jan 13 meeting",
+      "cricket_angle": "Government calling IPL franchises to boost non-cricket leagues—meanwhile fans wondering if RCB is going to launch an ISL team just to bottle it there too.",
+      "comment_joke_hook": "Govt: 'Invest in other sports.' RCB fans: 'Please sir, just win one IPL match first 🙏'"
+    },
+    {
+      "trend_name": "Cafe Niloufer Free Chai Frenzy",
+      "category": "pop_culture",
+      "format_hint": "Fast-paced meme reel comparing local hype to stadium ticket queues",
+      "cricket_angle": "People rushing to Kompally Cafe Niloufer for free chai looks exactly like the stampede for free India-Pakistan World Cup tickets on BookMyShow.",
+      "comment_joke_hook": "Me running faster than Gautam Gambhir running to a press conference when someone says 'free chai'."
+    },
+    {
+      "trend_name": "2027 Cricket Calendar Overload",
+      "category": "cricket",
+      "format_hint": "Visual timeline or calendar meme reel highlighting Tests, ODIs, IPL, Asia Cup, and World Cup",
+      "cricket_angle": "Looking at India's 2027 packed schedule—Tests, IPL, World Cups—wondering if our players will even remember what their homes look like.",
+      "comment_joke_hook": "Bro players have more matches in 2027 than I have attendance in college 😭"
+    },
+    {
+      "trend_name": "Getting Old / Happy New Year Reality Check",
+      "category": "audio_hook",
+      "format_hint": "Nostalgic throwback reel using trending 'getting old' audio formats with classic 2011 WC or vintage IPL clips",
+      "cricket_angle": "Realizing MS Dhoni's 2011 World Cup winning six is getting older by the year and we are aging like fine milk.",
+      "comment_joke_hook": "Why did you have to remind me that 2016 Kohli was a decade ago? Right in the chest 💔"
     }
   ]
 }
