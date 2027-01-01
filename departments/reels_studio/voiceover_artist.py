@@ -1,7 +1,7 @@
 """
 Zero Noise Cricket v2.0 — Dept 3B: Human-Like Hinglish Voiceover Artist & Audio Mastering
 Strict 3-Voice Gemini Native Audio TTS Engine (₹0/month, Zero Credit Card):
-  Locked Gemini Native Audio TTS voice priority: #1 Achird -> #2 Orus -> #3 Fenrir
+  Locked Gemini Native Audio TTS voice priority: #1 Orus -> #2 Achird -> #3 Fenrir
   across GEMINI_API_KEYS + 3 Gemini TTS models (gemini-2.5-flash-preview-tts,
   gemini-3.1-flash-tts-preview, gemini-2.5-pro-preview-tts) with fast-fail
   model circuit breaker (2 consecutive timeouts -> immediate model switch) and
@@ -96,7 +96,7 @@ GEMINI_TTS_MODELS = [
     "gemini-3.1-flash-tts-preview",
     "gemini-2.5-pro-preview-tts",
 ]
-GEMINI_DEFAULT_VOICES: List[str] = ["Achird", "Orus", "Fenrir"]
+GEMINI_DEFAULT_VOICES: List[str] = ["Orus", "Achird", "Fenrir"]
 _env_gemini_voice = os.environ.get("GEMINI_TTS_VOICE", "").strip()
 GEMINI_VOICE_PRIORITY: List[str] = (
     [_env_gemini_voice] + [v for v in GEMINI_DEFAULT_VOICES if v.lower() != _env_gemini_voice.lower()]
@@ -759,7 +759,7 @@ def produce_mastered_voiceover(
     base_pad_sec = float(profile["pad_sec"])
 
     # Strict Gemini 3-Voice Only Waterfall (ZERO MadhurNeural / Edge fallback!):
-    # Priority: #1 Achird -> #2 Orus -> #3 Fenrir (up to 2 resilient passes with per-scene retry & cooldown).
+    # Priority: #1 Orus -> #2 Achird -> #3 Fenrir (up to 2 resilient passes with per-scene retry & cooldown).
     # If ANY scene still fails after retry, discard partial clips and re-record the ENTIRE Reel
     # from Scene 1 in the next Gemini studio voice so the video NEVER switches voices midway!
     voice_candidates: List[Tuple[str, str]] = [("gemini", v) for v in GEMINI_VOICE_PRIORITY]
@@ -777,7 +777,7 @@ def produce_mastered_voiceover(
             print("[REEL] Reached 4-minute Gemini TTS budget ceiling — stopping retries cleanly.", flush=True)
             break
         if pass_idx == len(GEMINI_VOICE_PRIORITY):
-            print("[REEL] Pass 1 hit transient Gemini TTS congestion — waiting 8s before Pass 2 (Achird -> Orus -> Fenrir)...", flush=True)
+            print("[REEL] Pass 1 hit transient Gemini TTS congestion — waiting 8s before Pass 2 (Orus -> Achird -> Fenrir)...", flush=True)
             shared_cooldown_keys.clear()
             shared_cooldown_models.clear()
             time.sleep(8.0)
@@ -853,7 +853,7 @@ def produce_mastered_voiceover(
 
     if not scene_mp3s or len(scene_mp3s) != len(scenes):
         raise RuntimeError(
-            "Gemini TTS (Achird -> Orus -> Fenrir) could not complete all scenes after 2 full passes; "
+            "Gemini TTS (Orus -> Achird -> Fenrir) could not complete all scenes after 2 full passes; "
             "aborting instead of falling back to robotic MadhurNeural."
         )
 

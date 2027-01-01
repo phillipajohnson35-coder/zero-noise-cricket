@@ -448,7 +448,7 @@ def produce_remotion_reel(
     _PHOTO_REQUIRED_TYPES = {
         "stamp_polaroid", "poll_end", "dramatic_cutout", "locked_reveal_card",
         "pixel_mystery_reveal", "headline_card", "stat_callout", "vs_split",
-        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel", "motion_graphic_studio", "full_bleed_cinematic", "split_top_bottom", "three_stack_collage", "news_quote_card",
+        "silhouette_clue_constellation", "editorial_letterbox", "procedural_motion_canvas", "obsidian_split_score", "stacked_triptych_3panel", "motion_graphic_studio", "full_bleed_cinematic", "split_top_bottom", "three_stack_collage", "news_quote_card", "pop_art_cutout", "abc_poll_card",
     }
     for s_idx, sc in enumerate(remotion_scenes):
         is_locked_sc = bool(sc.get("revealLocked")) or (
@@ -586,23 +586,28 @@ def produce_remotion_reel(
     # Clip fallback (ONLY when no real image was found for a scene):
     # Images always run first. If a scene still has no image, fetch 1 real main-moment clip via clip_scout.py,
     # hard-trim it to strictly <= 4.5s (inside the 3-5s cap, muted), and extract a crisp keyframe still.
-    # Pass 2.4 (v2.0 Viral Full-Bleed Guarantee): Promote Scene 1 (Hook) and penultimate climax photo scenes
-    # from boxed frames to edge-to-edge `full_bleed_cinematic` whenever a real on-field photo exists (and not quiz/locked)!
+    # Pass 2.4 (v2.0 Viral Full-Bleed + Pop-Art Guarantee): Eliminate flat boxed polaroids floating on navy!
+    # Promote boxed photo scenes with real verified photos (except locked quiz/final CTA) to edge-to-edge
+    # `full_bleed_cinematic` and high-impact `pop_art_cutout` beats (@crictalk.viru / @cricketwithvk45 style).
     _BOXED_PHOTO_TYPES = {"photo_polaroid", "photo_frame", "editorial_letterbox", "stamp_polaroid"}
     for _fb_idx, _fb_sc in enumerate(remotion_scenes):
-        _is_hook_or_climax = (_fb_idx == 0) or (_fb_idx == max(1, len(remotion_scenes) - 2)) or (_fb_idx % 4 == 0)
+        _is_final_cta = (_fb_idx == len(remotion_scenes) - 1)
         if (
-            _is_hook_or_climax
+            not _is_final_cta
             and _fb_sc.get("bgDataUri")
             and not _fb_sc.get("revealLocked")
             and pkg.script_archetype != "three_hint_quiz"
             and _fb_sc.get("visualType") in _BOXED_PHOTO_TYPES
         ):
-            _fb_sc["visualType"] = "full_bleed_cinematic"
+            # Use pop_art_cutout on punchy stat/hook beats (every 3rd promoted scene), full_bleed_cinematic otherwise
+            if (_fb_idx > 0 and _fb_idx % 3 == 0) or (pkg.script_archetype in ("upcoming_records_countdown", "countdown_4_to_1") and _fb_idx % 2 == 1):
+                _fb_sc["visualType"] = "pop_art_cutout"
+            else:
+                _fb_sc["visualType"] = "full_bleed_cinematic"
 
-    # Pass 2.5 (v2.0 Viral Upgrade): Hydrate decoupled visualSubCuts & auto-enrich long photo scenes (1.5-2.5s visual cuts under smooth VO!)
+    # Pass 2.5 (v2.0 Viral Upgrade): Hydrate decoupled visualSubCuts & auto-enrich photo scenes (1.5-2.4s visual cuts under smooth VO!)
     _SUBCUT_PHOTO_TYPES = {
-        "full_bleed_cinematic", "photo_polaroid", "photo_frame",
+        "full_bleed_cinematic", "pop_art_cutout", "photo_polaroid", "photo_frame",
         "editorial_letterbox", "bw_color_flip", "three_stack_collage",
     }
     _extra_subcut_scouts = 0
@@ -669,7 +674,11 @@ def produce_remotion_reel(
 
         # B) Auto-enrich long photo scenes (>= 3.8s) or three_stack_collage with 2-3 distinct verified photos
         vtype_sc = str(sc.get("visualType") or "")
-        need_count = 3 if vtype_sc == "three_stack_collage" else (2 if (vtype_sc in _SUBCUT_PHOTO_TYPES and float(sc.get("durationSec", 0)) >= 3.8) else 0)
+        _dur_sc = float(sc.get("durationSec", 0))
+        need_count = (
+            3 if (vtype_sc == "three_stack_collage" or (vtype_sc in _SUBCUT_PHOTO_TYPES and _dur_sc >= 5.5))
+            else (2 if (vtype_sc in _SUBCUT_PHOTO_TYPES and _dur_sc >= 3.0) else 0)
+        )
         if len(hydrated_cuts) < need_count:
             cand_paths = []
             if sc.get("bgDataUri"):

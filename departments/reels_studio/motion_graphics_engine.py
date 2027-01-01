@@ -543,10 +543,20 @@ def select_motion_graphic_for_scene(
     metrics = analysis["metrics"]
     primary_metric = metrics[0]["display"] if metrics else (str(scene_dict.get("statBadge") or "").strip() or str(scene_dict.get("onScreenText") or "")[:18])
     raw_lbl = (metrics[0]["label"] if metrics else "").strip()
+    _VAGUE_METRIC_LABELS = {"MYSTERY", "NUMBERS", "METRIC", "STORY", "FACT", "FACTS", "UPDATE", "INFO", "STATS", "STAT", "REEL", "VIRAL", "ARCHIVE"}
     badge_clean = str(scene_dict.get("badgeTag") or "").strip()
-    # Never display generic "METRIC" or repeat a unit already inside primary_metric (e.g. "9 YEARS" / "YEARS")
-    if not raw_lbl or raw_lbl.upper() == "METRIC" or raw_lbl.upper() in primary_metric.upper():
-        primary_label = badge_clean if (badge_clean and badge_clean.upper() not in primary_metric.upper()) else str(scene_dict.get("onScreenText") or target_cat).strip()[:26]
+    if badge_clean.upper() in _VAGUE_METRIC_LABELS:
+        badge_clean = ""
+    # Extract real unit from statBadge if raw_lbl is vague (e.g., "241 TEST WICKETS" -> "TEST WICKETS")
+    _stat_unit = re.sub(r"^[\d.,+/%\s-]+", "", str(scene_dict.get("statBadge") or "")).strip()
+    # Never display generic "METRIC"/"MYSTERY"/"NUMBERS" or repeat a unit already inside primary_metric
+    if not raw_lbl or raw_lbl.upper() in _VAGUE_METRIC_LABELS or raw_lbl.upper() in primary_metric.upper():
+        if _stat_unit and _stat_unit.upper() not in primary_metric.upper() and _stat_unit.upper() not in _VAGUE_METRIC_LABELS:
+            primary_label = _stat_unit[:26]
+        elif badge_clean and badge_clean.upper() not in primary_metric.upper():
+            primary_label = badge_clean[:26]
+        else:
+            primary_label = ""
     else:
         primary_label = raw_lbl
     secondary_metric = metrics[1]["display"] if len(metrics) > 1 else ""

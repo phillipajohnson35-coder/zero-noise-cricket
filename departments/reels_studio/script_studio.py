@@ -201,7 +201,13 @@ def _build_format_rotation_rule() -> str:
         )
     return (
         f"RECENT FORMATS USED (ROTATE TO A DIFFERENT CATEGORY!): {recent[-4:] or ['none']}. "
-        "Prefer variety across Untold Mysteries, Comeback Stories, Squad Shocks, Over-by-Over Match Stories, Stat Ladders, and occasional VS Debates."
+        "MANDATORY HIGH-ENGAGEMENT ROTATION: Prefer our 5 highest-reach viral formats — "
+        "(1) Upcoming Records Countdown (`upcoming_records_countdown`), "
+        "(2) Team Squad Weakness + A/B/C Poll (`squad_weakness_poll`), "
+        "(3) Tribal Contrarian / Rivalry Clash (`tribal_contrarian_arc`), "
+        "(4) Rare Moments #4-to-#1 Countdown (`countdown_4_to_1`), OR "
+        "(5) Mystery Elimination / 3-Hint Quiz (`legend_elimination_grid` / `three_hint_quiz`). "
+        "AVOID generic encyclopedic `standard_explainer` biographies!"
     )
 
 
@@ -954,6 +960,7 @@ def _draft_three_scripts(
         "  * `tribal_contrarian_arc` (MILLION-VIEW DEBATE FORMAT!): Open with a bold contrarian thesis or defending a polarising star/franchise (`pop_art_cutout` or `full_bleed_cinematic`), stack 3 rapid visual proofs (`three_stack_collage`, `news_quote_card`, `split_top_bottom`), and end with a sharp 2-word emotional/ego-split CTA (e.g. `CHENNAI YA KISHAN?`, `LUCK YA SYSTEM?`)!\n"
         "  * `upcoming_records_countdown` (50K-LIKE FACELESS COUNTDOWN!): Persistent top headline hook (`series_badge`: e.g. `NEXT SERIES: 4 BADE RECORDS 🔥`), then slam through 4 -> 3 -> 2 -> 1 upcoming milestones/records using `pop_art_cutout` and `full_bleed_cinematic` with giant stat numbers (`stat_badge`), ending with a direct prediction CTA (`KAUNSA RECORD SABSE PEHLE TUTEGA?`)!\n"
         "  * `squad_weakness_poll` (50K-LIKE IPL/TEAM BREAKDOWN!): Open with team hype + squad strength, drop a sharp tension twist (`SABSE BADI WEAKNESS`), showcase 3 concrete targets/replacements with purse/stat context, and close with `abc_poll_card` (`visual_items`: 3 crisp `A: ...`, `B: ...`, `C: ...` options) + `COMMENT A, B YA C!`\n"
+        "  * FAST CREATOR RHYTHM & ZERO GENERIC FILLER: Aim for 10-13 punchy scenes (short 9-14 word lines, ~3-4s per scene, 40-50s total) using `full_bleed_cinematic` and `pop_art_cutout` as your visual backbone. NEVER repeat the exact same `stat_badge` on consecutive scenes, ALWAYS label formats explicitly on multi-format cards (e.g. `54 TESTS` & `126 T20I WKTS`, never bare `126 WICKETS | 54 MATCHES`), and on `news_quote_card` cite real verifiable rule numbers (e.g. `15-degree elbow limit`) or real attributable quotes — NEVER invent generic committee quotes!\n"
         "  * DECOUPLED FAST VISUAL CUTS (`visual_sub_cuts`) & SFX (`sfx_cue`): On any 4-5s scene, you may pass `visual_sub_cuts`: `[{\"query\": \"Player action shot\", \"caption\": \"SHORT LABEL\", \"weight\": 1.0}]` (2-3 visual beats under ONE smooth spoken sentence!) and `sfx_cue`: `bass_thud|red_x_stamp|maiden_tick|whoosh_riser|whoosh`.\n"
         "  * CONTRAST ANCHORING: NEVER drop a stat in isolation! Always pair it with a relatable baseline (e.g. team win-rate WITH vs WITHOUT the player, rest of world economy 6-7 vs player 17-18, or team next-highest score).\n"
         "  * EPISODIC SERIES BRANDING: On evergreen_history Reels, optionally set `series_badge` like `EPISODE 3 / 5 • GREATEST KNOCKS` or `CRICKET ARCHIVES`.\n"
@@ -1381,6 +1388,8 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bknote\b", "knock"),
         (r"\bMASTERCIND\b", "MASTERMIND"),
         (r"\bmastercind\b", "mastermind"),
+        (r"\bjhaa[dr]\s+liye\b", "le chuke"),
+        (r"झाड़\s+लिए", "ले चुके"),
         (r"\basshes\b", "Ashes"),
         (r"\b1\s+RUN\s+PARTNERSHIP\b", "76-RUN STAND (LEACH 1*)"),
         (r"\bSTOKESIA\b", "STOKES 135*"),
@@ -1422,6 +1431,7 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         flags=re.IGNORECASE,
     )
     clean_spoken = re.sub(r"स्टेट[\s-]*वाइज", "स्टैट-वाइज", clean_spoken)
+    clean_spoken = re.sub(r"झाड़\s+लिए", "ले चुके", clean_spoken)
     for _dp, _dr in ((r"निर्णय", "डिसीजन"), (r"अनुभवी", "एक्सपीरियंस्ड"), (r"विस्फोटक", "एक्सप्लोसिव"), (r"विकल्प", "ऑप्शंस"), (r"शुद्ध\s+बल्लेबाज", "प्योर बैट्समैन"), (r"आधुनिक", "मॉडर्न")):
         clean_spoken = re.sub(_dp, _dr, clean_spoken)
     # Prevent nonsensical 'MATCHES VS RUNS' vs_split cards
@@ -2242,6 +2252,13 @@ def produce_reel_script_package(
                 _qsc.badge_tag = ""
             if _qsc.stat_badge and _QUIZ_PILL_RE.search(_qsc.stat_badge):
                 _qsc.stat_badge = ""
+
+    # v2.0 Consecutive Stat-Badge Dedupe Guard: never repeat identical stat_badge back-to-back (e.g. 241 TEST WICKETS on Scene 1 & 2)
+    for _si in range(1, len(scenes)):
+        _prev_sb = (scenes[_si - 1].stat_badge or "").strip().upper()
+        _curr_sb = (scenes[_si].stat_badge or "").strip().upper()
+        if _curr_sb and _curr_sb == _prev_sb:
+            scenes[_si].stat_badge = ""
 
     # v2.0 Mandatory Closing Engagement Trigger Guard: never end a non-outro Reel with zero comment hook
     if scenes and script_archetype != "three_hint_quiz" and not (poll_cta or "").strip():
