@@ -960,7 +960,11 @@ def _draft_three_scripts(
         "  * `tribal_contrarian_arc` (MILLION-VIEW DEBATE FORMAT!): Open with a bold contrarian thesis or defending a polarising star/franchise (`pop_art_cutout` or `full_bleed_cinematic`), stack 3 rapid visual proofs (`three_stack_collage`, `news_quote_card`, `split_top_bottom`), and end with a sharp 2-word emotional/ego-split CTA (e.g. `CHENNAI YA KISHAN?`, `LUCK YA SYSTEM?`)!\n"
         "  * `upcoming_records_countdown` (50K-LIKE FACELESS COUNTDOWN!): Persistent top headline hook (`series_badge`: e.g. `NEXT SERIES: 4 BADE RECORDS 🔥`), then slam through 4 -> 3 -> 2 -> 1 upcoming milestones/records using `pop_art_cutout` and `full_bleed_cinematic` with giant stat numbers (`stat_badge`), ending with a direct prediction CTA (`KAUNSA RECORD SABSE PEHLE TUTEGA?`)!\n"
         "  * `squad_weakness_poll` (50K-LIKE IPL/TEAM BREAKDOWN!): Open with team hype + squad strength, drop a sharp tension twist (`SABSE BADI WEAKNESS`), showcase 3 concrete targets/replacements with purse/stat context, and close with `abc_poll_card` (`visual_items`: 3 crisp `A: ...`, `B: ...`, `C: ...` options) + `COMMENT A, B YA C!`\n"
-        "  * FAST CREATOR RHYTHM & ZERO GENERIC FILLER: Aim for 10-13 punchy scenes (short 9-14 word lines, ~3-4s per scene, 40-50s total) using `full_bleed_cinematic` and `pop_art_cutout` as your visual backbone. NEVER repeat the exact same `stat_badge` on consecutive scenes, ALWAYS label formats explicitly on multi-format cards (e.g. `54 TESTS` & `126 T20I WKTS`, never bare `126 WICKETS | 54 MATCHES`), and on `news_quote_card` cite real verifiable rule numbers (e.g. `15-degree elbow limit`) or real attributable quotes — NEVER invent generic committee quotes!\n"
+        "  * FAST CREATOR RHYTHM, ZERO EMPTY HYPE & ZERO HALLUCINATED STATS: Aim for 10-13 punchy scenes (short 9-14 word lines, ~3-4s per scene, 40-50s total) using `full_bleed_cinematic` and `pop_art_cutout` as your visual backbone. "
+        "STRICT ANTI-EMPTY-COUNTDOWN RULE: Every ranked item (#4/#3/#2/#1) MUST name a SPECIFIC real match, opponent, year, and exact verified figures from the dossier (NEVER vague filler like 'wo exact match spell jiska lowest economy glitch maana jata hai'!). "
+        "STRICT ANTI-HALLUCINATION RULE: NEVER invent or inflate future career totals (e.g., never fake Kohli 15,449 ODI runs or Rohit 299 ODIs), and NEVER claim Kohli is still chasing Sachin's 49 ODI centuries (Kohli ALREADY broke it in Nov 2023!). "
+        "CURIOSITY-GAP HOOK + VISUAL VARIETY: Open Scene 1 with a sharp threat, secret, or contradiction in the first 2.5s (NEVER 'Bros,', 'Aaiye dekhte hain', 'tactical breakdown dekho', or a flat statement everyone agrees with!), and vary `player_query` across bowler, rival batter, match moment, and trophy/stadium so the video doesn't loop the same 3 solo portraits. "
+        "NEVER repeat the exact same `stat_badge` on consecutive scenes, ALWAYS label formats explicitly on multi-format cards (`54 TESTS`, `126 T20I WKTS`), and on `news_quote_card` cite real verifiable rule numbers (`15-degree elbow limit`) or real quotes — NEVER invent generic committee quotes!\n"
         "  * DECOUPLED FAST VISUAL CUTS (`visual_sub_cuts`) & SFX (`sfx_cue`): On any 4-5s scene, you may pass `visual_sub_cuts`: `[{\"query\": \"Player action shot\", \"caption\": \"SHORT LABEL\", \"weight\": 1.0}]` (2-3 visual beats under ONE smooth spoken sentence!) and `sfx_cue`: `bass_thud|red_x_stamp|maiden_tick|whoosh_riser|whoosh`.\n"
         "  * CONTRAST ANCHORING: NEVER drop a stat in isolation! Always pair it with a relatable baseline (e.g. team win-rate WITH vs WITHOUT the player, rest of world economy 6-7 vs player 17-18, or team next-highest score).\n"
         "  * EPISODIC SERIES BRANDING: On evergreen_history Reels, optionally set `series_badge` like `EPISODE 3 / 5 • GREATEST KNOCKS` or `CRICKET ARCHIVES`.\n"
@@ -1390,6 +1394,10 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
         (r"\bmastercind\b", "mastermind"),
         (r"\bjhaa[dr]\s+liye\b", "le chuke"),
         (r"झाड़\s+लिए", "ले चुके"),
+        (r"\btodgea\b", "todega"),
+        (r"\bgagan[\s-]*chumbi\b", "shaandaar"),
+        (r"गगन[\s-]*चुंबी", "शानदार"),
+        (r"^\s*Bros[,!]?\s+", ""),
         (r"\basshes\b", "Ashes"),
         (r"\b1\s+RUN\s+PARTNERSHIP\b", "76-RUN STAND (LEACH 1*)"),
         (r"\bSTOKESIA\b", "STOKES 135*"),
@@ -1432,6 +1440,9 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
     )
     clean_spoken = re.sub(r"स्टेट[\s-]*वाइज", "स्टैट-वाइज", clean_spoken)
     clean_spoken = re.sub(r"झाड़\s+लिए", "ले चुके", clean_spoken)
+    clean_spoken = re.sub(r"गगन[\s-]*चुंबी", "शानदार", clean_spoken)
+    clean_spoken = re.sub(r"\btactical\b", "टैक्टिकल", clean_spoken, flags=re.IGNORECASE)
+    clean_spoken = re.sub(r"टिकल\s+ब्रेकडाउन", "टैक्टिकल ब्रेकडाउन", clean_spoken)
     for _dp, _dr in ((r"निर्णय", "डिसीजन"), (r"अनुभवी", "एक्सपीरियंस्ड"), (r"विस्फोटक", "एक्सप्लोसिव"), (r"विकल्प", "ऑप्शंस"), (r"शुद्ध\s+बल्लेबाज", "प्योर बैट्समैन"), (r"आधुनिक", "मॉडर्न")):
         clean_spoken = re.sub(_dp, _dr, clean_spoken)
     # Prevent nonsensical 'MATCHES VS RUNS' vs_split cards
@@ -2259,6 +2270,18 @@ def produce_reel_script_package(
         _curr_sb = (scenes[_si].stat_badge or "").strip().upper()
         if _curr_sb and _curr_sb == _prev_sb:
             scenes[_si].stat_badge = ""
+
+    # v2.0 Binary CTA Alignment Guard: never show APNA NAAM BATAO when the final question is a binary choice (e.g. Kismat ya Skill)
+    if scenes and script_archetype != "three_hint_quiz":
+        _f_sc = scenes[-1]
+        _f_narr = (_f_sc.narration or "").lower()
+        if "apna naam" in (_f_sc.on_screen_text or "").lower() or "kaun hai best" in (poll_cta or "").lower():
+            if "kismat" in _f_narr and "skill" in _f_narr:
+                poll_cta = "KISMAT YA PURE SKILL?"
+                _f_sc.on_screen_text = "KISMAT YA PURE SKILL?"
+            elif "fair" in _f_narr and ("rule" in _f_narr or "badlav" in _f_narr):
+                poll_cta = "FAIR THA YA RULE BADLO?"
+                _f_sc.on_screen_text = "FAIR THA YA RULE BADLO?"
 
     # v2.0 Mandatory Closing Engagement Trigger Guard: never end a non-outro Reel with zero comment hook
     if scenes and script_archetype != "three_hint_quiz" and not (poll_cta or "").strip():
