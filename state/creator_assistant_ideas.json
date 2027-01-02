@@ -1,62 +1,58 @@
 {
   "ideas": [
     {
-      "title": "Part-2 Sequel: Rohit Sharma Deccan Chargers 2009 Hat-Trick vs Mumbai Indians Captaincy Era",
-      "why_it_works": "Leverages our own top-performing reel (1238 views) with a nostalgic high-reach IPL comparison hook that triggers immediate fan memories.",
-      "two_sec_hook": "Bro, Rohit Sharma ka 2009 hat-trick glitch yaad hai ya bhool gaye?",
+      "title": "Part-2 Sequel: Rohit Sharma IPL Hat-Trick Glory & Mumbai Legacy",
+      "why_it_works": "Leverages our top-performing historical glitch reel while building instant recognition with nostalgic Gen-Z Hinglish cricket fans.",
+      "two_sec_hook": "Bro, Rohit Sharma ka bowling magic yaad hai? Yeh stat dekh kar dimaag hil jayega!",
+      "visual_template": "cinematic_doc",
+      "cover_template": "dramatic_cutout",
+      "on_screen_poll": "COMMENT 45 YA HITMAN",
+      "seo_keywords": [
+        "Rohit Sharma",
+        "IPL history",
+        "Deccan Chargers",
+        "Indian Cricket history"
+      ]
+    },
+    {
+      "title": "Squad Shock: BCCI wants Rohit and Kohli in leadership group ahead of WC",
+      "why_it_works": "Taps into massive fan debates and high-stakes dressing room strategy using the scrapbook polaroid style.",
+      "two_sec_hook": "Kyun BCCI ne Rohit aur Kohli ko wapas leadership group mein bulaya? Full scene dekho!",
       "visual_template": "scrapbook_board",
       "cover_template": "scrapbook_polaroid",
-      "on_screen_poll": "Comment 2009 YA 2024",
+      "on_screen_poll": "COMMENT ROHIT YA KOHLI",
       "seo_keywords": [
         "Rohit Sharma",
-        "IPL",
-        "Deccan Chargers",
-        "Indian Cricket",
-        "IPL 2027"
-      ]
-    },
-    {
-      "title": "Squad Shock: LA28 Olympics India Squad Prediction & No X Player?!",
-      "why_it_works": "Taps into the breaking LA28 Olympics direct qualification news with polarising squad selection choices for Scrapbook Polaroid style.",
-      "two_sec_hook": "LA28 Olympics squad mein yeh bada player nahi hai?! Kya chal raha hai selectors ka?",
-      "visual_template": "stadium_cutout_2d",
-      "cover_template": "dramatic_cutout",
-      "on_screen_poll": "Comment YES YA NO",
-      "seo_keywords": [
-        "Indian Cricket",
         "Virat Kohli",
-        "Rohit Sharma",
-        "IPL 2027",
-        "MS Dhoni"
+        "BCCI",
+        "Indian Cricket"
       ]
     },
     {
-      "title": "Smart Tournament Angle: WTC & LA28 Road to Final Data Breakdown & Best Playing XI",
-      "why_it_works": "Delivers data-backed facts and qualification math on India's Olympic berth and broadcast revenue trends using Broadcast Data-Viz style.",
-      "two_sec_hook": "128 saal baad Olympics mein cricket! Team India ka winning combination kya hai?",
+      "title": "Smart Tournament Angle: India's Road to Final & Tactical Squad Balance",
+      "why_it_works": "Uses hard stats and data-viz style to break down squad selection dilemmas and tournament math.",
+      "two_sec_hook": "Kya Team India ka yeh playing XI sach mein unbeatable hai? Stats kuch aur bol rahe hain!",
       "visual_template": "broadcast_dataviz",
       "cover_template": "broadcast_gold",
-      "on_screen_poll": "Comment STATS YA TEAM BALANCE",
+      "on_screen_poll": "COMMENT PLAY YA BENCH",
       "seo_keywords": [
-        "Indian Cricket",
+        "Team India",
+        "Playing XI",
         "IPL 2027",
-        "Virat Kohli",
-        "Rohit Sharma",
-        "IPL"
+        "Indian Cricket history"
       ]
     },
     {
-      "title": "Comeback & Untold Mystery: The Broadcast Market Cool-Crunch & Franchise Auction Secrets",
-      "why_it_works": "Combines breaking broadcast revenue drop news with hidden auction psychological strategies to drive high saves and shares.",
-      "two_sec_hook": "Broadcast market crash ka asli sach jo franchises aapse chhupa rahi hain!",
-      "visual_template": "cinematic_doc",
-      "cover_template": "broadcast_gold",
-      "on_screen_poll": "Comment TRUTH YA PR",
+      "title": "Untold Cricket Mystery: Imran Khan's Signed Bat Fetches ₹6.1 Crore at Auction",
+      "why_it_works": "Blends high-value memorabilia trivia with an intriguing financial hook that triggers massive curiosity and shares.",
+      "two_sec_hook": "Ek purana cricket bat 6 crore mein bik gaya?! Yeh kiska record tod diya?",
+      "visual_template": "stadium_cutout_2d",
+      "cover_template": "dramatic_cutout",
+      "on_screen_poll": "COMMENT WORTH YA OVERRATED",
       "seo_keywords": [
-        "IPL 2027",
-        "IPL",
-        "Indian Cricket",
-        "Virat Kohli",
+        "Imran Khan",
+        "Cricket auction",
+        "Indian Cricket history",
         "MS Dhoni"
       ]
     }
