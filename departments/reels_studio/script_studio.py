@@ -962,7 +962,9 @@ def _draft_three_scripts(
         "  * `squad_weakness_poll` (50K-LIKE IPL/TEAM BREAKDOWN!): Open with team hype + squad strength, drop a sharp tension twist (`SABSE BADI WEAKNESS`), showcase 3 concrete targets/replacements with purse/stat context, and close with `abc_poll_card` (`visual_items`: 3 crisp `A: ...`, `B: ...`, `C: ...` options) + `COMMENT A, B YA C!`\n"
         "  * FAST CREATOR RHYTHM, ZERO EMPTY HYPE & ZERO HALLUCINATED STATS: Aim for 10-13 punchy scenes (short 9-14 word lines, ~3-4s per scene, 40-50s total) using `full_bleed_cinematic` and `pop_art_cutout` as your visual backbone. "
         "STRICT ANTI-EMPTY-COUNTDOWN RULE: Every ranked item (#4/#3/#2/#1) MUST name a SPECIFIC real match, opponent, year, and exact verified figures from the dossier (NEVER vague filler like 'wo exact match spell jiska lowest economy glitch maana jata hai'!). "
-        "STRICT ANTI-HALLUCINATION RULE: NEVER invent or inflate future career totals (e.g., never fake Kohli 15,449 ODI runs or Rohit 299 ODIs), and NEVER claim Kohli is still chasing Sachin's 49 ODI centuries (Kohli ALREADY broke it in Nov 2023!). "
+        "STRICT DOSSIER-ONLY STATS RULE: ONLY cite career totals or match figures that literally appear in the LIVE VERIFIED FACT DOSSIER above — NEVER guess, extrapolate, or inflate career runs/matches! And NEVER claim Kohli is chasing Sachin's ODI centuries record (Kohli already broke 49 in 2023). "
+        "ZERO META-PLACEHOLDER RULE: NEVER literally say empty filler like 'unke exact bowling figures', 'exact stats prove karte hain', 'combined international match-winning legacy', or 'history in making' — ALWAYS speak the ACTUAL match figure (e.g. '7/57 vs New Zealand') or cut the sentence! "
+        "VIRAL CONFLICT ARC (STOP BORING SUMMARIES!): Every script MUST follow Conflict/Threat (0-3s) -> Shocking Twist/Hidden Fact (4-15s) -> 2-3 Concrete Verified Proofs (16-38s) -> Sharp Tribal Vote (39-46s). Keep every scene to 1 crisp 9-13 word punchy sentence (38-46s total)! "
         "CURIOSITY-GAP HOOK + VISUAL VARIETY: Open Scene 1 with a sharp threat, secret, or contradiction in the first 2.5s (NEVER 'Bros,', 'Aaiye dekhte hain', 'tactical breakdown dekho', or a flat statement everyone agrees with!), and vary `player_query` across bowler, rival batter, match moment, and trophy/stadium so the video doesn't loop the same 3 solo portraits. "
         "NEVER repeat the exact same `stat_badge` on consecutive scenes, ALWAYS label formats explicitly on multi-format cards (`54 TESTS`, `126 T20I WKTS`), and on `news_quote_card` cite real verifiable rule numbers (`15-degree elbow limit`) or real quotes — NEVER invent generic committee quotes!\n"
         "  * DECOUPLED FAST VISUAL CUTS (`visual_sub_cuts`) & SFX (`sfx_cue`): On any 4-5s scene, you may pass `visual_sub_cuts`: `[{\"query\": \"Player action shot\", \"caption\": \"SHORT LABEL\", \"weight\": 1.0}]` (2-3 visual beats under ONE smooth spoken sentence!) and `sfx_cue`: `bass_thud|red_x_stamp|maiden_tick|whoosh_riser|whoosh`.\n"
@@ -1425,17 +1427,25 @@ def _safe_scene(raw: dict, idx: int, total_scenes: int = 6) -> ReelScene:
                 _bv = re.sub(r"\bMASTERCIND\b", "MASTERMIND", _bv, flags=re.IGNORECASE)
                 raw[_bk] = _bv
     # Hard-ban 'COMMENT 1 YA 2' / '1 for YES ya 2 for NO' at code level using exact local vars
+    ost = re.sub(r"COMMENT\s*1\s+FOR\s+([A-Z]{2,16})\s*(?:YA|OR)\s*2\s+FOR\s+([A-Z]{2,16})", r"\1 YA \2 — COMMENT KARO!", ost, flags=re.IGNORECASE)
     ost = re.sub(r"COMMENT\s*1\s*(?:YA|OR)\s*2", "APNA NAAM BATAO", ost, flags=re.IGNORECASE)
     ost = re.sub(r"PLAYING\s*XI\s*(?:YA|OR)\s*BENCH", "APNA PLAYER BATAO", ost, flags=re.IGNORECASE)
     narr = re.sub(r"comment\s+mein\s+playing\s*xi\s+(?:ya|or)\s+bench\s+likhiye", "comment mein apna player batao", narr, flags=re.IGNORECASE)
     if re.search(r"hint\s*1.{0,20}hint\s*2", narr, flags=re.IGNORECASE) and re.search(r"naam\s+batao", ost, flags=re.IGNORECASE):
         ost = "HINT 1, 2 YA 3?"
         narr = re.sub(r"comment\s+mein\s+naam\s+batao", "comment mein hint number batao", narr, flags=re.IGNORECASE)
+    narr = re.sub(r"comment\s*1\s+for\s+([a-zA-Z]{2,16})\s*(?:ya|or)\s*2\s+for\s+([a-zA-Z]{2,16})", r"\1 ya \2, comment mein batao", narr, flags=re.IGNORECASE)
     narr = re.sub(r"(?:comment\s*)?1\s*(?:for\s*yes\s*)?(?:ya|or)\s*2(?:\s*for\s*no)?", "comment mein naam batao", narr, flags=re.IGNORECASE)
+    clean_spoken = re.sub(
+        r"(?:कमेंट|comment)\s*(?:1|वन)\s*(?:फॉर|for)\s*([^\s,।]+)\s*(?:या|ya|or)\s*(?:2|टू)\s*(?:फॉर|for)\s*([^\s,।!?]+)",
+        r"\1 या \2, कमेंट में बताओ",
+        str(raw.get("spoken_tts", "")).strip(),
+        flags=re.IGNORECASE,
+    )
     clean_spoken = re.sub(
         r"(?:कमेंट\s*|comment\s*)?(?:1|वन)\s*(?:फॉर\s*यस\s*|for\s*yes\s*)?(?:या|ya|or)\s*(?:2|टू)(?:\s*फॉर\s*नो|\s*for\s*no)?",
         "कमेंट में नाम बताओ",
-        str(raw.get("spoken_tts", "")).strip(),
+        clean_spoken,
         flags=re.IGNORECASE,
     )
     clean_spoken = re.sub(r"स्टेट[\s-]*वाइज", "स्टैट-वाइज", clean_spoken)
@@ -2282,6 +2292,15 @@ def produce_reel_script_package(
             elif "fair" in _f_narr and ("rule" in _f_narr or "badlav" in _f_narr):
                 poll_cta = "FAIR THA YA RULE BADLO?"
                 _f_sc.on_screen_text = "FAIR THA YA RULE BADLO?"
+
+    # v2.0 Scrub banned "COMMENT 1 FOR X YA 2 FOR Y" from poll_cta as well
+    if poll_cta:
+        poll_cta = re.sub(
+            r"COMMENT\s*1\s+FOR\s+([A-Z]{2,16})\s*(?:YA|OR)\s*2\s+FOR\s+([A-Z]{2,16})",
+            r"\1 YA \2 — COMMENT KARO!",
+            poll_cta,
+            flags=re.IGNORECASE,
+        )
 
     # v2.0 Mandatory Closing Engagement Trigger Guard: never end a non-outro Reel with zero comment hook
     if scenes and script_archetype != "three_hint_quiz" and not (poll_cta or "").strip():

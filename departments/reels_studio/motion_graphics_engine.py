@@ -527,6 +527,8 @@ def select_motion_graphic_for_scene(
             score -= 7.5
         if preset["renderer_family"] == "checklist_rank_engine" and recent_ids:
             score -= 3.5
+        if preset["renderer_family"] == "form_strip_engine" and not analysis.get("form_tokens"):
+            score -= 40.0
 
         # Deterministic tie-breaker spread across the 120 catalog
         tie_hash = (sum(ord(c) for c in (preset["id"] + str(scene_dict.get("onScreenText", "")))) + scene_index * 17) % 100
