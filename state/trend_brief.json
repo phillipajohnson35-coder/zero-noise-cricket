@@ -1,40 +1,40 @@
 {
-  "updated_at": "2027-01-02T03:00:45.954684+00:00",
+  "updated_at": "2027-01-02T06:00:51.131005+00:00",
   "trends": [
     {
-      "trend_name": "Sports Ministry x IPL Diversification Meeting",
+      "trend_name": "Sports Ministry IPL Diversification Meet",
       "category": "cricket",
-      "format_hint": "Breaking news meme template or split-screen breakdown reel",
-      "cricket_angle": "IPL franchise owners getting called to Delhi by the Sports Ministry to promote non-cricket sports, leading to jokes about RCB or CSK running a Kabaddi or Kho-Kho team next.",
-      "comment_joke_hook": "BCCI: 'Beta, other sports bhi khel lo thoda.' IPL Owners: 'Par sir, auction strategy ka kya?'"
+      "format_hint": "Carousel breaking down bizarre non-cricket ventures IPL owners might buy next.",
+      "cricket_angle": "Government calling IPL franchises for a meeting regarding non-cricket leagues becomes a meme about RCB entering kabaddi or CSK opening a tea stall chain.",
+      "comment_joke_hook": "RCB management definitely pitching 'How to lose finals in multiple sports' 😭😭"
+    },
+    {
+      "trend_name": "Ben Stokes on PSL vs IPL",
+      "category": "cricket",
+      "format_hint": "Reel with a text overlay reacting to Stokes' global league comments using a deadpan expression.",
+      "cricket_angle": "Ben Stokes talking about making PSL as big as IPL triggers classic fan wars in the comments.",
+      "comment_joke_hook": "Bro wants that retirement bag security so bad 💀"
     },
     {
       "trend_name": "Instagram Addiction New Year Resolution",
       "category": "meme",
-      "format_hint": "POV Reel using Telugu/Hindi text overlay about deleting apps",
-      "cricket_angle": "'2027 resolution: Will open Instagram less instead of ChatGPT' applied to cricket fans trying to stop refreshing scorecards every 2 minutes during an IPL thriller.",
-      "comment_joke_hook": "Me vowing to focus on work in 2027 the moment Bumrah comes to bowl a death over."
+      "format_hint": "POV Reel: 'My 2027 resolution is to open Instagram less' while scrolling @zeronoisecricket at 3 AM.",
+      "cricket_angle": "Relating the inability to stop opening Instagram to checking cricket scores and transfer news every 2 minutes.",
+      "comment_joke_hook": "Me deleting Insta just to download it back for the auction updates 🤡"
     },
     {
-      "trend_name": "Cafe Niloufer Free Chai Mob Mentality",
+      "trend_name": "Free Chai Stampede (Cafe Niloufer Vibe)",
       "category": "pop_culture",
-      "format_hint": "Transition Reel or 'Me and the boys' text-on-screen format",
-      "cricket_angle": "Relating the massive crowds rushing for free chai at Cafe Niloufer in Hyderabad to RCB fans rushing to buy tickets or fans showing up wherever MS Dhoni is spotted.",
-      "comment_joke_hook": "Free chai in Hyderabad? Nah, that's just RCB fans rushing to book tickets for a Bengaluru home game."
+      "format_hint": "Meme template showing absolute chaos for a trivial freebie.",
+      "cricket_angle": "Comparing the madness of public crowds rushing for free chai to RCB fans trying to calculate their playoff qualification scenarios.",
+      "comment_joke_hook": "Me and the boys running to the stadium when tickets go down by 50 rupees"
     },
     {
-      "trend_name": "2026 Internet Culture & Meme Recap",
+      "trend_name": "2026/2027 AI Lore & Year-End Recap Memes",
       "category": "audio_hook",
-      "format_hint": "Fast-paced photo dump carousel or 7-second recap reel",
-      "cricket_angle": "Summarizing the wildest cricket moments of 2026 (unexpected test wins, bizarre run-outs, viral coach reactions) using the year-end meme review format.",
-      "comment_joke_hook": "2026 really had more plot twists than a last-over thriller in the IPL."
-    },
-    {
-      "trend_name": "2027 Full Cricket Schedule Overload",
-      "category": "cricket",
-      "format_hint": "Relatable POV reel sitting on the couch looking exhausted",
-      "cricket_angle": "Looking at the packed 2027 India cricket schedule (Tests, ODIs, IPL, Asia Cup, World Cup) and wondering how our sleep schedules will survive.",
-      "comment_joke_hook": "My body ready for 12 months of non-stop bilateral series, IPL, and World Cups: 📉"
+      "format_hint": "A fast-paced transition reel compiling the most chaotic cricket moments of the past year using trending viral sounds.",
+      "cricket_angle": "Summarizing the wildest umpiring howlers, fan fights, and player memes of recent cricket months.",
+      "comment_joke_hook": "This year had more plot twists than a last-over IPL thriller 🔥"
     }
   ]
 }
