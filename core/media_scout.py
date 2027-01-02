@@ -433,10 +433,16 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
         res = call_json(prompt, role="auditor", image_path=str(photo_path))
         if isinstance(res, dict) and "is_cricket_photo" in res:
             return bool(res["is_cricket_photo"])
-        # v2.0 Strict Fail-Closed on Named Players: never let unverified news/Cricbuzz banners or wrong relatives (e.g. Yograj Singh) bypass Vision; fallback to verified Wikipedia cricketer portrait instead!
-        return False if (subject_hint or "").strip() else is_pure_cricket_host
+        # v2.0 Smart 3-State Fallback: explicit Vision false ALWAYS rejects; only API/429/timeout errors
+        # fail-open on pure cricket hosts or verified Wikipedia portraits (blocking obvious promo/mic URLs)
+        # so rate-limited Gemini keys NEVER turn a Reel into blank black screens or cartoon silhouettes!
+        _u_low = (source_url or "").lower()
+        _is_wiki_safe = ("wikimedia.org" in _u_low) and not any(k in _u_low for k in ("rigi", "mic", "podcast", "award", "selfie", "event", "stage"))
+        return is_pure_cricket_host or _is_wiki_safe
     except Exception:
-        return False if (subject_hint or "").strip() else is_pure_cricket_host
+        _u_low = (source_url or "").lower()
+        _is_wiki_safe = ("wikimedia.org" in _u_low) and not any(k in _u_low for k in ("rigi", "mic", "podcast", "award", "selfie", "event", "stage"))
+        return is_pure_cricket_host or _is_wiki_safe
 
 
 def _try_download_candidates(
