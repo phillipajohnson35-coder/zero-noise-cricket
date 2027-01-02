@@ -1,10 +1,5 @@
 [
   {
-    "palette_id": "royal_stadium_blue",
-    "pattern": "speed_lines",
-    "card_style": "sharp_editorial"
-  },
-  {
     "palette_id": "cricket_turf_emerald",
     "pattern": "clean_minimal",
     "card_style": "polaroid_tape"
@@ -58,5 +53,10 @@
     "palette_id": "vintage_sepia_archive",
     "pattern": "stadium_skyline",
     "card_style": "sharp_editorial"
+  },
+  {
+    "palette_id": "sunset_ipl_crimson",
+    "pattern": "corkboard_grid",
+    "card_style": "brutalist_shadow"
   }
 ]
