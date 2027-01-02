@@ -382,7 +382,9 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
       }
 
       case "line_wave_engine": {
-        const series = points.length >= 3 ? points.map((p) => p.pct) : [28, 42, 36, 65, 82, 94];
+        const rawSeries = points.length >= 3 ? points.map((p) => p.pct) : [28, 42, 36, 65, 82, 94];
+        const isWormOrCumulative = /worm|cumulative|climb|progression|surge|momentum/i.test(`${mg.layoutVariant} ${mg.presetName}`);
+        const series = isWormOrCumulative ? [...rawSeries].sort((a, b) => a - b) : rawSeries;
         const W = 540;
         const H = 210;
         const stepX = W / Math.max(1, series.length - 1);
@@ -498,7 +500,7 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
             >
               <div>
                 <div style={{ fontSize: 15, fontWeight: 800, color: fxColor, letterSpacing: 2 }}>
-                  LIVE MATCH TELEMETRY
+                  {(mg.primaryLabel && mg.primaryLabel.toUpperCase() !== "METRIC" ? mg.primaryLabel : "MATCH DATA").toUpperCase()}
                 </div>
                 <div style={{ fontSize: 40, fontWeight: 900, color: textPrimary, marginTop: 4 }}>
                   {mg.primaryMetric}
