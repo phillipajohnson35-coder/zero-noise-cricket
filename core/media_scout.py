@@ -423,7 +423,7 @@ def verify_cricket_photo_with_vision(photo_path: Path, subject_hint: str = "", s
             "  - It is a red-carpet event, stage talk/fireside chat, brand promo event (e.g. RIGI, TED, sponsor backdrop), holding a handheld stage/podcast microphone, black polo/casual off-field shirt at an indoor event, wedding/sherwani/kurta/suit party photo, gown, tuxedo, subway/train station, bandana, tank-top/sleeveless vest, indoor studio/office/podcast/interview headshot, blazer/coat/Nehru jacket/formal wear, press conference mic, paparazzi photo, corrupted TV static/noise, movie still, actor, actress, singer, politician, or ANY non-cricket scene.\n"
             "  - It is a YouTube clickbait thumbnail, news channel logo/card, or a tweet/Instagram/Shorts screenshot with baked-in text captions, headlines, or giant red arrows/circles.\n"
             "  - It has thick black vertical or horizontal bars framing a tiny phone screenshot inside.\n"
-            "  - It shows a DIFFERENT national team, a DIFFERENT recognizable cricketer, or a lookalike relative/civilian (e.g., elderly Yograj Singh in a plain shirt when EXPECTED SUBJECT is cricketer Yuvraj Singh; Ravindra Jadeja in a 2024 Dream11 jersey when EXPECTED SUBJECT is MS Dhoni 2011; Lasith Malinga when EXPECTED SUBJECT is T. Natarajan; or a 2022-2024 BYJU'S/Dream11/Aramco jersey when EXPECTED SUBJECT is a 2011/2007/2008 historic match!). If EXPECTED SUBJECT names a specific cricketer or era, verify the face, age, and jersey era match!\n"
+            "  - It shows a DIFFERENT national team, an OPPOSITE-GENDER cricketer (e.g., a women's cricketer like Shreyanka Patil when EXPECTED SUBJECT is a male cricketer like MS Dhoni!), a casual off-field sunglasses/streetwear/EA7 jacket selfie, a DIFFERENT recognizable cricketer, or a lookalike relative/civilian (e.g., elderly Yograj Singh in a plain shirt when EXPECTED SUBJECT is cricketer Yuvraj Singh; Ravindra Jadeja in a 2024 Dream11 jersey when EXPECTED SUBJECT is MS Dhoni 2011; Lasith Malinga when EXPECTED SUBJECT is T. Natarajan; or a 2022-2024 BYJU'S/Dream11/Aramco jersey when EXPECTED SUBJECT is a 2011/2007/2008 historic match!). If EXPECTED SUBJECT names a specific cricketer or era, verify the face, gender, age, and jersey era match!\n"
             "  - It shows a completely unrelated object (food/burger/sandwich, plant/cactus/flower, rock band/musician/concert, stock model, monitor, bridge, temple, cartoon/meme, or AI-generated illustration).\n"
             "  - EXPECTED SUBJECT is a stadium/venue but the image shows a human face/portrait instead of a cricket stadium.\n"
             "  - EXPECTED SUBJECT names ONE specific individual cricketer, but the photo is a wide national-anthem lineup or 11-player team group huddle where the named player is tiny or indistinguishable (prefer solo bowling/batting/celebration action shots!).\n"
@@ -475,7 +475,8 @@ def _try_download_candidates(
                     break
                 vision_checks += 1
                 if not verify_cricket_photo_with_vision(dest, subject_hint=subject_hint, source_url=u):
-                    if trusted_fallback is None and any(h in u.lower() for h in _trusted_photo_hosts):
+                    # v2.0 Strict Named-Player Gate: NEVER save a Vision-rejected photo into trusted_fallback when a player is named!
+                    if not (subject_hint or "").strip() and trusted_fallback is None and any(h in u.lower() for h in _trusted_photo_hosts):
                         fb_dest = out_dir / f"fb_{digest}.jpg"
                         dest.replace(fb_dest)
                         trusted_fallback = (fb_dest, u)
@@ -612,8 +613,9 @@ def download_verified_photo(
         if story.player_name.strip() and not any(vw in story.player_name.lower() for vw in venue_words):
             wiki_urls = fetch_wikipedia_cricketer_portrait_urls(story.player_name)
             # Wikipedia cricketer lookup already verifies the bio is a cricketer; skip Vision fail-closed kills so real portraits always load!
+            # v2.0 Vision Gate on Wikipedia too (blocks stage-mic / RIGI promo lead portraits like Dhoni RIGI)
             return _try_download_candidates(
-                wiki_urls, out_dir, verify_vision=False, subject_hint=subject_hint, exclude_urls=exclude_urls
+                wiki_urls, out_dir, verify_vision=True, subject_hint=subject_hint, exclude_urls=exclude_urls
             )
         return None
 
