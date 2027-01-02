@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T14:38:55.867114+00:00",
+  "updated_at": "2027-01-02T02:03:26.394868+00:00",
   "reels_analyzed": 10,
   "followers_count": 9,
   "top_reel_sample": [
@@ -10,11 +10,11 @@
       "caption_head": "Bro, Rohit Sharma taking an IPL Hat-Trick for Deccan Chargers in 2009 is still the most cooked glitch in Indian Cricket history, no cap. 🤯  ",
       "likes": 78,
       "comments": 1,
-      "reach": 1127,
-      "views": 1239,
+      "reach": 1128,
+      "views": 1240,
       "saved": 2,
       "shares": 0,
-      "growth_score": 124.93
+      "growth_score": 124.96
     },
     {
       "id": "18663101053018807",
@@ -44,41 +44,41 @@
     }
   ],
   "winning_topic_patterns": [
-    "Unusual or unexpected cricket trivia and glitches (e.g., Rohit Sharma IPL hat-trick for Deccan Chargers)",
-    "GOAT comparisons and modern player debates (Virat Kohli vs. Rohit Sharma IPL 2027)",
-    "Iconic high-pressure tournament moments and finals (MS Dhoni 2013 Champions Trophy, Kapil Dev 1983 World Cup)"
+    "Nostalgic and shocking cricket trivia (e.g., Rohit Sharma's 2009 IPL hat-trick)",
+    "High-profile player debates and comparisons (Virat Kohli vs. Rohit Sharma GOAT chase master)",
+    "Legendary tournament clutch moments (MS Dhoni in Champions Trophy 2013 final, Kapil Dev 1983 World Cup)"
   ],
   "winning_hooks": [
-    "Bro, [Player] doing [unexpected stat/feat] is still the most cooked glitch in Indian Cricket history, no cap.",
-    "[Player A] aur [Player B] ke beech [Tournament/Year] tak asli GOAT chase master kaun hai?",
+    "Bro, [Player] doing [unbelievable old feat] is still the most cooked glitch in Indian Cricket history, no cap.",
+    "[Player 1] aur [Player 2] ke beech asli GOAT kaun hai? Stats aur loyalty ka yeh clash...",
     "Jab ICC rule book ka scene set hai toh Captain Cool ka cold masterclass dekhna banta hai!"
   ],
   "winning_seo_keywords": [
-    "Rohit Sharma",
     "Virat Kohli",
-    "IPL 2027",
+    "Rohit Sharma",
     "MS Dhoni",
-    "Indian Cricket",
+    "IPL 2027",
+    "Indian Cricket history",
     "Champions Trophy",
     "Kapil Dev",
-    "Deccan Chargers"
+    "Cricket edits"
   ],
   "engagement_triggers": [
-    "Using Gen-Z Hinglish slang ('cooked', 'no cap', 'scene set')",
-    "Focusing on massive household-name superstars (Rohit, Kohli, Dhoni)",
-    "Highlighting rare, nostalgic historical stats that spark debate"
+    "Using Gen-Z Hinglish slang mixed with cricket passion ('cooked', 'glitch', 'no cap', 'scene set hai')",
+    "Focusing on mainstream Indian cricket legends and high-impact historical milestones rather than obscure quizzes or low-reach edits",
+    "Provoking fan debates between massive player fandoms (Kohli vs. Rohit)"
   ],
   "avoid_patterns": [
-    "Generic player edits featuring lesser-known domestic youngsters with zero reach",
-    "Guess-the-player quiz captions that fail to hook immediate algorithmic interest",
-    "Over-reliance on complex local domestic player matchups without a broad appeal hook"
+    "Generic guessing games and trivia questions that fail to spark immediate viral curiosity",
+    "Over-tagging lesser-known domestic youngsters without a strong mainstream narrative hook",
+    "Weak caption hooks that don't immediately establish high stakes or nostalgia within the first three words"
   ],
   "next_high_potential_topics": [
-    "Jasprit Bumrah's unplayable death-over spells ranked by economy rate in T20 World Cups",
-    "MS Dhoni vs. Rishabh Pant: Analysing India's ultimate fearless wicket-keeper batters",
-    "The untold story of how Mumbai Indians built the ultimate 2020 IPL dynasty",
-    "Virat Kohli's top 3 masterclass chases where he single-handedly silenced the crowd",
-    "IPL mega auction masterstrokes: The most bizarre value-for-money picks in history"
+    "Thala for a reason: Analysing MS Dhoni's craziest last-over finishes that broke the internet",
+    "The dark history of IPL mega auctions: Unbelievable player prices that completely backfired",
+    "Jasprit Bumrah's deadliest death-over spells ranked: Why batters still have nightmares facing his yorkers",
+    "AB de Villiers 360 degree masterclass: The innings that completely broke modern cricket tactics",
+    "India vs Pakistan T20 World Cup wars: The emotional pressure cooker moments that separated legends from mortals"
   ],
-  "summary": "To skyrocket your reach, double down on high-energy, Gen-Z Hinglish breakdowns of major superstars like Rohit, Kohli, and Dhoni in high-stakes moments. Avoid niche domestic player quizzes and low-reach edits that fail to capture broad algorithmic curiosity."
+  "summary": "To scale @zeronoisecricket past initial traction, double down on high-energy Gen-Z Hinglish hooks celebrating massive Indian cricket icons and nostalgic milestones. Eliminate low-reach guessing games and lean heavily into polarizing player debates and historic match-winning masterclasses."
 }
