@@ -437,10 +437,21 @@ export const MotionGraphicsStudioCard: React.FC<MotionGraphicSceneProps> = ({
       }
 
       case "form_strip_engine": {
-        const tokens =
-          mg.formTokens && mg.formTokens.length > 0
-            ? mg.formTokens.slice(0, 6)
-            : ["W", "W", "50+", "W", "100"];
+        const tokens = mg.formTokens && mg.formTokens.length > 0 ? mg.formTokens.slice(0, 6) : [];
+        if (tokens.length === 0) {
+          return (
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, width: "100%", padding: "18px 0" }}>
+              <div style={{ fontSize: 58, fontWeight: 900, color: fxColor, textAlign: "center", lineHeight: 1.05 }}>
+                {mg.primaryMetric}
+              </div>
+              {mg.primaryLabel ? (
+                <div style={{ fontSize: 20, fontWeight: 800, color: textMuted, letterSpacing: 1.8, textTransform: "uppercase" }}>
+                  {mg.primaryLabel}
+                </div>
+              ) : null}
+            </div>
+          );
+        }
         return (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 22, width: "100%" }}>
             <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: 2, color: textMuted }}>
